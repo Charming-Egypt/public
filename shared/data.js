@@ -1493,11 +1493,18 @@ const notifications = {
     if (authToken && !this._loaded) return;
     const list = document.getElementById('notificationsList'); if (!list) return;
     if (!this.list.length) { list.innerHTML = `<p class="text-center py-10">${t('noNotificationsYet')}</p>`; return; }
+    // each card is opened on its own: tapping an unread one marks just that one as read (saved to the server)
     list.innerHTML = this.list.map(n => `
-      <div class="card rounded-xl p-3.5 flex items-start gap-3">
+      <div class="card rounded-xl p-3.5 flex items-start gap-3 ${n.read ? '' : 'notif-unread'}" data-nid="${String(n.id).replace(/"/g, '')}" role="button" tabindex="0" style="cursor:pointer;${n.read ? '' : 'border-color:rgba(249,115,22,.55);'}">
         <div class="w-10 h-10 bg-violet-50 rounded-xl flex items-center justify-center"><i class="fa-solid ${n.icon || 'fa-bell'} text-amber-500"></i></div>
         <div class="flex-1"><h3 class="font-semibold text-sm">${n.title}</h3><p class="text-xs">${n.msg}</p><p class="text-[9px] text-gray-400">${new Date(n.createdAt).toLocaleString()}</p></div>
+        ${n.read ? '' : '<span aria-label="unread" style="width:9px;height:9px;border-radius:50%;background:#f97316;flex:none;margin-top:6px"></span>'}
       </div>`).join('');
+    if (!list._ntBound) {
+      list._ntBound = true;
+      const open = e => { const c = e.target.closest('[data-nid]'); if (!c) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; const id = c.dataset.nid; const n = notifications.list.find(x => String(x.id) === id); if (n) notifications.markRead(n.id); };
+      list.addEventListener('click', open); list.addEventListener('keydown', open);
+    }
   },
   updateBadge() {
     const unread = this.list.filter(n => !n.read).length, hasUnread = unread > 0;
