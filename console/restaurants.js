@@ -131,12 +131,27 @@ DS.restaurantPanel = (c) => {
   const items = async () => (await DS.api('/items')).items;
   DS.start({ key: c.key, title: c.title, roleLabel: c.roleLabel, api: c.api, noSide: true, views: (me) => [
     { label: 'الرئيسية', icon: 'home', render: async m => {
-      const [it, bs] = await Promise.all([items(), DS.api('/branches')]); const b = bs.branches, n = (s) => b.filter(x => x.status === s).length;
+      const [it, bs, st] = await Promise.all([items(), DS.api('/branches'), DS.api('/stats/30').catch(() => null)]); const b = bs.branches, n = (s) => b.filter(x => x.status === s).length;
+      const base = (localStorage.getItem('ds_qr_base') || DEFAULT_QR_BASE).replace(/\/$/, ''), pub = (i) => `${base}/restaurants/view/?id=${encodeURIComponent(i.id)}`;
+      const tot = (k) => st ? (st.items || []).reduce((a, x) => a + (Number(x[k]) || 0), 0) : 0;
+      const days = st && st.daily || [], max = Math.max(1, ...days.map(d => Number(d.views) || 0));
+      const chart = days.length ? `<svg viewBox="0 0 ${days.length * 14} 70" style="width:100%;height:90px" preserveAspectRatio="none" role="img" aria-label="المشاهدات اليومية">${days.map((d, i) => { const h = Math.max(2, Math.round((Number(d.views) || 0) / max * 64)); return `<rect x="${i * 14 + 2}" y="${68 - h}" width="10" height="${h}" rx="3" fill="#f97316" opacity=".85"><title>${esc(String(d.day).slice(5))}: ${d.views}</title></rect>`; }).join('')}</svg>` : '';
+      const status = (i) => i.status === 'published'
+        ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="${esc(pub(i))}" target="_blank" rel="noopener">فتح صفحتي</a><button class="btn ghost sm" data-copy="${esc(pub(i))}">نسخ الرابط</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent((tr(i.name) || '') + ' — ' + pub(i))}">مشاركة واتساب</a></div>`
+        : `<span class="muted">${i.status === 'pending_review' ? 'بانتظار مراجعة الإدارة — هيتنشر أول ما تتعتمد.' : i.status === 'draft' ? 'مسودة — كمّل البيانات وابعتها للمراجعة.' : ''}</span>`;
+      const mine = it.map(i => `<div class="card" style="padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${esc(tr(i.name))}</b> ${DS.badge(LST, i.status || 'published')}</div>${status(i)}</div>`).join('');
+      const next = !it.length ? 'ابدأ بإضافة مطعمك أو الكافيه (الاسم، الصور، المنيو).'
+        : it.every(i => i.status !== 'published') ? 'مطعمك بانتظار المراجعة. لحد ما يتنشر، جهّز المنيو واطبع الـ QR.'
+        : (st && !tot('scans') ? 'اطبع الـ QR Code وحطه على الترابيزات والكاشير عشان الزباين يشوفوا المنيو بلغتهم.' : 'كمّل تحديث المنيو والصور — الصفحة الكاملة بتجيب مشاهدات أكتر.');
       m.innerHTML = DS.hero('أهلًا ' + esc(me.name || ''), new Date().toLocaleDateString(window.DS_ALANG === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-        `<button class="btn" data-go="مطاعمي">${DS.ic('plus')} إضافة مطعم / كافيه</button><button class="btn ghost" data-go="QR Code">QR Code</button>`) +
-        `<div class="stats">${DS.stat(it.length + (me.maxItems ? ' / ' + me.maxItems : ''), 'مطاعمي وكافيهاتي', { icon: 'box', tone: 'gold' })}${DS.stat(n('approved'), 'فروع معتمدة', { icon: 'check', tone: 'green' })}${DS.stat(n('pending'), 'فروع بانتظار الموافقة', { icon: 'alert' })}${DS.stat(n('rejected'), 'فروع مرفوضة', { icon: 'alert', tone: 'red' })}</div>
-         <div class="card"><span class="ct">ابدئ من هنا</span><ol style="padding-inline-start:20px;line-height:2.1"><li>أضيف مطعمك أو الكافيه بالصور والمنيو — الإدارة بتراجعه وتنشره.</li><li>أضيف فروعك من <b>الفروع</b> (كل فرع بيتعتمد من الإدارة).</li><li>اطبع الـ <b>QR Code</b> وحطه على الترابيزات والكاشير.</li></ol></div>`;
-      m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) DS.go(g.dataset.go); };
+        `<button class="btn" data-go="مطاعمي">${DS.ic('plus')} ${it.length ? 'تعديل المنيو والبيانات' : 'إضافة مطعم / كافيه'}</button><button class="btn ghost" data-go="QR Code">QR Code</button>`) +
+        `<div class="card" style="padding:14px 18px"><span class="ct">الخطوة الجاية</span><div>${next}</div></div>` + mine +
+        (st ? `<div class="stats">${DS.stat(tot('views'), 'مشاهدات الصفحة (آخر 30 يوم)', { icon: 'trend', tone: 'gold' })}${DS.stat(tot('scans'), 'مرات مسح الـ QR', { icon: 'qr', tone: 'green' })}${DS.stat(tot('calls'), 'ضغطات الاتصال', { icon: 'alert' })}${DS.stat(tot('directions'), 'ضغطات الاتجاهات', { icon: 'check', tone: 'purple' })}</div>${chart ? `<div class="card"><span class="ct">المشاهدات اليومية</span>${chart}</div>` : ''}` : '')
+        + `<div class="stats">${DS.stat(it.length + (me.maxItems ? ' / ' + me.maxItems : ''), 'مطاعمي وكافيهاتي', { icon: 'box', tone: 'gold' })}${DS.stat(n('approved'), 'فروع معتمدة', { icon: 'check', tone: 'green' })}${DS.stat(n('pending'), 'فروع بانتظار الموافقة', { icon: 'alert' })}${DS.stat(n('rejected'), 'فروع مرفوضة', { icon: 'alert', tone: 'red' })}</div>`;
+      m.onclick = async e => {
+        const g = e.target.closest('[data-go]'); if (g) return DS.go(g.dataset.go);
+        const c = e.target.closest('[data-copy]'); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); DS.toast('اتنسخ الرابط ✓'); } catch (_) { prompt('انسخ الرابط:', c.dataset.copy); } }
+      };
     } },
     { label: 'مطاعمي', icon: 'box', render: async m => {
       const list = await items(), full = me.maxItems && list.length >= me.maxItems;

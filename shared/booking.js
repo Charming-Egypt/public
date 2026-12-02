@@ -174,8 +174,22 @@ function dsDocRemove(g, key) { delete DS_DOCS[g].store[key]; dsRenderDocs(g); }
 function dsDocsPayload(g) { return Object.entries(DS_DOCS[g].store).map(([key, d]) => ({ name: `${key}_${d.name}`, data: d.data })); }
 function dsDocsMissing(g) { return DS_DOCS[g].req.filter(k => !DS_DOCS[g].store[k]); }
 
-function renderPartnerDocSlots() { dsRenderDocs('partner'); }
+function renderPartnerDocSlots() { dsRenderDocs('partner'); partnerTypeChanged(); }
 
+// restaurant statistics: one 'view' (or 'scan' when the page was opened from the printed QR) per restaurant per browser session; calls / directions per tap
+function dsTrack(id, event) {
+  try {
+    if (event === 'view' || event === 'scan') { const k = 'ds_tr_' + id; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }
+    apiFetch('/api/track', { method: 'POST', body: JSON.stringify({ id, event }) }, true).catch(() => {});
+  } catch (e) {}
+}
+window.dsTrack = dsTrack;
+function partnerTypeChanged() {
+  const r = (document.querySelector('input[name="partnerType"]:checked') || {}).value === 'Restaurant';
+  [['partnerDocsSec', r], ['partnerContractSec', r]].forEach(([id, hide]) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', hide); });
+  const n = document.getElementById('partnerFreeNote'); if (n) n.classList.toggle('hidden', !r);
+}
+window.partnerTypeChanged = partnerTypeChanged;
 async function submitPartnerForm(e) {
   e.preventDefault();
   const btn = e.target.querySelector('button[type="submit"]');
@@ -185,8 +199,9 @@ async function submitPartnerForm(e) {
   const phone = document.getElementById('partnerPhone').value;
   const email = document.getElementById('partnerEmail').value;
   const message = document.getElementById('partnerMessage').value;
-  if (dsDocsMissing('partner').length) { toast(t('docsRequiredPartner', 'Please upload the owner / manager ID and the signed agreement'), 'error'); return; }
-  const documents = dsDocsPayload('partner');
+  const isRest = partnerType === 'Restaurant';   // restaurants & cafés join free: no documents, no contract
+  if (!isRest && dsDocsMissing('partner').length) { toast(t('docsRequiredPartner', 'Please upload the owner / manager ID and the signed agreement'), 'error'); return; }
+  const documents = isRest ? [] : dsDocsPayload('partner');
 
   if (btn) { btn.disabled = true; btn.textContent = 'Submitting…'; }
   try {
@@ -1558,6 +1573,7 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 function showRestaurantPage(id, opts = {}) {
   const r = CATALOG.restaurants.find(x => x.id === id);
   if (!r) return;
+  dsTrack(r.id, new URLSearchParams(location.search).get('src') === 'qr' ? 'scan' : 'view');
   const old = document.getElementById('restaurantDetailPage'); if (old) old.remove();
   const page = document.createElement('div');
   page.id = 'restaurantDetailPage';
@@ -1583,8 +1599,8 @@ function showRestaurantPage(id, opts = {}) {
   const action = (href, icon, label, main, extra = '') => `<a class="rd-act ${main ? 'rd-act-main' : ''}" ${extra} href="${href}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="rd-sr">${label}</span></a>`;
   const btn = (fn, icon, label) => `<button type="button" class="rd-act" onclick="${fn}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="rd-sr">${label}</span></button>`;
   const actions = [
-    phone ? action(`tel:${E(tel)}`, 'fa-phone', t('branchCall', 'Call'), true) : '',
-    mapUrl ? action(E(mapUrl), 'fa-location-arrow', t('branchDirections', 'Directions'), !phone, 'target="_blank" rel="noopener"') : '',
+    phone ? action(`tel:${E(tel)}`, 'fa-phone', t('branchCall', 'Call'), true, `onclick="dsTrack('${E(r.id)}','call')"`) : '',
+    mapUrl ? action(E(mapUrl), 'fa-location-arrow', t('branchDirections', 'Directions'), !phone, `target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"`) : '',
     menu.length ? btn("rdGo('rd-menu')", 'fa-utensils', t('theMenu', 'The Menu')) : '',
     btn('dhShare()', 'fa-share-nodes', t('rdShare', 'Share'))
   ].join('');
@@ -1955,6 +1971,7 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 function showRestaurantPage(id, opts = {}) {
   const r = CATALOG.restaurants.find(x => x.id === id);
   if (!r) return;
+  dsTrack(r.id, new URLSearchParams(location.search).get('src') === 'qr' ? 'scan' : 'view');
   const old = document.getElementById('restaurantDetailPage'); if (old) old.remove();
   const page = document.createElement('div');
   page.id = 'restaurantDetailPage';
@@ -1980,8 +1997,8 @@ function showRestaurantPage(id, opts = {}) {
   const action = (href, icon, label, main, extra = '') => `<a class="rd-act ${main ? 'rd-act-main' : ''}" ${extra} href="${href}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="rd-sr">${label}</span></a>`;
   const btn = (fn, icon, label) => `<button type="button" class="rd-act" onclick="${fn}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="rd-sr">${label}</span></button>`;
   const actions = [
-    phone ? action(`tel:${E(tel)}`, 'fa-phone', t('branchCall', 'Call'), true) : '',
-    mapUrl ? action(E(mapUrl), 'fa-location-arrow', t('branchDirections', 'Directions'), !phone, 'target="_blank" rel="noopener"') : '',
+    phone ? action(`tel:${E(tel)}`, 'fa-phone', t('branchCall', 'Call'), true, `onclick="dsTrack('${E(r.id)}','call')"`) : '',
+    mapUrl ? action(E(mapUrl), 'fa-location-arrow', t('branchDirections', 'Directions'), !phone, `target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"`) : '',
     menu.length ? btn("rdGo('rd-menu')", 'fa-utensils', t('theMenu', 'The Menu')) : '',
     btn('dhShare()', 'fa-share-nodes', t('rdShare', 'Share'))
   ].join('');

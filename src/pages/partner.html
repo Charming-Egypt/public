@@ -37,7 +37,7 @@
               <form class="pt-card pt-form-card" onsubmit="submitPartnerForm(event)">
             <div class="pt-sec">
               <div class="pt-sec-head"><span class="pt-num">1</span><div><h3 data-i18n="ptSec1">Business type</h3><small data-i18n="ptSec1H">What do you offer?</small></div></div>
-                <div class="partner-type-row">
+                <div class="partner-type-row" onchange="partnerTypeChanged()">
                   <label class="partner-type-chip"><input type="radio" name="partnerType" value="Hotel" checked><i class="fa-solid fa-hotel" aria-hidden="true"></i> <span data-i18n="partnerTypeHotel">Hotel</span></label>
                   <label class="partner-type-chip"><input type="radio" name="partnerType" value="Trip Supplier"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i> <span data-i18n="partnerTypeTripSupplier">Trip Supplier</span></label>
                   <label class="partner-type-chip"><input type="radio" name="partnerType" value="Transfer"><i class="fa-solid fa-shuttle-van" aria-hidden="true"></i> <span data-i18n="partnerTypeTransfer">Transfer</span></label>
@@ -53,11 +53,14 @@
                 <div class="pt-field full"><label for="partnerEmail"><span data-i18n="ptEmail">Email</span> <span class="req">*</span></label><input type="email" id="partnerEmail" required placeholder="Email" data-i18n-placeholder="phEmail" class="input-field w-full px-3 py-2.5 text-sm" ></div>
                 </div>
             </div>
-            <div class="pt-sec">
+            <div class="pt-sec hidden" id="partnerFreeNote">
+              <div class="pt-contract"><p><b data-i18n="ptFreeRestTitle">Restaurants &amp; cafés join for free.</b> <span data-i18n="ptFreeRestText">No fees, no commission, no documents or signed contract. Send the form and we set up your page and menu for you — usually within 24 hours.</span></p></div>
+            </div>
+            <div class="pt-sec" id="partnerDocsSec">
               <div class="pt-sec-head"><span class="pt-num">3</span><div><h3 data-i18n="supportingDocuments">Supporting documents</h3><small data-i18n="uploadClearPhotosOrPdfsHelps">Upload clear photos or PDFs — helps us verify and onboard you faster.</small></div></div>
                 <div id="partnerDocSlots" class="partner-doc-grid"></div>
             </div>
-            <div class="pt-sec">
+            <div class="pt-sec" id="partnerContractSec">
               <div class="pt-sec-head"><span class="pt-num">4</span><div><h3 data-i18n="ptSecContract">Partner agreement</h3><small data-i18n="ptSecContractH">Required — signed copy</small></div></div>
                 <div class="pt-contract"><p data-i18n="ctDownloadText">Download the agreement, read it, print and sign it, then upload a clear scan or photo of the signed copy.</p><a id="ct_partner" href="/contracts/partner-en.pdf" target="_blank" rel="noopener" download><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> <span data-i18n="ctDownloadBtn">Download agreement (PDF)</span></a></div>
                 <div id="partnerContractSlot" class="partner-doc-grid"></div>

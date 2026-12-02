@@ -404,6 +404,7 @@ function dsRefCode() {
       if (method === 'POST') { const r = await run(sb.rpc('submit_seller_application', { p: body })); return { success: true, application: r }; }
       return { application: await run(sb.rpc('my_seller_application')) };
     }
+    if (path === '/api/track' && method === 'POST') { try { await sb.rpc('track_restaurant', { p_id: String(body.id || ''), p_event: String(body.event || '') }); } catch (e) {} return { success: true }; }
     if (path === '/api/partner-application') { await run(sb.rpc('submit_partner_application', { p: body })); return { success: true }; }
 
     // --- payments + e-mail: the worker keeps the gateway secret; it receives the Supabase token

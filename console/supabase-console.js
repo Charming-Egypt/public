@@ -248,6 +248,8 @@
       if (a === 'payouts' && method === 'POST') { await rpc('request_payout', { p_amount: Number(body.amount) }); return { success: true }; }
       if (a === 'payouts' && method === 'DELETE') { await rpc('cancel_payout', { p_id: decodeURIComponent(b) }); return { success: true }; }
 
+      if (a === 'stats' && kind === 'restaurant') return await rpc('owner_restaurant_stats', { p_days: Number(decodeURIComponent(b || '')) || 30 });
+
       // ===== restaurant / café branches (owner side; every change goes back to "pending" for the super admin) =====
       if (a === 'branches' && kind === 'restaurant') {
         const clean = (v) => { const x = { ...v }; ['id', 'status', 'propertyId', 'adminNote', 'createdAt', 'restaurant'].forEach(k => delete x[k]); return x; };
