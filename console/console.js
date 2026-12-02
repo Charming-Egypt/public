@@ -11,8 +11,8 @@ DS.money = n => Number(n || 0).toLocaleString('en-US');
 DS.dt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
 
 // ---------- icons ----------
-const LOGO = 'https://blogger.googleusercontent.com/img/a/AVvXsEjJnB5c7R2uZzCNpzUtsow1OaJSWKAuybM2Wxux8wLk0EYV4TMA-xe1gIRXyrQ8Hw1dDVhgL94mMfLdMmB1HmsQXlI0vYYoJ83Z2o6Iu3r1UTxZxm7KbtD6jDQnZyVyInzRPr2dKnCqEdUuOW6QaVKtqC0fyVi7vJ65sWVJZSgiSRle3UXA3il3Qk6kdJwN=s150';   // Discover Sharm logo (falls back to the 'DS' mark if it cannot load)
-const logoMark = () => `<span class="lg">DS<img src="${LOGO}" alt="Discover Sharm" onerror="this.remove()"></span>`;
+const LOGO = '/icons/logo-square.c15cc06d.webp', LOGO_WIDE = '/icons/logo-wide.a2af1a24.webp';   // the official Discover Sharm logo (same files as the main site)
+const logoMark = () => `<span class="lg"><img src="${LOGO}" alt="Discover Sharm"></span>`;
 const IC = { globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1', cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3', refresh: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5', chevl: 'M15 18l-6-6 6-6', chevr: 'M9 18l6-6-6-6', home: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6', cal: 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', wallet: 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01',
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', box: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', star: 'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', layers: 'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5', code: 'M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16', mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6',
@@ -363,7 +363,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
   m.innerHTML += `<form class="card" id="apf"><span class="ct">بيانات النشاط</span>
     <div class="fld"><label>اسم ${free ? 'المطعم / الكافيه' : 'النشاط'} *</label><input id="apb" required maxlength="200"></div>
     <div class="fld"><label>اسم المسؤول *</label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
-    <div class="fld"><label>رقم الموبايل / واتساب *</label><input id="app" type="tel" required maxlength="30" dir="ltr"></div>
+    <div class="fld"><label>رقم الموبايل / واتساب *</label><input id="apphone" type="tel" required maxlength="30" dir="ltr"></div>
     <div class="fld"><label>معلومات إضافية (اختياري)</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div>
     ${free ? '' : `<span class="ct" style="margin-top:14px">المستندات</span>${SLOTS.map(s => slot(...s)).join('')}
     <span class="ct" style="margin-top:14px">عقد الشراكة (مطلوب)</span><p style="line-height:1.9">حمّل العقد، اقراه، اطبعه ووقّعه، وارفع صورة أو سكان واضح للنسخة الموقّعة.</p><p><a class="btn ghost" href="${contract}" target="_blank" rel="noopener">تحميل العقد (PDF)</a></p>${slot('signedContract', 'النسخة الموقّعة (مطلوب)')}`}
@@ -382,7 +382,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
     if (!free && (!store.ownerId || !store.signedContract)) { er.textContent = 'ارفع بطاقة المالك / المدير والنسخة الموقّعة من العقد'; er.classList.remove('hide'); return; }
     b.disabled = true;
     try {
-      await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#app').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });
+      await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });
       DS.toast && DS.toast('اتبعت طلبك ✓'); DS.reload ? DS.reload() : location.reload();
     } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
   };
@@ -390,7 +390,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
 DS.start = (cfg) => {
   CFG = cfg; document.title = cfg.title;
   document.body.innerHTML = `
-  <div id="login"><div class="lbrand"><div><div class="brand">${logoMark()}<b>Discover<span>Sharm</span></b><img class="lgimg" src="/icons/splash-logo.png" alt="Discover Sharm" onerror="this.remove()"></div><h1 style="margin-top:38px">${esc(cfg.title)}</h1><p>لوحة تحكم متكاملة لإدارة الحجوزات والأرباح والمحتوى — بشكل آمن وسريع من أي جهاز.</p></div>
+  <div id="login"><div class="lbrand"><div><div class="brand">${logoMark()}<b>Discover<span>Sharm</span></b><img class="lgimg" src="${LOGO_WIDE}" alt="Discover Sharm"></div><h1 style="margin-top:38px">${esc(cfg.title)}</h1><p>لوحة تحكم متكاملة لإدارة الحجوزات والأرباح والمحتوى — بشكل آمن وسريع من أي جهاز.</p></div>
     <div class="lpts"><div>${DS.ic('shield')} صلاحيات محمية من السيرفر</div><div>${DS.ic('wallet')} محاسبة وأرباح شفافة</div><div>${DS.ic('trend')} تقارير وإحصائيات لحظية</div></div></div>
     <div class="lform"><form class="lcard" id="lf"><h2>تسجيل الدخول</h2><p>ادخل بحسابك للمتابعة</p><div id="lerr" class="err hide"></div>
     <div class="fld hide" id="nmf"><label>الاسم</label><input id="nm" autocomplete="name"></div>

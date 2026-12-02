@@ -452,6 +452,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
   const appName = isOwner ? 'Discover Sharm Owner' : isSeller ? 'Discover Sharm Seller' : 'Discover Sharm Admin', shortName = isOwner ? 'DS Owner' : isSeller ? 'DS Seller' : 'DS Admin';
   const ROLE = isOwner ? 'owner' : isSeller ? 'seller' : 'admin';   // each console has its own icon (same logo + coloured role ring/pill): tools/make-role-icons.py
   out.copy('shared/pwa', 'icons'); out.copy(`shared/pwa-${ROLE}`, 'icons');
+  for (const f of fs.readdirSync(path.join(ROOT, 'shared/img'))) if (/^logo-(wide|square)\.[0-9a-f]+\.webp$/.test(f)) out.write(`icons/${f}`, fs.readFileSync(path.join(ROOT, 'shared/img', f)));   // the official site logo, shared by admin / owner / seller
   const RV = sha(Buffer.concat(['icon-512', 'icon-maskable-512', 'apple-touch-icon', 'favicon-32'].map((f) => fs.readFileSync(path.join(ROOT, `shared/pwa-${ROLE}/${f}.png`)))));   // new icon = new URL (icons are cached for 30 days)
   const pwaHead = (h) => h
     .replace(/<meta name="theme-color"[^>]*>/, `<meta name="theme-color" content="${APP_BG}" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)">`)
