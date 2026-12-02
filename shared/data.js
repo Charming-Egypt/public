@@ -1102,14 +1102,15 @@ const profileAvatar = {
   currentPhoto: null,
   render(name, photoURL) {
     this.currentPhoto = photoURL || null;
-    const letter = (name || 'G').charAt(0).toUpperCase();
+    // no initial letter: browsers' auto-translate rewrites it and it breaks the layout, so the fallback is a neutral avatar icon
+    const letter = '<svg class="av-ico" viewBox="0 0 24 24" aria-hidden="true" translate="no"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M3.8 21c.6-4.4 3.9-6.8 8.2-6.8s7.6 2.4 8.2 6.8z" fill="currentColor"/></svg>';
     const wrap = document.getElementById('profileAvatarWrap');
     const drawerAv = document.getElementById('drawerAvatar');
     const navAv = document.getElementById('navProfileAvatar');
     const snavAv = document.getElementById('snavProfileAvatar');
     const navAvDesktop = document.getElementById('navProfileAvatarDesktop');
     const sidebarAv = document.getElementById('sidebarProfileAvatar');
-    if (wrap) wrap.innerHTML = photoURL ? `<img alt="" src="${photoURL}" class="w-full h-full object-cover">` : `<span class="font-display text-5xl font-bold text-violet-600" id="profileAvatarLetter">${letter}</span>`;
+    if (wrap) wrap.innerHTML = photoURL ? `<img alt="" src="${photoURL}" class="w-full h-full object-cover">` : `<span class="av-ico-lg" id="profileAvatarLetter">${letter}</span>`;
     if (drawerAv) drawerAv.innerHTML = photoURL ? `<img alt="" src="${photoURL}" class="w-full h-full object-cover">` : letter;
     if (navAv) navAv.innerHTML = photoURL ? `<img src="${photoURL}" alt="">` : letter;
     if (snavAv) snavAv.innerHTML = photoURL ? `<img src="${photoURL}" alt="">` : letter;
