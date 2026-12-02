@@ -176,9 +176,16 @@
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
       }
+      if (who.role === 'user' && ['hotel', 'excursion', 'transfer', 'restaurant'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
+        return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
       if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('الحساب ده مش مسجّل كأونر للنوع ده', 403);
       const { count } = await sb.from('properties').select('id', { count: 'exact', head: true }).eq('owner_id', who.id).eq('kind', kind).neq('status', 'archived');
       return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (kind === 'hotel' ? 2 : null), itemCount: count || 0, hasReviews: true };
+    }
+
+    if (a === 'application' && scope !== 'admin' && scope !== 'seller') {   // the partner application, filled inside the owner console
+      if (method === 'POST') return await rpc('submit_owner_application', { p: { ...body, kind } }).then(() => ({ success: true }));
+      return { application: await rpc('my_owner_application', { p_kind: kind }) };
     }
 
     if (a === 'upload' && method === 'POST' && CB) return content('POST', '/upload', { image: body.image, cat: window.DS_UPLOAD_CAT || kind || 'excursion' });
@@ -527,6 +534,11 @@
     async login(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw new Error('الإيميل أو الباسورد غلط');
+    },
+    async signUp(name, email, password) {   // partner account created from the owner login (then the application is filled inside the console)
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name } } });
+      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'البريد ده مسجّل بالفعل — سجّل دخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب — جرّب تاني'));
+      return { confirm: !data.session };
     },
     googleClientId: cfg.googleClientId || '',
     async loginGoogle(idToken) {

@@ -901,5 +901,9 @@
   "rvTranslate": "Перевести",
   "rvShowOriginal": "Показать оригинал",
   "ptFreeRestTitle": "Рестораны и кафе подключаются бесплатно.",
-  "ptFreeRestText": "Без платы, комиссии, документов и подписанного договора. Отправьте форму — мы сами создадим вашу страницу и меню, обычно в течение 24 часов."
+  "ptFreeRestText": "Без платы, комиссии, документов и подписанного договора. Отправьте форму — мы сами создадим вашу страницу и меню, обычно в течение 24 часов.",
+  "ptStartTitle": "Start in the owner system",
+  "ptStartText": "Pick your business type, create your partner account and complete your application and documents from inside your account.",
+  "ptGoOwner": "Create your account and apply inside the owner system",
+  "ptFreeRestShort": "Restaurants & cafés join for free — no fees, no commission, no documents."
 }

@@ -901,5 +901,9 @@
   "rvTranslate": "Traduci",
   "rvShowOriginal": "Mostra originale",
   "ptFreeRestTitle": "Ristoranti e caffè entrano gratis.",
-  "ptFreeRestText": "Nessun costo, nessuna commissione, nessun documento né contratto firmato. Invia il modulo: creiamo noi la tua pagina e il menu, di solito entro 24 ore."
+  "ptFreeRestText": "Nessun costo, nessuna commissione, nessun documento né contratto firmato. Invia il modulo: creiamo noi la tua pagina e il menu, di solito entro 24 ore.",
+  "ptStartTitle": "Start in the owner system",
+  "ptStartText": "Pick your business type, create your partner account and complete your application and documents from inside your account.",
+  "ptGoOwner": "Create your account and apply inside the owner system",
+  "ptFreeRestShort": "Restaurants & cafés join for free — no fees, no commission, no documents."
 }

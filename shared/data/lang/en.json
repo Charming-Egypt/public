@@ -779,7 +779,7 @@
   "ptB3T": "Clear payouts",
   "ptB3D": "Transparent commission and earnings, paid to your bank or InstaPay.",
   "ptHowTitle": "How it works",
-  "ptS1T": "Apply",
+  "ptS1T": "Sign up",
   "ptS1D": "Send us your business details and documents.",
   "ptS2T": "We verify",
   "ptS2D": "Our partnerships team reviews and contacts you.",
@@ -901,5 +901,9 @@
   "rvTranslate": "Translate",
   "rvShowOriginal": "Show original",
   "ptFreeRestTitle": "Restaurants & cafés join for free.",
-  "ptFreeRestText": "No fees, no commission, no documents or signed contract. Send the form and we set up your page and menu for you — usually within 24 hours."
+  "ptFreeRestText": "No fees, no commission, no documents or signed contract. Send the form and we set up your page and menu for you — usually within 24 hours.",
+  "ptStartTitle": "Start in the owner system",
+  "ptStartText": "Pick your business type, create your partner account and complete your application and documents from inside your account.",
+  "ptGoOwner": "Create your account and apply inside the owner system",
+  "ptFreeRestShort": "Restaurants & cafés join for free — no fees, no commission, no documents."
 }

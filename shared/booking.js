@@ -174,7 +174,7 @@ function dsDocRemove(g, key) { delete DS_DOCS[g].store[key]; dsRenderDocs(g); }
 function dsDocsPayload(g) { return Object.entries(DS_DOCS[g].store).map(([key, d]) => ({ name: `${key}_${d.name}`, data: d.data })); }
 function dsDocsMissing(g) { return DS_DOCS[g].req.filter(k => !DS_DOCS[g].store[k]); }
 
-function renderPartnerDocSlots() { dsRenderDocs('partner'); partnerTypeChanged(); }
+function renderPartnerDocSlots() { if (document.getElementById('partnerDocSlots')) { dsRenderDocs('partner'); partnerTypeChanged(); } }
 
 // restaurant statistics: one 'view' (or 'scan' when the page was opened from the printed QR) per restaurant per browser session; calls / directions per tap
 function dsTrack(id, event) {

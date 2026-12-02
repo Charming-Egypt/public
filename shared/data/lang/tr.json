@@ -901,5 +901,9 @@
   "rvTranslate": "Çevir",
   "rvShowOriginal": "Orijinali göster",
   "ptFreeRestTitle": "Restoranlar ve kafeler ücretsiz katılır.",
-  "ptFreeRestText": "Ücret, komisyon, belge veya imzalı sözleşme yok. Formu gönderin; sayfanızı ve menünüzü biz hazırlarız, genellikle 24 saat içinde."
+  "ptFreeRestText": "Ücret, komisyon, belge veya imzalı sözleşme yok. Formu gönderin; sayfanızı ve menünüzü biz hazırlarız, genellikle 24 saat içinde.",
+  "ptStartTitle": "Start in the owner system",
+  "ptStartText": "Pick your business type, create your partner account and complete your application and documents from inside your account.",
+  "ptGoOwner": "Create your account and apply inside the owner system",
+  "ptFreeRestShort": "Restaurants & cafés join for free — no fees, no commission, no documents."
 }

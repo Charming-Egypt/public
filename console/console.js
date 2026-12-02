@@ -259,10 +259,10 @@ async function enter() {
   const rest = String(nm).trim().split(/\s+/).slice(1).join(' ');
   $('#greet').innerHTML = `<span class="ghi">${new Date().getHours() < 12 ? 'صباح الخير،' : 'مساء الخير،'}</span> <span class="gname"><span class="gfirst">${esc(first)}</span>${rest ? `<span class="grest"> ${esc(rest)}</span>` : ''} 👋</span>`;
   try { const x = (await DS.api('/langs')).languages || []; x.forEach(l => { if (!DS.LANGS.includes(l.code)) DS.LANGS.push(l.code); DS.LN[l.code] = l.nativeName; }); } catch { /* built-in languages only */ }
-  VIEWS = typeof CFG.views === 'function' ? CFG.views(ME) : CFG.views;
+  VIEWS = ME.applicant ? [DS.applicantView()] : (typeof CFG.views === 'function' ? CFG.views(ME) : CFG.views);
   $('#nav').innerHTML = VIEWS.map((v, i) => `<button data-i="${i}" data-tip="${esc(v.label)}" aria-label="${esc(v.label)}">${DS.ic(v.icon || 'home')}<span>${v.label}</span></button>`).join('');
   buildTabbar(nm);
-  if (CFG.noSide) { $('#app').classList.add('noright'); const rp = $('#rightp'); if (rp) rp.remove(); } else DS.side();
+  if (CFG.noSide || ME.applicant) { $('#app').classList.add('noright'); const rp = $('#rightp'); if (rp) rp.remove(); } else DS.side();
   show(0);
 }
 // rail tooltips are one fixed element (a per-button tooltip would be clipped by the scrolling rail)
@@ -346,15 +346,58 @@ DS.toggleTheme = () => {
   try { localStorage.setItem(THEME_KEY, t); } catch {}
   const b = document.getElementById('themeBtn'); if (b) { b.innerHTML = DS.ic(t === 'light' ? 'moon' : 'sun'); b.title = t === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'; }
 };
+// ---- the partner application, inside the owner console (a normal account that signed up here sees only this page until the admin approves it) ----
+DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', render: async m => {
+  const kind = ME.kind, free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه' }[kind] || '';
+  const SLOTS = free ? [] : [['commercialRegistration', 'السجل التجاري (اختياري)'], ['taxCard', 'البطاقة الضريبية (اختياري)'], ['ownerId', 'بطاقة المالك / المدير (مطلوب)', 1], ['license', 'الترخيص (اختياري)']];
+  const site = (window.DS_SITES && DS_SITES.app) || 'https://app.discover-sharm.com', contract = site + '/contracts/partner-ar.pdf';
+  let app = null; try { app = (await DS.api('/application')).application; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
+  const card = (cls, title, text, extra) => `<div class="card"><span class="ct">${title}</span><p style="line-height:1.9">${text}</p>${extra || ''}</div>`;
+  m.innerHTML = DS.hero('طلب الانضمام — ' + TYPE, free ? 'التسجيل مجاني تمامًا: من غير رسوم ولا عمولة ولا مستندات.' : 'كمّل بيانات نشاطك وارفع المستندات المطلوبة وهنراجعها.', '');
+  if (app && app.status === 'approved') { m.innerHTML += card('ok', 'تم قبول طلبك 🎉', 'حسابك بقى شريك. اعمل تحديث للصفحة عشان تفتح لوحتك.', '<button class="btn" id="apreload">فتح لوحتي</button>'); m.querySelector('#apreload').onclick = () => location.reload(); return; }
+  if (app && (app.status === 'pending' || app.status === 'contacted')) { m.innerHTML += card('wait', 'طلبك قيد المراجعة', 'استلمنا طلب <b>' + esc(app.businessName) + '</b> وفريق الشراكات بيراجعه. هيوصلك إشعار أول ما يتقبل، وبعدها تفتح لوحتك من نفس الحساب.'); return; }
+  if (app && app.status === 'rejected') m.innerHTML += card('no', 'طلبك السابق ماتقبلش', esc(app.note || '') + ' تقدر تقدّم من جديد بعد تعديل البيانات.');
+  const store = {}, dl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  const shrink = (f) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('الصورة مش صالحة')); }; im.src = u; });
+  const slot = (k, label, req) => `<div class="fld"><label>${label}</label><input type="file" data-doc="${k}" accept="image/*,application/pdf"><small data-st="${k}" style="color:var(--muted)"></small></div>`;
+  m.innerHTML += `<form class="card" id="apf"><span class="ct">بيانات النشاط</span>
+    <div class="fld"><label>اسم ${free ? 'المطعم / الكافيه' : 'النشاط'} *</label><input id="apb" required maxlength="200"></div>
+    <div class="fld"><label>اسم المسؤول *</label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
+    <div class="fld"><label>رقم الموبايل / واتساب *</label><input id="app" type="tel" required maxlength="30" dir="ltr"></div>
+    <div class="fld"><label>معلومات إضافية (اختياري)</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div>
+    ${free ? '' : `<span class="ct" style="margin-top:14px">المستندات</span>${SLOTS.map(s => slot(...s)).join('')}
+    <span class="ct" style="margin-top:14px">عقد الشراكة (مطلوب)</span><p style="line-height:1.9">حمّل العقد، اقراه، اطبعه ووقّعه، وارفع صورة أو سكان واضح للنسخة الموقّعة.</p><p><a class="btn ghost" href="${contract}" target="_blank" rel="noopener">تحميل العقد (PDF)</a></p>${slot('signedContract', 'النسخة الموقّعة (مطلوب)')}`}
+    <div id="aperr" class="err hide"></div><button class="btn" id="apsub" style="margin-top:12px">${free ? 'اشترك مجانًا' : 'إرسال الطلب'}</button></form>`;
+  m.querySelectorAll('input[data-doc]').forEach(inp => inp.onchange = async () => {
+    const k = inp.dataset.doc, f = inp.files[0], st = m.querySelector(`[data-st="${k}"]`); delete store[k]; st.textContent = '';
+    if (!f) return;
+    try {
+      if (f.type === 'application/pdf') { if (f.size > 1200000) throw new Error('الملف أكبر من 1.2 ميجا'); store[k] = { name: `${k}_${f.name}`, data: await dl(f) }; }
+      else store[k] = { name: `${k}_${f.name.replace(/\.[^.]+$/, '')}.jpg`, data: await shrink(f) };
+      st.textContent = '✓ ' + f.name;
+    } catch (e) { inp.value = ''; st.textContent = e.message; }
+  });
+  m.querySelector('#apf').onsubmit = async e => {
+    e.preventDefault(); const er = m.querySelector('#aperr'), b = m.querySelector('#apsub'); er.classList.add('hide');
+    if (!free && (!store.ownerId || !store.signedContract)) { er.textContent = 'ارفع بطاقة المالك / المدير والنسخة الموقّعة من العقد'; er.classList.remove('hide'); return; }
+    b.disabled = true;
+    try {
+      await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#app').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });
+      DS.toast && DS.toast('اتبعت طلبك ✓'); DS.reload ? DS.reload() : location.reload();
+    } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
+  };
+} });
 DS.start = (cfg) => {
   CFG = cfg; document.title = cfg.title;
   document.body.innerHTML = `
   <div id="login"><div class="lbrand"><div><div class="brand">${logoMark()}<b>Discover<span>Sharm</span></b><img class="lgimg" src="/icons/splash-logo.png" alt="Discover Sharm" onerror="this.remove()"></div><h1 style="margin-top:38px">${esc(cfg.title)}</h1><p>لوحة تحكم متكاملة لإدارة الحجوزات والأرباح والمحتوى — بشكل آمن وسريع من أي جهاز.</p></div>
     <div class="lpts"><div>${DS.ic('shield')} صلاحيات محمية من السيرفر</div><div>${DS.ic('wallet')} محاسبة وأرباح شفافة</div><div>${DS.ic('trend')} تقارير وإحصائيات لحظية</div></div></div>
     <div class="lform"><form class="lcard" id="lf"><h2>تسجيل الدخول</h2><p>ادخل بحسابك للمتابعة</p><div id="lerr" class="err hide"></div>
+    <div class="fld hide" id="nmf"><label>الاسم</label><input id="nm" autocomplete="name"></div>
     <div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required></div>
     <div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" required></div>
     <button class="btn" style="width:100%;padding:13px" id="lb">دخول</button>
+    <p id="lsw" class="hide" style="margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)"><span id="lswt">ليس لديك حساب؟</span> <a href="#" id="lsa" style="color:var(--accent,#e8590c);font-weight:700">إنشاء حساب شريك</a></p>
     <div id="lok" class="hide" style="background:#e8f7ee;color:#157347;padding:11px 14px;border-radius:14px;font-size:13px;margin-top:14px;font-weight:600"></div>
     <p style="margin:14px 0 0;text-align:center"><a href="#" id="lforgot" style="color:var(--accent,#e8590c);font-weight:700;font-size:13px">نسيت كلمة المرور؟</a></p>
     <div id="lgoogle" class="hide" style="margin-top:16px"><div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px">—</div><div id="gbtn" style="display:flex;justify-content:center"></div></div></form></div></div>
@@ -370,9 +413,25 @@ DS.start = (cfg) => {
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll('#main tbody tr, #main .igrid .ic, #main .rvgrid .rv-card, #main .upl .upr').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
   };
+  let SIGNUP = false;   // owner consoles only: the login card doubles as "create a partner account"
+  const canSignup = window.DSX && DSX.signUp && cfg.key !== 'admin' && cfg.key !== 'seller';
+  const setMode = (on) => {
+    SIGNUP = on; $('#nmf').classList.toggle('hide', !on); $('#lb').textContent = on ? 'إنشاء الحساب' : 'دخول';
+    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب شريك' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك وكمّل طلب الانضمام والمستندات من جوه اللوحة' : 'ادخل بحسابك للمتابعة';
+    $('#pw').autocomplete = on ? 'new-password' : 'current-password'; $('#lswt').textContent = on ? 'عندك حساب؟' : 'ليس لديك حساب؟'; $('#lsa').textContent = on ? 'تسجيل الدخول' : 'إنشاء حساب شريك';
+    $('#lerr').classList.add('hide'); $('#lok').classList.add('hide');
+  };
+  if (canSignup) { $('#lsw').classList.remove('hide'); $('#lsa').onclick = (e) => { e.preventDefault(); setMode(!SIGNUP); }; }
   $('#lf').onsubmit = async e => {
     e.preventDefault(); const b = $('#lb'); b.disabled = true; $('#lerr').classList.add('hide');
     try {
+      if (SIGNUP) {
+        const nm = $('#nm').value.trim(); if (nm.length < 2) throw new Error('اكتب اسمك');
+        if ($('#pw').value.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل');
+        const r = await DSX.signUp(nm, $('#em').value.trim(), $('#pw').value);
+        if (r.confirm) { setMode(false); $('#pw').value = ''; $('#lok').textContent = 'اتبعتلك رابط تأكيد على بريدك — اضغط عليه وبعدين سجّل دخول وكمّل طلب الانضمام. (شوف الـ Spam لو ما وصلش)'; $('#lok').classList.remove('hide'); b.disabled = false; return; }
+        TOKEN = 'sb'; $('#pw').value = ''; await enter(); b.disabled = false; return;
+      }
       if (window.DSX) { await DSX.login($('#em').value.trim(), $('#pw').value); TOKEN = 'sb'; $('#pw').value = ''; await enter(); b.disabled = false; return; }
       const r = await fetch('/api/auth/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#em').value.trim(), password: $('#pw').value }) });
       const d = await r.json().catch(() => ({}));
