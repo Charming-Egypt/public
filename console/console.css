@@ -377,3 +377,19 @@ textarea.edi.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13
 .sd-cal .gr button:hover:not([disabled]){background:var(--in)}.sd-cal .gr button.rng{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:0}
 .sd-cal .gr button.on{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink)}.sd-cal .gr button[disabled]{opacity:.28;cursor:not-allowed;text-decoration:line-through}
 .sd-ok{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 22%,transparent);margin-bottom:10px}.sd-ok .i{width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:2.4}
+
+/* partner application form (inside the owner console) */
+.apform{display:flex;flex-direction:column;gap:14px}
+.apsec{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.apsec h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin:0 0 14px}
+.apsec h3 i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;display:grid;place-items:center;font:800 14px/1 inherit;font-style:normal}
+.apform em{color:var(--accent);font-style:normal}
+.aprow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.aprow{grid-template-columns:1fr;gap:0}}
+.aptiles{display:flex;flex-direction:column;gap:10px}
+.aptile{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--in);cursor:pointer;transition:.15s}
+.aptile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}
+.aptile i{font-style:normal;font-size:24px;flex:none}.aptile span{flex:1;min-width:0}.aptile b{display:block;font-size:14px}.aptile small{display:block;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aptile u{text-decoration:none;font-weight:700;font-size:12.5px;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px;flex:none}
+.aptile.ok{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.08)}.aptile.ok u{background:#22c55e;color:#fff}.aptile.ok u::after{content:' ✓'}
+.apdl{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;margin-bottom:12px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none}
+.apsubmit{width:100%;padding:15px;font-size:16px}
