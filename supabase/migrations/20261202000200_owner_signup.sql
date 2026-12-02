@@ -38,10 +38,10 @@ begin
   end if;
 
   v_free := (v_type = 'Restaurant');   -- restaurants & cafés join free: no documents, no contract
-  if not v_free and (
-       not exists (select 1 from jsonb_array_elements(v_docs) d where d->>'name' like 'ownerId\_%' and length(coalesce(d->>'data', '')) > 100)
-    or not exists (select 1 from jsonb_array_elements(v_docs) d where d->>'name' like 'signedContract\_%' and length(coalesce(d->>'data', '')) > 100)) then
-    raise exception 'Please upload the owner / manager ID and the signed agreement' using errcode = '22023';
+  if not v_free and exists (
+    select 1 from unnest(array['commercialRegistration','taxCard','ownerId','license','signedContract']) k
+    where not exists (select 1 from jsonb_array_elements(v_docs) d where d->>'name' like k || '\_%' and length(coalesce(d->>'data', '')) > 100)) then
+    raise exception 'All documents are required: commercial registration, tax card, owner ID, license and the signed agreement' using errcode = '22023';
   end if;
 
   insert into public.partner_applications (user_id, partner_type, business_name, contact_name, phone, email, message, documents)

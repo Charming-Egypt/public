@@ -349,7 +349,7 @@ DS.toggleTheme = () => {
 // ---- the partner application, inside the owner console (a normal account that signed up here sees only this page until the admin approves it) ----
 DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', render: async m => {
   const kind = ME.kind, free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه' }[kind] || '';
-  const SLOTS = free ? [] : [['commercialRegistration', 'السجل التجاري (اختياري)'], ['taxCard', 'البطاقة الضريبية (اختياري)'], ['ownerId', 'بطاقة المالك / المدير (مطلوب)', 1], ['license', 'الترخيص (اختياري)']];
+  const SLOTS = free ? [] : [['commercialRegistration', 'السجل التجاري', 1], ['taxCard', 'البطاقة الضريبية', 1], ['ownerId', 'بطاقة المالك / المدير', 1], ['license', 'الترخيص', 1]];
   const site = (window.DS_SITES && DS_SITES.app) || 'https://app.discover-sharm.com', contract = site + '/contracts/partner-ar.pdf';
   let app = null; try { app = (await DS.api('/application')).application; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
   const card = (cls, title, text, extra) => `<div class="card"><span class="ct">${title}</span><p style="line-height:1.9">${text}</p>${extra || ''}</div>`;
@@ -359,27 +359,29 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
   if (app && app.status === 'rejected') m.innerHTML += card('no', 'طلبك السابق ماتقبلش', esc(app.note || '') + ' تقدر تقدّم من جديد بعد تعديل البيانات.');
   const store = {}, dl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
   const shrink = (f) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('الصورة مش صالحة')); }; im.src = u; });
-  const slot = (k, label, req) => `<div class="fld"><label>${label}</label><input type="file" data-doc="${k}" accept="image/*,application/pdf"><small data-st="${k}" style="color:var(--muted)"></small></div>`;
-  m.innerHTML += `<form class="card" id="apf"><span class="ct">بيانات النشاط</span>
-    <div class="fld"><label>اسم ${free ? 'المطعم / الكافيه' : 'النشاط'} *</label><input id="apb" required maxlength="200"></div>
-    <div class="fld"><label>اسم المسؤول *</label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
-    <div class="fld"><label>رقم الموبايل / واتساب *</label><input id="apphone" type="tel" required maxlength="30" dir="ltr"></div>
-    <div class="fld"><label>معلومات إضافية (اختياري)</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div>
-    ${free ? '' : `<span class="ct" style="margin-top:14px">المستندات</span>${SLOTS.map(s => slot(...s)).join('')}
-    <span class="ct" style="margin-top:14px">عقد الشراكة (مطلوب)</span><p style="line-height:1.9">حمّل العقد، اقراه، اطبعه ووقّعه، وارفع صورة أو سكان واضح للنسخة الموقّعة.</p><p><a class="btn ghost" href="${contract}" target="_blank" rel="noopener">تحميل العقد (PDF)</a></p>${slot('signedContract', 'النسخة الموقّعة (مطلوب)')}`}
-    <div id="aperr" class="err hide"></div><button class="btn" id="apsub" style="margin-top:12px">${free ? 'اشترك مجانًا' : 'إرسال الطلب'}</button></form>`;
+  const tile = (k, label, req, ico) => `<label class="aptile" data-t="${k}"><input type="file" data-doc="${k}" accept="image/*,application/pdf"><i>${ico}</i><span><b>${label}${req ? ' <em>*</em>' : ''}</b><small data-st="${k}">اضغط لرفع صورة أو PDF</small></span><u>رفع</u></label>`;
+  const IC = { commercialRegistration: '🏢', taxCard: '🧾', ownerId: '🪪', license: '📜', signedContract: '✍️' };
+  m.innerHTML += `<form class="apform" id="apf">
+    <section class="apsec"><h3><i>1</i>بيانات ${free ? 'المطعم / الكافيه' : 'النشاط'}</h3>
+      <div class="fld"><label>اسم ${free ? 'المطعم / الكافيه' : 'النشاط'} <em>*</em></label><input id="apb" required maxlength="200"></div>
+      <div class="aprow"><div class="fld"><label>اسم المسؤول <em>*</em></label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
+      <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx"></div></div>
+      <div class="fld"><label>نبذة عن نشاطك</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div></section>
+    ${free ? '' : `<section class="apsec"><h3><i>2</i>المستندات</h3><div class="aptiles">${SLOTS.map(s => tile(s[0], s[1], s[2], IC[s[0]])).join('')}</div></section>
+    <section class="apsec"><h3><i>3</i>عقد الشراكة</h3><a class="apdl" href="${contract}" target="_blank" rel="noopener">⬇ تحميل العقد PDF — اطبعه ووقّعه</a><div class="aptiles">${tile('signedContract', 'صورة العقد الموقّع', 1, IC.signedContract)}</div></section>`}
+    <div id="aperr" class="err hide"></div><button class="btn apsubmit" id="apsub">${free ? 'اشترك مجانًا' : 'إرسال الطلب'}</button></form>`;
   m.querySelectorAll('input[data-doc]').forEach(inp => inp.onchange = async () => {
-    const k = inp.dataset.doc, f = inp.files[0], st = m.querySelector(`[data-st="${k}"]`); delete store[k]; st.textContent = '';
+    const k = inp.dataset.doc, f = inp.files[0], st = m.querySelector(`[data-st="${k}"]`); delete store[k]; st.textContent = 'اضغط لرفع صورة أو PDF'; inp.closest('.aptile').classList.remove('ok');
     if (!f) return;
     try {
       if (f.type === 'application/pdf') { if (f.size > 1200000) throw new Error('الملف أكبر من 1.2 ميجا'); store[k] = { name: `${k}_${f.name}`, data: await dl(f) }; }
       else store[k] = { name: `${k}_${f.name.replace(/\.[^.]+$/, '')}.jpg`, data: await shrink(f) };
-      st.textContent = '✓ ' + f.name;
+      st.textContent = '✓ ' + f.name; inp.closest('.aptile').classList.add('ok');
     } catch (e) { inp.value = ''; st.textContent = e.message; }
   });
   m.querySelector('#apf').onsubmit = async e => {
     e.preventDefault(); const er = m.querySelector('#aperr'), b = m.querySelector('#apsub'); er.classList.add('hide');
-    if (!free && (!store.ownerId || !store.signedContract)) { er.textContent = 'ارفع بطاقة المالك / المدير والنسخة الموقّعة من العقد'; er.classList.remove('hide'); return; }
+    if (!free && ['commercialRegistration', 'taxCard', 'ownerId', 'license', 'signedContract'].some(k => !store[k])) { er.textContent = 'ارفع كل المستندات: السجل التجاري، البطاقة الضريبية، بطاقة المالك، الترخيص، والعقد الموقّع'; er.classList.remove('hide'); return; }
     b.disabled = true;
     try {
       await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });

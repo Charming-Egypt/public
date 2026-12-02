@@ -102,7 +102,7 @@ async function submitContactForm(e) {
 // ---- document uploads shared by the partner and the seller (affiliate) applications ----
 // Each group has zones (a container id + its slots); files are kept as data-URLs; images are shrunk before upload so the request stays small.
 const DS_DOCS = {
-  partner: { store: {}, req: ['ownerId', 'signedContract'], zones: [
+  partner: { store: {}, req: ['commercialRegistration', 'taxCard', 'ownerId', 'license', 'signedContract'], zones: [
     ['partnerDocSlots', [
       { key: 'commercialRegistration', get label() { return t('docCommercialRegistration'); } },
       { key: 'taxCard', get label() { return t('docTaxCard'); } },
