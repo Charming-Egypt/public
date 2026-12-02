@@ -5472,6 +5472,10 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 /* sign-in overlay: the site is browsable without an account, so the auth screen can always be closed */
 .auth-close { position: absolute; z-index: 20; top: 16px; inset-inline-end: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
 .auth-close:hover { background: rgba(255,255,255,.16); }
+/* icon-only close button: a small round ✕ in the corner, never over the logo (the text stays for screen readers via aria-label) */
+.auth-close { top: 14px; width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.auth-close span { display: none; }
+.auth-close i { font-size: 16px; color: #fff; }
 .auth-reason { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.28); color: #fbbf24; font-size: 13px; font-weight: 600; }
 .auth-info-actions { display: grid; gap: 10px; margin-top: 8px; }
 .auth-link-btn { background: none; border: 0; color: #fbbf24; font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px; }
