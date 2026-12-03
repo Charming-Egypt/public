@@ -15,7 +15,8 @@
     return /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') && ev.date >= today ? [ev.date] : [];
   };
   const upcoming = (v) => (v.events || []).filter(ev => occ(ev).length).sort((a, b) => (occ(a)[0] + (a.startTime || '')).localeCompare(occ(b)[0] + (b.startTime || '')));
-  const wdName = (n) => new Date(2023, 0, 1 + Number(n), 12).toLocaleDateString(I18N.get(), { weekday: 'long' });   // 2023-01-01 was a Sunday
+  const AR_WD = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];   // "كل يوم أحد" (no "ال")
+  const wdName = (n) => I18N.get() === 'ar' ? AR_WD[Number(n)] : new Date(2023, 0, 1 + Number(n), 12).toLocaleDateString(I18N.get(), { weekday: 'long' });   // 2023-01-01 was a Sunday
   const pick = {};                                                                                       // chosen date per weekly event
   const minPrice = (v) => { const p = upcoming(v).flatMap(ev => (ev.tickets || []).map(tk => Number(tk.price)).filter(x => x > 0)); return p.length ? Math.min(...p) : 0; };
   const hhmm = (s) => { if (!/^\d{1,2}:\d{2}/.test(s || '')) return ''; const [h, m] = s.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(I18N.get() === 'ar' ? 'ar-EG' : undefined, { hour: 'numeric', minute: '2-digit' }); };
