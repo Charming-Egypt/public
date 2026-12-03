@@ -1622,5 +1622,16 @@
  "المتبقي على العميل أكبر من الحد المسموح لحسابك (% جنيه) — استخدم الدفع الكامل": "The customer's remaining balance exceeds your account limit (% EGP) — use full payment",
  "بيانات العميل بتتقفل بعد تأكيد الحجز": "Customer details are locked after the booking is confirmed",
  "حسابك لسه ما اتوثّقش — تواصل مع الإدارة علشان تقدر تحجز لعملاء": "Your account is not verified yet — contact the administration to book for customers",
- "وصلت للحد اليومي لحسابك (% جنيه) — كلّم الإدارة لو محتاج تزوّده": "You reached your account's daily limit (% EGP) — ask the administration if you need it raised"
+ "وصلت للحد اليومي لحسابك (% جنيه) — كلّم الإدارة لو محتاج تزوّده": "You reached your account's daily limit (% EGP) — ask the administration if you need it raised",
+ "كل يوم أحد": "Every Sunday",
+ "كل يوم اثنين": "Every Monday",
+ "كل يوم ثلاثاء": "Every Tuesday",
+ "كل يوم أربعاء": "Every Wednesday",
+ "كل يوم خميس": "Every Thursday",
+ "كل يوم جمعة": "Every Friday",
+ "كل يوم سبت": "Every Saturday",
+ "نوع الموعد": "Schedule type",
+ "حفلة بتاريخ معين": "One-off event on a specific date",
+ "حفلة دورية كل أسبوع": "Weekly recurring event",
+ "اليوم من الأسبوع": "Day of the week"
 }

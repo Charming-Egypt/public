@@ -212,6 +212,23 @@ SPEC.nightlife = {
   ],
 };
 const uid = (p) => p + Math.random().toString(36).slice(2, 8);
+const DAYS_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], WD_OPTS = DAYS_AR.map((n, k) => [k, 'كل يوم ' + n]);
+const esc2 = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// a tap-to-open field: shows the chosen label; the options open in a bottom sheet (see openSheet)
+const pickBtn = (path, ty, label, opts, cur) => `<div class="edf-in"><label class="edl">${label}</label><button type="button" class="edi pickbtn" data-act="pick" data-path="${path}" data-ty="${ty}" data-title="${esc2(label)}" data-opts="${esc2(JSON.stringify(opts))}"><span>${esc2((opts.find(o => String(o[0]) === String(cur)) || opts[0])[1])}</span><i aria-hidden="true">⌄</i></button></div>`;
+function openSheet(title, opts, cur, done) {
+  document.querySelectorAll('.pksheet').forEach(x => x.remove());
+  if (!document.getElementById('pkcss')) { const s = document.createElement('style'); s.id = 'pkcss'; s.textContent = `.pickbtn{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;cursor:pointer;min-height:46px}.pickbtn i{font-style:normal;opacity:.6}
+.pksheet{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);animation:pkf .18s}.pksheet .pkp{width:min(560px,100%);max-height:82vh;overflow:auto;background:var(--card,#16181f);color:var(--text,#fff);border-radius:22px 22px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.45);animation:pku .22s ease-out}
+.pksheet .pkg{width:42px;height:4px;border-radius:4px;background:rgba(128,128,128,.4);margin:6px auto 12px}.pksheet h4{margin:0 4px 10px;font-size:15px;font-weight:700}
+.pksheet button.pko{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 14px;margin:0 0 6px;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:14px;background:transparent;color:inherit;font:600 15px/1.2 inherit;cursor:pointer;text-align:start}
+.pksheet button.pko.on{border-color:#f97316;background:rgba(249,115,22,.12);color:#f97316}.pksheet button.pko b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#f97316;color:#fff;font-size:13px}
+@keyframes pku{from{transform:translateY(40px);opacity:.4}}@keyframes pkf{from{opacity:0}}`; document.head.appendChild(s); }
+  const el = document.createElement('div'); el.className = 'pksheet';
+  el.innerHTML = `<div class="pkp" role="dialog" aria-label="${esc2(title)}"><div class="pkg"></div><h4>${esc2(title)}</h4>${opts.map(o => `<button type="button" class="pko ${String(o[0]) === String(cur) ? 'on' : ''}" data-v="${esc2(o[0])}"><span>${esc2(o[1])}</span>${String(o[0]) === String(cur) ? '<b>✓</b>' : ''}</button>`).join('')}</div>`;
+  el.onclick = e => { const b = e.target.closest('.pko'); if (b) { el.remove(); done(b.dataset.v); } else if (e.target === el) el.remove(); };
+  document.body.appendChild(el);
+}
 const EVENT_NEW = () => ({ id: uid('e'), title: {}, date: '', doorsOpen: '', startTime: '', description: {}, lineup: {}, dressCode: {}, minAge: 18, tickets: [{ id: uid('t'), type: 'ticket', name: {}, price: '', capacity: '', perks: {} }] });
 const ROOM_NEW = () => ({ type: {}, price: '', size: '', beds: {}, guests: 2, baseOccupancy: 2, extraAdultFee: '', freeChildrenPerRoom: 0, extraChildFee: '', image: '', description: {}, childPricingTiers: [] });
 
@@ -286,14 +303,12 @@ DS.itemEditor = (host, o) => {
     events: f => {
       const EV = D.events, num = (path, l, ph, sfx) => `<div class="edf-in"><label class="edl">${l}</label><div class="wrapi num"><input class="edi" type="number" min="0" step="any" data-path="${path}" data-ty="num" value="${getP(D, path) ?? ''}" placeholder="${ph || ''}">${sfx ? `<span class="fx">${sfx}</span>` : ''}</div></div>`;
       const txt = (path, l, type, w) => `<div class="edf-in ${w || ''}"><label class="edl">${l}</label><div class="wrapi"><input class="edi" type="${type}" dir="ltr" data-path="${path}" data-ty="text" value="${esc(getP(D, path) ?? '')}"></div></div>`;
-      return `<div class="rooms">${EV.map((ev, i) => `<div class="room ${open.has(i) ? 'open' : ''}"><div class="rh" data-act="rtoggle" data-i="${i}"><span class="rn">${i + 1}</span><div><b>${esc(tr(ev.title) || 'حفلة جديدة')}</b><small>${esc(ev.repeat === 'weekly' ? 'كل ' + ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][+ev.weekday] : (ev.date || 'بدون تاريخ'))}${ev.startTime ? ' · ' + esc(ev.startTime) : ''} · ${(ev.tickets || []).length} نوع تذكرة</small></div>
+      return `<div class="rooms">${EV.map((ev, i) => `<div class="room ${open.has(i) ? 'open' : ''}"><div class="rh" data-act="rtoggle" data-i="${i}"><span class="rn">${i + 1}</span><div><b>${esc(tr(ev.title) || 'حفلة جديدة')}</b><small>${esc(ev.repeat === 'weekly' ? 'كل يوم ' + DAYS_AR[+ev.weekday] : (ev.date || 'بدون تاريخ'))}${ev.startTime ? ' · ' + esc(ev.startTime) : ''} · ${(ev.tickets || []).length} نوع تذكرة</small></div>
         <span class="rb2"><button type="button" data-act="evdup" data-i="${i}" title="نسخ">⧉</button><button type="button" data-act="evdel" data-i="${i}" title="حذف">🗑</button><i class="ch">⌄</i></span></div>
         <div class="rbody"><div class="g6">
           <div class="edf-in c6"><label class="edl">اسم الحفلة<i class="rq">*</i></label><div class="wrapi">${i18nInput(`events.${i}.title`, { ph: 'Example: Friday Night Live with DJ Karim', max: 80 }, ev.title)}</div></div>
-          <div class="edf-in c3"><label class="edl">نوع الموعد<i class="rq">*</i></label><div class="wrapi"><select class="edi" data-path="events.${i}.repeat" data-ty="text"><option value="" ${ev.repeat !== 'weekly' ? 'selected' : ''}>حفلة بتاريخ معين</option><option value="weekly" ${ev.repeat === 'weekly' ? 'selected' : ''}>حفلة دورية كل أسبوع</option></select></div></div>
-          ${ev.repeat === 'weekly'
-            ? `<div class="edf-in c3"><label class="edl">اليوم من الأسبوع<i class="rq">*</i></label><div class="wrapi"><select class="edi" data-path="events.${i}.weekday" data-ty="num">${['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'].map((n, k) => `<option value="${k}" ${Number(ev.weekday) === k && ev.weekday !== '' && ev.weekday != null ? 'selected' : ''}>كل ${n}</option>`).join('')}</select></div></div>`
-            : `<div class="c3">${txt(`events.${i}.date`, 'التاريخ *', 'date')}</div>`}
+          <div class="c3">${pickBtn(`events.${i}.repeat`, 'text', 'نوع الموعد', [['', 'حفلة بتاريخ معين'], ['weekly', 'حفلة دورية كل أسبوع']], ev.repeat === 'weekly' ? 'weekly' : '')}</div>
+          ${ev.repeat === 'weekly' ? `<div class="c3">${pickBtn(`events.${i}.weekday`, 'num', 'اليوم من الأسبوع', WD_OPTS, ev.weekday)}</div>` : `<div class="c3">${txt(`events.${i}.date`, 'التاريخ *', 'date')}</div>`}
           <div class="c3">${txt(`events.${i}.doorsOpen`, 'فتح الأبواب', 'time')}</div><div class="c3">${txt(`events.${i}.startTime`, 'بداية الحفلة', 'time')}</div>
           <div class="edf-in c6"><label class="edl">الـ Line-up / الضيوف</label><div class="wrapi">${i18nInput(`events.${i}.lineup`, { ph: 'Example: DJ Karim · Live saxophone', max: 160 }, ev.lineup)}</div></div>
           <div class="edf-in c6"><label class="edl">وصف الحفلة</label><div class="wrapi">${i18nInput(`events.${i}.description`, { long: 1, rows: 3, ph: 'What to expect from the night', max: 600 }, ev.description)}</div></div>
@@ -302,7 +317,7 @@ DS.itemEditor = (host, o) => {
           <div class="edf-in c6"><label class="edl">التذاكر والطاولات<i class="rq">*</i></label>
             ${(ev.tickets || []).map((tk, j) => `<div class="tr3" style="display:grid;gap:8px;grid-template-columns:repeat(6,1fr);align-items:end;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:14px">
               <div style="grid-column:span 6"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
-              <div class="edf-in" style="grid-column:span 2"><label class="edl">النوع</label><div class="wrapi"><select class="edi" data-path="events.${i}.tickets.${j}.type" data-ty="text"><option value="ticket" ${tk.type !== 'table' ? 'selected' : ''}>تذكرة (للفرد)</option><option value="table" ${tk.type === 'table' ? 'selected' : ''}>طاولة</option></select></div></div>
+              <div style="grid-column:span 2">${pickBtn(`events.${i}.tickets.${j}.type`, 'text', 'النوع', [['ticket', 'تذكرة (للفرد)'], ['table', 'طاولة']], tk.type === 'table' ? 'table' : 'ticket')}</div>
               <div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
               <div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.capacity`, 'عدد المتاح (فاضي = مفتوح)', '∞')}</div>
               ${tk.type === 'table' ? `<div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.seats`, 'عدد أفراد الطاولة', '6')}</div>` : ''}
@@ -574,6 +589,14 @@ DS.itemEditor = (host, o) => {
     mdn: b => { const i = +b.dataset.i; D.menu.splice(i + 1, 0, D.menu.splice(i, 1)[0]); markDirty(); redraw('menu'); },
     miadd: b => { D.menu[+b.dataset.i].items.push({ name: {}, price: '', description: {} }); markDirty(); redraw('menu'); refreshScore(); },
     midel: b => { D.menu[+b.dataset.i].items.splice(+b.dataset.j, 1); markDirty(); redraw('menu'); refreshScore(); },
+    pick: b => {
+      const path = b.dataset.path, ty = b.dataset.ty, opts = JSON.parse(b.dataset.opts), cur = getP(D, path);
+      openSheet(b.dataset.title, opts, ty === 'num' ? (cur ?? opts[0][0]) : (cur || ''), val => {
+        setP(D, path, ty === 'num' ? Number(val) : val);
+        if (/^events\.\d+\.repeat$/.test(path)) { const ev = D.events[+path.split('.')[1]]; if (val === 'weekly') { if (ev.weekday == null || ev.weekday === '') ev.weekday = 5; } else delete ev.repeat; }
+        markDirty(); refreshScore(); redraw('events');
+      });
+    },
     evadd: () => { D.events.push(EVENT_NEW()); open = new Set([D.events.length - 1]); markDirty(); redraw('events'); refreshScore(); },
     evdel: b => { if (!confirm('حذف الحفلة دي وكل تذاكرها؟ (الحجوزات القديمة هتفضل محفوظة)')) return; D.events.splice(+b.dataset.i, 1); open = new Set(); markDirty(); redraw('events'); refreshScore(); },
     evdup: b => { const c = clone(D.events[+b.dataset.i]); c.id = uid('e'); (c.tickets || []).forEach(t => { t.id = uid('t'); }); c.date = ''; D.events.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('events'); },
