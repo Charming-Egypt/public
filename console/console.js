@@ -154,7 +154,7 @@ async function compressImage(file) {
 }
 DS.LANGS = LANGS; DS.LN = LN; DS.compressImage = compressImage;   // shared with editor.js
 // Auto-translation (translate-worker.js). texts: string[] in `source` -> string[] in `target`, same order.
-DS.translate = async (source, target, texts) => {
+DS.translate = async (source, target, texts, mode) => {
   let base = ((window.DS_SUPABASE && window.DS_SUPABASE.translateBase) || '').trim().replace(/\/+$/, '');
   if (base && !/^https?:\/\//i.test(base)) base = 'https://' + base;
   if (!base) throw new Error('الترجمة التلقائية غير مفعّلة (translateBase مش متضبط)');
@@ -162,7 +162,7 @@ DS.translate = async (source, target, texts) => {
   const out = [];
   for (let i = 0; i < texts.length;) {
     let e = i, chars = 0; while (e < texts.length && e - i < 40 && (e === i || chars + String(texts[e]).length <= 20000)) chars += String(texts[e++]).length;   // worker limit: 60 texts / 24000 chars per call
-    const body = JSON.stringify({ source, target, texts: texts.slice(i, e) }); let r;
+    const body = JSON.stringify({ source, target, texts: texts.slice(i, e), ...(mode ? { mode } : {}) }); let r;
     for (let tryN = 0; ; tryN++) {   // one retry on a network hiccup / 5xx (the AI model occasionally times out)
       try { r = await fetch(base + '/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body }); }
       catch { if (tryN < 2) { await new Promise(x => setTimeout(x, 800)); continue; } throw new Error('تعذّر الوصول لخدمة الترجمة (CORS أو الشبكة) — راجع DS_TRANSLATE_BASE و ALLOWED_ORIGINS'); }

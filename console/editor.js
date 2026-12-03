@@ -482,9 +482,10 @@ DS.itemEditor = (host, o) => {
   });
   // ---------- auto-translation: every translatable value -> all site languages ----------
   const filled = v => Array.isArray(v) ? v.some(x => String(x || '').trim()) : !!String(v || '').trim();
+  const NAME_TYPES = new Set(['hotel', 'restaurant', 'nightlife']);   // proper names: same name, other letters — never translated by meaning
   function holders(out) {
     const hs = [];
-    for (const f of spec.sections.flatMap(x => x.f)) if (f.kind === 'i18n' || f.kind === 'tags') hs.push({ o: out, k: f.k, path: f.k, list: f.kind === 'tags' });
+    for (const f of spec.sections.flatMap(x => x.f)) if (f.kind === 'i18n' || f.kind === 'tags') hs.push({ o: out, k: f.k, path: f.k, list: f.kind === 'tags', name: f.k === 'name' && f.kind === 'i18n' && NAME_TYPES.has(o.type) });
     (out.itinerary || []).forEach((r, i) => ['title', 'description'].forEach(k => hs.push({ o: r, k, path: `itinerary.${i}.${k}`, list: false })));
     (out.menu || []).forEach((c, i) => { hs.push({ o: c, k: 'category', path: `menu.${i}.category`, list: false }); (c.items || []).forEach((it, j) => ['name', 'description'].forEach(k => hs.push({ o: it, k, path: `menu.${i}.items.${j}.${k}`, list: false }))); });
     (out.events || []).forEach((ev, i) => { ['title', 'lineup', 'description', 'dressCode'].forEach(k => hs.push({ o: ev, k, path: `events.${i}.${k}`, list: false })); (ev.tickets || []).forEach((tk, j) => ['name', 'perks'].forEach(k => hs.push({ o: tk, k, path: `events.${i}.tickets.${j}.${k}`, list: false }))); });
@@ -503,21 +504,22 @@ DS.itemEditor = (host, o) => {
         if (L === sl) continue;
         const have = h.list ? (v[L] || []).length === src.length && src.length : filled(v[L]);
         if (have && same && !force) continue;                                  // unchanged and already translated -> keep (saves quota, keeps manual fixes)
-        (jobs[L] ||= new Set()); (h.list ? src : [src]).forEach(t => jobs[L].add(t));
+        (jobs[L + (h.name ? '#n' : '')] ||= new Set()); (h.list ? src : [src]).forEach(t => jobs[L + (h.name ? '#n' : '')].add(t));
         plan.push({ h, L, src, sl });
       }
       if (h.list) v[sl] = src;
     }
     const langs = Object.keys(jobs); if (!langs.length) return;
     const maps = {}; let done = 0;
-    await Promise.all(langs.map(async L => {
+    await Promise.all(langs.map(async K => {
+      const L = K.split('#')[0], isName = K.endsWith('#n');
       const bySrc = {};                                              // a text can come from different source languages -> translate per source language
-      for (const t of jobs[L]) { const sl = plan.find(p => p.L === L && (p.h.list ? p.src.includes(t) : p.src === t)).sl; (bySrc[sl] ||= []).push(t); }
-      maps[L] = {};
-      for (const [sl, texts] of Object.entries(bySrc)) { const r = await DS.translate(sl, L, texts); texts.forEach((t, i) => { maps[L][t] = r[i]; }); }
+      for (const t of jobs[K]) { const sl = plan.find(p => p.L === L && !!p.h.name === isName && (p.h.list ? p.src.includes(t) : p.src === t)).sl; (bySrc[sl] ||= []).push(t); }
+      maps[K] = {};
+      for (const [sl, texts] of Object.entries(bySrc)) { const r = await DS.translate(sl, L, texts, isName ? 'name' : undefined); texts.forEach((t, i) => { maps[K][t] = r[i]; }); }
       progress(`${++done}/${langs.length}`);
     }));
-    for (const { h, L, src } of plan) h.o[h.k][L] = h.list ? src.map(t => maps[L][t]) : maps[L][src];
+    for (const { h, L, src } of plan) { const K = L + (h.name ? '#n' : ''); h.o[h.k][L] = h.list ? src.map(t => maps[K][t]) : maps[K][src]; }
   }
   // HTML bodies: translate ONLY the text nodes, then put the translated texts back into the same markup (tags, classes, styles, images untouched)
   const NO_TR = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA']);

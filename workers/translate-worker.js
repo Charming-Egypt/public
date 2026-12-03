@@ -140,7 +140,36 @@ async function mtSingle(env, source, target, text) {                            
   return done.join('\n');
 }
 
-export async function translateTexts(env, texts, source, target) {
+const LATIN = new Set(['en', 'de', 'it', 'tr', 'fr', 'es', 'pt', 'nl', 'pl', 'cs']);
+// Proper names (hotel / restaurant / venue): never translate the meaning — only write the SAME name in the target language's letters.
+function namePrompt(source, target) {
+  const S = LANG_NAMES[source] || source, T = LANG_NAMES[target] || target;
+  return [`You transliterate proper names of hotels, restaurants, clubs and venues. Input language: ${S}. Output language: ${T}.`,
+    `Rules: 1. Write each name in ${T} letters so it sounds the same — NEVER translate its meaning (e.g. "Blue Lagoon" -> "بلو لاجون" in Arabic, never "البحيرة الزرقاء"; "باتشا" -> "Pacha").`,
+    `2. If the name is already a known brand with an official spelling in ${T} (e.g. Hilton, Ritz-Carlton), use that spelling.`,
+    `3. Keep digits, stars, punctuation and symbols unchanged. No notes, no quotes.`,
+    `Input: a JSON object {"items": [...]}. Output: ONLY a JSON object {"translations": [...]} with exactly the same number of strings in the same order.`].join('\n');
+}
+const saneName = (src, out, target) => typeof out === 'string' && out.trim() && out.length <= src.length * 4 + 10 && !/^\s*(here|sure|translation)/i.test(out) && (!SCRIPT[target] || SCRIPT[target].test(out) || !letters(src));
+
+async function transliterateNames(env, texts, source, target) {
+  const out = texts.map(t => (!t || !t.trim() || source === target || !letters(t)) ? t : (LATIN.has(source) && LATIN.has(target)) ? t : null);   // Latin -> Latin: the name stays exactly as typed
+  const todo = out.map((v, i) => v === null ? i : -1).filter(i => i >= 0);
+  const models = [env.TRANSLATE_MODEL || DEFAULT_MODEL, env.TRANSLATE_FALLBACK_MODEL || DEFAULT_FALLBACK];
+  for (const model of models) {
+    const left = todo.filter(i => out[i] === null); if (!left.length) break;
+    try {
+      const payload = JSON.stringify({ items: left.map(i => texts[i]) });
+      const res = parseBatch(await llm(env, model, namePrompt(source, target), payload, Math.min(4096, 400 + payload.length * 3)), left.length);
+      if (res) left.forEach((i, k) => { if (saneName(texts[i], res[k], target)) out[i] = res[k].trim(); });
+    } catch { /* next model */ }
+  }
+  const failed = out.map((v, i) => v === null ? i : -1).filter(i => i >= 0);
+  return { translations: out.map(v => v == null ? '' : v), failed, engine: { names: true } };
+}
+
+export async function translateTexts(env, texts, source, target, mode) {
+  if (mode === 'name') return transliterateNames(env, texts, source, target);
   const out = new Array(texts.length).fill(null), engine = { primary: 0, fallback: 0, mt: 0 };
   const primary = env.TRANSLATE_MODEL || DEFAULT_MODEL, fallback = env.TRANSLATE_FALLBACK_MODEL || DEFAULT_FALLBACK;
   texts.forEach((t, i) => { if (!t || !t.trim() || source === target || !letters(t)) out[i] = t; });
@@ -207,12 +236,12 @@ export default {
     if (!who.ok) return json({ error: 'Not allowed', reason: who.reason }, 401, cors);
 
     let b; try { b = await req.json(); } catch { return json({ error: 'Bad JSON' }, 400, cors); }
-    const { source, target, texts } = b || {};
+    const { source, target, texts, mode } = b || {};
     if (!LANG_RE.test(source) || !LANG_RE.test(target)) return json({ error: 'Unsupported language' }, 400, cors);
     if (!Array.isArray(texts) || !texts.length || texts.length > MAX_TEXTS || texts.some(t => typeof t !== 'string')) return json({ error: 'texts must be 1-60 strings' }, 400, cors);
     if (texts.reduce((n, t) => n + t.length, 0) > MAX_CHARS) return json({ error: 'Too much text' }, 413, cors);
 
-    try { return json(await translateTexts(env, texts, source, target), 200, cors); }
+    try { return json(await translateTexts(env, texts, source, target, mode === 'name' ? 'name' : undefined), 200, cors); }
     catch (e) { return json({ error: 'Translation failed' }, 502, cors); }
   },
 };
