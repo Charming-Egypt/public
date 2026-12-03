@@ -29,7 +29,8 @@
     "transfers": true,
     "restaurants": true,
     "destinations": true,
-    "packages": true
+    "packages": true,
+    "nightlife": true
   },
   "pages": {
     "home": {
@@ -61,6 +62,12 @@
       "title": "Restaurants — Discover Sharm",
       "description": "Where to eat in Sharm El-Sheikh: seafood, Egyptian and international restaurants.",
       "nav": "restaurants"
+    },
+    "nightlife": {
+      "path": "/nightlife/",
+      "title": "Nightlife & Discos in Sharm El-Sheikh — Discover Sharm",
+      "description": "Discos, clubs and beach parties in Sharm El-Sheikh: see the events, pick your tickets or table and book online.",
+      "nav": "nightlife"
     },
     "hotels": {
       "path": "/hotels/",
@@ -199,6 +206,12 @@
       "title": "Article — Discover Sharm",
       "nav": "journal",
       "list": "journal"
+    },
+    "nightlife": {
+      "path": "/nightlife/view/",
+      "title": "Nightlife — Discover Sharm",
+      "nav": "nightlife",
+      "list": "nightlife"
     }
   }
 }

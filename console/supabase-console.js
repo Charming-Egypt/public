@@ -43,7 +43,7 @@
     } catch { /* settings unreachable: keep everything visible except hotels */ }
     secCache = { t: Date.now(), v: v || {} }; return secCache.v;
   }
-  const KIND_SECTION = { hotel: 'hotels', excursion: 'excursions', package: 'packages', transfer: 'transfers', restaurant: 'restaurants' };
+  const KIND_SECTION = { hotel: 'hotels', excursion: 'excursions', package: 'packages', nightlife: 'nightlife', transfer: 'transfers', restaurant: 'restaurants' };
   const sectionOn = (sec, kind) => { const k = KIND_SECTION[kind]; return k === 'hotels' ? sec.hotels === true : sec[k] !== false; };
   async function settingsApi(method, path, body) {
     const tok = (await sb.auth.getSession()).data.session?.access_token;
@@ -54,11 +54,11 @@
     if (!r.ok) throw Object.assign(new Error(j.error || 'فشل الطلب'), { status: r.status });
     return j;
   }
-  const KIND_OF_SCOPE = { trips: 'excursion', excursion: 'excursion', packages: 'package', package: 'package', hotel: 'hotel', hotels: 'hotel', transfer: 'transfer', transfers: 'transfer', restaurant: 'restaurant', restaurants: 'restaurant' };   // owner pages pass CFG.key = trips | hotels | transfers
-  const ROLE_OF_KIND = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
+  const KIND_OF_SCOPE = { trips: 'excursion', excursion: 'excursion', packages: 'package', package: 'package', nightlife: 'nightlife', night: 'nightlife', hotel: 'hotel', hotels: 'hotel', transfer: 'transfer', transfers: 'transfer', restaurant: 'restaurant', restaurants: 'restaurant' };   // owner pages pass CFG.key = trips | hotels | transfers
+  const ROLE_OF_KIND = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', nightlife: 'nightlife_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
   const SITE_KIND = { destination: 'destination', article: 'article', review: 'testimonial', promoSlide: 'promo_slide' };
-  const PROPERTY_TYPES = ['hotel', 'excursion', 'package', 'transfer', 'restaurant'];
-  const CATALOG_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant',
+  const PROPERTY_TYPES = ['hotel', 'excursion', 'package', 'nightlife', 'transfer', 'restaurant'];
+  const CATALOG_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'nightlife.json': 'nightlife', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant',
     'destinations.json': 'destination', 'articles.json': 'article', 'promoSlides.json': 'promo_slide', 'reviews.json': 'testimonial' };
 
   const AR = {
@@ -107,7 +107,7 @@
 
   async function settings() {
     const s = await run(sb.from('platform_settings').select('*').eq('id', 1).single());
-    return { rates: { hotel: pct(s.commission_hotel), excursion: pct(s.commission_excursion), transfer: pct(s.commission_transfer), package: pct(s.commission_package ?? s.commission_excursion) }, minPayout: Number(s.min_payout), gatewayFee: Math.round(Number(s.gateway_fee_rate || 0) * 10000) / 100, sellerRate: pct(s.seller_commission_rate ?? 0.02), gatewayFixed: Number(s.gateway_fixed_fee || 0), gatewayVat: Math.round(Number(s.gateway_fee_vat || 0) * 10000) / 100, raw: s };
+    return { rates: { hotel: pct(s.commission_hotel), excursion: pct(s.commission_excursion), transfer: pct(s.commission_transfer), package: pct(s.commission_package ?? s.commission_excursion), nightlife: pct(s.commission_nightlife ?? 0.1) }, minPayout: Number(s.min_payout), gatewayFee: Math.round(Number(s.gateway_fee_rate || 0) * 10000) / 100, sellerRate: pct(s.seller_commission_rate ?? 0.02), gatewayFixed: Number(s.gateway_fixed_fee || 0), gatewayVat: Math.round(Number(s.gateway_fee_vat || 0) * 10000) / 100, raw: s };
   }
 
   async function financeFor(uid, kindForRate) {
@@ -176,7 +176,7 @@
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
       }
-      if (who.role === 'user' && ['hotel', 'excursion', 'transfer', 'restaurant'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
+      if (who.role === 'user' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
         return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
       if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('الحساب ده مش مسجّل كأونر للنوع ده', 403);
       const { count } = await sb.from('properties').select('id', { count: 'exact', head: true }).eq('owner_id', who.id).eq('kind', kind).neq('status', 'archived');
@@ -402,7 +402,7 @@
       if (a === 'finance') {
         if (b === 'settings') {
           if (method === 'GET') { const s = await settings(); return { settings: { rates: s.rates, minPayout: s.minPayout, sellerRate: s.sellerRate, gatewayFee: s.gatewayFee, gatewayFixed: s.gatewayFixed, gatewayVat: s.gatewayVat } }; }
-          const r = body.rates || {}; await rpc('admin_update_settings', { p_hotel: Number(r.hotel), p_excursion: Number(r.excursion), p_transfer: Number(r.transfer), p_min_payout: Number(body.minPayout), ...(r.package != null && r.package !== '' ? { p_package: Number(r.package) } : {}) });
+          const r = body.rates || {}; await rpc('admin_update_settings', { p_hotel: Number(r.hotel), p_excursion: Number(r.excursion), p_transfer: Number(r.transfer), p_min_payout: Number(body.minPayout), ...(r.package != null && r.package !== '' ? { p_package: Number(r.package) } : {}), ...(r.nightlife != null && r.nightlife !== '' ? { p_nightlife: Number(r.nightlife) } : {}) });
           if (body.sellerRate != null && body.sellerRate !== '') await rpc('admin_set_seller_rate', { p_percent: Number(body.sellerRate) });
           if (body.gatewayFee != null && body.gatewayFee !== '') await rpc('admin_set_gateway_fee', { p_percent: Number(body.gatewayFee), p_fixed: Number(body.gatewayFixed ?? 3), p_vat: Number(body.gatewayVat ?? 14) });
           return { success: true };

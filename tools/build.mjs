@@ -158,7 +158,7 @@ function buildPublic(site) {
 
   // ---- assets (hashed for cache busting) -----------------------------------------------------------------------------
   const siteCss = `site-${site}.css`;
-  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'booking.js', 'frontend.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
+  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'booking.js', 'frontend.js', 'nightlife.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
   const V = {};
   if (site === 'app') assetList.push('pwa.js');
   for (const f of assetList) {
@@ -234,7 +234,7 @@ function buildPublic(site) {
     })();
     window.DS_CONFIG = ${JSON.stringify({
       SHOW_HOTELS: sectionEnabled('hotels'), SHOW_EXCURSIONS: sectionEnabled('excursions'),
-      SHOW_TRANSFERS: sectionEnabled('transfers'), SHOW_PACKAGES: sectionEnabled('packages'), SHOW_RESTAURANTS: sectionEnabled('restaurants'),
+      SHOW_TRANSFERS: sectionEnabled('transfers'), SHOW_PACKAGES: sectionEnabled('packages'), SHOW_RESTAURANTS: sectionEnabled('restaurants'), SHOW_NIGHTLIFE: sectionEnabled('nightlife'),
       SHOW_DESTINATIONS: sectionEnabled('destinations'), SHOW_JOURNAL: sectionEnabled('journal'),
       AUTO_BALANCE: env('DS_AUTO_BALANCE') === 'on', CONTACT: contact, VAPID: site === 'app' ? env('DS_VAPID_PUBLIC_KEY') : '',
     })};
@@ -258,6 +258,7 @@ function buildPublic(site) {
   ${useSupabase ? `<script src="/supabase-api.js?v=${V['supabase-api.js']}"></script>` : ''}
   <script src="/booking.js?v=${V['booking.js']}"></script>
   <script src="/frontend.js?v=${V['frontend.js']}"></script>
+  <script src="/nightlife.js?v=${V['nightlife.js']}"></script>
   <script src="/reviews-page.js?v=${V['reviews-page.js']}"></script>
   <script src="/router.js?v=${V['router.js']}"></script>${site === 'app' ? `
   <script src="/pwa.js?v=${V['pwa.js']}"></script>` : ''}

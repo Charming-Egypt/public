@@ -342,7 +342,7 @@ function bkCapture() {
   if (g('tkTime')) d.time = g('tkTime').value;
 }
 function bkRefresh() {
-  const flows = [['bookingFlowPage', () => renderBookingStep(2)], ['excursionBookingFlowPage', () => renderExcursionBookingStep(2)], ['transferBookingFlowPage', () => renderTransferBookingStep(2)]];
+  const flows = [['bookingFlowPage', () => renderBookingStep(2)], ['excursionBookingFlowPage', () => renderExcursionBookingStep(2)], ['transferBookingFlowPage', () => renderTransferBookingStep(2)], ['nightlifeBookingFlowPage', () => renderNightlifeBookingStep(2)]];
   const hit = flows.find(([id]) => document.getElementById(id)); if (!hit || state.bookingStep !== 2) return;
   const y = window.scrollY; bkCapture(); window.__bkKeep = true;
   try { hit[1](); } finally { window.__bkKeep = false; }
@@ -811,7 +811,7 @@ async function submitBalancePayment() {
 
 function renderBookingConfirmation(b) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  ['bookingFlowPage','hotelDetailPage','excursionDetailPage','transferBookingFlowPage'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+  ['bookingFlowPage','hotelDetailPage','excursionDetailPage','transferBookingFlowPage','nightlifeBookingFlowPage','nightlifeDetailPage'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
   const page = document.createElement('div');
   page.id = 'bookingConfirmPage';
   page.className = 'page';

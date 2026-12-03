@@ -5,7 +5,7 @@
 (function () {
 const { esc } = DS;
 const BUILTIN = [['ar', 'العربية', 'rtl'], ['en', 'English', 'ltr'], ['ru', 'Русский', 'ltr'], ['de', 'Deutsch', 'ltr'], ['it', 'Italiano', 'ltr'], ['tr', 'Türkçe', 'ltr']];
-const SECTIONS = [['hotels', 'الفنادق', '🏨'], ['excursions', 'الرحلات', '🧭'], ['packages', 'الباكدجات', '🎁'], ['transfers', 'الترانسفير', '🚐'], ['restaurants', 'المطاعم والكافيهات', '🍽️'], ['destinations', 'الوجهات', '📍'], ['journal', 'المجلة (المقالات)', '📰']];
+const SECTIONS = [['hotels', 'الفنادق', '🏨'], ['excursions', 'الرحلات', '🧭'], ['packages', 'الباكدجات', '🎁'], ['nightlife', 'الحياة الليلية', '🪩'], ['transfers', 'الترانسفير', '🚐'], ['restaurants', 'المطاعم والكافيهات', '🍽️'], ['destinations', 'الوجهات', '📍'], ['journal', 'المجلة (المقالات)', '📰']];
 // every tile / block / link on the public site that can be switched off one by one: [key, label, group]. Keys must match DS_TILES in shared/frontend.js.
 const TILES = [
   ['hero-weather', 'كارت الطقس', 'الصفحة الرئيسية — الهيرو'], ['hero-cta', 'أزرار الهيرو (احجز / اكتشف)', 'الصفحة الرئيسية — الهيرو'], ['hero-search', 'كارت البحث', 'الصفحة الرئيسية — الهيرو'],

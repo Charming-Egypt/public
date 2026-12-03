@@ -12,6 +12,7 @@
     showTransferPage:    ['transfers',    'closeTransferPage'],
     showRestaurantPage:  ['restaurants',  'closeRestaurantPage'],
     showHotelPage:       ['hotels',       'closeHotelPage'],
+    showNightlifePage:   ['nightlife',    'closeNightlifePage'],
     showDestinationPage: ['destinations', 'closeDestinationPage'],
     showArticlePage:     ['articles',     'closeArticlePage'],
   };

@@ -19,6 +19,7 @@ let SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS);
 let SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);
 let SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS);
 let SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);   // packages are excursions with a packageType (see packagesUi)
+let SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
 let SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS);
 let SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
 
@@ -36,6 +37,7 @@ const ROUTES = {
   packages: '/packages/',
   transfers: '/transfers/',
   restaurants: '/restaurants/',
+  nightlife: '/nightlife/',
   hotels: '/hotels/',
   bookings: '/bookings/',
   reviews: '/reviews/',
@@ -60,6 +62,7 @@ const PAGE_TITLES = {
   packages: 'Travel Packages — Discover Sharm',
   transfers: 'Transfers — Discover Sharm',
   restaurants: 'Restaurants — Discover Sharm',
+  nightlife: 'Nightlife & Discos — Discover Sharm',
   hotels: 'Hotels — Discover Sharm',
   bookings: 'My Bookings — Discover Sharm',
   reviews: 'Guest Reviews — Discover Sharm',
@@ -86,6 +89,7 @@ const DETAIL_ROUTES = {
   transfers:    { path: '/transfers/view/',    list: 'transfers',   open: (id, o) => __renderers.showTransferPage(id, o),     enabled: () => SHOW_TRANSFERS },
   destinations: { path: '/destinations/view/', list: 'home',        open: (id, o) => __renderers.showDestinationPage(id, o), enabled: () => SHOW_DESTINATIONS },
   articles:     { path: '/journal/view/',      list: 'journal',     open: (id, o) => __renderers.showArticlePage(id, o) },
+  nightlife:    { path: '/nightlife/view/',    list: 'nightlife',    open: (id, o) => __renderers.showNightlifePage(id, o),    enabled: () => SHOW_NIGHTLIFE },
   hotels:       { path: '/hotels/view/',       list: 'hotels',      open: (id, o) => __renderers.showHotelPage(id, o),        enabled: () => SHOW_HOTELS }
 };
 
@@ -203,6 +207,7 @@ const nav = {
     if (page === 'packages' && !SHOW_PACKAGES) return;
     if (page === 'transfers' && !SHOW_TRANSFERS) return;
     if (page === 'restaurants' && !SHOW_RESTAURANTS) return;
+    if (page === 'nightlife' && !SHOW_NIGHTLIFE) return;
     if (page === 'destinations' && !SHOW_DESTINATIONS) return;
     if (page === 'journal' && !SHOW_JOURNAL) return;
     if (!ROUTES[page]) return;
@@ -240,6 +245,7 @@ const nav = {
     if (page === 'packages' && SHOW_PACKAGES) packagesUi.render();
     if (page === 'transfers' && SHOW_TRANSFERS) transfersUi.render();
     if (page === 'restaurants' && SHOW_RESTAURANTS) restaurantsUi.renderFull();
+    if (page === 'nightlife' && SHOW_NIGHTLIFE && window.nightlifeUi) nightlifeUi.render();
     if (page === 'bookings') bookings.render();
     if (page === 'reviews') reviewsPg.init();
     if (page === 'notifications') notifications.render();
@@ -2068,6 +2074,7 @@ function applyCategoryVisibility() {
     if (onclick.includes("nav.go('packages')") && !SHOW_PACKAGES) link.style.display = 'none';
     if (onclick.includes("nav.go('transfers')") && !SHOW_TRANSFERS) link.style.display = 'none';
     if (onclick.includes("nav.go('restaurants')") && !SHOW_RESTAURANTS) link.style.display = 'none';
+    if (onclick.includes("nav.go('nightlife')") && !SHOW_NIGHTLIFE) link.style.display = 'none';
   });
 
   document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
@@ -2081,6 +2088,7 @@ function applyCategoryVisibility() {
   if (!SHOW_PACKAGES) { document.getElementById('packagesPage')?.remove(); document.getElementById('homePackages')?.remove(); }
   if (!SHOW_TRANSFERS) document.getElementById('transfersPage')?.remove();
   if (!SHOW_RESTAURANTS) document.getElementById('restaurantsPage')?.remove();
+  if (!SHOW_NIGHTLIFE) document.getElementById('nightlifePage')?.remove();
   if (!SHOW_DESTINATIONS) document.getElementById('destinationsPage')?.remove();
 }
 
@@ -2143,7 +2151,7 @@ function applyTiles() {
 // Hides (and, when switched back on, restores) EVERY link / tile / home block that points at a section the admin switched off —
 // drawer, desktop nav, bottom nav, footer, home "view all" rows, journal story card, transfer promo. Safe to call again on every settings change.
 function applySectionVisibility() {
-  const on = { excursions: SHOW_EXCURSIONS, packages: SHOW_PACKAGES, transfers: SHOW_TRANSFERS, restaurants: SHOW_RESTAURANTS, destinations: SHOW_DESTINATIONS, journal: SHOW_JOURNAL, hotels: SHOW_HOTELS };
+  const on = { excursions: SHOW_EXCURSIONS, nightlife: SHOW_NIGHTLIFE, packages: SHOW_PACKAGES, transfers: SHOW_TRANSFERS, restaurants: SHOW_RESTAURANTS, destinations: SHOW_DESTINATIONS, journal: SHOW_JOURNAL, hotels: SHOW_HOTELS };
   const hide = (el, k, off) => { if (off) { if (el.dataset.dsHid !== k) { el.dataset.dsPrev = el.style.display; el.dataset.dsHid = k; } el.style.display = 'none'; } else if (el.dataset.dsHid === k) { el.style.display = el.dataset.dsPrev || ''; delete el.dataset.dsHid; delete el.dataset.dsPrev; } };
   for (const [k, shown] of Object.entries(on)) {
     if (k === 'hotels') continue;   // hotels have their own switches (ds-hotels-ui / hidden classes)
@@ -2334,7 +2342,7 @@ function dsUpdatedPill() {
 function applySiteSettings(v) {
   SITE_SET = v || {};
   SHOW_HOTELS = hotelsOn(); SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS); SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);
-  SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS);
+  SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
   SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS); SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
   applyContactSettings(window.DS_CONFIG.CONTACT);   // phone / e-mail / social links: Cloudflare variables (DS_CONTACT_*, DS_SOCIAL_*)
   applySectionVisibility(); applyTiles(); renderSiteBits();

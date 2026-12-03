@@ -173,7 +173,7 @@ function dsRefCode() {
   };
 
   // ---- catalog ---------------------------------------------------------------------
-  const PROPERTY_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant' };
+  const PROPERTY_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant', 'nightlife.json': 'nightlife' };
   const CONTENT_FILES = { 'destinations.json': 'destination', 'articles.json': 'article', 'promoSlides.json': 'promo_slide', 'reviews.json': 'testimonial' };
 
   // Items live as JSON files in the private GitHub data repo; the content Worker serves the published ones (cfg.contentBase).
@@ -398,6 +398,7 @@ function dsRefCode() {
     if (path === '/api/push/subscribe' && method === 'POST') { need(); await run(sb.rpc('save_push_subscription', { p: body })); return { success: true }; }
     if (path === '/api/push/unsubscribe' && method === 'POST') { need(); await run(sb.rpc('delete_push_subscription', { p_endpoint: body.endpoint })); return { success: true }; }
     if (path === '/api/pricing') return await run(sb.rpc('public_pricing'));
+    if (path === '/api/nightlife/availability') return await run(sb.rpc('nightlife_availability', { p_venue: url.searchParams.get('id') || '' }));   // tickets already taken per event (no personal data)
     if (path === '/api/contact') { await run(sb.rpc('submit_contact', { p_name: body.name, p_email: body.email, p_message: body.message })); return { success: true }; }
     if (path === '/api/seller-application') {
       need();

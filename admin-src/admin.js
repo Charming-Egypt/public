@@ -1,15 +1,15 @@
 /* Discover Sharm — Super Admin console (uses /console/console.js). Talks only to /api/admin/* */
 (function () {
 const { esc, tr, money, dt, badge, PAY, table, modal, form, collect, api, toast, thumb } = DS;
-const ROLE_L = { super_admin: 'سوبر أدمن', trips_owner: 'مكتب رحلات', hotels_owner: 'مالك فنادق', restaurants_owner: 'مالك مطعم / كافيه', transfers_owner: 'ترانسفير', packages_owner: 'مكتب باكدجات', seller: 'سيلر' };
+const ROLE_L = { super_admin: 'سوبر أدمن', trips_owner: 'مكتب رحلات', hotels_owner: 'مالك فنادق', restaurants_owner: 'مالك مطعم / كافيه', transfers_owner: 'ترانسفير', packages_owner: 'مكتب باكدجات', nightlife_owner: 'دسكو / حياة ليلية', seller: 'سيلر' };
 const ROLE_OPTS = Object.entries(ROLE_L).filter(([k]) => k !== 'super_admin');
 const STATIC_TYPES = ['article', 'review', 'promoSlide'];   // now plain JSON in the repo (shared/data/*.json), no longer managed here
-const TYPES = { hotel: 'الفنادق', excursion: 'الرحلات', package: 'الباكدجات', transfer: 'الترانسفير', destination: 'الوجهات', restaurant: 'المطاعم', article: 'المقالات', review: 'تقييمات الموقع', promoSlide: 'شرائح الصفحة الرئيسية', journal: 'التدوينات' };
+const TYPES = { hotel: 'الفنادق', excursion: 'الرحلات', package: 'الباكدجات', nightlife: 'الحياة الليلية', transfer: 'الترانسفير', destination: 'الوجهات', restaurant: 'المطاعم', article: 'المقالات', review: 'تقييمات الموقع', promoSlide: 'شرائح الصفحة الرئيسية', journal: 'التدوينات' };
 const GH_ONLY = ['journal', 'destination'];   // stored only in the GitHub data repo: no owner, just draft / published
 const STL_GH = { draft: 'مسودة', published: 'منشور' };
-const OWNER_ROLE = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
+const OWNER_ROLE = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', nightlife: 'nightlife_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
 const STL = { draft: 'مسودة', pending_review: 'بانتظار المراجعة', published: 'منشور', archived: 'مؤرشف' };
-const PROP_TYPES = ['hotel', 'excursion', 'package', 'transfer', 'restaurant', 'journal', 'destination'];   // items stored as JSON files in the private GitHub data repo (via the content Worker)
+const PROP_TYPES = ['hotel', 'excursion', 'package', 'nightlife', 'transfer', 'restaurant', 'journal', 'destination'];   // items stored as JSON files in the private GitHub data repo (via the content Worker)
 const nameOf = i => tr(i.name || i.title || i.vehicleType || i.itemName) || i.id;
 const rname = (roles, id) => { const r = roles.find(x => x.uid === id); return r ? esc(r.name || r.email) : (id ? '<span class="muted">' + esc(id.slice(0, 8)) + '…</span>' : '<span class="muted">—</span>'); };
 const roles = async () => (await api('/roles')).roles;
@@ -118,7 +118,7 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
         (list.length ? `<div class="igrid">${list.map(i => { const cv = DS.safeSrc(i.image || (i.images || [])[0]); return `<div class="ic"><div class="cv">${cv ? `<img src="${esc(cv)}" loading="lazy" alt="">` : DS.ic('layers')}${owned ? `<span class="badge ${i.owner ? 'b-blue' : 'b-gray'}">${i.owner ? rname(rs, i.owner) : 'بدون مالك'}</span>` : ''}${i.status && i.status !== 'published' ? `<span class="badge b-amber" style="inset-inline-end:8px;inset-inline-start:auto">${STL[i.status] || esc(i.status)}</span>` : ''}${i.pendingEdit ? `<span class="badge b-amber" style="inset-inline-end:8px;inset-inline-start:auto;top:34px">تعديل بانتظار الموافقة</span>` : ''}</div>
           <div class="bd"><b>${esc(nameOf(i))}</b><span class="muted">${esc(i.id)}${i.price != null ? ' · ' + money(i.price) + ' EGP' : ''}${i.rating ? ' · ★ ' + Number(i.rating).toFixed(1) : ''}</span></div>
           <div class="ft">${PROP_TYPES.includes(type) && (i.status !== 'published' || i.pendingEdit) ? `<button class="btn sm" data-pub="${esc(i.id)}">${i.pendingEdit ? 'اعتماد التعديل' : 'نشر'}</button>` : ''}<button class="btn ghost sm" data-e="${esc(i.id)}">تعديل</button><button class="btn ghost sm" data-d="${esc(i.id)}">حذف</button></div></div>`; }).join('')}</div>` : '<div class="empty">مفيش عناصر</div>');
-      const EDITOR = ['excursion', 'package', 'hotel', 'transfer', 'restaurant', 'journal', 'destination'], STS = GH_ONLY.includes(type) ? STL_GH : STL;
+      const EDITOR = ['excursion', 'package', 'nightlife', 'hotel', 'transfer', 'restaurant', 'journal', 'destination'], STS = GH_ONLY.includes(type) ? STL_GH : STL;
       const edit = (it) => {
         const ownList = rs.filter(r => r.role === OWNER_ROLE[type]);
         if (EDITOR.includes(type)) {   // full-page editor with the admin-only controls in the side column
@@ -225,10 +225,10 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
       },
       // ---- settings ----
       settings: async box => {
-        const d = await api('/finance/settings'), S = [{ k: 'hotel', l: 'عمولة الفنادق %', t: 'num' }, { k: 'excursion', l: 'عمولة الرحلات %', t: 'num' }, { k: 'transfer', l: 'عمولة الترانسفير %', t: 'num' }, { k: 'package', l: 'عمولة الباكدجات %', t: 'num' }, { k: 'gatewayFee', l: 'رسوم كاشير % (بتتضاف على العميل)', t: 'num' }, { k: 'gatewayFixed', l: 'رسوم كاشير الثابتة (جنيه/عملية)', t: 'num' }, { k: 'gatewayVat', l: 'ضريبة القيمة المضافة على رسوم كاشير %', t: 'num' }, { k: 'sellerRate', l: 'عمولة السيلر % (من سعر الحجز، بتتخصم من عمولة المنصة)', t: 'num' }, { k: 'minPayout', l: 'أقل مبلغ للصرف (جنيه)', t: 'num' }], f = form(S, { ...d.settings.rates, sellerRate: d.settings.sellerRate, minPayout: d.settings.minPayout, gatewayFee: d.settings.gatewayFee, gatewayFixed: d.settings.gatewayFixed, gatewayVat: d.settings.gatewayVat });
+        const d = await api('/finance/settings'), S = [{ k: 'hotel', l: 'عمولة الفنادق %', t: 'num' }, { k: 'excursion', l: 'عمولة الرحلات %', t: 'num' }, { k: 'transfer', l: 'عمولة الترانسفير %', t: 'num' }, { k: 'package', l: 'عمولة الباكدجات %', t: 'num' }, { k: 'nightlife', l: 'عمولة الحياة الليلية %', t: 'num' }, { k: 'gatewayFee', l: 'رسوم كاشير % (بتتضاف على العميل)', t: 'num' }, { k: 'gatewayFixed', l: 'رسوم كاشير الثابتة (جنيه/عملية)', t: 'num' }, { k: 'gatewayVat', l: 'ضريبة القيمة المضافة على رسوم كاشير %', t: 'num' }, { k: 'sellerRate', l: 'عمولة السيلر % (من سعر الحجز، بتتخصم من عمولة المنصة)', t: 'num' }, { k: 'minPayout', l: 'أقل مبلغ للصرف (جنيه)', t: 'num' }], f = form(S, { ...d.settings.rates, sellerRate: d.settings.sellerRate, minPayout: d.settings.minPayout, gatewayFee: d.settings.gatewayFee, gatewayFixed: d.settings.gatewayFixed, gatewayVat: d.settings.gatewayVat });
         box.innerHTML = '<div class="card"><b>النسب الافتراضية</b><p class="muted" style="margin:6px 0 12px">بتتثبّت على كل حجز وقت الحجز (على السعر قبل الضرائب) وبتتخصم من اللي المنصة حصّلته، فتغييرها مبيأثرش على حجوزات قديمة. رسوم كاشير بتتحسب على المبلغ المحصّل أونلاين بس. لأونر معيّن: من تبويب الأونرز ← تعديل ← نسبة عمولة خاصة.</p></div>';
         box.firstChild.appendChild(f); const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'حفظ'; box.firstChild.appendChild(b);
-        b.onclick = async () => { const v = collect(f, S); try { await api('/finance/settings', { method: 'PUT', body: { rates: { hotel: v.hotel, excursion: v.excursion, transfer: v.transfer, package: v.package }, minPayout: v.minPayout }, gatewayFee: v.gatewayFee, gatewayFixed: v.gatewayFixed, gatewayVat: v.gatewayVat, sellerRate: v.sellerRate }); toast('اتحفظ'); } catch (e) { toast(e.message, true); } };
+        b.onclick = async () => { const v = collect(f, S); try { await api('/finance/settings', { method: 'PUT', body: { rates: { hotel: v.hotel, excursion: v.excursion, transfer: v.transfer, package: v.package, nightlife: v.nightlife }, minPayout: v.minPayout }, gatewayFee: v.gatewayFee, gatewayFixed: v.gatewayFixed, gatewayVat: v.gatewayVat, sellerRate: v.sellerRate }); toast('اتحفظ'); } catch (e) { toast(e.message, true); } };
       },
     };
     const draw = async () => {
@@ -240,7 +240,7 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
   } },
   // ================= partner applications =================
   { label: 'طلبات الشركاء', icon: 'brief', render: async m => {
-    const list = (await api('/applications')).applications, R = { Hotel: 'hotels_owner', 'Trip Supplier': 'trips_owner', 'Package Partner': 'packages_owner', Transfer: 'transfers_owner', Restaurant: 'restaurants_owner' };
+    const list = (await api('/applications')).applications, R = { Hotel: 'hotels_owner', 'Trip Supplier': 'trips_owner', 'Package Partner': 'packages_owner', Nightlife: 'nightlife_owner', Transfer: 'transfers_owner', Restaurant: 'restaurants_owner' };
     const ST = { new: ['جديد', 'blue'], contacted: ['اتواصلنا', 'amber'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] };
     m.innerHTML = '<h2 class="pt">طلبات الانضمام كشريك</h2>' + table([{ h: 'النشاط', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(a.partnerType)}</div>` }, { h: 'التواصل', f: a => `${esc(a.contactName)}<div class="muted">${esc(a.phone)} · ${esc(a.email)}</div>` }, { h: 'الحالة', f: a => DS.badge(ST, a.status) }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'مفيش طلبات' });
     m.onclick = e => {

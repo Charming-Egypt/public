@@ -183,6 +183,36 @@ SPEC.destination = {
   ],
   checks: [['الاسم', d => hasText(d.name)], ['نبذة قصيرة', d => hasText(d.description)], ['3 صور على الأقل', d => (d.gallery || []).length >= 3], ['الوصف الكامل', d => hasText(d.fullDescription)], ['الموقع', d => hasText(d.location)]],
 };
+
+// Nightlife venue (disco / club / beach party): the venue page + its events, each event with ticket / table types (price, places).
+SPEC.nightlife = {
+  title: 'دسكو / نادي ليلي', nameKey: 'name', icon: '🪩',
+  sections: [
+    { id: 'basic', t: 'المعلومات الأساسية', s: 'الاسم والنوع والمنطقة', f: [
+      { k: 'name', l: 'اسم المكان', kind: 'i18n', req: 1, max: 80, ph: 'Example: Pacha Sharm Beach Club' },
+      { k: 'venueType', l: 'النوع', kind: 'chips', req: 1, opts: [['disco', 'ديسكو', '🪩'], ['club', 'نادي ليلي', '🎶'], ['beach', 'بيتش بارتي', '🏖️'], ['lounge', 'لاونج / بار', '🍸']] },
+      { k: 'location', l: 'المنطقة', kind: 'i18n', req: 1, max: 80, ph: 'Example: Naama Bay', w: 'half' },
+      { k: 'openHours', l: 'مواعيد العمل', kind: 'i18n', max: 80, ph: 'Daily 10:00 PM – 5:00 AM', w: 'half' } ] },
+    { id: 'desc', t: 'الوصف', s: 'عرّف السياح بالمكان والأجواء', f: [
+      { k: 'description', l: 'نبذة قصيرة', kind: 'i18n', long: 1, rows: 3, max: 180, req: 1 },
+      { k: 'fullDescription', l: 'الوصف الكامل', kind: 'i18n', long: 1, rows: 6, max: 2500 } ] },
+    { id: 'photos', t: 'الصور', s: 'أول صورة هي الغلاف — المكان، الأجواء، الحفلات', f: [{ k: 'gallery', kind: 'gallery', max: 15, min: 3 }] },
+    { id: 'events', t: 'الحفلات والتذاكر', s: 'كل حفلة بتاريخها وساعتها، ولكل حفلة أنواع تذاكر وطاولات بسعر وعدد أماكن — السياح بيحجزوا منها مباشرة', f: [{ k: 'events', kind: 'events' }] },
+    { id: 'contact', t: 'الموقع والتواصل', s: 'العنوان وطرق التواصل', f: [
+      { k: 'address_full', l: 'العنوان بالتفصيل', kind: 'text', ph: 'Street, building, landmark', w: 'full' },
+      { k: 'phone', l: 'التليفون / واتساب', kind: 'text', dir: 'ltr', ph: '+20 10 0000 0000', w: 'half' },
+      { k: 'google_maps_url', l: 'رابط Google Maps', kind: 'text', dir: 'ltr', ph: 'https://maps.google.com/…', w: 'half' },
+      { k: 'coordinates.lat', l: 'خط العرض (Latitude)', kind: 'num', signed: 1, ph: '27.9158', w: 'half' },
+      { k: 'coordinates.lng', l: 'خط الطول (Longitude)', kind: 'num', signed: 1, ph: '34.3300', w: 'half' } ] },
+  ],
+  checks: [
+    ['الاسم', d => hasText(d.name)], ['النوع', d => !!d.venueType], ['المنطقة', d => hasText(d.location)], ['نبذة قصيرة', d => hasText(d.description)], ['3 صور على الأقل', d => (d.gallery || []).length >= 3],
+    ['حفلة واحدة على الأقل', d => (d.events || []).length > 0], ['كل حفلة فيها تذكرة بسعر', d => (d.events || []).length > 0 && (d.events || []).every(ev => (ev.tickets || []).some(t => t.price > 0))],
+    ['التليفون', d => !!String(d.phone || '').trim()], ['الإحداثيات (للخريطة)', d => d.coordinates && d.coordinates.lat && d.coordinates.lng],
+  ],
+};
+const uid = (p) => p + Math.random().toString(36).slice(2, 8);
+const EVENT_NEW = () => ({ id: uid('e'), title: {}, date: '', doorsOpen: '', startTime: '', description: {}, lineup: {}, dressCode: {}, minAge: 18, tickets: [{ id: uid('t'), type: 'ticket', name: {}, price: '', capacity: '', perks: {} }] });
 const ROOM_NEW = () => ({ type: {}, price: '', size: '', beds: {}, guests: 2, baseOccupancy: 2, extraAdultFee: '', freeChildrenPerRoom: 0, extraChildFee: '', image: '', description: {}, childPricingTiers: [] });
 
 
@@ -210,6 +240,7 @@ DS.itemEditor = (host, o) => {
   if (o.type === 'excursion' || o.type === 'package') D.itinerary = D.itinerary || [];
   if (o.type === 'package') { D.packageType = D.packageType || 'honeymoon'; D.category = D.category || 'Package'; D.priceMode = D.priceMode || 'person'; D.groupSize = D.groupSize || 2; }
   if (o.type === 'restaurant') D.menu = D.menu || [];
+  if (o.type === 'nightlife') { D.events = D.events || []; D.events.forEach(ev => { ev.id = ev.id || uid('e'); ev.tickets = ev.tickets || []; ev.tickets.forEach(tk => { tk.id = tk.id || uid('t'); }); }); D.venueType = D.venueType || 'disco'; D.category = D.category || 'Nightlife'; }
   const hasAr = String(tr((item[spec.nameKey] || {}).ar) || '').trim(), hasEn = String(((item[spec.nameKey] || {}).en) || '').trim();
   const cur = 'en'; let dirty = false, open = new Set([0]), mon = new Date(), anchor = null, rangeMode = false;
   const isNew = !o.item || !o.item.id;
@@ -251,6 +282,30 @@ DS.itemEditor = (host, o) => {
       return `<div class="edf-in">${lab(f, `<span class="cnt" style="margin-inline-start:auto">${list.length}</span>`)}<div class="tagbox"><div class="tl">${list.map((t, i) => `<span class="tg">${esc(t)}<button type="button" data-act="tdel" data-k="${f.k}" data-i="${i}" aria-label="حذف">×</button></span>`).join('') || '<span class="edh">لسه مفيش بنود</span>'}</div>
         <input class="edi tin" dir="${cur === 'ar' ? 'rtl' : 'ltr'}" data-tk="${f.k}" placeholder="${esc(f.ph || '')}"></div>
         ${avail.length ? `<div class="sug"><span>اقتراحات:</span>${avail.map(p => `<button type="button" data-act="tpre" data-k="${f.k}" data-en="${esc(p.en)}" data-ar="${esc(p.ar)}">+ ${esc(cur === 'ar' ? p.ar : p.en)}</button>`).join('')}</div>` : ''}</div>`;
+    },
+    events: f => {
+      const EV = D.events, num = (path, l, ph, sfx) => `<div class="edf-in"><label class="edl">${l}</label><div class="wrapi num"><input class="edi" type="number" min="0" step="any" data-path="${path}" data-ty="num" value="${getP(D, path) ?? ''}" placeholder="${ph || ''}">${sfx ? `<span class="fx">${sfx}</span>` : ''}</div></div>`;
+      const txt = (path, l, type, w) => `<div class="edf-in ${w || ''}"><label class="edl">${l}</label><div class="wrapi"><input class="edi" type="${type}" dir="ltr" data-path="${path}" data-ty="text" value="${esc(getP(D, path) ?? '')}"></div></div>`;
+      return `<div class="rooms">${EV.map((ev, i) => `<div class="room ${open.has(i) ? 'open' : ''}"><div class="rh" data-act="rtoggle" data-i="${i}"><span class="rn">${i + 1}</span><div><b>${esc(tr(ev.title) || 'حفلة جديدة')}</b><small>${esc(ev.date || 'بدون تاريخ')}${ev.startTime ? ' · ' + esc(ev.startTime) : ''} · ${(ev.tickets || []).length} نوع تذكرة</small></div>
+        <span class="rb2"><button type="button" data-act="evdup" data-i="${i}" title="نسخ">⧉</button><button type="button" data-act="evdel" data-i="${i}" title="حذف">🗑</button><i class="ch">⌄</i></span></div>
+        <div class="rbody"><div class="g6">
+          <div class="edf-in c6"><label class="edl">اسم الحفلة<i class="rq">*</i></label><div class="wrapi">${i18nInput(`events.${i}.title`, { ph: 'Example: Friday Night Live with DJ Karim', max: 80 }, ev.title)}</div></div>
+          <div class="c2">${txt(`events.${i}.date`, 'التاريخ *', 'date')}</div><div class="c2">${txt(`events.${i}.doorsOpen`, 'فتح الأبواب', 'time')}</div><div class="c2">${txt(`events.${i}.startTime`, 'بداية الحفلة', 'time')}</div>
+          <div class="edf-in c6"><label class="edl">الـ Line-up / الضيوف</label><div class="wrapi">${i18nInput(`events.${i}.lineup`, { ph: 'Example: DJ Karim · Live saxophone', max: 160 }, ev.lineup)}</div></div>
+          <div class="edf-in c6"><label class="edl">وصف الحفلة</label><div class="wrapi">${i18nInput(`events.${i}.description`, { long: 1, rows: 3, ph: 'What to expect from the night', max: 600 }, ev.description)}</div></div>
+          <div class="edf-in c4"><label class="edl">قواعد اللبس</label><div class="wrapi">${i18nInput(`events.${i}.dressCode`, { ph: 'Example: Smart casual', max: 80 }, ev.dressCode)}</div></div>
+          <div class="c2">${num(`events.${i}.minAge`, 'أقل سن', '18')}</div>
+          <div class="edf-in c6"><label class="edl">التذاكر والطاولات<i class="rq">*</i></label>
+            ${(ev.tickets || []).map((tk, j) => `<div class="tr3" style="display:grid;gap:8px;grid-template-columns:repeat(6,1fr);align-items:end;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:14px">
+              <div style="grid-column:span 6"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
+              <div class="edf-in" style="grid-column:span 2"><label class="edl">النوع</label><div class="wrapi"><select class="edi" data-path="events.${i}.tickets.${j}.type" data-ty="text"><option value="ticket" ${tk.type !== 'table' ? 'selected' : ''}>تذكرة (للفرد)</option><option value="table" ${tk.type === 'table' ? 'selected' : ''}>طاولة</option></select></div></div>
+              <div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
+              <div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.capacity`, 'عدد المتاح (فاضي = مفتوح)', '∞')}</div>
+              ${tk.type === 'table' ? `<div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.seats`, 'عدد أفراد الطاولة', '6')}</div>` : ''}
+              <div class="edf-in" style="grid-column:span ${tk.type === 'table' ? 4 : 6}"><label class="edl">اللي مشمول (مشروبات، مدخل…)</label><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.perks`, { ph: 'Example: 1 free drink, fast entry', max: 120 }, tk.perks)}</div></div>
+              <div style="grid-column:span 6;text-align:end"><button type="button" class="btn ghost sm" data-act="tkdel" data-i="${i}" data-j="${j}">حذف النوع ده</button></div></div>`).join('')}
+            <button type="button" class="btn ghost sm" data-act="tkadd" data-i="${i}">+ إضافة تذكرة أو طاولة</button></div>
+        </div></div></div>`).join('')}<button type="button" class="btn ghost" data-act="evadd">+ إضافة حفلة</button></div>`;
     },
     itinerary: f => {
       const L = D.itinerary;
@@ -399,6 +454,7 @@ DS.itemEditor = (host, o) => {
     if (ty === 'i18n') { let ob = getP(D, path); if (!ob || typeof ob !== 'object') { ob = {}; setP(D, path, ob); } ob[cur] = t.value; const c = $(`[data-cnt="${path}"]`, root); if (c) c.textContent = `${t.value.length}/${t.maxLength}`; if (t.dataset.html) { const fr = $(`iframe[data-prev="${path}"]`, root); if (fr) fr.srcdoc = `<!doctype html><meta charset="utf-8"><body dir="${cur === 'ar' ? 'rtl' : 'ltr'}" style="font:15px/1.8 system-ui,sans-serif;margin:14px;color:#222">${t.value}`; } }
     else { v = ty === 'num' ? (t.value === '' ? '' : Number(t.value)) : ty === 'bool' ? t.checked : t.value; setP(D, path, v); }
     markDirty(); refreshScore();
+    if (/^events\.\d+\.tickets\.\d+\.type$/.test(path)) redraw('events');   // a table has a head count, a ticket does not
     if (/^rooms\.\d+\.(type|price|guests|size)/.test(path)) { const i = path.split('.')[1], rh = $(`.room:nth-child(${+i + 1}) .rh div`, root); if (rh) { const r = D.rooms[i]; rh.innerHTML = `<b>${esc(tr(r.type) || 'غرفة جديدة')}</b><small>${r.price ? Number(r.price).toLocaleString('en') + ' EGP / ليلة' : 'لم يُحدد السعر'}${r.guests ? ` · ${r.guests} ضيف` : ''}${r.size ? ` · ${esc(r.size)}` : ''}</small>`; } }
   });
   root.addEventListener('keydown', e => {
@@ -431,6 +487,7 @@ DS.itemEditor = (host, o) => {
     for (const f of spec.sections.flatMap(x => x.f)) if (f.kind === 'i18n' || f.kind === 'tags') hs.push({ o: out, k: f.k, path: f.k, list: f.kind === 'tags' });
     (out.itinerary || []).forEach((r, i) => ['title', 'description'].forEach(k => hs.push({ o: r, k, path: `itinerary.${i}.${k}`, list: false })));
     (out.menu || []).forEach((c, i) => { hs.push({ o: c, k: 'category', path: `menu.${i}.category`, list: false }); (c.items || []).forEach((it, j) => ['name', 'description'].forEach(k => hs.push({ o: it, k, path: `menu.${i}.items.${j}.${k}`, list: false }))); });
+    (out.events || []).forEach((ev, i) => { ['title', 'lineup', 'description', 'dressCode'].forEach(k => hs.push({ o: ev, k, path: `events.${i}.${k}`, list: false })); (ev.tickets || []).forEach((tk, j) => ['name', 'perks'].forEach(k => hs.push({ o: tk, k, path: `events.${i}.tickets.${j}.${k}`, list: false }))); });
     (out.rooms || []).forEach((r, i) => ['type', 'beds', 'description'].forEach(k => hs.push({ o: r, k, path: `rooms.${i}.${k}`, list: false })));
     return hs.filter(h => h.o[h.k] && typeof h.o[h.k] === 'object' && Object.values(h.o[h.k]).some(filled));
   }
@@ -510,6 +567,11 @@ DS.itemEditor = (host, o) => {
     mdn: b => { const i = +b.dataset.i; D.menu.splice(i + 1, 0, D.menu.splice(i, 1)[0]); markDirty(); redraw('menu'); },
     miadd: b => { D.menu[+b.dataset.i].items.push({ name: {}, price: '', description: {} }); markDirty(); redraw('menu'); refreshScore(); },
     midel: b => { D.menu[+b.dataset.i].items.splice(+b.dataset.j, 1); markDirty(); redraw('menu'); refreshScore(); },
+    evadd: () => { D.events.push(EVENT_NEW()); open = new Set([D.events.length - 1]); markDirty(); redraw('events'); refreshScore(); },
+    evdel: b => { if (!confirm('حذف الحفلة دي وكل تذاكرها؟ (الحجوزات القديمة هتفضل محفوظة)')) return; D.events.splice(+b.dataset.i, 1); open = new Set(); markDirty(); redraw('events'); refreshScore(); },
+    evdup: b => { const c = clone(D.events[+b.dataset.i]); c.id = uid('e'); (c.tickets || []).forEach(t => { t.id = uid('t'); }); c.date = ''; D.events.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('events'); },
+    tkadd: b => { D.events[+b.dataset.i].tickets.push({ id: uid('t'), type: 'ticket', name: {}, price: '', capacity: '', perks: {} }); markDirty(); redraw('events'); refreshScore(); },
+    tkdel: b => { D.events[+b.dataset.i].tickets.splice(+b.dataset.j, 1); markDirty(); redraw('events'); refreshScore(); },
     radd: () => { D.rooms.push(ROOM_NEW()); open = new Set([D.rooms.length - 1]); markDirty(); redraw('rooms'); refreshScore(); },
     rdel: b => { if (!confirm('حذف نوع الغرفة ده؟')) return; D.rooms.splice(+b.dataset.i, 1); open = new Set(); markDirty(); redraw('rooms'); refreshScore(); },
     rdup: b => { const c = clone(D.rooms[+b.dataset.i]); D.rooms.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('rooms'); },
@@ -532,6 +594,7 @@ DS.itemEditor = (host, o) => {
       out.image = D.gallery[0] || ''; out.images = D.gallery.slice();
       for (const [k, v] of Object.entries(out)) if (v && typeof v === 'object' && !Array.isArray(v)) { for (const l of Object.keys(v)) if (Array.isArray(v[l]) ? !v[l].length : !String(v[l] ?? '').trim()) delete v[l]; }
       if (out.rooms) out.rooms.forEach(r => { for (const k of ['type', 'beds', 'description']) { r[k] = r[k] || {}; for (const l of Object.keys(r[k])) if (!String(r[k][l]).trim()) delete r[k][l]; } });
+      if (out.events) out.events.forEach(ev => { for (const k of ['title', 'lineup', 'description', 'dressCode']) { ev[k] = ev[k] || {}; for (const l of Object.keys(ev[k])) if (!String(ev[k][l]).trim()) delete ev[k][l]; } (ev.tickets || []).forEach(tk => { for (const k of ['name', 'perks']) { tk[k] = tk[k] || {}; for (const l of Object.keys(tk[k])) if (!String(tk[k][l]).trim()) delete tk[k][l]; } if (tk.type !== 'table') delete tk.seats; if (!(Number(tk.capacity) > 0)) delete tk.capacity; }); });
       if (out.coordinates && !(out.coordinates.lat && out.coordinates.lng)) delete out.coordinates;
       if (o.type === 'branch') { if (!out.lat || !out.lng) { delete out.lat; delete out.lng; } }
       const miss = [];
@@ -541,6 +604,7 @@ DS.itemEditor = (host, o) => {
       if (spec.descReq !== false && !hasEnText(out.description)) miss.push(['النبذة القصيرة', 'desc']);
       (spec.need || []).forEach(([l, fn, sec]) => { if (!fn(out)) miss.push([l, sec]); });
       if (o.type === 'hotel' && !hasText(out.location)) miss.push(['الموقع', 'basic']);
+      if (o.type === 'nightlife' && (out.events || []).some(ev => !hasEnText(ev.title) || !/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') || !(ev.tickets || []).length || (ev.tickets || []).some(tk => !hasEnText(tk.name) || !(Number(tk.price) > 0)))) miss.push(['اسم وتاريخ كل حفلة + اسم وسعر كل تذكرة', 'events']);
       if (o.type === 'transfer' && !(out.capacity > 0)) miss.push(['عدد الركاب', 'basic']);
       if (o.type === 'hotel' && (out.rooms || []).some(r => !hasText(r.type) || !(r.price > 0))) miss.push(['اسم وسعر كل غرفة', 'rooms']);
       if (miss.length) { DS.toast('ناقص: ' + miss.map(x => x[0]).join('، '), true); const t = miss.find(x => x[1]); (t ? $('#sec-' + t[1], host) : $('#edside', host))?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
