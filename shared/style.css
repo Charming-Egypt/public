@@ -5836,3 +5836,7 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 /* ---------- Light-mode audit fixes ---------- */
 :root:not([data-theme="dark"]) .auth-link-title, html[data-theme="light"] .auth-link-title { color: #1f2430; }
 :root:not([data-theme="dark"]) .auth-link-text, html[data-theme="light"] .auth-link-text { color: #5b6270; }
+.nl-every{margin:2px 0 8px;font-size:13px;font-weight:700;color:var(--brand-600,#ea580c);display:flex;gap:7px;align-items:center}
+.nl-dates{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.nl-dates::-webkit-scrollbar{display:none}
+.nl-dchip{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.25));background:var(--bg-card);color:var(--text-primary);font-size:12px;cursor:pointer}
+.nl-dchip b{font-size:13px}.nl-dchip.on{background:var(--brand-500,#f97316);border-color:transparent;color:#fff}

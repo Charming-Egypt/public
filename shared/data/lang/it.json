@@ -933,5 +933,6 @@
   "nlTablesCount": "Tavoli",
   "nlTicketsCount": "Biglietti",
   "nlAgeNote": "Ospiti {n}+ con documento con foto.",
-  "nlRequestsPh": "Compleanno, bottiglie, posti… (facoltativo)"
+  "nlRequestsPh": "Compleanno, bottiglie, posti… (facoltativo)",
+  "nlEvery": "Ogni {d}"
 }

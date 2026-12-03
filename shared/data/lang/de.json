@@ -933,5 +933,6 @@
   "nlTablesCount": "Tische",
   "nlTicketsCount": "Tickets",
   "nlAgeNote": "Gäste müssen {n}+ sein und einen Lichtbildausweis dabeihaben.",
-  "nlRequestsPh": "Geburtstag, Flaschenservice, Sitzwünsche … (optional)"
+  "nlRequestsPh": "Geburtstag, Flaschenservice, Sitzwünsche … (optional)",
+  "nlEvery": "Jeden {d}"
 }

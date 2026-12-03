@@ -933,5 +933,6 @@
   "nlTablesCount": "Tables",
   "nlTicketsCount": "Tickets",
   "nlAgeNote": "Guests must be {n}+ and carry a photo ID.",
-  "nlRequestsPh": "Birthday, bottle service, seating wishes… (optional)"
+  "nlRequestsPh": "Birthday, bottle service, seating wishes… (optional)",
+  "nlEvery": "Every {d}"
 }

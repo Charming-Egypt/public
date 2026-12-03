@@ -933,5 +933,6 @@
   "nlTablesCount": "Masalar",
   "nlTicketsCount": "Biletler",
   "nlAgeNote": "Misafirler {n}+ olmalı ve kimlik taşımalıdır.",
-  "nlRequestsPh": "Doğum günü, şişe servisi, oturma isteği… (isteğe bağlı)"
+  "nlRequestsPh": "Doğum günü, şişe servisi, oturma isteği… (isteğe bağlı)",
+  "nlEvery": "Her {d}"
 }
