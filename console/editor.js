@@ -307,22 +307,22 @@ DS.itemEditor = (host, o) => {
         <span class="rb2"><button type="button" data-act="evdup" data-i="${i}" title="نسخ">⧉</button><button type="button" data-act="evdel" data-i="${i}" title="حذف">🗑</button><i class="ch">⌄</i></span></div>
         <div class="rbody"><div class="g6">
           <div class="edf-in c6"><label class="edl">اسم الحفلة<i class="rq">*</i></label><div class="wrapi">${i18nInput(`events.${i}.title`, { ph: 'Example: Friday Night Live with DJ Karim', max: 80 }, ev.title)}</div></div>
-          <div class="c3">${pickBtn(`events.${i}.repeat`, 'text', 'نوع الموعد', [['', 'حفلة بتاريخ معين'], ['weekly', 'حفلة دورية كل أسبوع']], ev.repeat === 'weekly' ? 'weekly' : '')}</div>
-          ${ev.repeat === 'weekly' ? `<div class="c3">${pickBtn(`events.${i}.weekday`, 'num', 'اليوم من الأسبوع', WD_OPTS, ev.weekday)}</div>` : `<div class="c3">${txt(`events.${i}.date`, 'التاريخ *', 'date')}</div>`}
+          <div class="c3 evw">${pickBtn(`events.${i}.repeat`, 'text', 'نوع الموعد', [['', 'حفلة بتاريخ معين'], ['weekly', 'حفلة دورية كل أسبوع']], ev.repeat === 'weekly' ? 'weekly' : '')}</div>
+          ${ev.repeat === 'weekly' ? `<div class="c3 evw">${pickBtn(`events.${i}.weekday`, 'num', 'اليوم من الأسبوع', WD_OPTS, ev.weekday)}</div>` : `<div class="c3">${txt(`events.${i}.date`, 'التاريخ *', 'date')}</div>`}
           <div class="c3">${txt(`events.${i}.doorsOpen`, 'فتح الأبواب', 'time')}</div><div class="c3">${txt(`events.${i}.startTime`, 'بداية الحفلة', 'time')}</div>
           <div class="edf-in c6"><label class="edl">الـ Line-up / الضيوف</label><div class="wrapi">${i18nInput(`events.${i}.lineup`, { ph: 'Example: DJ Karim · Live saxophone', max: 160 }, ev.lineup)}</div></div>
           <div class="edf-in c6"><label class="edl">وصف الحفلة</label><div class="wrapi">${i18nInput(`events.${i}.description`, { long: 1, rows: 3, ph: 'What to expect from the night', max: 600 }, ev.description)}</div></div>
           <div class="edf-in c4"><label class="edl">قواعد اللبس</label><div class="wrapi">${i18nInput(`events.${i}.dressCode`, { ph: 'Example: Smart casual', max: 80 }, ev.dressCode)}</div></div>
           <div class="c2">${num(`events.${i}.minAge`, 'أقل سن', '18')}</div>
           <div class="edf-in c6"><label class="edl">التذاكر والطاولات<i class="rq">*</i></label>
-            ${(ev.tickets || []).map((tk, j) => `<div class="tr3" style="display:grid;gap:8px;grid-template-columns:repeat(6,1fr);align-items:end;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:14px">
-              <div style="grid-column:span 6"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
-              <div style="grid-column:span 2">${pickBtn(`events.${i}.tickets.${j}.type`, 'text', 'النوع', [['ticket', 'تذكرة (للفرد)'], ['table', 'طاولة']], tk.type === 'table' ? 'table' : 'ticket')}</div>
-              <div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
-              <div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.capacity`, 'عدد المتاح (فاضي = مفتوح)', '∞')}</div>
-              ${tk.type === 'table' ? `<div style="grid-column:span 2">${num(`events.${i}.tickets.${j}.seats`, 'عدد أفراد الطاولة', '6')}</div>` : ''}
-              <div class="edf-in" style="grid-column:span ${tk.type === 'table' ? 4 : 6}"><label class="edl">اللي مشمول (مشروبات، مدخل…)</label><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.perks`, { ph: 'Example: 1 free drink, fast entry', max: 120 }, tk.perks)}</div></div>
-              <div style="grid-column:span 6;text-align:end"><button type="button" class="btn ghost sm" data-act="tkdel" data-i="${i}" data-j="${j}">حذف النوع ده</button></div></div>`).join('')}
+            ${(ev.tickets || []).map((tk, j) => `<div class="tr3" style="margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:16px">
+              <div class="t-full"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
+              <div class="t-2 t-type">${pickBtn(`events.${i}.tickets.${j}.type`, 'text', 'النوع', [['ticket', 'تذكرة (للفرد)'], ['table', 'طاولة']], tk.type === 'table' ? 'table' : 'ticket')}</div>
+              <div class="t-2">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
+              <div class="t-2">${num(`events.${i}.tickets.${j}.capacity`, 'عدد المتاح (فاضي = مفتوح)', '∞')}</div>
+              ${tk.type === 'table' ? `<div class="t-2">${num(`events.${i}.tickets.${j}.seats`, 'عدد أفراد الطاولة', '6')}</div>` : ''}
+              <div class="edf-in ${tk.type === 'table' ? 't-4' : 't-full'}"><label class="edl">اللي مشمول (مشروبات، مدخل…)</label><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.perks`, { ph: 'Example: 1 free drink, fast entry', max: 120 }, tk.perks)}</div></div>
+              <div class="t-full" style="text-align:end"><button type="button" class="btn ghost sm" data-act="tkdel" data-i="${i}" data-j="${j}">حذف النوع ده</button></div></div>`).join('')}
             <button type="button" class="btn ghost sm" data-act="tkadd" data-i="${i}">+ إضافة تذكرة أو طاولة</button></div>
         </div></div></div>`).join('')}<button type="button" class="btn ghost" data-act="evadd">+ إضافة حفلة</button></div>`;
     },
