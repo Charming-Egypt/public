@@ -315,14 +315,14 @@ DS.itemEditor = (host, o) => {
           <div class="edf-in c4"><label class="edl">قواعد اللبس</label><div class="wrapi">${i18nInput(`events.${i}.dressCode`, { ph: 'Example: Smart casual', max: 80 }, ev.dressCode)}</div></div>
           <div class="c2">${num(`events.${i}.minAge`, 'أقل سن', '18')}</div>
           <div class="edf-in c6"><label class="edl">التذاكر والطاولات<i class="rq">*</i></label>
-            ${(ev.tickets || []).map((tk, j) => `<div class="tr3" style="margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:16px">
-              <div class="t-full"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
-              <div class="t-2 t-type">${pickBtn(`events.${i}.tickets.${j}.type`, 'text', 'النوع', [['ticket', 'تذكرة (للفرد)'], ['table', 'طاولة']], tk.type === 'table' ? 'table' : 'ticket')}</div>
-              <div class="t-2">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
-              <div class="t-2">${num(`events.${i}.tickets.${j}.capacity`, 'عدد المتاح (فاضي = مفتوح)', '∞')}</div>
-              ${tk.type === 'table' ? `<div class="t-2">${num(`events.${i}.tickets.${j}.seats`, 'عدد أفراد الطاولة', '6')}</div>` : ''}
-              <div class="edf-in ${tk.type === 'table' ? 't-4' : 't-full'}"><label class="edl">اللي مشمول (مشروبات، مدخل…)</label><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.perks`, { ph: 'Example: 1 free drink, fast entry', max: 120 }, tk.perks)}</div></div>
-              <div class="t-full" style="text-align:end"><button type="button" class="btn ghost sm" data-act="tkdel" data-i="${i}" data-j="${j}">حذف النوع ده</button></div></div>`).join('')}
+            ${(ev.tickets || []).map((tk, j) => `<div class="tkr" style="margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:16px">
+              <div class="tk-1"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
+              <div class="tk-1">${pickBtn(`events.${i}.tickets.${j}.type`, 'text', 'النوع', [['ticket', 'تذكرة (للفرد)'], ['table', 'طاولة']], tk.type === 'table' ? 'table' : 'ticket')}</div>
+              <div class="tk-1">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
+              <div class="tk-1">${num(`events.${i}.tickets.${j}.capacity`, 'عدد المتاح (فاضي = مفتوح)', '∞')}</div>
+              ${tk.type === 'table' ? `<div class="tk-1">${num(`events.${i}.tickets.${j}.seats`, 'عدد أفراد الطاولة', '6')}</div>` : ''}
+              <div class="edf-in ${tk.type === 'table' ? 'tk-1' : 'tk-1'}"><label class="edl">اللي مشمول (مشروبات، مدخل…)</label><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.perks`, { ph: 'Example: 1 free drink, fast entry', max: 120 }, tk.perks)}</div></div>
+              <div class="tk-1" style="text-align:end"><button type="button" class="btn ghost sm" data-act="tkdel" data-i="${i}" data-j="${j}">حذف النوع ده</button></div></div>`).join('')}
             <button type="button" class="btn ghost sm" data-act="tkadd" data-i="${i}">+ إضافة تذكرة أو طاولة</button></div>
         </div></div></div>`).join('')}<button type="button" class="btn ghost" data-act="evadd">+ إضافة حفلة</button></div>`;
     },
@@ -391,7 +391,7 @@ DS.itemEditor = (host, o) => {
   // ---------- page ----------
   host.innerHTML = `<div class="ed"><div class="edbar"><button type="button" class="ib" data-act="back" aria-label="رجوع">→</button><div class="ett"><h2>${isNew ? 'إضافة ' + spec.title + (spec.fem ? ' جديدة' : ' جديد') : 'تعديل: ' + esc(tr(item[spec.nameKey]) || item.id)}</h2><span class="edh" id="dirty">${isNew ? 'لسه ما اتحفظش' : 'كل التعديلات محفوظة'}</span></div>
     <button type="button" class="btn ghost" data-act="back">إلغاء</button><button type="button" class="btn" id="saveb" data-act="save">حفظ ${isNew ? 'ونشر' : 'التعديلات'}</button></div>
-    <div class="edgrid"><div class="edmain" id="edmain"><div class="edc tbanner"><span class="si">🌐</span><div><b>اكتب بالإنجليزي بس</b><p>أدخل كل البيانات بالإنجليزية. عند الحفظ بتتترجم تلقائيًا لباقي لغات الموقع: <span id="tl"></span> الأسماء الخاصة (فنادق، مطاعم، أماكن) بتفضل زي ما هي.</p><label class="sw" style="margin-top:8px"><input type="checkbox" id="retr"><span>أعد ترجمة كل النصوص (يكتب فوق الترجمات الحالية)</span></label></div></div>${sections()}</div><aside class="edside" id="edside">${sideHtml()}</aside></div></div>`;
+    <div class="edgrid"><div class="edmain" id="edmain"><div class="edc tbanner"><div class="tbh"><span class="si">🌐</span><b>اكتب بالإنجليزي بس</b></div><p>أدخل كل البيانات بالإنجليزية. عند الحفظ بتتترجم تلقائيًا لباقي لغات الموقع:</p><div id="tl" class="tbl"></div><p>أسماء الفنادق والمطاعم والأماكن بتتكتب بحروف اللغة التانية بنفس نطقها، من غير ترجمة المعنى.</p><label class="sw tbr"><input type="checkbox" id="retr"><span>أعد ترجمة كل النصوص (يكتب فوق الترجمات الحالية)</span></label></div>${sections()}</div><aside class="edside" id="edside">${sideHtml()}</aside></div></div>`;
   const root = $('.ed', host), main = $('#edmain', host);
   const tlabel = () => { $('#tl', host).innerHTML = LANGS.filter(l => l !== cur).map(l => `<bdi dir="auto" class="tlc">${esc(LN[l])}</bdi>`).join(''); }; tlabel();   // chips: mixed Arabic/Latin names keep their own direction
   if (o.side) o.side($('#sidex', host), D);                                           // admin extras (owner, status…)

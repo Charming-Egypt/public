@@ -287,7 +287,7 @@ textarea.edi{line-height:1.8;resize:vertical;padding-bottom:26px}
 #app.app-ed{grid-template-columns:var(--rail) minmax(0,1fr)}#app.app-ed .rightp{display:none}
 .wrapi>input.edi:not([type=number]):not([type=time]){padding-inline-end:62px}.wrapi>input.edi~.cnt{bottom:auto;top:50%;transform:translateY(-50%)}
 
-.tbanner{display:flex;gap:14px;align-items:center;padding:16px 20px;border-color:rgba(255,106,43,.35);background:linear-gradient(120deg,rgba(255,106,43,.14),rgba(255,162,77,.05))}.tbanner b{font-size:14px}.tbanner p{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.7}.tbanner p b{color:var(--ink)}
+.tbanner{display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:16px 20px;border-color:rgba(255,106,43,.35);background:linear-gradient(120deg,rgba(255,106,43,.14),rgba(255,162,77,.05))}.tbanner b{font-size:14px}.tbanner p{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.7}.tbanner p b{color:var(--ink)}
 .lsw #langs .lb{min-width:74px}
 
 /* menu builder */
@@ -393,14 +393,23 @@ textarea.edi.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13
 .aptile.ok{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.08)}.aptile.ok u{background:#22c55e;color:#fff}.aptile.ok u::after{content:' ✓'}
 .apdl{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;margin-bottom:12px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none}
 .apsubmit{width:100%;padding:15px;font-size:16px}
-/* event editor: roomy fields (nothing squeezed on phones) */
-.g6 .c4{grid-column:span 4}
-.tr3{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
-.tr3>.t-full{grid-column:1/-1}.tr3>.t-2{grid-column:span 2}.tr3>.t-4{grid-column:span 4}
-@media(max-width:700px){
-  .g6 .c4,.g6 .evw{grid-column:1/-1}
-  .g6 .c2,.g6 .c3{grid-column:span 1}
-  .tr3{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tr3>.t-2{grid-column:span 1}.tr3>.t-4,.tr3>.t-full,.tr3>.t-type{grid-column:1/-1}
-  .pickbtn{min-height:52px}
-}
+/* owner / admin forms: every field full width, one per row — nothing side by side */
+.g6,.edg,.grid2,.aprow{grid-template-columns:minmax(0,1fr)!important}
+.g6>*,.edg>*{grid-column:1/-1!important}
+.tkr{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.tr3{grid-template-columns:minmax(0,1fr)!important;gap:12px}.tr3 .x2{width:100%}
+.mit{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"name" "price" "desc" "del"!important;gap:10px}
+.mit>.wrapi:first-child{grid-area:name}.mit>.wrapi.num{grid-area:price}.mit>.x2{grid-area:del;width:100%!important}.mit>.mdesc{grid-area:desc}
+.pickbtn{min-height:52px}
+
+.fnotes ul,.fnotes-l{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.fnotes li,.fnotes-l li{position:relative;padding-inline-start:20px;font-size:13.5px;line-height:1.8;color:var(--muted)}
+.fnotes li::before,.fnotes-l li::before{content:'';position:absolute;inset-inline-start:2px;top:.85em;width:7px;height:7px;border-radius:50%;background:var(--accent,#f97316)}
+.fnotes-l{margin:10px 0 0;padding:0}.fnotes-l li a{color:var(--accent)}
+
+.tbanner .tbh{display:flex;align-items:center;gap:10px}.tbanner .tbl{display:flex;flex-wrap:wrap;gap:8px;margin:0}.tbanner p{margin:0!important}
+.tbanner .tbr{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:var(--fld);border:1px solid var(--line)}
+/* fields never sit beside other things: a row holding an input / select / textarea stacks, each at full width */
+.row:has(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea){flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+.row:has(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea)>*{width:100%!important;max-width:none!important;flex:none!important}
+.row:has(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea)>label.muted{width:auto!important}

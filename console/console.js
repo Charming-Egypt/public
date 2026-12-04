@@ -601,13 +601,17 @@ DS.reviewsView = (o = {}) => async (m) => {
   draw();
 };
 // ---------- owner finance view ----------
-DS.financeView = () => async (m) => {
+const FIN_DONE = { hotel: 'وصول النزيل', excursion: 'تنفيذ الرحلة', package: 'تنفيذ الباكدج', transfer: 'تنفيذ التوصيل', nightlife: 'حضور الحفلة', restaurant: 'زيارة المطعم' };
+const FIN_PLACE = { hotel: 'في الفندق', excursion: 'يوم الرحلة', package: 'يوم الباكدج', transfer: 'عند التوصيل', nightlife: 'عند دخول المكان', restaurant: 'في المطعم' };
+DS.financeView = (kind) => async (m) => {
   const d = await DS.api('/finance'), S = d.summary, open = d.payouts.find(p => p.status === 'requested'), sel = !!d.seller;
   const PS = { requested: ['قيد المراجعة', 'amber'], paid: ['اتحوّل', 'green'], rejected: ['مرفوض', 'red'], cancelled: ['ملغي', 'gray'] };
   const a = d.account || {}, ip = a.instapay || {}, bk = a.bank || {};
   const byMonth = {}; d.earnings.forEach(e => { const k = String(e.serviceDate || e.at).slice(0, 7); const x = byMonth[k] = byMonth[k] || { n: 0, s: 0, o: 0, net: 0 }; x.n++; x.s += e.share; x.o += e.onSite; x.net += e.net; });
   m.innerHTML = `<h2 class="pt">المحاسبة</h2><div class="stats">${DS.stat(DS.money(S.available), 'متاح للصرف (جنيه)')}${DS.stat(DS.money(S.earned), sel ? 'إجمالي عمولاتك (مسجّلة)' : 'إجمالي ما تحوّله المنصة لك (مسجّل)')}${DS.stat(DS.money(S.paid), 'اتحوّل لك')}${DS.stat(DS.money(S.pending), 'طلب صرف قيد المراجعة')}</div>
-    <div class="card muted" style="line-height:1.9">${sel ? `• عمولتك <b>${d.rate}%</b> من سعر كل حجز (قبل الضرائب) جه من لينكك أو من حسابك، بتتسجّل بعد ما مقدّم الخدمة يأكّد التنفيذ، وبتتلغي لو الحجز اتلغى أو اتردّ.<br>• أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.` : `• الأرباح بتظهر بعد ما تسجّل الحجز "تم" (وصول النزيل / الرحلة / التوصيل) بعد ميعاد الخدمة.<br>• حجز بعربون: العميل بيدفع باقي المبلغ <b>ليك مباشرة في مكان الخدمة</b>، والمنصة بتحوّل لك الباقي لحد حصتك الكاملة.<br>• حجز مدفوع بالكامل: المنصة بتحوّل لك حصتك كاملة بعد تسجيل التنفيذ. • أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.`}</div>
+    <div class="card fnotes"><b>ملاحظات المحاسبة</b><ul>${sel
+      ? `<li>عمولتك <b>${d.rate}%</b> من سعر كل حجز (قبل الضرائب) جه من لينكك أو من حسابك.</li><li>بتتسجّل بعد ما مقدّم الخدمة يأكّد التنفيذ، وبتتلغي لو الحجز اتلغى أو اتردّ.</li><li>أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.</li>`
+      : `<li>الأرباح بتظهر بعد ما تسجّل الحجز "تم" (${FIN_DONE[kind] || 'تنفيذ الخدمة'}) بعد ميعاد الخدمة.</li><li>حجز بعربون: العميل بيدفع باقي المبلغ <b>ليك مباشرة ${FIN_PLACE[kind] || 'في مكان الخدمة'}</b>، والمنصة بتحوّل لك الباقي لحد حصتك الكاملة.</li><li>حجز مدفوع بالكامل: المنصة بتحوّل لك حصتك كاملة بعد تسجيل التنفيذ.</li><li>أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.</li>`}</ul></div>
     <div class="card"><b>حساب استلام الأرباح</b><div class="muted" style="margin:6px 0 12px">${d.account ? 'الحالي: ' + DS.METHOD[a.method] + ' — ' + esc(DS.acctText(a)) : 'لسه مضفتش حساب'}</div>
       ${d.accountLockMs ? `<div class="err" style="background:var(--abg);color:var(--amber)">اتغيّر الحساب حديثًا — طلب الصرف يتفتح بعد ${Math.ceil(d.accountLockMs / 3600000)} ساعة (حماية لحسابك).</div>` : ''}
       <div class="fld"><label>طريقة الاستلام</label><select id="pm"><option value="instapay" ${a.method !== 'bank' ? 'selected' : ''}>إنستا باي</option><option value="bank" ${a.method === 'bank' ? 'selected' : ''}>تحويل بنكي</option></select></div>
@@ -666,7 +670,7 @@ DS.ownerPanel = (c) => {
       };
     } },
     { label: 'الحجوزات', icon: 'cal', render: DS.bookingsView({}) },
-    { label: 'المحاسبة', icon: 'wallet', render: DS.financeView() },
+    { label: 'المحاسبة', icon: 'wallet', render: DS.financeView(c.key) },
     ...(me.hasReviews ? [{ label: 'التقييمات', icon: 'star', render: DS.reviewsView({}) }] : []),
   ] });
 };
@@ -701,7 +705,7 @@ DS.sellerPanel = () => {
         <div class="card"><span class="ct">لينك لصفحة معيّنة (رحلة / فندق ...)</span><p class="muted">الصق أي رابط من الموقع وهنضيف كودك عليه.</p>
           <div class="row" style="margin-top:8px"><input id="pg" dir="ltr" placeholder="https://www.discover-sharm.com/..." style="flex:1"><button class="btn" id="mk">اعمل اللينك</button></div><div id="mo" class="muted" style="margin-top:8px;word-break:break-all"></div></div>
         <div class="card"><span class="ct">QR Code للينكك</span><div id="qr" style="max-width:220px;margin-top:10px"></div></div>
-        <div class="card"><span class="ct">حجز لعميل من حسابك</span><p class="muted" style="line-height:1.9">• افتح <a href="${esc(www)}" target="_blank" rel="noopener">الموقع</a> وسجّل دخول بنفس إيميل وباسورد لوحة السيلر.<br>• اعمل الحجز وادخل بيانات العميل (الاسم والإيميل والموبايل) والفاوتشر هيوصله على إيميله.<br>• الحجز بيتسجّل ليك تلقائيًا. الحجز على إيميلك الشخصي مفيهوش عمولة.</p></div>`;
+        <div class="card"><span class="ct">حجز لعميل من حسابك</span><ul class="fnotes-l"><li>افتح <a href="${esc(www)}" target="_blank" rel="noopener">الموقع</a> وسجّل دخول بنفس إيميل وباسورد لوحة السيلر.</li><li>اعمل الحجز وادخل بيانات العميل (الاسم والإيميل والموبايل) والفاوتشر هيوصله على إيميله.</li><li>الحجز بيتسجّل ليك تلقائيًا. الحجز على إيميلك الشخصي مفيهوش عمولة.</li></ul></div>`;
       try { $('#qr').innerHTML = DS.qrSvg(linkOf(www, code), { ecc: 'M', border: 2 }); } catch {}
       $('#mk').onclick = () => { try { const u = new URL($('#pg').value.trim()); u.searchParams.set('ref', code); $('#mo').innerHTML = `<b dir="ltr">${esc(u.toString())}</b> <button class="btn ghost sm" data-c="${esc(u.toString())}">نسخ</button>`; } catch { DS.toast('الرابط غير صحيح', true); } };
       m.onclick = e => { const c = e.target.closest('[data-c]'); if (c) copy(c.dataset.c); };
