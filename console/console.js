@@ -633,6 +633,11 @@ DS.financeView = (kind) => async (m) => {
   act('#ce', async () => sel ? DS.csv('commissions.csv', ['الحجز', 'العنصر', 'العميل', 'تاريخ الخدمة', 'قيمة الحجز', 'عمولتك'], d.earnings.map(e => [e.id, e.item, e.customer, e.serviceDate, e.gross, e.net])) : DS.csv('earnings.csv', ['الحجز', 'العنصر', 'العميل', 'تاريخ الخدمة', 'حصتك الإجمالية', 'تحصّلها في المكان', 'تحوّلها المنصة'], d.earnings.map(e => [e.id, e.item, e.customer, e.serviceDate, e.share, e.onSite, e.net])));
 };
 // ---------- owner panel factory (trips / hotels / transfers) ----------
+DS.itemCards = (list, o) => !list.length ? `<div class="card muted">${o.empty}</div>` : `<div class="icards">${list.map(i => `<article class="icard">
+  <div class="icimg">${DS.thumb(i.image || (i.images || [])[0])}${o.badge ? `<span class="icbadge">${o.badge(i)}</span>` : ''}</div>
+  <div class="icbody"><h3>${o.title(i)}</h3>${o.sub ? `<p class="icsub">${o.sub(i)}</p>` : ''}
+    <div class="icmeta">${o.price ? `<span><i>السعر</i><b>${o.price(i)}</b></span>` : ''}<span><i>التقييم</i><b>${i.rating ? '★ ' + Number(i.rating).toFixed(1) : '—'}</b></span></div></div>
+  <div class="icact"><button class="btn" data-e="${esc(i.id)}">تعديل</button><button class="btn ghost" data-d="${esc(i.id)}">حذف</button></div></article>`).join('')}</div>`;
 DS.ownerPanel = (c) => {
   const items = async () => (await DS.api('/items')).items;
   DS.start({ key: c.key, title: c.title, roleLabel: c.roleLabel, api: c.api, views: (me) => [
@@ -654,9 +659,7 @@ DS.ownerPanel = (c) => {
     { label: c.itemsLabel, icon: 'box', render: async m => {
       const list = await items(), full = me.maxItems && list.length >= me.maxItems;
       m.innerHTML = `<h2 class="pt">${c.itemsLabel} <span class="row"><span class="muted">${me.maxItems ? `الحد الأقصى ${me.maxItems}` : ''}</span><button class="btn" id="add" ${full ? 'disabled' : ''}>+ ${c.addLabel}</button></span></h2>` +
-        DS.table([{ h: '', f: i => DS.thumb(i.image || (i.images || [])[0]) }, { h: 'الاسم', f: i => `<b>${esc(tr(c.title_of(i)))}</b><div class="muted">${esc(i.id)}${i.status && i.status !== 'published' ? ` <span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : ''}</div>` }, { h: 'السعر', f: i => DS.money(i.price) + ' EGP' },
-          { h: 'التقييم', f: i => i.rating ? '★ ' + Number(i.rating).toFixed(1) : '—' },
-          { h: '', f: i => `<button class="btn ghost sm" data-e="${esc(i.id)}">تعديل</button> <button class="btn ghost sm" data-d="${esc(i.id)}">حذف</button>` }], list, { empty: `لسه مضفتش ${c.itemsLabel}` });
+        DS.itemCards(list, { title: i => esc(tr(c.title_of(i))), sub: i => i.status && i.status !== 'published' ? `<span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : '', price: c.type === 'nightlife' ? null : (i => DS.money(i.price) + ' EGP'), empty: `لسه مضفتش ${c.itemsLabel}` }) + (full ? `<div class="card muted limitnote">وصلت للحد الأقصى (${me.maxItems}). لإضافة مكان تاني كلّم الإدارة وهي تزوّد العدد لحسابك.</div>` : '');
       const TYPE = c.type || { trips: 'excursion', packages: 'package', hotels: 'hotel', transfers: 'transfer' }[c.key];
       const edit = (it) => {   // full-page editor (editor.js) — replaces the old pop-up form
         DS.itemEditor(m, { type: TYPE, item: it || {}, onBack: () => DS.reload(),

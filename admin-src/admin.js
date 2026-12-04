@@ -45,7 +45,7 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
       { h: 'الاسم', f: r => `<b>${esc(r.name || '—')}</b><div class="muted">${esc(r.email || '')}</div>` }, { h: 'النوع', f: r => ROLE_L[r.role] || r.role },
       { h: 'العمولة', f: r => (r.commissionRate != null ? r.commissionRate + '%' : '<span class="muted">افتراضي</span>') + (r.sellerCode ? `<div class="muted" dir="ltr">كود: ${esc(r.sellerCode)}</div>` : '') }, { h: 'حساب الاستلام', f: r => r.hasPayout ? DS.METHOD[r.payoutMethod] : '<span class="muted">—</span>' },
       { h: 'الحالة', f: r => r.status === 'suspended' ? '<span class="badge b-red">موقوف</span>' : '<span class="badge b-green">نشط</span>' },
-      { h: 'العناصر', f: r => Object.entries(r.itemCounts || {}).map(([t, n]) => (TYPES[t] || t) + ': ' + n).join('<br>') || '—' },
+      { h: 'العناصر', f: r => (Object.entries(r.itemCounts || {}).map(([t, n]) => (TYPES[t] || t) + ': ' + n).join('<br>') || '—') + (r.maxItems ? `<div class="muted">الحد: ${r.maxItems}</div>` : '') },
       { h: '', f: r => `<button class="btn ghost sm" data-a="edit" data-u="${r.uid}">تعديل</button> <button class="btn ghost sm" data-a="tog" data-u="${r.uid}">${r.status === 'suspended' ? 'تفعيل' : 'إيقاف'}</button> <button class="btn ghost sm" data-a="pw" data-u="${r.uid}">باسورد</button> <button class="btn ghost sm" data-a="del" data-u="${r.uid}">حذف</button>` }],
       list.filter(r => r.role !== 'super_admin'), { empty: 'مفيش حسابات أونرز لسه' });
     m.querySelector('#add').onclick = () => accountModal();
@@ -55,8 +55,8 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
         if (a === 'tog') { await api('/roles/' + r.uid, { method: 'PUT', body: { status: r.status === 'suspended' ? 'active' : 'suspended' } }); DS.reload(); }
         if (a === 'pw') { if (confirm('نبعت إيميل إعادة تعيين الباسورد لـ ' + r.email + '؟')) { await api('/roles/' + r.uid + '/reset-password', { method: 'POST', body: {} }); toast('اتبعت'); } }
         if (a === 'del') { if (confirm('إزالة صلاحيات الحساب؟ (الحساب نفسه هيفضل كعميل عادي، وعناصره هتفضل مسجلة باسمه)')) { await api('/roles/' + r.uid, { method: 'DELETE' }); DS.reload(); } }
-        if (a === 'edit') { const S = [{ k: 'name', l: 'الاسم' }, { k: 'phone', l: 'التليفون' }, { k: 'role', l: 'النوع', t: 'select', opts: ROLE_OPTS }, { k: 'commissionRate', l: 'نسبة عمولة خاصة % (فاضي = الافتراضي)', t: 'num' }], f = form(S, r);
-          modal({ title: 'تعديل ' + (r.name || ''), body: f, actions: [{ t: 'حفظ', fn: async () => { const v = collect(f, S); if (!('commissionRate' in v)) v.commissionRate = null; await api('/roles/' + r.uid, { method: 'PUT', body: v }); DS.reload(); } }] }); }
+        if (a === 'edit') { const S = [{ k: 'name', l: 'الاسم' }, { k: 'phone', l: 'التليفون' }, { k: 'role', l: 'النوع', t: 'select', opts: ROLE_OPTS }, { k: 'commissionRate', l: 'نسبة عمولة خاصة % (فاضي = الافتراضي)', t: 'num' }, { k: 'maxItems', l: 'عدد الأماكن المسموح بيه (فاضي = مكان واحد للفندق والمطعم والديسكو)', t: 'num' }], f = form(S, r);
+          modal({ title: 'تعديل ' + (r.name || ''), body: f, actions: [{ t: 'حفظ', fn: async () => { const v = collect(f, S); if (!('commissionRate' in v)) v.commissionRate = null; if (!('maxItems' in v)) v.maxItems = null; await api('/roles/' + r.uid, { method: 'PUT', body: v }); DS.reload(); } }] }); }
       } catch (er) { toast(er.message, true); }
     };
   } },

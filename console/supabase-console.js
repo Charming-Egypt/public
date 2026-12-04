@@ -180,7 +180,7 @@
         return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
       if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('الحساب ده مش مسجّل كأونر للنوع ده', 403);
       const { count } = await sb.from('properties').select('id', { count: 'exact', head: true }).eq('owner_id', who.id).eq('kind', kind).neq('status', 'archived');
-      return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (kind === 'hotel' ? 2 : null), itemCount: count || 0, hasReviews: true };
+      return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (['hotel', 'restaurant', 'nightlife'].includes(kind) ? 1 : null), itemCount: count || 0, hasReviews: true };
     }
 
     if (a === 'application' && scope !== 'admin' && scope !== 'seller') {   // the partner application, filled inside the owner console
@@ -299,14 +299,14 @@
       if (a === 'roles') {
         if (!b && method === 'GET') {
           const [profs, accts, props] = await Promise.all([
-            run(sb.from('profiles').select('id, display_name, email, phone, role, owner_kinds, is_active, commission_rate, is_seller, seller_code').or('role.neq.user,is_seller.eq.true').order('created_at', { ascending: false }).limit(500)),
+            run(sb.from('profiles').select('id, display_name, email, phone, role, owner_kinds, is_active, commission_rate, max_items, is_seller, seller_code').or('role.neq.user,is_seller.eq.true').order('created_at', { ascending: false }).limit(500)),
             run(sb.from('payout_accounts').select('owner_id, method')),
             run(sb.from('properties').select('owner_id, kind').not('owner_id', 'is', null).neq('status', 'archived').limit(5000)),
           ]);
           const acc = Object.fromEntries(accts.map(x => [x.owner_id, x.method]));
           const counts = {}; props.forEach(p => { const m = counts[p.owner_id] = counts[p.owner_id] || {}; m[p.kind] = (m[p.kind] || 0) + 1; });
           return { roles: profs.map(p => ({ uid: p.id, name: p.display_name, email: p.email, phone: p.phone, role: roleOf(p), status: p.is_active ? 'active' : 'suspended',
-            isOwner: p.role !== 'user' && p.role !== 'super_admin', commissionRate: pct(p.commission_rate), sellerCode: p.is_seller ? p.seller_code : undefined, hasPayout: !!acc[p.id], payoutMethod: acc[p.id], itemCounts: counts[p.id] || {} })) };
+            isOwner: p.role !== 'user' && p.role !== 'super_admin', commissionRate: pct(p.commission_rate), maxItems: p.max_items, sellerCode: p.is_seller ? p.seller_code : undefined, hasPayout: !!acc[p.id], payoutMethod: acc[p.id], itemCounts: counts[p.id] || {} })) };
         }
         if (!b && method === 'POST') {
           let uid = body.uid;
@@ -318,7 +318,7 @@
             if (!res.ok) throw fail(out.error || 'تعذّر إنشاء الحساب', res.status);
             uid = out.uid;
           }
-          await rpc('admin_update_owner', { p_user: uid, p_name: body.name || null, p_phone: body.phone || null, p_role: body.role, p_commission: body.commissionRate === '' || body.commissionRate == null ? null : Number(body.commissionRate), p_set_commission: true });
+          await rpc('admin_update_owner', { p_user: uid, p_name: body.name || null, p_phone: body.phone || null, p_role: body.role, p_commission: body.commissionRate === '' || body.commissionRate == null ? null : Number(body.commissionRate), p_set_commission: true, p_max_items: body.maxItems === '' || body.maxItems == null ? null : Number(body.maxItems), p_set_max: 'maxItems' in body });
           return { success: true, uid };
         }
         const uid = decodeURIComponent(b || '');
@@ -330,7 +330,7 @@
         if (method === 'PUT') {
           if ('status' in body && Object.keys(body).length === 1) { await rpc('admin_set_user_active', { p_user: uid, p_active: body.status !== 'suspended' }); return { success: true }; }
           await rpc('admin_update_owner', { p_user: uid, p_name: body.name ?? null, p_phone: body.phone ?? null, p_role: body.role ?? null,
-            p_commission: body.commissionRate === '' || body.commissionRate == null ? null : Number(body.commissionRate), p_set_commission: 'commissionRate' in body });
+            p_commission: body.commissionRate === '' || body.commissionRate == null ? null : Number(body.commissionRate), p_set_commission: 'commissionRate' in body, p_max_items: body.maxItems === '' || body.maxItems == null ? null : Number(body.maxItems), p_set_max: 'maxItems' in body });
           return { success: true };
         }
         if (method === 'DELETE') { await rpc('admin_set_user_role', { p_user: uid, p_role: 'user' }); await rpc('admin_remove_seller', { p_user: uid }); return { success: true }; }

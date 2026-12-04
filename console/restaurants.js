@@ -156,9 +156,7 @@ DS.restaurantPanel = (c) => {
     { label: 'مطاعمي', icon: 'box', render: async m => {
       const list = await items(), full = me.maxItems && list.length >= me.maxItems;
       m.innerHTML = `<h2 class="pt">مطاعمي وكافيهاتي <span class="row"><span class="muted">${me.maxItems ? `الحد الأقصى ${me.maxItems}` : ''}</span><button class="btn" id="add" ${full ? 'disabled' : ''}>+ إضافة مطعم / كافيه</button></span></h2>` +
-        DS.table([{ h: '', f: i => DS.thumb(i.image || (i.images || [])[0]) }, { h: 'الاسم', f: i => `<b>${esc(tr(i.name))}</b><div class="muted">${esc(VT[i.venueType] || '')}${i.cuisine ? ' · ' + esc(tr(i.cuisine)) : ''}</div>` },
-          { h: 'الحالة', f: i => DS.badge(LST, i.status || 'published') }, { h: 'التقييم', f: i => i.rating ? '★ ' + Number(i.rating).toFixed(1) : '—' },
-          { h: '', f: i => `<button class="btn ghost sm" data-e="${esc(i.id)}">تعديل</button> <button class="btn ghost sm" data-d="${esc(i.id)}">حذف</button>` }], list, { empty: 'لسه ما أضفتش مطعم أو كافيه' });
+        DS.itemCards(list, { title: i => esc(tr(i.name)), sub: i => esc(VT[i.venueType] || '') + (i.cuisine ? ' · ' + esc(tr(i.cuisine)) : ''), badge: i => DS.badge(LST, i.status || 'published'), empty: 'لسه ما أضفتش مطعم أو كافيه' }) + (full ? `<div class="card muted limitnote">وصلت للحد الأقصى (${me.maxItems}). لإضافة مكان تاني كلّم الإدارة وهي تزوّد العدد لحسابك.</div>` : '');
       const edit = (it) => DS.itemEditor(m, { type: 'restaurant', item: it || {}, onBack: () => DS.reload(),
         save: async body => { await DS.api(it ? '/items/' + encodeURIComponent(it.id) : '/items', { method: it ? 'PUT' : 'POST', body }); if (!it) me.itemCount++; } });
       const add = m.querySelector('#add'); if (add) add.onclick = () => edit(null);

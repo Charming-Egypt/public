@@ -1660,5 +1660,9 @@
  "أسماء الفنادق والمطاعم والأماكن بتتكتب بحروف اللغة التانية بنفس نطقها، من غير ترجمة المعنى.": "Names of hotels, restaurants and venues are written in the other language's letters, sounding the same — never translated by meaning.",
  "اسم الفندق بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.": "The hotel name is written in each language's letters, sounding the same — never translated by meaning.",
  "اسم المطعم بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.": "The restaurant name is written in each language's letters, sounding the same — never translated by meaning.",
- "اسم المكان بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.": "The venue name is written in each language's letters, sounding the same — never translated by meaning."
+ "اسم المكان بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.": "The venue name is written in each language's letters, sounding the same — never translated by meaning.",
+ "وصلت للحد الأقصى (": "You reached the maximum (",
+ "). لإضافة مكان تاني كلّم الإدارة وهي تزوّد العدد لحسابك.": "). To add another place, contact the administration to raise the limit for your account.",
+ "عدد الأماكن المسموح بيه (فاضي = مكان واحد للفندق والمطعم والديسكو)": "Number of places allowed (empty = one place for a hotel, restaurant or disco)",
+ "الحد:": "Limit:"
 }
