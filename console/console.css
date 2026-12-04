@@ -413,3 +413,4 @@ textarea.edi.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13
 .row:has(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea){flex-direction:column;align-items:stretch;flex-wrap:nowrap}
 .row:has(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea)>*{width:100%!important;max-width:none!important;flex:none!important}
 .row:has(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea)>label.muted{width:auto!important}
+.tbanner .tbn{padding:12px 14px;border-radius:14px;background:rgba(255,106,43,.1);border:1px dashed rgba(255,106,43,.45);font-size:12.5px;line-height:1.7;color:var(--ink)}
