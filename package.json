@@ -15,7 +15,6 @@
     "dev:admin": "node tools/serve.mjs --site admin --port 8083",
     "dev:owner": "node tools/serve.mjs --site owner --port 8084",
     "dev:seller": "node tools/serve.mjs --site seller --port 8085",
-    "dev:staff": "node tools/serve.mjs --site staff --port 8086",
     "seed": "node tools/make-seed.mjs",
     "test:payments": "node workers/tests/payments.test.mjs",
     "test:smtp": "node workers/tests/smtp.test.mjs",

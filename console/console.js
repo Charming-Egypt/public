@@ -244,14 +244,21 @@ DS.api = async (path, o = {}) => {
   if (!res.ok) throw new Error(d.error || 'فشل الطلب (' + res.status + ')');
   return d;
 };
+// owner dashboards have no sign-in of their own: whenever there is no valid session for this dashboard, go back to the one sign-in page (at most once every 8 s, so a persistent error can never loop)
+function hubBack() {
+  try { const n = Date.now(), l = +sessionStorage.getItem('ds_hub_back') || 0; if (n - l < 8000) return false; sessionStorage.setItem('ds_hub_back', String(n)); } catch {}
+  location.replace('/'); return true;
+}
 function logout(msg) {
+  if (CFG && CFG.hub && msg && hubBack()) return;
+  if (CFG && CFG.hub && !msg) { (async () => { if (window.DSX) await DSX.logout(); try { sessionStorage.removeItem('ds_hub_back'); } catch {} location.replace('/'); })(); return; }
   if (window.DSX) DSX.logout();
   try { localStorage.removeItem(sk()); } catch {} TOKEN = ''; ME = null;
   $('#app').classList.add('hide'); $('#login').classList.remove('hide');
   const e = $('#lerr'); e.textContent = msg || ''; e.classList.toggle('hide', !msg);
 }
 async function enter() {
-  try { ME = await DS.api('/me'); } catch (e) { if (TOKEN) logout(e.message); return; }
+  try { ME = await DS.api('/me'); } catch (e) { if (CFG.hub && hubBack()) return; if (TOKEN) logout(e.message); return; }
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
   const nm = ME.name || ME.email || '؟', first = String(nm).trim().split(/\s+/)[0];
   document.querySelectorAll('.who').forEach(e => e.textContent = nm); document.querySelectorAll('.av').forEach(e => e.textContent = nm.trim()[0].toUpperCase()); document.querySelectorAll('.rl').forEach(e => e.textContent = CFG.roleLabel || '');
@@ -418,7 +425,7 @@ DS.start = (cfg) => {
     document.querySelectorAll('#main tbody tr, #main .igrid .ic, #main .rvgrid .rv-card, #main .upl .upr').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
   };
   let SIGNUP = false;   // owner consoles only: the login card doubles as "create a partner account"
-  const canSignup = window.DSX && DSX.signUp && cfg.key !== 'admin' && cfg.key !== 'seller';
+  const canSignup = false;   // creating a partner account lives on the owner site's single sign-in page (owner.discover-sharm.com/), never inside a console
   const setMode = (on) => {
     SIGNUP = on; $('#nmf').classList.toggle('hide', !on); $('#lb').textContent = on ? 'إنشاء الحساب' : 'دخول';
     $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب شريك' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك وكمّل طلب الانضمام والمستندات من جوه اللوحة' : 'ادخل بحسابك للمتابعة';
@@ -483,7 +490,7 @@ DS.start = (cfg) => {
   $('#out').onclick = () => logout(); $('#out2').onclick = () => logout();
   $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
   if (window.DSX) {
-    (DSX.recovery ? DSX.recovery() : Promise.resolve(false)).then((rec) => { if (rec) { askNewPassword(); return; } return DSX.session().then(ok => { if (ok) { TOKEN = 'sb'; enter(); } }); })
+    (DSX.recovery ? DSX.recovery() : Promise.resolve(false)).then((rec) => { if (rec) { askNewPassword(); return; } return DSX.session().then(ok => { if (ok) { TOKEN = 'sb'; enter(); } else if (CFG.hub) location.replace('/'); }); })
       .catch((er) => lerr(er.message));
     return;
   }
@@ -640,7 +647,7 @@ DS.itemCards = (list, o) => !list.length ? `<div class="card muted">${o.empty}</
   <div class="icact"><button class="btn" data-e="${esc(i.id)}">تعديل</button><button class="btn ghost" data-d="${esc(i.id)}">حذف</button></div></article>`).join('')}</div>`;
 DS.ownerPanel = (c) => {
   const items = async () => (await DS.api('/items')).items;
-  DS.start({ key: c.key, title: c.title, roleLabel: c.roleLabel, api: c.api, views: (me) => [
+  DS.start({ key: c.key, hub: true, title: c.title, roleLabel: c.roleLabel, api: c.api, views: (me) => [
     { label: 'الرئيسية', icon: 'home', render: async m => {
       const [it, bk, fn] = await Promise.all([items(), DS.api('/bookings'), DS.api('/finance')]); const b = bk.bookings, S = fn.summary;
       const days = DS.daysBack(14), cnt = Object.fromEntries(days.map(d => [d, 0])); b.forEach(x => { const d = String(x.createdAt).slice(0, 10); if (d in cnt) cnt[d]++; });
