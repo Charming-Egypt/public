@@ -13,6 +13,16 @@ try {
   const r = new URLSearchParams(location.search).get('ref');
   if (r && /^[A-Za-z0-9]{4,12}$/.test(r)) localStorage.setItem(DS_REF_KEY, JSON.stringify({ c: r.toUpperCase(), t: Date.now() }));
 } catch (e) { /* storage blocked: referral just isn't remembered */ }
+// ---- marketing: ?utm_campaign=…&utm_source=…&utm_medium=… is remembered for 30 days and saved with the booking (data.utm = {c, s, m}) ----
+const DS_UTM_KEY = 'ds_utm';
+try {
+  const q = new URLSearchParams(location.search), ok = (v) => (v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60);
+  const c = ok(q.get('utm_campaign'));
+  if (c) localStorage.setItem(DS_UTM_KEY, JSON.stringify({ c, s: ok(q.get('utm_source')), m: ok(q.get('utm_medium')), t: Date.now() }));
+} catch (e) { /* storage blocked: attribution just isn't remembered */ }
+function dsUtm() {
+  try { const v = JSON.parse(localStorage.getItem(DS_UTM_KEY) || 'null'); return v && v.c && Date.now() - v.t < DS_REF_DAYS * 864e5 ? { c: v.c, s: v.s || '', m: v.m || '' } : null; } catch (e) { return null; }
+}
 function dsRefCode() {
   try { const v = JSON.parse(localStorage.getItem(DS_REF_KEY) || 'null'); return v && v.c && Date.now() - v.t < DS_REF_DAYS * 864e5 ? v.c : ''; } catch (e) { return ''; }
 }
@@ -354,7 +364,7 @@ function dsRefCode() {
     }
     if (path === '/api/user/bookings' && method === 'POST') {
       need();
-      { const ref = dsRefCode(); return await run(sb.rpc('create_booking', { p: ref ? { ...body.booking, ref } : body.booking })); }
+      { const ref = dsRefCode(), utm = dsUtm(); return await run(sb.rpc('create_booking', { p: { ...body.booking, ...(ref ? { ref } : {}), ...(utm ? { utm } : {}) } })); }
     }
     if (path.startsWith('/api/hotels/booking/')) {
       need();

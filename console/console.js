@@ -129,7 +129,7 @@ function fld(f, v) {
     inner = `<textarea rows="${t === 'textarea' ? 3 : 4}" placeholder="${t === 'urls' ? 'رابط في كل سطر' : t === 'dates' ? 'تاريخ في كل سطر: 2026-10-25' : ''}">${esc(x)}</textarea>`;
   } else {
     const id = f.opts ? 'dl' + (++dl) : '';
-    inner = `<input type="${t === 'num' ? 'number' : t === 'url' ? 'url' : t === 'pass' ? 'password' : 'text'}" ${t === 'num' ? 'min="0" step="any"' : ''} value="${esc(v == null ? '' : v)}" ${id ? `list="${id}"` : ''}>` + (id ? `<datalist id="${id}">${f.opts.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : '');
+    inner = `<input type="${t === 'num' ? 'number' : t === 'url' ? 'url' : t === 'pass' ? 'password' : t === 'date' ? 'date' : t === 'dt' ? 'datetime-local' : 'text'}" ${t === 'num' ? 'min="0" step="any"' : ''} value="${esc(v == null ? '' : v)}" ${id ? `list="${id}"` : ''}>` + (id ? `<datalist id="${id}">${f.opts.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : '');
   }
   return `<div class="fld" data-k="${f.k}" data-t="${t}" ${lid ? `data-lid="${lid}"` : ''} ${vid ? `data-vid="${vid}"` : ''}><label>${esc(f.l || f.k)}</label>${inner}${hint}</div>`;
 }

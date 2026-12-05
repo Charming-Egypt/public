@@ -76,6 +76,7 @@ globalThis.fetch = async (u, init = {}) => {
   if (u.startsWith('https://x.supabase.co/rest/v1/')) {
     const url = new URL(u), table = url.pathname.split('/').pop(), qs = [...url.searchParams.entries()];
     if (table === 'profiles') { const id = (qs.find(([k]) => k === 'id') || [])[1].replace('eq.', ''); const p = Object.values(users).find(x => x.id === id); return jres(p ? [p] : []); }
+    if (table === 'staff') return jres([]);
     if (table === 'restaurant_branches') { dbCalls++; return jres(branchRows); }
     if (table === 'reviews') {
       dbCalls++;

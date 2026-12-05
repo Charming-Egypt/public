@@ -9,7 +9,7 @@ SRC = Image.open(os.path.join(ROOT, 'shared/pwa/icon-512.png')).convert('RGB')
 BG = SRC.getpixel((3, 3))
 LOGO = SRC.crop((51, 99, 460, 413))                     # the logo artwork only (flat background around it)
 FONT = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
-ROLES = {'admin': ('ADMIN', (124, 58, 237), (167, 139, 250)), 'owner': ('OWNER', (13, 148, 136), (45, 212, 191)), 'seller': ('SELLER', (22, 163, 74), (74, 222, 128))}
+ROLES = {'admin': ('ADMIN', (124, 58, 237), (167, 139, 250)), 'owner': ('OWNER', (13, 148, 136), (45, 212, 191)), 'seller': ('SELLER', (22, 163, 74), (74, 222, 128)), 'staff': ('STAFF', (234, 88, 12), (251, 146, 60))}
 S = 4                                                    # supersample
 
 def make(role, maskable):

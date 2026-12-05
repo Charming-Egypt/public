@@ -171,6 +171,11 @@
 
     if (a === 'me') {
       if (scope === 'admin') { if (!isAdmin) throw fail('الحساب ده مش سوبر أدمن', 403); return { uid: who.id, name: who.display_name, email: who.email, role: 'super_admin' }; }
+      if (scope === 'staff') {
+        const sm = await rpc('staff_me');
+        if (!sm || !(sm.permissions || []).length) throw fail('الحساب ده مش مسجّل كموظف', 403);
+        return { uid: who.id, name: who.display_name, email: who.email, role: 'staff', staffRole: sm.role_key, permissions: sm.permissions, super: !!sm.super, noSide: true };
+      }
       if (scope === 'seller') {
         if (!who.is_seller) throw fail('الحساب ده مش مسجّل كسيلر', 403);
         const st = await settings();
@@ -216,19 +221,19 @@
     }
     if (a === 'bookings') {
       if (!b && method === 'GET') {
-        const bookings = isAdmin && scope === 'admin'
+        const bookings = (isAdmin && scope === 'admin') || scope === 'staff'
           ? await rpc('admin_list_bookings', { p_status: url.searchParams.get('status') || null, p_kind: url.searchParams.get('type') || null, p_owner: url.searchParams.get('owner') || null, p_limit: 300 })
           : (await rpc('list_incoming_bookings', { p_limit: 300 })).filter(x => !kind || x.type === kind);
         return { bookings };
       }
       const id = decodeURIComponent(b || '');
-      if (c === 'cancel' && method === 'POST') { await rpc('cancel_booking', { p_id: id, p_reason: body.reason || null }); return { success: true }; }
+      if (c === 'cancel' && method === 'POST' && scope !== 'staff') { await rpc('cancel_booking', { p_id: id, p_reason: body.reason || null }); return { success: true }; }
       if (method === 'PUT') {
-        if (scope === 'admin' && body.status) await rpc('admin_set_booking_status', { p_id: id, p_status: body.status, p_note: body.adminNote ?? null });
-        if ('ownerStatus' in body || 'ownerNote' in body) await rpc('owner_update_booking', { p_id: id, p_owner_status: body.ownerStatus ?? null, p_note: body.ownerNote ?? null });
+        if ((scope === 'admin' || scope === 'staff') && body.status) await rpc('admin_set_booking_status', { p_id: id, p_status: body.status, p_note: body.adminNote ?? null });
+        if (scope !== 'staff' && ('ownerStatus' in body || 'ownerNote' in body)) await rpc('owner_update_booking', { p_id: id, p_owner_status: body.ownerStatus ?? null, p_note: body.ownerNote ?? null });
         return { success: true };
       }
-      if (method === 'DELETE') { await rpc('admin_delete_booking', { p_id: id }); return { success: true }; }
+      if (method === 'DELETE' && scope !== 'staff') { await rpc('admin_delete_booking', { p_id: id }); return { success: true }; }
     }
 
     // ===== reviews =====
@@ -290,11 +295,80 @@
       }
     }
 
-    // ===== super admin only =====
-    if (scope === 'admin') {
-      if (!isAdmin) throw fail('مش مسموح', 403);
+    // ===== marketing workspace (staff accounts; every call is checked again by the database through has_perm) =====
+    if (scope === 'staff') {
+      const clean = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k] === '' ? null : o[k]]));
+      if (a === 'campaigns') {
+        if (!b && method === 'GET') return { campaigns: await rpc('mk_campaigns_list') };
+        const keys = ['name', 'objective', 'platforms', 'budget', 'start_date', 'end_date', 'status', 'utm_campaign', 'notes'];
+        if (!b && method === 'POST') { const r = await run(sb.from('mk_campaigns').insert(clean(body, keys)).select('id').single()); return { success: true, id: r.id }; }
+        if (b && method === 'PUT') { await run(sb.from('mk_campaigns').update(clean(body, keys)).eq('id', b)); return { success: true }; }
+        if (b && method === 'DELETE') { await run(sb.from('mk_campaigns').delete().eq('id', b)); return { success: true }; }
+      }
+      if (a === 'posts') {
+        const keys = ['campaign_id', 'platform', 'title', 'caption', 'media_url', 'link_url', 'scheduled_at', 'status', 'post_url', 'reject_reason', 'metrics'];
+        if (!b && method === 'GET') return { posts: await run(sb.from('mk_posts').select('*, mk_campaigns(name, utm_campaign)').order('scheduled_at', { ascending: true, nullsFirst: false }).limit(1000)) };
+        if (!b && method === 'POST') { const r = await run(sb.from('mk_posts').insert(clean(body, keys)).select('id').single()); return { success: true, id: r.id }; }
+        if (b && method === 'PUT') { await run(sb.from('mk_posts').update(clean(body, keys)).eq('id', b)); return { success: true }; }
+        if (b && method === 'DELETE') { await run(sb.from('mk_posts').delete().eq('id', b)); return { success: true }; }
+      }
+      if (a === 'spend') {
+        const keys = ['campaign_id', 'spend_date', 'platform', 'amount', 'impressions', 'clicks', 'notes'];
+        if (!b && method === 'GET') { const cid = url.searchParams.get('campaign'); let q = sb.from('mk_spend').select('*, mk_campaigns(name)').order('spend_date', { ascending: false }).limit(1000); if (cid) q = q.eq('campaign_id', cid); return { spend: await run(q) }; }
+        if (!b && method === 'POST') { await run(sb.from('mk_spend').insert(clean(body, keys))); return { success: true }; }
+        if (b && method === 'DELETE') { await run(sb.from('mk_spend').delete().eq('id', b)); return { success: true }; }
+      }
+      if (a === 'messages') {   // support.messages (RLS: contact_staff)
+        if (!b && method === 'GET') { const rows = await run(sb.from('contact_messages').select('id, name, email, message, status, created_at').order('created_at', { ascending: false }).limit(300)); return { messages: rows.map(m => ({ id: m.id, name: m.name, email: m.email, message: m.message, status: m.status, createdAt: m.created_at })) }; }
+        if (b && method === 'PUT') { await run(sb.from('contact_messages').update({ status: body.status }).eq('id', b)); return { success: true }; }
+      }
+      if (a === 'finance') return await rpc('staff_finance_summary');
+      if (a === 'results') return await rpc('mk_results', { p_from: url.searchParams.get('from') || null, p_to: url.searchParams.get('to') || null });
+      // customers / sellers / catalog reuse the admin handlers below — each one needs its own permission (the database re-checks)
+      const sp = (await rpc('staff_me')).permissions || [], has = (...ps) => ps.some(x => sp.includes(x));
+      const okRoute = a === 'customers' ? has('customers.view')
+        : a === 'sellers' ? (method === 'GET' ? has('sellers.view', 'sellers.manage') : has('sellers.manage'))
+        : a === 'items' ? has('catalog.manage')
+        : a === 'roles' ? (!b && method === 'GET' && has('catalog.manage'))
+        : false;
+      if (a === 'upload' && method === 'POST') { /* handled by the generic upload above */ }
+      else if (!okRoute) throw fail('مش موجود', 404);
+      else if (a === 'roles') {   // owner list for the catalog editor's "owner" picker (names only)
+        const ps = await run(sb.from('profiles').select('id, display_name, email, role').neq('role', 'user').neq('role', 'super_admin').limit(500));
+        return { roles: ps.map(p => ({ uid: p.id, name: p.display_name, email: p.email, role: p.role })) };
+      }
+    }
+
+    // ===== super admin only (and the staff routes above that reuse these handlers) =====
+    if (scope === 'admin' || scope === 'staff') {
+      if (scope === 'admin' && !isAdmin) throw fail('مش مسموح', 403);
 
       if (a === 'stats') return await rpc('console_stats');
+
+      if (a === 'staff') {
+        if (!b && method === 'GET') return { staff: await rpc('admin_list_staff') };
+        if (!b && method === 'POST') {
+          let uid = body.uid;
+          if (!uid) {
+            const { data: { session } } = await sb.auth.getSession();
+            const res = await fetch(`${cfg.url}/functions/v1/admin-create-user`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` },
+              body: JSON.stringify({ email: body.email, password: body.password, name: body.name, phone: body.phone }) });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok) throw fail(out.error || 'تعذّر إنشاء الحساب', res.status);
+            uid = out.uid;
+          }
+          await rpc('admin_set_staff', { p_user: uid, p_role_key: body.roleKey || 'custom', p_permissions: body.permissions || [], p_active: body.active !== false, p_note: body.note || null });
+          return { success: true, uid };
+        }
+        const uid = decodeURIComponent(b || '');
+        if (c === 'reset-password' && method === 'POST') {
+          const p = await run(sb.from('profiles').select('email').eq('id', uid).single());
+          const { error } = await sb.auth.resetPasswordForEmail(p.email, { redirectTo: location.origin + '/' });
+          if (error) throw fail(error.message, 400); return { success: true };
+        }
+        if (method === 'PUT') { await rpc('admin_set_staff', { p_user: uid, p_role_key: body.roleKey || 'custom', p_permissions: body.permissions || [], p_active: body.active !== false, p_note: body.note || null }); return { success: true }; }
+        if (method === 'DELETE') { await rpc('admin_remove_staff', { p_user: uid }); return { success: true }; }
+      }
 
       if (a === 'roles') {
         if (!b && method === 'GET') {

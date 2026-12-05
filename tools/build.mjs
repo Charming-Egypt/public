@@ -28,8 +28,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 const SITES = Object.fromEntries(Object.entries(cfg.sites).map(([k, v]) => [k, v.domain.replace(/\/$/, '')]));
 
 const want = process.argv[2] || 'all';
-const targets = want === 'all' ? ['www', 'app', 'admin', 'owner', 'seller'] : [want];
-for (const t of targets) if (!['www', 'app', 'admin', 'owner', 'seller'].includes(t)) { console.error(`Unknown site "${t}" (use www, app, admin, owner, seller or all)`); process.exit(1); }
+const targets = want === 'all' ? ['www', 'app', 'admin', 'owner', 'seller', 'staff'] : [want];
+for (const t of targets) if (!['www', 'app', 'admin', 'owner', 'seller', 'staff'].includes(t)) { console.error(`Unknown site "${t}" (use www, app, admin, owner, seller, staff or all)`); process.exit(1); }
 
 // ---- Supabase / Google / payments / translation: ENVIRONMENT VARIABLES ONLY (never in site.config.json) ------------------
 // On Cloudflare Pages set them in the project: Settings → Variables and Secrets (Production + Preview), then redeploy.
@@ -58,7 +58,7 @@ const wsOf = (u) => { try { const x = new URL(u); return 'wss://' + x.host; } ca
 // and upgrades any stray http:// subresource.
 function csp(site) {
   const uniq = (a) => [...new Set(a.filter(Boolean))].join(' ');
-  if (site === 'admin' || site === 'owner' || site === 'seller') {
+  if (site === 'admin' || site === 'owner' || site === 'seller' || site === 'staff') {
     return [
       "default-src 'self'",
       `script-src ${uniq(["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://accounts.google.com'])}`,   // accounts.google.com: "Continue with Google" on the console login
@@ -432,10 +432,10 @@ ${linkify(bottomNav)}
 //  ADMIN SITE
 // ============================================================================================================================
 function buildStaff(site) {
-  const isOwner = site === 'owner', isSeller = site === 'seller', isAdmin = site === 'admin', out = mk(site), domain = SITES[site];
+  const isOwner = site === 'owner', isSeller = site === 'seller', isAdmin = site === 'admin', isStaff = site === 'staff', out = mk(site), domain = SITES[site];
   fs.rmSync(outRoot(site), { recursive: true, force: true });
 
-  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'settings.js', 'seller-desk.js', 'schemas.js', 'supabase-console.js'];
+  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'schemas.js', 'supabase-console.js'];
   const V = {};
   for (const f of files) { const b = fs.readFileSync(path.join(ROOT, 'console', f)); out.write(`console/${f}`, b); V[f] = sha(b); }
   if (isAdmin) { const adminJs = fs.readFileSync(path.join(ROOT, 'admin-src', 'admin.js')); out.write('admin.js', adminJs); V['admin.js'] = sha(adminJs); }
@@ -450,8 +450,8 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
   // every admin-src page: absolute asset paths + cache-busting hashes
   // ---- installable app (PWA): manifest, icons, head tags, service worker --------------------------------------------------
   const APP_BG = '#f6f5f3';
-  const appName = isOwner ? 'Discover Sharm Owner' : isSeller ? 'Discover Sharm Seller' : 'Discover Sharm Admin', shortName = isOwner ? 'DS Owner' : isSeller ? 'DS Seller' : 'DS Admin';
-  const ROLE = isOwner ? 'owner' : isSeller ? 'seller' : 'admin';   // each console has its own icon (same logo + coloured role ring/pill): tools/make-role-icons.py
+  const appName = isOwner ? 'Discover Sharm Owner' : isStaff ? 'Discover Sharm Staff' : isSeller ? 'Discover Sharm Seller' : 'Discover Sharm Admin', shortName = isOwner ? 'DS Owner' : isStaff ? 'DS Staff' : isSeller ? 'DS Seller' : 'DS Admin';
+  const ROLE = isOwner ? 'owner' : isSeller ? 'seller' : isStaff ? 'staff' : 'admin';   // each console has its own icon (same logo + coloured role ring/pill): tools/make-role-icons.py
   out.copy('shared/pwa', 'icons'); out.copy(`shared/pwa-${ROLE}`, 'icons');
   for (const f of fs.readdirSync(path.join(ROOT, 'shared/img'))) if (/^logo-(wide|square)\.[0-9a-f]+\.webp$/.test(f)) out.write(`icons/${f}`, fs.readFileSync(path.join(ROOT, 'shared/img', f)));   // the official site logo, shared by admin / owner / seller
   const RV = sha(Buffer.concat(['icon-512', 'icon-maskable-512', 'apple-touch-icon', 'favicon-32'].map((f) => fs.readFileSync(path.join(ROOT, `shared/pwa-${ROLE}/${f}.png`)))));   // new icon = new URL (icons are cached for 30 days)
@@ -468,7 +468,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
 </head>`);
   out.write('manifest.webmanifest', JSON.stringify({
     id: '/', name: appName, short_name: shortName, lang: 'ar', dir: 'auto',
-    description: isOwner ? 'Discover Sharm — owner dashboards' : isSeller ? 'Discover Sharm — seller dashboard' : 'Discover Sharm — super admin',
+    description: isOwner ? 'Discover Sharm — owner dashboards' : isSeller ? 'Discover Sharm — seller dashboard' : isStaff ? 'Discover Sharm — staff portal' : 'Discover Sharm — super admin',
     start_url: '/', scope: '/', display: 'standalone', display_override: ['standalone', 'minimal-ui'], orientation: 'portrait',
     background_color: APP_BG, theme_color: APP_BG, categories: ['business', 'productivity'],
     icons: [
@@ -486,7 +486,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
       .replace('src="../console/supabase-console.js"', `src="/console/supabase-console.js?v=${V['supabase-console.js']}"`)
       .replace('src="../console/console.js"', `src="/console/console.js?v=${V['console.js']}"`)
       // schemas + the console modules (editor, QR, restaurants, settings) load right after console.js, before any inline script
-      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'settings', 'seller-desk'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
+      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'settings', 'seller-desk', 'marketing', 'admin-modules'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
       .replace('src="admin.js"', `src="/admin.js?v=${V['admin.js']}"`)
       .replace(/(<link rel="stylesheet" href="\/console\/console\.css\?v=[^"]+">)/, `$1\n<link rel="stylesheet" href="/console/console-app.css?v=${V['console-app.css']}">`);
     h = pwaHead(h);
@@ -496,6 +496,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
     for (const f of fs.readdirSync(path.join(ROOT, 'admin-src', 'owner'))) page(`owner/${f}`, f);
     out.write('index.html', pwaHead(read('admin-src/owner-index.html').replace('</head>', `<script src="/console/i18n.js?v=${V['i18n.js']}"></script>\n</head>`)));
   } else if (isSeller) page('seller/index.html', 'index.html');
+  else if (isStaff) page('staff/index.html', 'index.html');
   else page('index.html', 'index.html');
   for (const f of fs.readdirSync(path.join(ROOT, 'console', 'admin-lang'))) out.copy(`console/admin-lang/${f}`, `lang/admin-${f}`);   // console interface languages (see console/i18n.js)
   out.copy(`shared/pwa-${ROLE}/favicon.ico`, 'favicon.ico');
@@ -535,15 +536,15 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
   if (isAdmin) out.write('_redirects', ['# the owner consoles live on their own origin', `/owner      ${SITES.owner}/        301`, `/owner/*    ${SITES.owner}/:splat  301`, ''].join('\n'));
   if (isOwner) out.write('_redirects', ['# the seller dashboard lives on its own origin', `/seller.html ${SITES.seller}/ 301`, ''].join('\n'));
 
-  console.log(isSeller ? `[seller] seller dashboard · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})` : isOwner ? `[owner] ${fs.readdirSync(path.join(ROOT, 'admin-src', 'owner')).length} owner consoles · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})` : `[admin] super-admin only · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})`);
+  console.log(isStaff ? `[staff] staff portal · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})` : isSeller ? `[seller] seller dashboard · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})` : isOwner ? `[owner] ${fs.readdirSync(path.join(ROOT, 'admin-src', 'owner')).length} owner consoles · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})` : `[admin] super-admin only · ${domain}  (Supabase ${useSupabase ? 'ON' : 'not configured'})`);
 }
 
 const warn = [];
 if (!useSupabase) warn.push('DS_SUPABASE_URL / DS_SUPABASE_ANON_KEY are not set — building WITHOUT Supabase (sign-in, bookings and catalog will not work).');
-if (targets.some(t => !['admin', 'owner', 'seller'].includes(t)) && useSupabase && !sbc.paymentsBase) warn.push('DS_PAYMENTS_BASE is not set — online payment is disabled.');
-if (targets.some(t => !['admin', 'owner', 'seller'].includes(t)) && useSupabase && !sbc.googleClientId) warn.push('DS_GOOGLE_CLIENT_ID is not set — "Continue with Google" is hidden.');
+if (targets.some(t => !['admin', 'owner', 'seller', 'staff'].includes(t)) && useSupabase && !sbc.paymentsBase) warn.push('DS_PAYMENTS_BASE is not set — online payment is disabled.');
+if (targets.some(t => !['admin', 'owner', 'seller', 'staff'].includes(t)) && useSupabase && !sbc.googleClientId) warn.push('DS_GOOGLE_CLIENT_ID is not set — "Continue with Google" is hidden.');
 if (useSupabase && !sbc.settingsBase) warn.push('DS_SETTINGS_BASE is not set — site settings are read from / saved to the database (old behaviour), NOT settings.json in the GitHub data repo.');
 if (useSupabase && !sbc.contentBase) warn.push('DS_CONTENT_BASE is not set — items are read from / saved to the database (old behaviour), NOT the GitHub data repo.');
-if ((targets.includes('admin') || targets.includes('owner') || targets.includes('seller')) && useSupabase && !sbc.translateBase) warn.push('DS_TRANSLATE_BASE is not set — the consoles cannot auto-translate on save.');
-for (const t of targets) (['admin', 'owner', 'seller'].includes(t) ? buildStaff : buildPublic)(t);
+if ((targets.includes('admin') || targets.includes('owner') || targets.includes('seller') || targets.includes('staff')) && useSupabase && !sbc.translateBase) warn.push('DS_TRANSLATE_BASE is not set — the consoles cannot auto-translate on save.');
+for (const t of targets) (['admin', 'owner', 'seller', 'staff'].includes(t) ? buildStaff : buildPublic)(t);
 for (const w of warn) console.warn('\x1b[33m⚠ ' + w + '\x1b[0m');

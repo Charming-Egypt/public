@@ -96,7 +96,14 @@ function supabase(env) {
       const rows = await rest('GET', `profiles?id=eq.${encodeURIComponent(user.id)}&select=id,role,is_active,owner_kinds,max_items`);
       const p = rows && rows[0];
       if (!p || !p.is_active) throw fail(403, 'Not allowed');
-      return { id: p.id, isAdmin: p.role === 'super_admin', isOwner: p.role === 'owner', kinds: p.owner_kinds || [] };
+      // staff with `catalog.manage` (set by the super admin in the Staff page) get the catalog powers of an admin — but never super-admin-only jobs
+      let staffPerms = [];
+      if (p.role !== 'super_admin') {
+        const st = await rest('GET', `staff?user_id=eq.${encodeURIComponent(user.id)}&select=permissions,is_active`);
+        if (st && st[0] && st[0].is_active) staffPerms = st[0].permissions || [];
+      }
+      const staffCatalog = staffPerms.includes('catalog.manage');
+      return { staffPerms, id: p.id, isSuper: p.role === 'super_admin', isAdmin: p.role === 'super_admin' || staffCatalog, isOwner: p.role === 'owner', kinds: p.owner_kinds || [] };
     },
   };
 }
@@ -138,6 +145,7 @@ function canEdit(who, row, kind) {
   return who.isOwner && row.owner_id === who.id && who.kinds.includes(kind);
 }
 const requireAdmin = (who) => { if (!who.isAdmin) throw fail(403, 'Not allowed'); };
+const requireSuper = (who) => { if (!who.isSuper) throw fail(403, 'Not allowed'); };
 
 /** the item as stored (file) — legacy rows without a file fall back to the database copy so nothing disappears during the move */
 async function readItem(gh, kind, row, wantDraft) {
@@ -360,9 +368,10 @@ async function staticHandle(gh, who, kind, method, id, action, body) {
 }
 
 async function uploadImage(gh, who, body, origin, env) {
-  if (!who.isAdmin && !(who.isOwner && who.kinds.length)) throw fail(403, 'Not allowed');
+  const mkStaff = (who.staffPerms || []).some(x => x === 'marketing.posts' || x === 'marketing.campaigns');   // marketing staff upload post images
+  if (!who.isAdmin && !mkStaff && !(who.isOwner && who.kinds.length)) throw fail(403, 'Not allowed');
   const kind = KIND_OF[String(body.cat || '')] || (who.kinds[0] || 'excursion');
-  if (!who.isAdmin && (CATS[kind].githubOnly || !who.kinds.includes(kind))) throw fail(403, 'Not allowed');
+  if (!who.isAdmin && !mkStaff && (CATS[kind].githubOnly || !who.kinds.includes(kind))) throw fail(403, 'Not allowed');
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(String(body.image || ''));
   if (!m) throw fail(400, 'Only JPEG, PNG or WebP images');
   const bytes = fromB64(m[2]);
@@ -598,7 +607,7 @@ const core = {
       const db = supabase(env), who = await db.whoami(req), gh = github(env);
       let body = {}; if (req.method === 'POST' || req.method === 'PUT') { const t = await req.text(); if (t.length > MAX_BODY * 4) throw fail(413, 'Too large'); try { body = t ? JSON.parse(t) : {}; } catch { throw fail(400, 'Invalid JSON'); } }
 
-      if (seg[0] === 'media' && seg[1] === 'sync' && req.method === 'POST') { requireAdmin(who); return json(await syncMedia(env, 100)); }
+      if (seg[0] === 'media' && seg[1] === 'sync' && req.method === 'POST') { requireSuper(who); return json(await syncMedia(env, 100)); }
       if (seg[0] === 'upload' && req.method === 'POST') return json(await uploadImage(gh, who, body, url.origin, env));
 
       const kind = KIND_OF[seg[1] || ''];

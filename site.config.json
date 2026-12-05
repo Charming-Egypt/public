@@ -20,6 +20,10 @@
     "seller": {
       "domain": "https://seller.discover-sharm.com",
       "role": "sellers"
+    },
+    "staff": {
+      "domain": "https://staff.discover-sharm.com",
+      "role": "staff"
     }
   },
   "apiBase": "",

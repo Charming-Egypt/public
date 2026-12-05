@@ -426,3 +426,25 @@ textarea.edi.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13
 .limitnote{margin-top:14px;line-height:1.8;border-style:dashed}
 @media(min-width:900px){.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
 .icimg .thumb{width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover;display:block}
+
+/* ===== staff + marketing ===== */
+.stf.off{opacity:.62}
+.stbadges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.stf .chips{margin:0;overflow:visible}
+.stf .chip{cursor:default;font-weight:600;padding:6px 12px}
+.permlist{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.plh{font-weight:800;font-size:14px}
+.permrow{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--fld);cursor:pointer}
+.permrow input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.permrow span{display:flex;flex-direction:column;gap:3px}.permrow b{font-size:14px}.permrow small{color:var(--mut,inherit);opacity:.75;font-size:12.5px}
+.agenda{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.ag{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card,var(--fld))}
+.ag span{font-size:13px;opacity:.75}
+.dayh{font-size:15px;font-weight:800;margin:22px 0 12px;color:var(--accent2)}
+.pcap{margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.rej{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:rgba(217,54,62,.12);color:var(--red);font-size:13px;font-weight:700}
+.icmeta.mkm{flex-wrap:wrap}.icmeta.mkm span{flex:1 1 120px;background:var(--accent-soft)}
+.pbar.mkb{margin-top:14px}
+.stf .icact{flex-wrap:wrap}.stf .icact .btn{flex:1 1 calc(50% - 10px);min-height:44px;padding:10px 14px;font-size:13px}
+.rolechips{margin:0}
+.permgrp{margin:14px 0 2px;font-size:13px;font-weight:800;color:var(--accent2)}
