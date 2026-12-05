@@ -494,7 +494,10 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
   };
   if (isOwner) {   // owner.discover-sharm.com/ = the picker, /ex.html /pkg.html /hotel.html … = the consoles (no super-admin code at all on this origin)
     for (const f of fs.readdirSync(path.join(ROOT, 'admin-src', 'owner'))) page(`owner/${f}`, f);
-    out.write('index.html', pwaHead(read('admin-src/owner-index.html').replace('</head>', `<script src="/console/i18n.js?v=${V['i18n.js']}"></script>\n</head>`)));
+    out.write('index.html', pwaHead(read('admin-src/owner-index.html')
+      .replace('src="../console/supabase-config.js"', `src="/console/supabase-config.js?v=${V['supabase-config.js']}"`)
+      .replace('src="../console/supabase-console.js"', `src="/console/supabase-console.js?v=${V['supabase-console.js']}"`)
+      .replace('</head>', `<script src="/console/i18n.js?v=${V['i18n.js']}"></script>\n</head>`)));
   } else if (isSeller) page('seller/index.html', 'index.html');
   else if (isStaff) page('staff/index.html', 'index.html');
   else page('index.html', 'index.html');

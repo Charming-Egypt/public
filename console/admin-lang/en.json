@@ -1861,5 +1861,22 @@
  "محرر محتوى": "Content editor",
  "الفنادق والرحلات والمطاعم والمدونة": "Hotels, trips, restaurants and the journal",
  "قائمة العملاء وحجوزاتهم": "Customers and their bookings",
- "المخاطر والبلاغات وطلبات الانضمام": "Risks, reports and join applications"
+ "المخاطر والبلاغات وطلبات الانضمام": "Risks, reports and join applications",
+ "بوابة الشركاء": "Partner portal",
+ "دخول واحد لكل أنواع الحسابات — بتفتحلك لوحتك تلقائي.": "One sign-in for every account type — your dashboard opens automatically.",
+ "اختار نوع نشاطك وأنشئ حسابك، وبعدها كمّل طلب الانضمام من جوه لوحتك.": "Choose your business type and create your account, then complete the join request inside your dashboard.",
+ "اختار نوع نشاطك": "Choose your business type",
+ "اختار نوع الحساب": "Choose the account type",
+ "اختار نوع حسابك": "Choose your account type",
+ "هنفتحلك لوحة النوع ده وتكمّل طلب الانضمام.": "We'll open the dashboard for this type so you can complete the join request.",
+ "افتح لوحة": "Open a dashboard",
+ "حسابك مسجّل على أكتر من نوع.": "Your account is registered for more than one type.",
+ "الحساب ده مش حساب شريك": "This isn't a partner account",
+ "الدخول هنا لأصحاب الفنادق والرحلات والمطاعم والحياة الليلية والانتقالات والباكدجات.": "Sign-in here is for hotels, trips, restaurants, nightlife, transfers and packages.",
+ "حفظ ودخول": "Save and sign in",
+ "الخدمة غير مفعّلة": "Service not enabled",
+ "الاتصال بقاعدة البيانات غير مضبوط على الموقع ده.": "The database connection isn't set up on this site.",
+ "اكتب البريد وكلمة المرور": "Enter your email and password",
+ "اكتب بريدك الإلكتروني": "Enter your email",
+ "Discover Sharm — دخول الشركاء": "Discover Sharm — Partner sign-in"
 }

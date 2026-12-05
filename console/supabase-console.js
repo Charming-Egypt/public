@@ -609,10 +609,20 @@
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw new Error('الإيميل أو الباسورد غلط');
     },
-    async signUp(name, email, password) {   // partner account created from the owner login (then the application is filled inside the console)
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name } } });
+    async signUp(name, email, password, kind) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null } } });
       if (error) throw new Error(/registered|exists/i.test(error.message) ? 'البريد ده مسجّل بالفعل — سجّل دخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب — جرّب تاني'));
       return { confirm: !data.session };
+    },
+    // where should this signed-in account land? -> { role, kinds:[…owner types…], kind: the dashboard to open (or null = ask for the type) }
+    async whoami() {
+      const who = await me(), TYPE = { 'Hotel': 'hotel', 'Trip Supplier': 'excursion', 'Transfer': 'transfer', 'Restaurant': 'restaurant', 'Nightlife': 'nightlife', 'Package Partner': 'package' };
+      if (who.role === 'owner') return { role: 'owner', kinds: who.owner_kinds || [], kind: (who.owner_kinds || [])[0] || null, name: who.display_name };
+      if (who.role !== 'user') return { role: who.role, kinds: [], kind: null, name: who.display_name };
+      let kind = null;
+      try { const a = await rpc('my_owner_application'); if (a && a.type) kind = TYPE[a.type] || null; } catch { /* no application yet */ }
+      const mk = who.session && who.session.user && who.session.user.user_metadata && who.session.user.user_metadata.kind;
+      return { role: 'user', kinds: [], kind: kind || (PROPERTY_TYPES.includes(mk) ? mk : null), name: who.display_name };
     },
     googleClientId: cfg.googleClientId || '',
     async loginGoogle(idToken) {

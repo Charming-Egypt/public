@@ -5,83 +5,181 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f6f5f3">
-<title>Discover Sharm — لوحات الأونرز</title>
+<title>Discover Sharm — دخول الشركاء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@600;800&display=swap" rel="stylesheet">
 <style>
-  /* Same look as the public app: warm paper, sunrise wave, white rounded cards, orange accent */
-  :root{--bg:#f6f5f3;--card:#fff;--ink:#16171b;--muted:#6d6f77;--line:#ebe7e1;--accent:#f97316;--accent2:#fb923c;--soft:#fff1e6;--sh:0 18px 40px -28px rgba(20,20,30,.35)}
-  @media(prefers-color-scheme:dark){:root{--bg:#0d0d0f;--card:#171719;--ink:#f5f5f6;--muted:#a9abb3;--line:#26262b;--soft:rgba(249,115,22,.14);--sh:0 18px 40px -26px rgba(0,0,0,.9)}}
+  /* one flat colour from the status bar to the bottom edge: no glow, no gradient, no shadow under the logo */
+  :root{--bg:#f6f5f3;--card:#fff;--ink:#16171b;--muted:#6d6f77;--line:#e6e2db;--accent:#f97316;--accent2:#fb923c;--soft:#fff1e6;--fld:#f3f1ed;--err:#c0392b}
+  @media(prefers-color-scheme:dark){:root{--bg:#0d0d0f;--card:#171719;--ink:#f5f5f6;--muted:#a9abb3;--line:#2a2a30;--soft:rgba(249,115,22,.14);--fld:#0d0d0f;--err:#ff7a6b}}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{min-height:100dvh;background:var(--bg);color:var(--ink);font-family:'Cairo','Inter',system-ui,sans-serif;line-height:1.5;position:relative;overflow-x:hidden}
-  body::before{content:"";position:absolute;inset:0 0 auto 0;height:340px;pointer-events:none;
-    background:radial-gradient(120% 90% at 20% -20%,rgba(249,115,22,.36),transparent 62%),radial-gradient(100% 80% at 95% 0%,rgba(125,196,222,.45),transparent 60%);
-    -webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
-  @media(prefers-color-scheme:dark){body::before{opacity:.35}}
-  main{position:relative;width:100%;max-width:520px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top,0px)) 18px calc(34px + env(safe-area-inset-bottom,0px))}
-  .brand{text-align:center;padding:6px 0 20px}
-  .brand img{width:170px;height:auto;filter:drop-shadow(0 10px 18px rgba(249,115,22,.35))}
-  h1{font-family:'Inter','Cairo',sans-serif;font-size:25px;font-weight:800;letter-spacing:-.01em;margin-top:10px}
+  html,body{background:var(--bg)}
+  body{min-height:100dvh;color:var(--ink);font-family:'Cairo','Inter',system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+  main{position:relative;width:100%;max-width:460px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top,0px)) 18px calc(34px + env(safe-area-inset-bottom,0px))}
+  .brand{text-align:center;padding:30px 0 22px}
+  .brand img{width:170px;height:auto}
+  h1{font-family:'Inter','Cairo',sans-serif;font-size:24px;font-weight:800;margin-top:12px}
   .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
-  .list{display:grid;gap:12px;margin-top:6px}
-  a.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-  a.row:active{transform:scale(.985)}a.row:hover{border-color:var(--accent)}
-  .ic{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 12px 22px -12px rgba(249,115,22,.85)}
-  .ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .tx{min-width:0;flex:1}.tx b{display:block;font-size:16px;font-weight:800}.tx small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.55}
-  .go{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
-  .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  [dir=rtl] .go svg{transform:scaleX(-1)}
-  .last{border-color:var(--accent)}
-  .tag{display:none;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--soft);padding:2px 10px;border-radius:99px;margin-bottom:5px;width:max-content}
-  .last .tag{display:block}
-  .install{display:none;margin:16px auto 0;border:0;cursor:pointer;font:700 13.5px 'Cairo',system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 22px;box-shadow:var(--sh)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 18px}
+  .card h2{font-size:19px;font-weight:800;margin-bottom:4px}.card .lead{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .fld{margin-bottom:14px}.fld label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+  .fld input{width:100%;font:600 15px 'Cairo','Inter',system-ui,sans-serif;color:var(--ink);background:var(--fld);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;outline:none}
+  .fld input:focus{border-color:var(--accent)}
+  .pick{width:100%;display:flex;align-items:center;gap:12px;text-align:start;font:700 15px 'Cairo',system-ui,sans-serif;color:var(--ink);background:var(--fld);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}
+  .pick .ic{width:38px;height:38px}.pick .ph{color:var(--muted);font-weight:600}.pick .chev{margin-inline-start:auto;color:var(--muted)}
+  .btn{width:100%;border:0;cursor:pointer;font:800 16px 'Cairo',system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:999px;padding:15px;margin-top:4px}
+  .btn:disabled{opacity:.6}
+  .btn.ghost{background:var(--soft);color:var(--accent)}
+  .lnk{display:block;text-align:center;margin-top:16px;font-size:13.5px;color:var(--muted)}
+  .lnk a{color:var(--accent);font-weight:800;text-decoration:none;cursor:pointer}
+  .msg{display:none;margin-bottom:14px;padding:11px 14px;border-radius:14px;font-size:13px;font-weight:600}
+  .msg.on{display:block}.msg.err{background:rgba(192,57,43,.12);color:var(--err)}.msg.ok{background:rgba(22,163,74,.14);color:#16a34a}
+  .ic{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent2),var(--accent))}
+  .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .rows{display:grid;gap:10px}
+  .row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:22px;background:var(--fld);border:1.5px solid var(--line);color:inherit;cursor:pointer;width:100%;text-align:start;font-family:inherit}
+  .row.on,.row:hover{border-color:var(--accent)}
+  .tx{min-width:0;flex:1}.tx b{display:block;font-size:15.5px;font-weight:800}.tx small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
+  .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:transparent}
+  .row.on .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+  #sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  #sheetbg.on{opacity:1;pointer-events:auto}
+  #sheet{position:fixed;inset-inline:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s;z-index:51;max-height:86dvh;overflow:auto}
+  #sheet.on{transform:none}
+  #sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 14px}
+  #sheet h3{font-size:17px;font-weight:800;margin-bottom:12px}
+  .install{display:none;margin:16px auto 0;border:1px solid var(--line);cursor:pointer;font:700 13.5px 'Cairo',system-ui,sans-serif;color:var(--ink);background:var(--card);border-radius:999px;padding:12px 22px}
   .install.on{display:flex;align-items:center;gap:8px}
-  .hint{display:none;margin-top:16px;padding:12px 14px;border-radius:18px;background:var(--soft);font-size:12.5px;line-height:1.7;text-align:center}
-  .hint.on{display:block}
+  .hint{display:none;margin-top:16px;padding:12px 14px;border-radius:18px;background:var(--soft);font-size:12.5px;line-height:1.7;text-align:center}.hint.on{display:block}
   .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:22px}
-  .dslang.float{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;background:var(--card)!important;border-color:var(--line)!important;box-shadow:var(--sh);border-radius:999px!important;padding:3px!important;margin:0!important}
+  .dslang.float{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;background:var(--card)!important;border-color:var(--line)!important;border-radius:999px;box-shadow:none}
   .dslang.float button{color:var(--muted)!important;border-radius:999px!important}.dslang.float button.on{background:linear-gradient(135deg,var(--accent2),var(--accent))!important;color:#fff!important}
   .dsl-btn-m{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px}
 </style>
-<script>try{if(innerWidth>1023){document.documentElement.dataset.theme=localStorage.getItem('ds_console_theme')==='light'?'light':'dark'}}catch(e){}</script>
+<script src="../console/supabase-config.js"></script>
+<script src="../console/supabase-console.js"></script>
 </head>
 <body>
 <main>
   <div class="brand">
     <img src="/icons/logo-wide.a2af1a24.webp" alt="Discover Sharm" width="170">
-    <h1>لوحات الأونرز</h1>
-    <p class="sub">اختار نوع حسابك وسجّل دخول.</p>
+    <h1>بوابة الشركاء</h1>
+    <p class="sub">دخول واحد لكل أنواع الحسابات — بتفتحلك لوحتك تلقائي.</p>
   </div>
-  <nav class="list" id="list">
-    <a class="row" href="/ex.html" data-k="ex"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M12 3l6 6M3 17c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0M3 21c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0"/></svg></span><span class="tx"><span class="tag">آخر لوحة استخدمتها</span><b>مكتب رحلات</b><small>إدارة الرحلات والحجوزات والأرباح</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-    <a class="row" href="/pkg.html" data-k="pkg"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span class="tx"><span class="tag">آخر لوحة استخدمتها</span><b>باكدجات</b><small>شهر العسل والأصدقاء والعائلة — الباكدجات والحجوزات والأرباح</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-    <a class="row" href="/hotel.html" data-k="hotel"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 20V6M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01"/></svg></span><span class="tx"><span class="tag">آخر لوحة استخدمتها</span><b>فندق</b><small>إدارة الغرف والحجوزات والأرباح</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-    <a class="row" href="/restaurant.html" data-k="restaurant"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M6 3v6M18 21V3c-2.5 1.5-4 4-4 8v2h4"/></svg></span><span class="tx"><span class="tag">آخر لوحة استخدمتها</span><b>مطعم / كافيه</b><small>المنيو والفروع وأكواد QR</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-    <a class="row" href="/night.html" data-k="night"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></span><span class="tx"><span class="tag">آخر لوحة استخدمتها</span><b>الحياة الليلية</b><small>الدسكوهات والحفلات والتذاكر</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-    <a class="row" href="/transfer.html" data-k="transfer"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 17H3v-5l2-6h14l2 6v5h-2M5 12h14M7.5 17h.01M16.5 17h.01M8 17h8"/></svg></span><span class="tx"><span class="tag">آخر لوحة استخدمتها</span><b>شركة انتقالات</b><small>إدارة السيارات والحجوزات والأرباح</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-  </nav>
-  <button class="install" id="install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>تثبيت التطبيق</button>
+  <div class="card" id="card"></div>
+  <button class="install" id="install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>تثبيت التطبيق</span></button>
   <div class="hint" id="hint">لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</div>
-  <p class="foot">Discover Sharm · Owners</p>
+  <p class="foot">Discover Sharm · Partners</p>
 </main>
+<div id="sheetbg"></div><div id="sheet" role="dialog"></div>
 <script>
 (function () {
-  var list = document.getElementById('list'), last = null;
-  try { last = localStorage.getItem('ds_last_owner_console'); } catch (e) {}
-  var rows = [].slice.call(list.querySelectorAll('a.row'));
-  rows.forEach(function (a) {
-    a.addEventListener('click', function () { try { localStorage.setItem('ds_last_owner_console', a.getAttribute('data-k')); } catch (e) {} });
-    if (a.getAttribute('data-k') === last) { a.classList.add('last'); list.insertBefore(a, list.firstChild); }
-  });
+  var D = window.DSX, card = document.getElementById('card'), sheet = document.getElementById('sheet'), bg = document.getElementById('sheetbg');
+  var KINDS = [
+    { k: 'excursion', page: '/ex.html', t: 'مكتب رحلات', d: 'إدارة الرحلات والحجوزات والأرباح', i: '<path d="M12 3v12M12 3l6 6M3 17c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0M3 21c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0"/>' },
+    { k: 'package', page: '/pkg.html', t: 'باكدجات', d: 'شهر العسل والأصدقاء والعائلة — الباكدجات والحجوزات والأرباح', i: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>' },
+    { k: 'hotel', page: '/hotel.html', t: 'فندق', d: 'إدارة الغرف والحجوزات والأرباح', i: '<path d="M3 20V6M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01"/>' },
+    { k: 'restaurant', page: '/restaurant.html', t: 'مطعم / كافيه', d: 'المنيو والفروع وأكواد QR', i: '<path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M6 3v6M18 21V3c-2.5 1.5-4 4-4 8v2h4"/>' },
+    { k: 'nightlife', page: '/night.html', t: 'الحياة الليلية', d: 'الدسكوهات والحفلات والتذاكر', i: '<path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>' },
+    { k: 'transfer', page: '/transfer.html', t: 'شركة انتقالات', d: 'إدارة السيارات والحجوزات والأرباح', i: '<path d="M5 17H3v-5l2-6h14l2 6v5h-2M5 12h14M7.5 17h.01M16.5 17h.01M8 17h8"/>' }
+  ];
+  var byK = {}; KINDS.forEach(function (x) { byK[x.k] = x; });
+  var ic = function (x) { return '<span class="ic"><svg viewBox="0 0 24 24">' + x.i + '</svg></span>'; };
+  var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  var picked = null, mode = 'login';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function $(s) { return card.querySelector(s); }
+  function msg(kind, text) { var e = $('#msg'); if (!e) return; e.className = 'msg' + (text ? ' on ' + kind : ''); e.textContent = text || ''; }
+  function go(kind) { try { localStorage.setItem('ds_owner_kind', kind); } catch (e) {} location.replace(byK[kind].page); }
+
+  // ---- bottom sheet: account type ----
+  function openSheet(title, list, current, onPick) {
+    sheet.innerHTML = '<div class="grab"></div><h3>' + esc(title) + '</h3><div class="rows">' + list.map(function (x) {
+      return '<button type="button" class="row' + (x.k === current ? ' on' : '') + '" data-k="' + x.k + '">' + ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span><span class="tick">' + CHECK + '</span></button>';
+    }).join('') + '</div>';
+    sheet.classList.add('on'); bg.classList.add('on');
+    sheet.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; closeSheet(); onPick(b.getAttribute('data-k')); };
+  }
+  function closeSheet() { sheet.classList.remove('on'); bg.classList.remove('on'); }
+  bg.onclick = closeSheet;
+
+  // ---- screens ----
+  function pickHtml() {
+    var x = picked && byK[picked];
+    return '<div class="fld"><label>نوع الحساب</label><button type="button" class="pick" id="pk">' + (x ? ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b></span>' : '<span class="ph">اختار نوع نشاطك</span>') + '<span class="chev">▾</span></button></div>';
+  }
+  function wirePick() { var b = $('#pk'); if (b) b.onclick = function () { openSheet('نوع الحساب', KINDS, picked, function (k) { picked = k; var n = $('#nm') ? $('#nm').value : '', e = $('#em') ? $('#em').value : ''; render(); if (n) $('#nm').value = n; if (e) $('#em').value = e; }); }; }
+  function render() {
+    if (mode === 'signup') {
+      card.innerHTML = '<h2>إنشاء حساب شريك</h2><p class="lead">اختار نوع نشاطك وأنشئ حسابك، وبعدها كمّل طلب الانضمام من جوه لوحتك.</p><div class="msg" id="msg"></div><form id="f" novalidate>'
+        + pickHtml() + '<div class="fld"><label>الاسم</label><input id="nm" autocomplete="name"></div><div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="new-password"></div><button class="btn" id="go">إنشاء الحساب</button></form><span class="lnk">عندك حساب؟ <a id="sw">تسجيل الدخول</a></span>';
+      wirePick();
+    } else if (mode === 'recovery') {
+      card.innerHTML = '<h2>كلمة مرور جديدة</h2><p class="lead">اختار كلمة مرور جديدة لحسابك.</p><div class="msg" id="msg"></div><form id="f" novalidate><div class="fld"><label>كلمة المرور الجديدة</label><input id="pw" type="password" autocomplete="new-password"></div><button class="btn" id="go">حفظ ودخول</button></form>';
+    } else if (mode === 'kind') {   // an applicant whose type we do not know yet
+      card.innerHTML = '<h2>اختار نوع حسابك</h2><p class="lead">هنفتحلك لوحة النوع ده وتكمّل طلب الانضمام.</p><div class="msg" id="msg"></div>' + pickHtml() + '<button class="btn" id="go">متابعة</button><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
+      wirePick(); $('#go').onclick = function () { if (!picked) return msg('err', 'اختار نوع الحساب'); go(picked); }; $('#so').onclick = signOut;
+    } else if (mode === 'dash') {   // an owner with more than one type
+      card.innerHTML = '<h2>افتح لوحة</h2><p class="lead">حسابك مسجّل على أكتر من نوع.</p><div class="rows">' + dashKinds.map(function (k) { var x = byK[k]; return '<button type="button" class="row" data-k="' + k + '">' + ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span></button>'; }).join('') + '</div><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
+      card.onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) go(b.getAttribute('data-k')); }; $('#so').onclick = signOut;
+    } else if (mode === 'denied') {
+      card.innerHTML = '<h2>الحساب ده مش حساب شريك</h2><p class="lead">الدخول هنا لأصحاب الفنادق والرحلات والمطاعم والحياة الليلية والانتقالات والباكدجات.</p><button class="btn ghost" id="so">تسجيل الخروج</button>'; $('#so').onclick = signOut;
+    } else {
+      card.innerHTML = '<h2>تسجيل الدخول</h2><p class="lead">ادخل بحسابك للمتابعة.</p><div class="msg" id="msg"></div><form id="f" novalidate><div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn" id="go">دخول</button></form>'
+        + '<span class="lnk"><a id="fg">نسيت كلمة المرور؟</a></span><span class="lnk">ليس لديك حساب؟ <a id="sw">إنشاء حساب شريك</a></span><div id="gw" style="display:none;margin-top:16px"><div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px">—</div><div id="gbtn" style="display:flex;justify-content:center"></div></div>';
+      $('#fg').onclick = forgot; googleBtn();
+    }
+    var sw = $('#sw'); if (sw) sw.onclick = function () { mode = mode === 'signup' ? 'login' : 'signup'; render(); };
+    var f = $('#f'); if (f) f.onsubmit = submit;
+  }
+  var dashKinds = [];
+  async function route() {
+    var w = await D.whoami();
+    if (w.role === 'owner') { if (w.kinds.length > 1) { dashKinds = w.kinds.filter(function (k) { return byK[k]; }); mode = 'dash'; render(); } else if (w.kind && byK[w.kind]) go(w.kind); else { mode = 'denied'; render(); } return; }
+    if (w.role === 'user') { var k = w.kind; if (!k) { try { k = localStorage.getItem('ds_owner_kind'); } catch (e) {} } if (k && byK[k]) go(k); else { mode = 'kind'; picked = null; render(); } return; }
+    mode = 'denied'; render();
+  }
+  async function signOut() { try { await D.logout(); } catch (e) {} try { sessionStorage.removeItem('ds_hub_back'); } catch (e) {} mode = 'login'; render(); }
+  async function submit(e) {
+    e.preventDefault(); var b = $('#go'); msg('', ''); b.disabled = true;
+    try {
+      var pw = $('#pw').value;
+      if (mode === 'recovery') { if (pw.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل'); await D.setPassword(pw); await route(); return; }
+      var em = $('#em').value.trim();
+      if (mode === 'signup') {
+        var nm = $('#nm').value.trim();
+        if (!picked) throw new Error('اختار نوع الحساب'); if (nm.length < 2) throw new Error('اكتب اسمك'); if (!em) throw new Error('اكتب بريدك الإلكتروني'); if (pw.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل');
+        var r = await D.signUp(nm, em, pw, picked); try { localStorage.setItem('ds_owner_kind', picked); } catch (x) {}
+        if (r.confirm) { mode = 'login'; render(); $('#em').value = em; msg('ok', 'اتبعتلك رابط تأكيد على بريدك — اضغط عليه وبعدين سجّل دخول وكمّل طلب الانضمام. (شوف الـ Spam لو ما وصلش)'); return; }
+        await route(); return;
+      }
+      if (!em || !pw) throw new Error('اكتب البريد وكلمة المرور'); await D.login(em, pw); await route();
+    } catch (er) { msg('err', er.message); var bb = $('#go'); if (bb) bb.disabled = false; }
+  }
+  async function forgot() {
+    var em = ($('#em') || {}).value; em = (em || '').trim(); if (!em) return msg('err', 'اكتب بريدك الإلكتروني الأول ثم اضغط "نسيت كلمة المرور"');
+    try { await D.forgot(em); msg('ok', 'لو الإيميل مسجّل، هيوصلك رابط لتعيين كلمة مرور جديدة. شوف الـ Inbox والـ Spam.'); } catch (er) { msg('err', er.message); }
+  }
+  function googleBtn() {
+    if (!D.googleClientId) return;
+    var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = function () {
+      if (!window.google || !google.accounts || !$('#gbtn')) return;
+      google.accounts.id.initialize({ client_id: D.googleClientId, callback: function (r) { D.loginGoogle(r.credential).then(route).catch(function (er) { msg('err', er.message); }); } });
+      google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', width: 300, text: 'continue_with' }); $('#gw').style.display = 'block';
+    };
+    document.head.appendChild(sc);
+  }
   // install button (Android / desktop Chrome) or the iPhone hint — see /console/pwa.js
   var btn = document.getElementById('install'), hint = document.getElementById('hint');
-  function sync() {
-    var p = window.DS_PWA; if (!p) return;
-    btn.classList.toggle('on', !!p.canInstall());
-    hint.classList.toggle('on', p.isIOS() && !p.standalone());
-  }
+  function sync() { var p = window.DS_PWA; if (!p) return; btn.classList.toggle('on', !!p.canInstall()); hint.classList.toggle('on', p.isIOS() && !p.standalone()); }
   btn.addEventListener('click', function () { if (window.DS_PWA) DS_PWA.install(); });
   window.addEventListener('ds-pwa', sync); window.addEventListener('load', sync);
+
+  if (!D) { card.innerHTML = '<h2>الخدمة غير مفعّلة</h2><p class="lead">الاتصال بقاعدة البيانات غير مضبوط على الموقع ده.</p>'; return; }
+  (async function () {
+    try { if (await D.recovery()) { mode = 'recovery'; render(); return; } if (await D.session()) { await route(); return; } } catch (e) { /* show the form */ }
+    render();
+  })();
 })();
 </script>
 </body>
