@@ -8,7 +8,7 @@ S.excursion = [L('title', 'اسم الرحلة'), T('category', 'الفئة', ['
   { k: 'itinerary', l: 'برنامج الرحلة', t: 'list', add: 'خطوة', sub: [T('time', 'الوقت (07:30)'), L('title', 'العنوان'), L('description', 'الوصف', true)] }];
 S.hotel = [L('name', 'اسم الفندق'), T('category', 'الفئة', ['budget', 'luxury']), N('price', 'أقل سعر في الليلة (EGP)'), L('location', 'العنوان'),
   { k: 'image', l: 'الصورة الرئيسية', t: 'img' }, { k: 'images', l: 'معرض الصور', t: 'imgs' }, L('description', 'وصف قصير', true), L('fullDescription', 'الوصف الكامل', true),
-  { k: 'amenities', l: 'المرافق', t: 'i18nlist' }, { k: 'unavailableDates', l: 'أيام مقفولة (مفيش حجز)', t: 'dates' },
+  { k: 'amenities', l: 'المرافق', t: 'i18nlist' }, { k: 'unavailableDates', l: 'أيام مغلقة (لا حجز)', t: 'dates' },
   { k: 'rooms', l: 'الغرف', t: 'list', add: 'غرفة', sub: [L('type', 'نوع الغرفة'), N('price', 'السعر/ليلة'), T('size', 'المساحة (35m²)'), L('beds', 'الأسرّة'), N('guests', 'أقصى عدد ضيوف'), N('baseOccupancy', 'الإشغال الأساسي'),
     N('extraAdultFee', 'رسوم بالغ إضافي'), N('freeChildrenPerRoom', 'أطفال مجانًا/غرفة'), N('extraChildFee', 'رسوم طفل إضافي'), { k: 'image', l: 'صورة الغرفة', t: 'img' }, L('description', 'وصف الغرفة', true),
     { k: 'childPricingTiers', l: 'رسوم الأطفال حسب السن (للّيلة) — اختياري', t: 'list', add: 'شريحة سن', sub: [N('minAge', 'من سن'), N('maxAge', 'إلى سن'), N('fee', 'الرسوم/ليلة')] }] }];

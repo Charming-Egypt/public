@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f6f5f3">
-<title>Discover Sharm — دخول الشركاء</title>
+<title>Discover Sharm — بوابة الشركاء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@600;800&display=swap" rel="stylesheet">
 <style>
   /* one flat colour from the status bar to the bottom edge: no glow, no gradient, no shadow under the logo */
@@ -63,11 +63,11 @@
   <div class="brand">
     <img src="/icons/logo-wide.a2af1a24.webp" alt="Discover Sharm" width="170">
     <h1>بوابة الشركاء</h1>
-    <p class="sub">دخول واحد لكل أنواع الحسابات — بتفتحلك لوحتك تلقائي.</p>
+    <p class="sub">سجّل الدخول للوصول إلى لوحة التحكم</p>
   </div>
   <div class="card" id="card"></div>
   <button class="install" id="install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>تثبيت التطبيق</span></button>
-  <div class="hint" id="hint">لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</div>
+  <div class="hint" id="hint">لتثبيت التطبيق على iPhone: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</div>
   <p class="foot">Discover Sharm · Partners</p>
 </main>
 <div id="sheetbg"></div><div id="sheet" role="dialog"></div>
@@ -75,12 +75,12 @@
 (function () {
   var D = window.DSX, card = document.getElementById('card'), sheet = document.getElementById('sheet'), bg = document.getElementById('sheetbg');
   var KINDS = [
-    { k: 'excursion', page: '/ex.html', t: 'مكتب رحلات', d: 'إدارة الرحلات والحجوزات والأرباح', i: '<path d="M12 3v12M12 3l6 6M3 17c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0M3 21c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0"/>' },
-    { k: 'package', page: '/pkg.html', t: 'باكدجات', d: 'شهر العسل والأصدقاء والعائلة — الباكدجات والحجوزات والأرباح', i: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>' },
-    { k: 'hotel', page: '/hotel.html', t: 'فندق', d: 'إدارة الغرف والحجوزات والأرباح', i: '<path d="M3 20V6M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01"/>' },
-    { k: 'restaurant', page: '/restaurant.html', t: 'مطعم / كافيه', d: 'المنيو والفروع وأكواد QR', i: '<path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M6 3v6M18 21V3c-2.5 1.5-4 4-4 8v2h4"/>' },
-    { k: 'nightlife', page: '/night.html', t: 'الحياة الليلية', d: 'الدسكوهات والحفلات والتذاكر', i: '<path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>' },
-    { k: 'transfer', page: '/transfer.html', t: 'شركة انتقالات', d: 'إدارة السيارات والحجوزات والأرباح', i: '<path d="M5 17H3v-5l2-6h14l2 6v5h-2M5 12h14M7.5 17h.01M16.5 17h.01M8 17h8"/>' }
+    { k: 'excursion', page: '/ex.html', t: 'مكتب رحلات', d: 'الرحلات والحجوزات والأرباح', i: '<path d="M12 3v12M12 3l6 6M3 17c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0M3 21c2.5 2.5 5.5 2.5 9 0s6.5-2.5 9 0"/>' },
+    { k: 'package', page: '/pkg.html', t: 'باقات سياحية', d: 'الباقات والحجوزات والأرباح', i: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>' },
+    { k: 'hotel', page: '/hotel.html', t: 'فندق', d: 'الغرف والحجوزات والأرباح', i: '<path d="M3 20V6M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01"/>' },
+    { k: 'restaurant', page: '/restaurant.html', t: 'مطعم / كافيه', d: 'القائمة والفروع ورموز QR', i: '<path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M6 3v6M18 21V3c-2.5 1.5-4 4-4 8v2h4"/>' },
+    { k: 'nightlife', page: '/night.html', t: 'الحياة الليلية', d: 'الحفلات والتذاكر', i: '<path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>' },
+    { k: 'transfer', page: '/transfer.html', t: 'شركة انتقالات', d: 'المركبات والحجوزات والأرباح', i: '<path d="M5 17H3v-5l2-6h14l2 6v5h-2M5 12h14M7.5 17h.01M16.5 17h.01M8 17h8"/>' }
   ];
   var byK = {}; KINDS.forEach(function (x) { byK[x.k] = x; });
   var ic = function (x) { return '<span class="ic"><svg viewBox="0 0 24 24">' + x.i + '</svg></span>'; };
@@ -105,26 +105,26 @@
   // ---- screens ----
   function pickHtml() {
     var x = picked && byK[picked];
-    return '<div class="fld"><label>نوع الحساب</label><button type="button" class="pick" id="pk">' + (x ? ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b></span>' : '<span class="ph">اختار نوع نشاطك</span>') + '<span class="chev">▾</span></button></div>';
+    return '<div class="fld"><label>نوع الحساب</label><button type="button" class="pick" id="pk">' + (x ? ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b></span>' : '<span class="ph">اختر نوع النشاط</span>') + '<span class="chev">▾</span></button></div>';
   }
   function wirePick() { var b = $('#pk'); if (b) b.onclick = function () { openSheet('نوع الحساب', KINDS, picked, function (k) { picked = k; var n = $('#nm') ? $('#nm').value : '', e = $('#em') ? $('#em').value : ''; render(); if (n) $('#nm').value = n; if (e) $('#em').value = e; }); }; }
   function render() {
     if (mode === 'signup') {
-      card.innerHTML = '<h2>إنشاء حساب شريك</h2><p class="lead">اختار نوع نشاطك وأنشئ حسابك، وبعدها كمّل طلب الانضمام من جوه لوحتك.</p><div class="msg" id="msg"></div><form id="f" novalidate>'
-        + pickHtml() + '<div class="fld"><label>الاسم</label><input id="nm" autocomplete="name"></div><div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="new-password"></div><button class="btn" id="go">إنشاء الحساب</button></form><span class="lnk">عندك حساب؟ <a id="sw">تسجيل الدخول</a></span>';
+      card.innerHTML = '<h2>إنشاء حساب شريك</h2><p class="lead">انضم إلى شركاء Discover Sharm.</p><div class="msg" id="msg"></div><form id="f" novalidate>'
+        + pickHtml() + '<div class="fld"><label>الاسم</label><input id="nm" autocomplete="name"></div><div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="new-password"></div><button class="btn" id="go">إنشاء الحساب</button></form><span class="lnk">لديك حساب بالفعل؟ <a id="sw">تسجيل الدخول</a></span>';
       wirePick();
     } else if (mode === 'recovery') {
-      card.innerHTML = '<h2>كلمة مرور جديدة</h2><p class="lead">اختار كلمة مرور جديدة لحسابك.</p><div class="msg" id="msg"></div><form id="f" novalidate><div class="fld"><label>كلمة المرور الجديدة</label><input id="pw" type="password" autocomplete="new-password"></div><button class="btn" id="go">حفظ ودخول</button></form>';
+      card.innerHTML = '<h2>كلمة مرور جديدة</h2><p class="lead">أدخل كلمة المرور الجديدة لحسابك.</p><div class="msg" id="msg"></div><form id="f" novalidate><div class="fld"><label>كلمة المرور الجديدة</label><input id="pw" type="password" autocomplete="new-password"></div><button class="btn" id="go">حفظ والدخول</button></form>';
     } else if (mode === 'kind') {   // an applicant whose type we do not know yet
-      card.innerHTML = '<h2>اختار نوع حسابك</h2><p class="lead">هنفتحلك لوحة النوع ده وتكمّل طلب الانضمام.</p><div class="msg" id="msg"></div>' + pickHtml() + '<button class="btn" id="go">متابعة</button><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
-      wirePick(); $('#go').onclick = function () { if (!picked) return msg('err', 'اختار نوع الحساب'); go(picked); }; $('#so').onclick = signOut;
+      card.innerHTML = '<h2>نوع الحساب</h2><p class="lead">اختر نوع النشاط لمتابعة طلب الانضمام.</p><div class="msg" id="msg"></div>' + pickHtml() + '<button class="btn" id="go">متابعة</button><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
+      wirePick(); $('#go').onclick = function () { if (!picked) return msg('err', 'يرجى اختيار نوع الحساب'); go(picked); }; $('#so').onclick = signOut;
     } else if (mode === 'dash') {   // an owner with more than one type
-      card.innerHTML = '<h2>افتح لوحة</h2><p class="lead">حسابك مسجّل على أكتر من نوع.</p><div class="rows">' + dashKinds.map(function (k) { var x = byK[k]; return '<button type="button" class="row" data-k="' + k + '">' + ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span></button>'; }).join('') + '</div><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
+      card.innerHTML = '<h2>اختر لوحة التحكم</h2><p class="lead">حسابك مرتبط بأكثر من نوع نشاط.</p><div class="rows">' + dashKinds.map(function (k) { var x = byK[k]; return '<button type="button" class="row" data-k="' + k + '">' + ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span></button>'; }).join('') + '</div><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
       card.onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) go(b.getAttribute('data-k')); }; $('#so').onclick = signOut;
     } else if (mode === 'denied') {
-      card.innerHTML = '<h2>الحساب ده مش حساب شريك</h2><p class="lead">الدخول هنا لأصحاب الفنادق والرحلات والمطاعم والحياة الليلية والانتقالات والباكدجات.</p><button class="btn ghost" id="so">تسجيل الخروج</button>'; $('#so').onclick = signOut;
+      card.innerHTML = '<h2>هذا الحساب غير مخصص للشركاء</h2><p class="lead">الدخول متاح لأصحاب الفنادق والرحلات والمطاعم والحياة الليلية وشركات الانتقالات والباقات.</p><button class="btn ghost" id="so">تسجيل الخروج</button>'; $('#so').onclick = signOut;
     } else {
-      card.innerHTML = '<h2>تسجيل الدخول</h2><p class="lead">ادخل بحسابك للمتابعة.</p><div class="msg" id="msg"></div><form id="f" novalidate><div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn" id="go">دخول</button></form>'
+      card.innerHTML = '<h2>تسجيل الدخول</h2><p class="lead">أدخل بيانات حسابك للمتابعة.</p><div class="msg" id="msg"></div><form id="f" novalidate><div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn" id="go">دخول</button></form>'
         + '<span class="lnk"><a id="fg">نسيت كلمة المرور؟</a></span><span class="lnk">ليس لديك حساب؟ <a id="sw">إنشاء حساب شريك</a></span><div id="gw" style="display:none;margin-top:16px"><div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px">—</div><div id="gbtn" style="display:flex;justify-content:center"></div></div>';
       $('#fg').onclick = forgot; googleBtn();
     }
@@ -143,21 +143,21 @@
     e.preventDefault(); var b = $('#go'); msg('', ''); b.disabled = true;
     try {
       var pw = $('#pw').value;
-      if (mode === 'recovery') { if (pw.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل'); await D.setPassword(pw); await route(); return; }
+      if (mode === 'recovery') { if (pw.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف'); await D.setPassword(pw); await route(); return; }
       var em = $('#em').value.trim();
       if (mode === 'signup') {
         var nm = $('#nm').value.trim();
-        if (!picked) throw new Error('اختار نوع الحساب'); if (nm.length < 2) throw new Error('اكتب اسمك'); if (!em) throw new Error('اكتب بريدك الإلكتروني'); if (pw.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل');
+        if (!picked) throw new Error('يرجى اختيار نوع الحساب'); if (nm.length < 2) throw new Error('يرجى إدخال الاسم'); if (!em) throw new Error('يرجى إدخال البريد الإلكتروني'); if (pw.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف');
         var r = await D.signUp(nm, em, pw, picked); try { localStorage.setItem('ds_owner_kind', picked); } catch (x) {}
-        if (r.confirm) { mode = 'login'; render(); $('#em').value = em; msg('ok', 'اتبعتلك رابط تأكيد على بريدك — اضغط عليه وبعدين سجّل دخول وكمّل طلب الانضمام. (شوف الـ Spam لو ما وصلش)'); return; }
+        if (r.confirm) { mode = 'login'; render(); $('#em').value = em; msg('ok', 'تم إرسال رابط التأكيد إلى بريدك الإلكتروني. أكّد حسابك ثم سجّل الدخول لاستكمال طلب الانضمام.'); return; }
         await route(); return;
       }
-      if (!em || !pw) throw new Error('اكتب البريد وكلمة المرور'); await D.login(em, pw); await route();
+      if (!em || !pw) throw new Error('يرجى إدخال البريد الإلكتروني وكلمة المرور'); await D.login(em, pw); await route();
     } catch (er) { msg('err', er.message); var bb = $('#go'); if (bb) bb.disabled = false; }
   }
   async function forgot() {
-    var em = ($('#em') || {}).value; em = (em || '').trim(); if (!em) return msg('err', 'اكتب بريدك الإلكتروني الأول ثم اضغط "نسيت كلمة المرور"');
-    try { await D.forgot(em); msg('ok', 'لو الإيميل مسجّل، هيوصلك رابط لتعيين كلمة مرور جديدة. شوف الـ Inbox والـ Spam.'); } catch (er) { msg('err', er.message); }
+    var em = ($('#em') || {}).value; em = (em || '').trim(); if (!em) return msg('err', 'أدخل بريدك الإلكتروني أولاً');
+    try { await D.forgot(em); msg('ok', 'إذا كان البريد مسجلاً لدينا، فسيصلك رابط لتعيين كلمة مرور جديدة.'); } catch (er) { msg('err', er.message); }
   }
   function googleBtn() {
     if (!D.googleClientId) return;
@@ -175,7 +175,7 @@
   btn.addEventListener('click', function () { if (window.DS_PWA) DS_PWA.install(); });
   window.addEventListener('ds-pwa', sync); window.addEventListener('load', sync);
 
-  if (!D) { card.innerHTML = '<h2>الخدمة غير مفعّلة</h2><p class="lead">الاتصال بقاعدة البيانات غير مضبوط على الموقع ده.</p>'; return; }
+  if (!D) { card.innerHTML = '<h2>الخدمة غير متاحة</h2><p class="lead">تعذّر الاتصال بالخادم. حاول مرة أخرى لاحقاً.</p>'; return; }
   (async function () {
     try { if (await D.recovery()) { mode = 'recovery'; render(); return; } if (await D.session()) { await route(); return; } } catch (e) { /* show the form */ }
     render();

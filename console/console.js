@@ -30,13 +30,13 @@ function frame(labels, max, W, H, L, R, T, B, x, y) {
   return g;
 }
 DS.area = (labels, values, color = 'var(--gold)', id = 'a') => {
-  const W = 640, H = 220, L = 46, R = 12, T = 14, B = 28, n = labels.length; if (!n) return '<div class="empty">مفيش بيانات</div>';
+  const W = 640, H = 220, L = 46, R = 12, T = 14, B = 28, n = labels.length; if (!n) return '<div class="empty">لا توجد بيانات</div>';
   const max = nice(Math.max(1, ...values)), x = i => L + (n === 1 ? 0 : i * (W - L - R) / (n - 1)), y = v => T + (H - T - B) * (1 - v / max);
   const pts = values.map((v, i) => [x(i), y(v)]), line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">${frame(labels, max, W, H, L, R, T, B, x, y)}<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.38"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs><path d="${line} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z" style="fill:url(#g${id})"/><path d="${line}" style="fill:none;stroke:${color};stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" style="fill:${color}"><title>${labels[i]}: ${DS.money(values[i])}</title></circle>`).join('')}</svg>`;
 };
 DS.bars = (labels, values, color = 'var(--blue)') => {
-  const W = 640, H = 220, L = 46, R = 12, T = 14, B = 28, n = labels.length; if (!n) return '<div class="empty">مفيش بيانات</div>';
+  const W = 640, H = 220, L = 46, R = 12, T = 14, B = 28, n = labels.length; if (!n) return '<div class="empty">لا توجد بيانات</div>';
   const max = nice(Math.max(1, ...values)), bw = (W - L - R) / n, x = i => L + bw * i + bw / 2, y = v => T + (H - T - B) * (1 - v / max);
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">${frame(labels, max, W, H, L, R, T, B, x, y)}${values.map((v, i) => `<rect x="${x(i) - Math.min(bw * .6, 26) / 2}" y="${y(v)}" width="${Math.min(bw * .6, 26)}" height="${Math.max(0, y(0) - y(v))}" rx="5" style="fill:${color}"><title>${labels[i]}: ${DS.money(v)}</title></rect>`).join('')}</svg>`;
 };
@@ -84,7 +84,7 @@ DS.modal = ({ title, body, actions, onOpen, wide }) => {
 };
 
 // ---------- tables ----------
-DS.table = (cols, rows, o = {}) => !rows.length ? `<div class="empty">${o.empty || 'مفيش بيانات'}</div>` :
+DS.table = (cols, rows, o = {}) => !rows.length ? `<div class="empty">${o.empty || 'لا توجد بيانات'}</div>` :
   `<div class="tw"><table><thead><tr>${cols.map(c => `<th>${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) =>
     `<tr ${o.click ? `class="click" data-i="${i}"` : ''}>${cols.map(c => `<td data-label="${esc(String(c.h).replace(/<[^>]*>/g, ''))}">${c.f(r, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 DS.thumb = u => u ? `<img class="thumb" src="${esc(u)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="thumb" style="display:inline-block"></span>';
@@ -110,7 +110,7 @@ function fld(f, v) {
     const area = f.long || t === 'i18nlist';
     const one = lg => { let x = v && v[lg]; if (t === 'i18nlist') x = Array.isArray(x) ? x.join('\n') : ''; 
       return `<div class="lg"><b>${LN[lg]}</b>${area ? `<textarea data-lg="${lg}" rows="3">${esc(x || '')}</textarea>` : `<input data-lg="${lg}" value="${esc(x || '')}">`}</div>`; };
-    inner = LANGS.slice(0, 2).map(one).join('') + `<details><summary>لغات تانية (ru / de / it / tr)</summary>${LANGS.slice(2).map(one).join('')}</details>`;
+    inner = LANGS.slice(0, 2).map(one).join('') + `<details><summary>لغات أخرى (ru / de / it / tr)</summary>${LANGS.slice(2).map(one).join('')}</details>`;
     if (t === 'i18nlist') hint || (inner += '<small>كل سطر = عنصر</small>');
   } else if (t === 'list') {
     lid = 'L' + (++ll); LISTS[lid] = f;
@@ -137,9 +137,9 @@ const li = (f, it) => `<div class="li"><button type="button" class="rm" data-rm>
 // client-side compression (max 1600px, ~450KB JPEG) then upload: the worker commits the file into the GitHub repo and returns its direct URL
 const IMG_MAX_CHARS = 600000;
 async function compressImage(file) {
-  if (!/^image\//.test(file.type)) throw new Error('الملف ده مش صورة');
+  if (!/^image\//.test(file.type)) throw new Error('هذا الملف ليس صورة');
   const url = URL.createObjectURL(file), img = new Image();
-  try { img.src = url; await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error('مش قادر أقرا الصورة'); }
+  try { img.src = url; await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error('تعذّرت قراءة الصورة'); }
   let max = 1600, q = 0.82, out = '';
   for (let i = 0; i < 8; i++) {
     const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
@@ -157,7 +157,7 @@ DS.LANGS = LANGS; DS.LN = LN; DS.compressImage = compressImage;   // shared with
 DS.translate = async (source, target, texts, mode) => {
   let base = ((window.DS_SUPABASE && window.DS_SUPABASE.translateBase) || '').trim().replace(/\/+$/, '');
   if (base && !/^https?:\/\//i.test(base)) base = 'https://' + base;
-  if (!base) throw new Error('الترجمة التلقائية غير مفعّلة (translateBase مش متضبط)');
+  if (!base) throw new Error('الترجمة التلقائية غير مفعّلة (translateBase غير مضبوط)');
   const token = window.DS_ACCESS_TOKEN ? await window.DS_ACCESS_TOKEN() : TOKEN;
   const out = [];
   for (let i = 0; i < texts.length;) {
@@ -173,13 +173,13 @@ DS.translate = async (source, target, texts, mode) => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((j.error || 'فشلت الترجمة (' + r.status + ')') + (j.reason ? ' [' + j.reason + ']' : ''));
     const bad = (j.failed || []).length;
-    if (bad) throw new Error(`تعذّرت ترجمة ${bad} نص إلى ${target} بجودة مقبولة — اتلغى الحفظ، جرّب تاني أو بسّط الصياغة الإنجليزية`);   // never store source-language text in a target-language field
+    if (bad) throw new Error(`تعذّرت ترجمة ${bad} نص إلى ${target} بجودة مقبولة — تم إلغاء الحفظ. حاول مجدداً أو بسّط الصياغة الإنجليزية`);   // never store source-language text in a target-language field
     out.push(...j.translations);
   }
   return out;
 };
 DS.safeSrc = u => /^(https?:\/\/|\/|data:image\/)/i.test(u || '') ? u : '';
-const drawThumbs = w => { $('.thumbs', w).innerHTML = w._v.map((u, i) => `<div class="th"><img src="${esc(DS.safeSrc(u))}" alt=""><button type="button" data-rmimg="${i}" title="حذف">×</button>${w.dataset.t === 'imgs' && i ? `<button type="button" class="st" data-first="${i}" title="اجعلها الرئيسية">★</button>` : ''}</div>`).join('') || '<span class="muted">مفيش صور</span>'; };
+const drawThumbs = w => { $('.thumbs', w).innerHTML = w._v.map((u, i) => `<div class="th"><img src="${esc(DS.safeSrc(u))}" alt=""><button type="button" data-rmimg="${i}" title="حذف">×</button>${w.dataset.t === 'imgs' && i ? `<button type="button" class="st" data-first="${i}" title="اجعلها الرئيسية">★</button>` : ''}</div>`).join('') || '<span class="muted">لا توجد صور</span>'; };
 const initImgs = root => root.querySelectorAll('.fld[data-vid]').forEach(w => { if (!w._v) { w._v = IMGV[w.dataset.vid] || []; drawThumbs(w); } });
 DS.form = (schema, values) => {
   const root = document.createElement('div'); root.className = 'form';
@@ -205,7 +205,7 @@ DS.form = (schema, values) => {
         w._v = w.dataset.t === 'img' ? [url] : w._v.concat(url); drawThumbs(w);
       } catch (er) { DS.toast(er.message, true); }
     }
-    w.style.opacity = ''; w.style.pointerEvents = ''; if (n) DS.toast('تم رفع الصور ✔ (اتحفظت على GitHub)');
+    w.style.opacity = ''; w.style.pointerEvents = ''; if (n) DS.toast('تم رفع الصور وحفظها على GitHub');
   };
   return root;
 };
@@ -236,11 +236,11 @@ function tokenExp(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g
 DS.api = async (path, o = {}) => {
   if (window.DSX) {                                   // Supabase mode (see supabase-console.js)
     try { return await DSX.api(CFG, path, o); }
-    catch (e) { if (e.status === 401) logout('الجلسة انتهت — سجّل دخول تاني'); throw e; }
+    catch (e) { if (e.status === 401) logout('انتهت الجلسة. يرجى تسجيل الدخول مجدداً'); throw e; }
   }
-  const res = await fetch(CFG.api + path, { method: o.method || 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: o.body ? JSON.stringify(o.body) : undefined }).catch(() => { throw new Error('مفيش اتصال بالسيرفر'); });
+  const res = await fetch(CFG.api + path, { method: o.method || 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: o.body ? JSON.stringify(o.body) : undefined }).catch(() => { throw new Error('لا يوجد اتصال بالخادم'); });
   const d = await res.json().catch(() => ({}));
-  if (res.status === 401) { logout('الجلسة انتهت — سجّل دخول تاني'); throw new Error(d.error || 'الجلسة انتهت'); }
+  if (res.status === 401) { logout('انتهت الجلسة. يرجى تسجيل الدخول مجدداً'); throw new Error(d.error || 'الجلسة انتهت'); }
   if (!res.ok) throw new Error(d.error || 'فشل الطلب (' + res.status + ')');
   return d;
 };
@@ -289,7 +289,7 @@ function buildTabbar(nm) {
     <div class="sg">${VIEWS.map((v, i) => `<button data-i="${i}"><span class="ci">${DS.ic(v.icon || 'home')}</span>${esc(v.label)}</button>`).join('')}</div>
     <div class="sa"><button data-a="lang">${DS.ic('globe') || ''}<span>اللغة</span></button><button data-a="refresh">${DS.ic('refresh')}<span>تحديث</span></button>
       <button data-a="install" class="${canInstall() ? '' : 'hide'}">${DS.ic('plus')}<span>تثبيت التطبيق</span></button><button data-a="out" class="out">${DS.ic('out')}<span>تسجيل الخروج</span></button></div>
-    ${ios ? '<div class="hint">لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</div>' : ''}`;
+    ${ios ? '<div class="hint">لتثبيت التطبيق على iPhone: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</div>' : ''}`;
   sh.onclick = e => {
     const g = e.target.closest('.sg button'); if (g) return show(+g.dataset.i);
     const a = e.target.closest('[data-a]'); if (!a) return;
@@ -327,13 +327,13 @@ DS.side = async () => {
     const first = new Date(y, mo, 1), lead = (first.getDay() + 1) % 7, days = new Date(y, mo + 1, 0).getDate(); let c = '';
     for (let k = 0; k < lead; k++) c += '<span class="o"></span>';
     for (let d = 1; d <= days; d++) { const k = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); c += `<span class="${k === t0 ? 't ' : ''}${byDay.has(k) ? 'b' : ''}">${d}</span>`; }
-    return `<div class="ch"><button data-m="1" aria-label="الشهر اللي بعده">${DS.ic('chevr')}</button><b>${MN[mo]} ${y}</b><button data-m="-1" aria-label="الشهر اللي قبله">${DS.ic('chevl')}</button></div><div class="cg">${DN.map(x => `<i>${x}</i>`).join('')}${c}</div>`;
+    return `<div class="ch"><button data-m="1" aria-label="الشهر التالي">${DS.ic('chevr')}</button><b>${MN[mo]} ${y}</b><button data-m="-1" aria-label="الشهر السابق">${DS.ic('chevl')}</button></div><div class="cg">${DN.map(x => `<i>${x}</i>`).join('')}${c}</div>`;
   };
   box.innerHTML = `<div class="pc"><span class="av">${esc((ME.name || ME.email || '؟').trim()[0].toUpperCase())}</span><div><b>${esc(ME.name || ME.email || '')}</b><small>${esc(CFG.roleLabel || '')}${ME.email ? ' · ' + esc(ME.email) : ''}</small></div></div>
     <div class="pmini"><div><b>${live.length}</b><span>حجوزات نشطة</span></div><div><b>${upcoming.length ? upcoming.length : 0}</b><span>قادمة</span></div><div><b>${list.length}</b><span>الإجمالي</span></div></div>
     <div class="cal" id="cal">${cal()}</div>
     <div class="upt"><span>أقرب الحجوزات</span>${bk >= 0 ? '<a data-all="1">عرض الكل</a>' : ''}</div>
-    <div class="upl">${upcoming.length ? upcoming.map(b => `<div class="upr" data-all="1"><span class="ic2">${DS.ic('cal')}</span><div><b>${esc(bItem(b))}</b><small>${esc(b.name || b.email || '')}</small></div><em>${esc(when(b).slice(5).replace('-', '/'))}</em></div>`).join('') : '<div class="upe">مفيش حجوزات قادمة</div>'}</div>`;
+    <div class="upl">${upcoming.length ? upcoming.map(b => `<div class="upr" data-all="1"><span class="ic2">${DS.ic('cal')}</span><div><b>${esc(bItem(b))}</b><small>${esc(b.name || b.email || '')}</small></div><em>${esc(when(b).slice(5).replace('-', '/'))}</em></div>`).join('') : '<div class="upe">لا توجد حجوزات قادمة</div>'}</div>`;
   box.onclick = e => {
     const m = e.target.closest('[data-m]'); if (m) { mo += +m.dataset.m; if (mo > 11) { mo = 0; y++; } if (mo < 0) { mo = 11; y--; } $('#cal').innerHTML = cal(); return; }
     if (e.target.closest('[data-all]') && bk >= 0) show(bk);
@@ -363,12 +363,12 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
   let app = null; try { app = (await DS.api('/application')).application; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
   const card = (cls, title, text, extra) => `<div class="card"><span class="ct">${title}</span><p style="line-height:1.9">${text}</p>${extra || ''}</div>`;
   m.innerHTML = DS.hero('طلب الانضمام — ' + TYPE, free ? 'التسجيل مجاني تمامًا: من غير رسوم ولا عمولة ولا مستندات.' : 'كمّل بيانات نشاطك وارفع المستندات المطلوبة وهنراجعها.', '');
-  if (app && app.status === 'approved') { m.innerHTML += card('ok', 'تم قبول طلبك 🎉', 'حسابك بقى شريك. اعمل تحديث للصفحة عشان تفتح لوحتك.', '<button class="btn" id="apreload">فتح لوحتي</button>'); m.querySelector('#apreload').onclick = () => location.reload(); return; }
-  if (app && (app.status === 'pending' || app.status === 'contacted')) { m.innerHTML += card('wait', 'طلبك قيد المراجعة', 'استلمنا طلب <b>' + esc(app.businessName) + '</b> وفريق الشراكات بيراجعه. هيوصلك إشعار أول ما يتقبل، وبعدها تفتح لوحتك من نفس الحساب.'); return; }
-  if (app && app.status === 'rejected') m.innerHTML += card('no', 'طلبك السابق ماتقبلش', esc(app.note || '') + ' تقدر تقدّم من جديد بعد تعديل البيانات.');
+  if (app && app.status === 'approved') { m.innerHTML += card('ok', 'تم قبول طلبك 🎉', 'تم تفعيل حساب الشريك. حدّث الصفحة لفتح لوحتك.', '<button class="btn" id="apreload">فتح لوحتي</button>'); m.querySelector('#apreload').onclick = () => location.reload(); return; }
+  if (app && (app.status === 'pending' || app.status === 'contacted')) { m.innerHTML += card('wait', 'طلبك قيد المراجعة', 'استلمنا طلب <b>' + esc(app.businessName) + '</b> وفريق الشراكات يراجعه حالياً. سيصلك إشعار فور قبوله، ثم يمكنك فتح لوحتك من نفس الحساب.'); return; }
+  if (app && app.status === 'rejected') m.innerHTML += card('no', 'لم يتم قبول طلبك السابق', esc(app.note || '') + ' يمكنك التقديم مجدداً بعد تعديل البيانات.');
   const store = {}, dl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
-  const shrink = (f) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('الصورة مش صالحة')); }; im.src = u; });
-  const tile = (k, label, req, ico) => `<label class="aptile" data-t="${k}"><input type="file" data-doc="${k}" accept="image/*,application/pdf"><i>${ico}</i><span><b>${label}${req ? ' <em>*</em>' : ''}</b><small data-st="${k}">اضغط لرفع صورة أو PDF</small></span><u>رفع</u></label>`;
+  const shrink = (f) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('الصورة غير صالحة')); }; im.src = u; });
+  const tile = (k, label, req, ico) => `<label class="aptile" data-t="${k}"><input type="file" data-doc="${k}" accept="image/*,application/pdf"><i>${ico}</i><span><b>${label}${req ? ' <em>*</em>' : ''}</b><small data-st="${k}">اضغط لرفع صورة أو ملف PDF</small></span><u>رفع</u></label>`;
   const IC = { commercialRegistration: '🏢', taxCard: '🧾', ownerId: '🪪', license: '📜', signedContract: '✍️' };
   m.innerHTML += `<form class="apform" id="apf">
     <section class="apsec"><h3><i>1</i>بيانات ${free ? 'المطعم / الكافيه' : 'النشاط'}</h3>
@@ -380,7 +380,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
     <section class="apsec"><h3><i>3</i>عقد الشراكة</h3><a class="apdl" href="${contract}" target="_blank" rel="noopener">⬇ تحميل العقد PDF — اطبعه ووقّعه</a><div class="aptiles">${tile('signedContract', 'صورة العقد الموقّع', 1, IC.signedContract)}</div></section>`}
     <div id="aperr" class="err hide"></div><button class="btn apsubmit" id="apsub">${free ? 'اشترك مجانًا' : 'إرسال الطلب'}</button></form>`;
   m.querySelectorAll('input[data-doc]').forEach(inp => inp.onchange = async () => {
-    const k = inp.dataset.doc, f = inp.files[0], st = m.querySelector(`[data-st="${k}"]`); delete store[k]; st.textContent = 'اضغط لرفع صورة أو PDF'; inp.closest('.aptile').classList.remove('ok');
+    const k = inp.dataset.doc, f = inp.files[0], st = m.querySelector(`[data-st="${k}"]`); delete store[k]; st.textContent = 'اضغط لرفع صورة أو ملف PDF'; inp.closest('.aptile').classList.remove('ok');
     if (!f) return;
     try {
       if (f.type === 'application/pdf') { if (f.size > 1200000) throw new Error('الملف أكبر من 1.2 ميجا'); store[k] = { name: `${k}_${f.name}`, data: await dl(f) }; }
@@ -394,7 +394,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
     b.disabled = true;
     try {
       await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });
-      DS.toast && DS.toast('اتبعت طلبك ✓'); DS.reload ? DS.reload() : location.reload();
+      DS.toast && DS.toast('تم إرسال طلبك'); DS.reload ? DS.reload() : location.reload();
     } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
   };
 } });
@@ -428,7 +428,7 @@ DS.start = (cfg) => {
   const canSignup = false;   // creating a partner account lives on the owner site's single sign-in page (owner.discover-sharm.com/), never inside a console
   const setMode = (on) => {
     SIGNUP = on; $('#nmf').classList.toggle('hide', !on); $('#lb').textContent = on ? 'إنشاء الحساب' : 'دخول';
-    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب شريك' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك وكمّل طلب الانضمام والمستندات من جوه اللوحة' : 'ادخل بحسابك للمتابعة';
+    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب شريك' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك لاستكمال طلب الانضمام والمستندات' : 'ادخل بحسابك للمتابعة';
     $('#pw').autocomplete = on ? 'new-password' : 'current-password'; $('#lswt').textContent = on ? 'عندك حساب؟' : 'ليس لديك حساب؟'; $('#lsa').textContent = on ? 'تسجيل الدخول' : 'إنشاء حساب شريك';
     $('#lerr').classList.add('hide'); $('#lok').classList.add('hide');
   };
@@ -437,16 +437,16 @@ DS.start = (cfg) => {
     e.preventDefault(); const b = $('#lb'); b.disabled = true; $('#lerr').classList.add('hide');
     try {
       if (SIGNUP) {
-        const nm = $('#nm').value.trim(); if (nm.length < 2) throw new Error('اكتب اسمك');
-        if ($('#pw').value.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل');
+        const nm = $('#nm').value.trim(); if (nm.length < 2) throw new Error('أدخل اسمك');
+        if ($('#pw').value.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف');
         const r = await DSX.signUp(nm, $('#em').value.trim(), $('#pw').value);
-        if (r.confirm) { setMode(false); $('#pw').value = ''; $('#lok').textContent = 'اتبعتلك رابط تأكيد على بريدك — اضغط عليه وبعدين سجّل دخول وكمّل طلب الانضمام. (شوف الـ Spam لو ما وصلش)'; $('#lok').classList.remove('hide'); b.disabled = false; return; }
+        if (r.confirm) { setMode(false); $('#pw').value = ''; $('#lok').textContent = 'تم إرسال رابط التأكيد إلى بريدك الإلكتروني. أكّد حسابك ثم سجّل الدخول لاستكمال طلب الانضمام.'; $('#lok').classList.remove('hide'); b.disabled = false; return; }
         TOKEN = 'sb'; $('#pw').value = ''; await enter(); b.disabled = false; return;
       }
       if (window.DSX) { await DSX.login($('#em').value.trim(), $('#pw').value); TOKEN = 'sb'; $('#pw').value = ''; await enter(); b.disabled = false; return; }
       const r = await fetch('/api/auth/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#em').value.trim(), password: $('#pw').value }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.idToken) throw new Error(r.status === 429 ? 'محاولات كتير — استنى شوية' : 'الإيميل أو الباسورد غلط');
+      if (!r.ok || !d.idToken) throw new Error(r.status === 429 ? 'محاولات كثيرة. يرجى الانتظار قليلاً' : 'الإيميل أو الباسورد غلط');
       TOKEN = d.idToken; localStorage.setItem(sk(), JSON.stringify({ t: TOKEN })); $('#pw').value = ''; await enter();
     } catch (er) { $('#lerr').textContent = er.message; $('#lerr').classList.remove('hide'); }
     b.disabled = false;
@@ -455,8 +455,8 @@ DS.start = (cfg) => {
   if (window.DSX && DSX.forgot) {
     $('#lforgot').onclick = async (e) => {
       e.preventDefault(); const em = $('#em').value.trim();
-      if (!em) return lerr('اكتب بريدك الإلكتروني الأول ثم اضغط "نسيت كلمة المرور"');
-      try { await DSX.forgot(em); $('#lerr').classList.add('hide'); $('#lok').textContent = 'لو الإيميل مسجّل، هيوصلك رابط لتعيين كلمة مرور جديدة. شوف الـ Inbox والـ Spam.'; $('#lok').classList.remove('hide'); }
+      if (!em) return lerr('أدخل بريدك الإلكتروني أولاً ثم اضغط «نسيت كلمة المرور»');
+      try { await DSX.forgot(em); $('#lerr').classList.add('hide'); $('#lok').textContent = 'إذا كان البريد مسجلاً لدينا، فسيصلك رابط لتعيين كلمة مرور جديدة.'; $('#lok').classList.remove('hide'); }
       catch (er) { lerr(er.message); }
     };
     if (DSX.googleClientId) {   // "Continue with Google" — same Google Identity Services flow as the public site
@@ -473,14 +473,14 @@ DS.start = (cfg) => {
     }
   } else $('#lforgot').parentNode.classList.add('hide');
   const askNewPassword = () => {   // shown after the user opens the reset link from the e-mail
-    $('#lf').innerHTML = '<h2>كلمة مرور جديدة</h2><p>اختار كلمة مرور جديدة لحسابك</p><div id="lerr" class="err hide"></div>'
+    $('#lf').innerHTML = '<h2>كلمة مرور جديدة</h2><p>أدخل كلمة المرور الجديدة لحسابك</p><div id="lerr" class="err hide"></div>'
       + '<div class="fld"><label>كلمة المرور الجديدة</label><input id="np1" type="password" autocomplete="new-password" minlength="8" required></div>'
       + '<div class="fld"><label>تأكيد كلمة المرور</label><input id="np2" type="password" autocomplete="new-password" minlength="8" required></div>'
       + '<button class="btn" style="width:100%;padding:13px" id="nb">حفظ والدخول</button>';
     $('#lf').onsubmit = async (e) => {
       e.preventDefault(); const b = $('#nb'); b.disabled = true;
       try {
-        if ($('#np1').value.length < 8) throw new Error('كلمة المرور لازم تكون ٨ حروف على الأقل');
+        if ($('#np1').value.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف');
         if ($('#np1').value !== $('#np2').value) throw new Error('كلمتا المرور غير متطابقتين');
         await DSX.setPassword($('#np1').value); TOKEN = 'sb'; await enter();
       } catch (er) { $('#lerr').textContent = er.message; $('#lerr').classList.remove('hide'); }
@@ -517,7 +517,7 @@ DS.bookingsView = (o = {}) => async (m) => {
     const cols = [{ h: 'الحجز', f: b => `<b>${esc(b.id)}</b><div class="muted">${DS.dt(b.createdAt)}</div>` }, ...(admin ? [{ h: 'النوع', f: b => TYPE_L[b.type] || b.type }] : []),
       { h: 'العميل', f: b => `${esc(b.name || '')}<div class="muted">${esc(b.phone || '')}</div>` }, { h: 'الحجز على', f: b => `${esc(bItem(b))}<div class="muted">${esc(bWhen(b))}</div>` }, { h: 'العدد', f: bQty },
       { h: 'الإجمالي', f: b => DS.money(b.total) + ' ' + esc(b.currency || '') }, { h: 'الدفع', f: b => DS.payBadge(b) + (b.needsRefund && b.status !== 'refunded' ? ' <span class="badge b-red">استرداد مطلوب</span>' : '') }, { h: 'التنفيذ', f: b => DS.badge(OWN, b.ownerStatus || 'new') }, { h: admin ? 'العمولة' : 'حصتك', f: b => admin ? (b.commission != null && !(b.earning && b.earning.void) ? DS.money(b.commission) : '<span class="muted">—</span>') : (b.ownerShare ? DS.money(b.ownerShare.total) : !b.earning || b.earning.void ? '<span class="muted">—</span>' : DS.money(b.earning.net)) }];
-    m.innerHTML = `<h2 class="pt">الحجوزات <span class="muted">${rows.length}</span></h2><div class="chips">${chips}</div><div class="row" style="margin-bottom:12px"><input id="fq" placeholder="ابحث بالاسم / التليفون / رقم الحجز" value="${esc(f.q)}" style="max-width:320px">${own}</div>` + DS.table(cols, rows, { click: true, empty: 'مفيش حجوزات' });
+    m.innerHTML = `<h2 class="pt">الحجوزات <span class="muted">${rows.length}</span></h2><div class="chips">${chips}</div><div class="row" style="margin-bottom:12px"><input id="fq" placeholder="ابحث بالاسم / التليفون / رقم الحجز" value="${esc(f.q)}" style="max-width:320px">${own}</div>` + DS.table(cols, rows, { click: true, empty: 'لا توجد حجوزات' });
     m.onclick = async e => {
       const c = e.target.closest('.chip'); if (c) { f.s = c.dataset.s; if (admin) await load(); view(); return; }
       const r = e.target.closest('tr[data-i]'); if (r) detail(rows[+r.dataset.i]);
@@ -533,7 +533,7 @@ DS.bookingsView = (o = {}) => async (m) => {
       return row(FL[k], LTR.includes(k) ? `<bdi dir="ltr">${v}</bdi>` : v, LONG.includes(k) ? 'long' : '');
     }).join('');
     const body = document.createElement('div');
-    const vch = admin && b.voucher ? row('الفاوتشر', b.voucher.status === 'sent' ? 'اتبعت على ' + esc(b.voucher.to) : 'فشل الإرسال: ' + esc(b.voucher.error || ''), 'long') : '';
+    const vch = admin && b.voucher ? row('الفاوتشر', b.voucher.status === 'sent' ? 'تم الإرسال إلى ' + esc(b.voucher.to) : 'فشل الإرسال: ' + esc(b.voucher.error || ''), 'long') : '';
     const isDep = b.paymentPlan === 'deposit' && Number(b.remainingAmount) > 0;
     const cur = esc(b.currency || ''), v2 = b.pricingModel === 'v2';
     const dep = isDep ? (v2 ? row('العربون المدفوع أونلاين', DS.money(b.amountDueNow) + ' ' + cur) + row('المتبقي (يُدفع في مكان الخدمة)', DS.money(b.remainingAmount) + ' ' + cur)
@@ -545,20 +545,20 @@ DS.bookingsView = (o = {}) => async (m) => {
     body.innerHTML = `${head}<div class="bkrows">${kv}${dep}${vch}</div>${share || adm ? `<div class="bkrows bkmine">${share}${adm}</div>` : ''}
       ${admin ? `<div class="fld"><label>حالة الدفع</label><select id="bs">${DS.opts(PAY, b.status)}</select></div><div class="fld"><label>ملاحظة الإدارة</label><textarea id="ba">${esc(b.adminNote || '')}</textarea></div>` : ''}
       ${!admin && v2 && b.status === 'completed' && isDep
-        ? `<div class="err" style="background:var(--abg,#fff4e0);color:var(--amber,#9a5b00)">العميل دفع العربون أونلاين للمنصة. <b>المتبقي (${DS.money(b.remainingAmount)} ${cur}) بتحصّله إنت منه في مكان الخدمة.</b></div>` : ''}
+        ? `<div class="err" style="background:var(--abg,#fff4e0);color:var(--amber,#9a5b00)">دفع العميل العربون أونلاين عبر المنصة. <b>المتبقي (${DS.money(b.remainingAmount)} ${cur}) تحصّله أنت من العميل في مكان الخدمة.</b></div>` : ''}
       ${!admin && !v2 && b.status === 'completed' && b.paymentPlan === 'deposit' && Number(b.remainingAmount) > 0 && b.balanceStatus !== 'paid'
-        ? `<div class="err" style="background:#fff4e0;color:#9a5b00">العميل دفع العربون بس. المتبقي (${DS.money(b.remainingAmount)} ${esc(b.currency || '')}) بيدفعه أونلاين للمنصة قبل الخدمة — <b>ما تحصّلوش منه نقداً</b>، وتسجيل التنفيذ هيتفتح بعد ما يتدفع.</div>` : ''}
+        ? `<div class="err" style="background:#fff4e0;color:#9a5b00">دفع العميل العربون فقط. المتبقي (${DS.money(b.remainingAmount)} ${esc(b.currency || '')}) يسدّده أونلاين عبر المنصة قبل الخدمة — <b>لا تحصّله نقداً</b>، وسيُتاح تسجيل التنفيذ بعد السداد.</div>` : ''}
       <div class="fld"><label>حالة التنفيذ</label><select id="bo" ${b.earning && !admin ? 'disabled' : ''}>${ownOpts(b)}</select>
-        <small>${b.earning ? (b.earning.void ? 'الأرباح اتلغت (استرداد/تعديل).' : (admin ? `الأرباح اتسجّلت: صافي ${DS.money(b.earning.net)} جنيه بعد عمولة ${b.earning.rate}% (${DS.money(b.earning.commission)})` : `اتسجّل: المنصة هتحوّل لك ${DS.money(b.earning.net)} جنيه`) + ' — مينفعش تتغيّر.') : 'اختيار "' + DONE_L[b.type] + '" بيسجّل مستحقاتك عند المنصة ومينفعش يتراجع. بيتفتح بعد ميعاد الخدمة وبعد الدفع.'}</small></div>
-      <div class="fld"><label>ملاحظة (بتظهر لك${admin ? ' وللأونر' : ' بس'})</label><textarea id="bn">${esc(b.ownerNote || '')}</textarea></div>`;
+        <small>${b.earning ? (b.earning.void ? 'تم إلغاء الأرباح (استرداد/تعديل).' : (admin ? `الأرباح اتسجّلت: صافي ${DS.money(b.earning.net)} جنيه بعد عمولة ${b.earning.rate}% (${DS.money(b.earning.commission)})` : `اتسجّل: المنصة هتحوّل لك ${DS.money(b.earning.net)} جنيه`) + ' — مينفعش تتغيّر.') : 'اختيار "' + DONE_L[b.type] + '" بيسجّل مستحقاتك عند المنصة ومينفعش يتراجع. بيتفتح بعد ميعاد الخدمة وبعد الدفع.'}</small></div>
+      <div class="fld"><label>ملاحظة (تظهر لك${admin ? ' وللأونر' : ' بس'})</label><textarea id="bn">${esc(b.ownerNote || '')}</textarea></div>`;
     const actions = [{ t: 'حفظ', fn: async () => {
       const body2 = { ownerNote: $('#bn', body).value }; if (!$('#bo', body).disabled) body2.ownerStatus = $('#bo', body).value;
       if (admin) { body2.status = $('#bs', body).value; body2.adminNote = $('#ba', body).value; }
-      await DS.api(pre + '/' + encodeURIComponent(b.id), { method: 'PUT', body: body2 }); DS.toast('اتحفظ'); await load(); view();
+      await DS.api(pre + '/' + encodeURIComponent(b.id), { method: 'PUT', body: body2 }); DS.toast('تم الحفظ'); await load(); view();
     } }];
     if (!admin && !['cancelled', 'refunded', 'failed'].includes(b.status)) actions.push({ t: 'إلغاء الحجز', cls: 'red', fn: async () => {
-      const why = prompt('سبب الإلغاء (هيوصل للإدارة):'); if (why === null) return false;
-      await DS.api(pre + '/' + encodeURIComponent(b.id) + '/cancel', { method: 'POST', body: { reason: why } }); DS.toast('اتلغى'); await load(); view();
+      const why = prompt('سبب الإلغاء (سيصل إلى الإدارة):'); if (why === null) return false;
+      await DS.api(pre + '/' + encodeURIComponent(b.id) + '/cancel', { method: 'POST', body: { reason: why } }); DS.toast('تم الإلغاء'); await load(); view();
     } });
     if (admin && ['pending_payment', 'failed', 'cancelled'].includes(b.status)) actions.push({ t: 'مسح', cls: 'red', fn: async () => {
       if (!confirm('مسح الحجز نهائيًا؟')) return false; await DS.api(pre + '/' + encodeURIComponent(b.id), { method: 'DELETE' }); await load(); view();
@@ -590,7 +590,7 @@ DS.reviewsView = (o = {}) => async (m) => {
           <div class="rv-stars">${stars(r.rating)}</div><p class="rv-c">${esc(r.comment || '')}</p>
           ${ph.length ? `<div class="rv-ph">${ph.slice(0, 3).map((u, k) => `<div data-ph="${i}:${k}"><img src="${esc(DS.safeSrc(u))}" alt="">${k === 2 && ph.length > 3 ? `<span>+${ph.length - 3}</span>` : ''}</div>`).join('')}</div>` : ''}
           ${r.reply && r.reply.text ? `<div class="rv-reply"><div class="rv-rh">${DS.ic('mail')} رد ${esc(r.reply.byName || '')} <span class="muted">· ${DS.dt(r.reply.at)}</span></div><p>${esc(r.reply.text)}</p></div>` : ''}
-          <div class="row" style="margin-top:12px"><button class="btn sm" data-re="${i}">${r.reply ? 'تعديل الرد' : 'رد على التعليق'}</button>${r.reply ? `<button class="btn ghost sm" data-rd="${i}">حذف الرد</button>` : ''}${o.admin ? `<button class="btn ghost sm" data-dr="${i}">حذف التعليق</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty">مفيش تعليقات</div>');
+          <div class="row" style="margin-top:12px"><button class="btn sm" data-re="${i}">${r.reply ? 'تعديل الرد' : 'رد على التعليق'}</button>${r.reply ? `<button class="btn ghost sm" data-rd="${i}">حذف الرد</button>` : ''}${o.admin ? `<button class="btn ghost sm" data-dr="${i}">حذف التعليق</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty">لا توجد تعليقات</div>');
     $('#ri', m).onchange = e => { f.item = e.target.value; draw(); };
     m.onclick = async e => {
       const st = e.target.closest('[data-st]'); if (st) { f.star = +st.dataset.st; return draw(); }
@@ -598,7 +598,7 @@ DS.reviewsView = (o = {}) => async (m) => {
       const ph = e.target.closest('[data-ph]'); if (ph) { const [i, k] = ph.dataset.ph.split(':'), r = rows[+i]; return DS.lightbox(r.images && r.images.length ? r.images : [r.image], +k); }
       const re = e.target.closest('[data-re]'), rd = e.target.closest('[data-rd]'), dr = e.target.closest('[data-dr]');
       try {
-        if (re) { const r = rows[+re.dataset.re], b = document.createElement('div'); b.innerHTML = `<div class="rv-card" style="margin-bottom:12px"><b>${esc(r.name)}</b> ${stars(r.rating)}<p class="rv-c">${esc(r.comment || '')}</p></div><div class="fld"><label>ردك (بيظهر تحت التعليق في الموقع)</label><textarea id="rt" maxlength="1000" rows="4">${esc(r.reply ? r.reply.text : '')}</textarea></div>`;
+        if (re) { const r = rows[+re.dataset.re], b = document.createElement('div'); b.innerHTML = `<div class="rv-card" style="margin-bottom:12px"><b>${esc(r.name)}</b> ${stars(r.rating)}<p class="rv-c">${esc(r.comment || '')}</p></div><div class="fld"><label>ردك (يظهر تحت التعليق في الموقع)</label><textarea id="rt" maxlength="1000" rows="4">${esc(r.reply ? r.reply.text : '')}</textarea></div>`;
           DS.modal({ title: 'الرد على التعليق', body: b, actions: [{ t: 'نشر الرد', fn: async () => { const rep = (await DS.api(rp(r) + '/reply', { method: 'PUT', body: { text: $('#rt', b).value } })).reply; r.reply = rep; DS.toast('اتنشر'); draw(); } }] }); }
         if (rd && confirm('حذف الرد؟')) { const r = rows[+rd.dataset.rd]; await DS.api(rp(r) + '/reply', { method: 'DELETE' }); delete r.reply; draw(); }
         if (dr && confirm('حذف التعليق نهائيًا؟')) { const r = rows[+dr.dataset.dr]; await DS.api(rp(r), { method: 'DELETE' }); list = list.filter(x => x !== r); draw(); }
@@ -617,9 +617,9 @@ DS.financeView = (kind) => async (m) => {
   const byMonth = {}; d.earnings.forEach(e => { const k = String(e.serviceDate || e.at).slice(0, 7); const x = byMonth[k] = byMonth[k] || { n: 0, s: 0, o: 0, net: 0 }; x.n++; x.s += e.share; x.o += e.onSite; x.net += e.net; });
   m.innerHTML = `<h2 class="pt">المحاسبة</h2><div class="stats">${DS.stat(DS.money(S.available), 'متاح للصرف (جنيه)')}${DS.stat(DS.money(S.earned), sel ? 'إجمالي عمولاتك (مسجّلة)' : 'إجمالي ما تحوّله المنصة لك (مسجّل)')}${DS.stat(DS.money(S.paid), 'اتحوّل لك')}${DS.stat(DS.money(S.pending), 'طلب صرف قيد المراجعة')}</div>
     <div class="card fnotes"><b>ملاحظات المحاسبة</b><ul>${sel
-      ? `<li>عمولتك <b>${d.rate}%</b> من سعر كل حجز (قبل الضرائب) جه من لينكك أو من حسابك.</li><li>بتتسجّل بعد ما مقدّم الخدمة يأكّد التنفيذ، وبتتلغي لو الحجز اتلغى أو اتردّ.</li><li>أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.</li>`
-      : `<li>الأرباح بتظهر بعد ما تسجّل الحجز "تم" (${FIN_DONE[kind] || 'تنفيذ الخدمة'}) بعد ميعاد الخدمة.</li><li>حجز بعربون: العميل بيدفع باقي المبلغ <b>ليك مباشرة ${FIN_PLACE[kind] || 'في مكان الخدمة'}</b>، والمنصة بتحوّل لك الباقي لحد حصتك الكاملة.</li><li>حجز مدفوع بالكامل: المنصة بتحوّل لك حصتك كاملة بعد تسجيل التنفيذ.</li><li>أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.</li>`}</ul></div>
-    <div class="card"><b>حساب استلام الأرباح</b><div class="muted" style="margin:6px 0 12px">${d.account ? 'الحالي: ' + DS.METHOD[a.method] + ' — ' + esc(DS.acctText(a)) : 'لسه مضفتش حساب'}</div>
+      ? `<li>عمولتك <b>${d.rate}%</b> من سعر كل حجز (قبل الضرائب) يتم عبر رابطك أو حسابك.</li><li>تُسجَّل بعد تأكيد مقدّم الخدمة للتنفيذ، وتُلغى عند إلغاء الحجز أو استرداده.</li><li>أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.</li>`
+      : `<li>تظهر الأرباح بعد تسجيل الحجز كـ «تم» (${FIN_DONE[kind] || 'تنفيذ الخدمة'}) بعد موعد الخدمة.</li><li>حجز بعربون: يدفع العميل باقي المبلغ <b>لك مباشرة ${FIN_PLACE[kind] || 'في مكان الخدمة'}</b>، وتحوّل المنصة لك الفرق حتى اكتمال حصتك.</li><li>حجز مدفوع بالكامل: تحوّل المنصة حصتك كاملة بعد تسجيل التنفيذ.</li><li>أقل مبلغ للصرف: <b>${DS.money(d.minPayout)}</b> جنيه.</li>`}</ul></div>
+    <div class="card"><b>حساب استلام الأرباح</b><div class="muted" style="margin:6px 0 12px">${d.account ? 'الحالي: ' + DS.METHOD[a.method] + ' — ' + esc(DS.acctText(a)) : 'لم تتم إضافة حساب بعد'}</div>
       ${d.accountLockMs ? `<div class="err" style="background:var(--abg);color:var(--amber)">اتغيّر الحساب حديثًا — طلب الصرف يتفتح بعد ${Math.ceil(d.accountLockMs / 3600000)} ساعة (حماية لحسابك).</div>` : ''}
       <div class="fld"><label>طريقة الاستلام</label><select id="pm"><option value="instapay" ${a.method !== 'bank' ? 'selected' : ''}>إنستا باي</option><option value="bank" ${a.method === 'bank' ? 'selected' : ''}>تحويل بنكي</option></select></div>
       <div id="pi" class="grid2"><div class="fld"><label>عنوان إنستا باي (handle) أو رقم المحفظة</label><input id="i1" dir="ltr" value="${esc(ip.handle || '')}"></div><div class="fld"><label>الاسم</label><input id="i2" value="${esc(ip.name || '')}"></div><div class="fld"><label>رقم الموبايل</label><input id="i3" dir="ltr" value="${esc(ip.phone || '')}"></div></div>
@@ -628,14 +628,14 @@ DS.financeView = (kind) => async (m) => {
     <div class="card"><b>طلب صرف</b>${open ? `<div class="row" style="margin-top:10px">${DS.money(open.amount)} جنيه — ${DS.badge(PS, 'requested')} <button class="btn ghost sm" id="cx">إلغاء الطلب</button></div>` :
       `<div class="row" style="margin-top:10px"><input id="am" type="number" min="0" placeholder="المبلغ" style="max-width:180px"><button class="btn" id="rq" ${S.available >= d.minPayout ? '' : 'disabled'}>اطلب الصرف</button><span class="muted">المتاح ${DS.money(S.available)}</span></div>`}</div>
     <h2 class="pt" style="margin-top:18px">${sel ? 'العمولات المسجّلة' : 'الأرباح المسجّلة'} <button class="btn ghost sm" id="ce">تصدير CSV</button></h2>` +
-    DS.table(sel ? [{ h: 'الحجز', f: e => esc(e.id) }, { h: 'العنصر', f: e => `${esc(e.item)}<div class="muted">${esc(e.customer)}</div>` }, { h: 'تاريخ الخدمة', f: e => esc(e.serviceDate) }, { h: 'قيمة الحجز', f: e => DS.money(e.gross) }, { h: 'عمولتك', f: e => `<b>${DS.money(e.net)}</b> <span class="muted">(${e.rate}%)</span>` }] : [{ h: 'الحجز', f: e => esc(e.id) }, { h: 'العنصر', f: e => `${esc(e.item)}<div class="muted">${esc(e.customer)}</div>` }, { h: 'تاريخ الخدمة', f: e => esc(e.serviceDate) }, { h: 'حصتك الإجمالية', f: e => DS.money(e.share) }, { h: 'تحصّلها في المكان', f: e => e.onSite ? DS.money(e.onSite) : '<span class="muted">—</span>' }, { h: 'تحوّلها المنصة لك', f: e => `<b>${DS.money(e.net)}</b>` }], d.earnings, { empty: 'مفيش أرباح لسه — هتظهر بعد تسجيل تنفيذ الخدمات' }) +
+    DS.table(sel ? [{ h: 'الحجز', f: e => esc(e.id) }, { h: 'العنصر', f: e => `${esc(e.item)}<div class="muted">${esc(e.customer)}</div>` }, { h: 'تاريخ الخدمة', f: e => esc(e.serviceDate) }, { h: 'قيمة الحجز', f: e => DS.money(e.gross) }, { h: 'عمولتك', f: e => `<b>${DS.money(e.net)}</b> <span class="muted">(${e.rate}%)</span>` }] : [{ h: 'الحجز', f: e => esc(e.id) }, { h: 'العنصر', f: e => `${esc(e.item)}<div class="muted">${esc(e.customer)}</div>` }, { h: 'تاريخ الخدمة', f: e => esc(e.serviceDate) }, { h: 'حصتك الإجمالية', f: e => DS.money(e.share) }, { h: 'تحصّلها في المكان', f: e => e.onSite ? DS.money(e.onSite) : '<span class="muted">—</span>' }, { h: 'تحوّلها المنصة لك', f: e => `<b>${DS.money(e.net)}</b>` }], d.earnings, { empty: 'لا توجد أرباح بعد. ستظهر بعد تسجيل تنفيذ الخدمات' }) +
     `<h2 class="pt" style="margin-top:18px">ملخص شهري</h2>` + DS.table(sel ? [{ h: 'الشهر', f: r => r[0] }, { h: 'حجوزات', f: r => r[1].n }, { h: 'عمولتك', f: r => DS.money(r[1].net) }] : [{ h: 'الشهر', f: r => r[0] }, { h: 'خدمات', f: r => r[1].n }, { h: 'حصتك الإجمالية', f: r => DS.money(r[1].s) }, { h: 'تحصّلها في المكان', f: r => DS.money(r[1].o) }, { h: 'تحوّلها المنصة', f: r => DS.money(r[1].net) }], Object.entries(byMonth).sort().reverse(), { empty: '—' }) +
-    `<h2 class="pt" style="margin-top:18px">عمليات الصرف</h2>` + DS.table([{ h: 'الرقم', f: p => esc(p.id) }, { h: 'المبلغ', f: p => DS.money(p.amount) }, { h: 'الطريقة', f: p => DS.METHOD[p.method] || '' }, { h: 'التاريخ', f: p => DS.dt(p.paidAt || p.requestedAt) }, { h: 'الحالة', f: p => DS.badge(PS, p.status) }, { h: 'مرجع / ملاحظة', f: p => esc(p.reference || p.note || '') }], d.payouts, { empty: 'مفيش عمليات صرف' }) +
+    `<h2 class="pt" style="margin-top:18px">عمليات الصرف</h2>` + DS.table([{ h: 'الرقم', f: p => esc(p.id) }, { h: 'المبلغ', f: p => DS.money(p.amount) }, { h: 'الطريقة', f: p => DS.METHOD[p.method] || '' }, { h: 'التاريخ', f: p => DS.dt(p.paidAt || p.requestedAt) }, { h: 'الحالة', f: p => DS.badge(PS, p.status) }, { h: 'مرجع / ملاحظة', f: p => esc(p.reference || p.note || '') }], d.payouts, { empty: 'لا توجد عمليات صرف' }) +
     (d.adjustments.length ? `<h2 class="pt" style="margin-top:18px">تسويات من الإدارة</h2>` + DS.table([{ h: 'التاريخ', f: x => DS.dt(x.createdAt) }, { h: 'المبلغ', f: x => (x.amount > 0 ? '+' : '') + DS.money(x.amount) }, { h: 'السبب', f: x => esc(x.reason) }], d.adjustments) : '');
   const sync = () => { const b = $('#pm').value === 'bank'; $('#pi').classList.toggle('hide', b); $('#pb').classList.toggle('hide', !b); }; sync(); $('#pm').onchange = sync;
   const act = (id, fn) => { const el = $(id); if (el) el.onclick = async () => { try { await fn(); } catch (e) { DS.toast(e.message, true); } }; };
-  act('#sa', async () => { const bank = $('#pm').value === 'bank'; await DS.api('/payout-account', { method: 'PUT', body: bank ? { method: 'bank', bank: { bankName: $('#b1').value, accountName: $('#b2').value, accountNumber: $('#b3').value, iban: $('#b4').value, branch: $('#b5').value } } : { method: 'instapay', instapay: { handle: $('#i1').value, name: $('#i2').value, phone: $('#i3').value } } }); DS.toast('اتحفظ'); DS.reload(); });
-  act('#rq', async () => { if (!confirm('تأكيد طلب الصرف على الحساب المسجّل؟')) return; await DS.api('/payouts', { method: 'POST', body: { amount: Number($('#am').value) } }); DS.toast('اتبعت للإدارة'); DS.reload(); });
+  act('#sa', async () => { const bank = $('#pm').value === 'bank'; await DS.api('/payout-account', { method: 'PUT', body: bank ? { method: 'bank', bank: { bankName: $('#b1').value, accountName: $('#b2').value, accountNumber: $('#b3').value, iban: $('#b4').value, branch: $('#b5').value } } : { method: 'instapay', instapay: { handle: $('#i1').value, name: $('#i2').value, phone: $('#i3').value } } }); DS.toast('تم الحفظ'); DS.reload(); });
+  act('#rq', async () => { if (!confirm('تأكيد طلب الصرف على الحساب المسجّل؟')) return; await DS.api('/payouts', { method: 'POST', body: { amount: Number($('#am').value) } }); DS.toast('تم الإرسال إلى الإدارة'); DS.reload(); });
   act('#cx', async () => { await DS.api('/payouts/' + encodeURIComponent(open.id), { method: 'DELETE' }); DS.reload(); });
   act('#ce', async () => sel ? DS.csv('commissions.csv', ['الحجز', 'العنصر', 'العميل', 'تاريخ الخدمة', 'قيمة الحجز', 'عمولتك'], d.earnings.map(e => [e.id, e.item, e.customer, e.serviceDate, e.gross, e.net])) : DS.csv('earnings.csv', ['الحجز', 'العنصر', 'العميل', 'تاريخ الخدمة', 'حصتك الإجمالية', 'تحصّلها في المكان', 'تحوّلها المنصة'], d.earnings.map(e => [e.id, e.item, e.customer, e.serviceDate, e.share, e.onSite, e.net])));
 };
@@ -658,15 +658,15 @@ DS.ownerPanel = (c) => {
         `<div class="stats">${DS.stat(it.length + (me.maxItems ? ' / ' + me.maxItems : ''), c.itemsLabel, { icon: 'box', tone: 'gold' })}${DS.stat(b.length, 'كل الحجوزات', { icon: 'cal' })}${DS.stat(wait, 'مدفوعة وبانتظار تسجيل التنفيذ', { icon: 'alert', tone: wait ? 'red' : 'green' })}${DS.stat(DS.money(S.available), 'أرباح متاحة للصرف (جنيه)', { icon: 'wallet', tone: 'green' })}${DS.stat(DS.money(S.earned), 'إجمالي أرباحك المسجّلة', { icon: 'trend', tone: 'purple' })}</div>
         <div class="grest"><div class="card"><span class="ct">الحجوزات — آخر 14 يوم</span>${DS.area(days.map(d => d.slice(5).replace('-', '/')), days.map(d => cnt[d]), 'var(--blue)', 'o1')}</div>
           <div class="card"><span class="ct">حالة الحجوزات</span>${DS.donut(Object.entries(st).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}</div></div>
-        <div class="grest"><div class="card"><span class="ct">حصتك بالشهر (جنيه)</span>${mk.length ? DS.bars(mk, mk.map(k => Math.round(mon[k])), 'var(--green)') : '<div class="empty">الأرباح بتظهر بعد تسجيل تنفيذ الخدمات</div>'}</div>
-          <div class="card"><span class="ct">تنبيهات</span>${wait ? `<p>عندك <b>${wait}</b> حجز مدفوع بانتظار تسجيل التنفيذ — سجّله بعد ميعاد الخدمة عشان أرباحك تظهر.</p><button class="btn sm" style="margin-top:10px" data-go="الحجوزات">فتح الحجوزات</button>` : '<p class="muted">كل حاجة تمام ✔ مفيش حاجة معلّقة.</p>'}</div></div>
-        <h2 class="pt">آخر الحجوزات</h2>` + DS.table([{ h: 'الحجز', f: x => `<b>${esc(x.id)}</b><div class="muted">${DS.dt(x.createdAt)}</div>` }, { h: 'العميل', f: x => esc(x.name || '') }, { h: 'على', f: x => esc(bItem(x)) }, { h: 'الإجمالي', f: x => DS.money(x.total) }, { h: 'الدفع', f: x => DS.payBadge(x) }], b.slice(0, 6), { empty: 'مفيش حجوزات لسه' });
+        <div class="grest"><div class="card"><span class="ct">حصتك بالشهر (جنيه)</span>${mk.length ? DS.bars(mk, mk.map(k => Math.round(mon[k])), 'var(--green)') : '<div class="empty">تظهر الأرباح بعد تسجيل تنفيذ الخدمات</div>'}</div>
+          <div class="card"><span class="ct">تنبيهات</span>${wait ? `<p>لديك <b>${wait}</b> حجز مدفوع بانتظار تسجيل التنفيذ. سجّله بعد موعد الخدمة لتظهر أرباحك.</p><button class="btn sm" style="margin-top:10px" data-go="الحجوزات">فتح الحجوزات</button>` : '<p class="muted">لا توجد عناصر معلّقة.</p>'}</div></div>
+        <h2 class="pt">آخر الحجوزات</h2>` + DS.table([{ h: 'الحجز', f: x => `<b>${esc(x.id)}</b><div class="muted">${DS.dt(x.createdAt)}</div>` }, { h: 'العميل', f: x => esc(x.name || '') }, { h: 'على', f: x => esc(bItem(x)) }, { h: 'الإجمالي', f: x => DS.money(x.total) }, { h: 'الدفع', f: x => DS.payBadge(x) }], b.slice(0, 6), { empty: 'لا توجد حجوزات بعد' });
       m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) DS.go(g.dataset.go); };
     } },
     { label: c.itemsLabel, icon: 'box', render: async m => {
       const list = await items(), full = me.maxItems && list.length >= me.maxItems;
       m.innerHTML = `<h2 class="pt">${c.itemsLabel} <span class="row"><span class="muted">${me.maxItems ? `الحد الأقصى ${me.maxItems}` : ''}</span><button class="btn" id="add" ${full ? 'disabled' : ''}>+ ${c.addLabel}</button></span></h2>` +
-        DS.itemCards(list, { title: i => esc(tr(c.title_of(i))), sub: i => i.status && i.status !== 'published' ? `<span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : '', price: c.type === 'nightlife' ? null : (i => DS.money(i.price) + ' EGP'), empty: `لسه مضفتش ${c.itemsLabel}` }) + (full ? `<div class="card muted limitnote">وصلت للحد الأقصى (${me.maxItems}). لإضافة مكان تاني كلّم الإدارة وهي تزوّد العدد لحسابك.</div>` : '');
+        DS.itemCards(list, { title: i => esc(tr(c.title_of(i))), sub: i => i.status && i.status !== 'published' ? `<span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : '', price: c.type === 'nightlife' ? null : (i => DS.money(i.price) + ' EGP'), empty: `لم تتم إضافة ${c.itemsLabel} بعد` }) + (full ? `<div class="card muted limitnote">بلغت الحد الأقصى (${me.maxItems}). لإضافة مكان آخر تواصل مع الإدارة لزيادة العدد المسموح لحسابك.</div>` : '');
       const TYPE = c.type || { trips: 'excursion', packages: 'package', hotels: 'hotel', transfers: 'transfer' }[c.key];
       const edit = (it) => {   // full-page editor (editor.js) — replaces the old pop-up form
         DS.itemEditor(m, { type: TYPE, item: it || {}, onBack: () => DS.reload(),
@@ -676,7 +676,7 @@ DS.ownerPanel = (c) => {
       m.onclick = async e => {
         const ed = e.target.closest('[data-e]'), de = e.target.closest('[data-d]');
         if (ed) edit(list.find(i => i.id === ed.dataset.e));
-        if (de && confirm('تأكيد الحذف؟ الحجوزات القديمة هتفضل محفوظة.')) { await DS.api('/items/' + encodeURIComponent(de.dataset.d), { method: 'DELETE' }); DS.toast('اتحذف'); DS.reload(); }
+        if (de && confirm('تأكيد الحذف؟ الحجوزات القديمة هتفضل محفوظة.')) { await DS.api('/items/' + encodeURIComponent(de.dataset.d), { method: 'DELETE' }); DS.toast('تم الحذف'); DS.reload(); }
       };
     } },
     { label: 'الحجوزات', icon: 'cal', render: DS.bookingsView({}) },
@@ -690,32 +690,32 @@ DS.sellerPanel = () => {
   const SS = { done: ['مسجّلة', 'green'], wait: ['بانتظار تنفيذ الخدمة', 'amber'], pend: ['بانتظار دفع العميل', 'gray'], void: ['ملغية', 'red'] };
   const state = x => x.void || x.status === 'cancelled' || x.status === 'refunded' ? 'void' : x.earnedAt ? 'done' : x.status === 'completed' ? 'wait' : 'pend';
   const linkOf = (base, code) => (base || '').replace(/\/$/, '') + '/?ref=' + code;
-  const copy = async (t) => { try { await navigator.clipboard.writeText(t); DS.toast('اتنسخ'); } catch { prompt('انسخ الرابط:', t); } };
+  const copy = async (t) => { try { await navigator.clipboard.writeText(t); DS.toast('تم النسخ'); } catch { prompt('انسخ الرابط:', t); } };
   DS.start({ key: 'seller', title: 'لوحة السيلر', roleLabel: 'سيلر', api: '/api/owner/seller', views: (me) => [
     { label: 'الرئيسية', icon: 'home', render: async m => {
       const [bk, fn] = await Promise.all([DS.api('/bookings'), DS.api('/finance')]); const b = bk.bookings, S = fn.summary;
       const days = DS.daysBack(14), cnt = Object.fromEntries(days.map(d => [d, 0])); b.forEach(x => { const d = String(x.createdAt).slice(0, 10); if (d in cnt) cnt[d]++; });
       const mon = {}; fn.earnings.forEach(e => { const k = String(e.serviceDate || e.at).slice(0, 7); mon[k] = (mon[k] || 0) + e.net; }); const mk = Object.keys(mon).sort().slice(-6);
       const wait = b.filter(x => state(x) === 'wait'), waitAmt = wait.reduce((a, x) => a + Number(x.amount), 0);
-      m.innerHTML = DS.hero('أهلاً ' + esc(me.name || ''), `عمولتك ${me.rate}% على كل حجز بيتم من لينكك أو من حسابك`, `<button class="btn" data-go="لينكي">${DS.ic('plus')} لينكي وكودي</button><button class="btn ghost" data-go="المحاسبة">${DS.ic('wallet')} المحاسبة</button>`) +
+      m.innerHTML = DS.hero('أهلاً ' + esc(me.name || ''), `عمولتك ${me.rate}% على كل حجز يتم عبر رابطك أو حسابك`, `<button class="btn" data-go="لينكي">${DS.ic('plus')} رابطي ورمزي</button><button class="btn ghost" data-go="المحاسبة">${DS.ic('wallet')} المحاسبة</button>`) +
         `<div class="stats">${DS.stat(DS.money(S.available), 'عمولات متاحة للصرف (جنيه)', { icon: 'wallet', tone: 'green' })}${DS.stat(DS.money(waitAmt), 'قيد الانتظار (جنيه)', { icon: 'alert', tone: waitAmt ? 'gold' : 'green', sub: wait.length + ' حجز بانتظار تنفيذ الخدمة' })}${DS.stat(b.length, 'كل الحجوزات', { icon: 'cal' })}${DS.stat(DS.money(S.paid), 'اتحوّل لك', { icon: 'check' })}</div>
         <div class="grest"><div class="card"><span class="ct">حجوزاتك — آخر 14 يوم</span>${DS.area(days.map(d => d.slice(5).replace('-', '/')), days.map(d => cnt[d]), 'var(--blue)', 'o1')}</div>
-          <div class="card"><span class="ct">عمولتك بالشهر (جنيه)</span>${mk.length ? DS.bars(mk, mk.map(k => Math.round(mon[k])), 'var(--green)') : '<div class="empty">العمولة بتظهر بعد ما الخدمة تتنفّذ</div>'}</div></div>
-        <h2 class="pt">آخر الحجوزات</h2>` + DS.table([{ h: 'الحجز', f: x => `<b>${esc(x.id)}</b><div class="muted">${DS.dt(x.createdAt)}</div>` }, { h: 'على', f: x => esc(x.item || x.type) }, { h: 'عمولتك', f: x => DS.money(x.amount) }, { h: 'الحالة', f: x => DS.badge(SS, state(x)) }], b.slice(0, 6), { empty: 'مفيش حجوزات لسه — شارك لينكك!' });
+          <div class="card"><span class="ct">عمولتك بالشهر (جنيه)</span>${mk.length ? DS.bars(mk, mk.map(k => Math.round(mon[k])), 'var(--green)') : '<div class="empty">تظهر العمولة بعد تنفيذ الخدمة</div>'}</div></div>
+        <h2 class="pt">آخر الحجوزات</h2>` + DS.table([{ h: 'الحجز', f: x => `<b>${esc(x.id)}</b><div class="muted">${DS.dt(x.createdAt)}</div>` }, { h: 'على', f: x => esc(x.item || x.type) }, { h: 'عمولتك', f: x => DS.money(x.amount) }, { h: 'الحالة', f: x => DS.badge(SS, state(x)) }], b.slice(0, 6), { empty: 'لا توجد حجوزات بعد. شارك رابطك لبدء الحجوزات' });
       m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) DS.go(g.dataset.go); };
     } },
     ...(DS.sellerDesk ? [DS.sellerDesk(me)] : []),
     { label: 'لينكي', icon: 'qr', render: async m => {
       const www = (me.sites || {}).www || location.origin, app = (me.sites || {}).app || www, code = me.code || '';
-      m.innerHTML = `<h2 class="pt">لينكي وكودي</h2>
-        <div class="card"><span class="ct">كود الإحالة بتاعك</span><div class="row" style="margin-top:10px"><b style="font-size:26px;letter-spacing:3px" dir="ltr">${esc(code)}</b><button class="btn ghost sm" data-c="${esc(code)}">نسخ الكود</button></div>
-          <p class="muted" style="margin-top:8px">أي عميل يدخل من لينكك ويحجز خلال 30 يوم، الحجز بيتسجّل باسمك تلقائيًا وليك <b>${me.rate}%</b> من سعر الحجز (قبل الضرائب). مفيش أي تغيير في السعر على العميل.</p></div>
+      m.innerHTML = `<h2 class="pt">رابطي ورمزي</h2>
+        <div class="card"><span class="ct">رمز الإحالة الخاص بك</span><div class="row" style="margin-top:10px"><b style="font-size:26px;letter-spacing:3px" dir="ltr">${esc(code)}</b><button class="btn ghost sm" data-c="${esc(code)}">نسخ الكود</button></div>
+          <p class="muted" style="margin-top:8px">أي عميل يدخل من لينكك ويحجز خلال 30 يوم، الحجز بيتسجّل باسمك تلقائيًا وليك <b>${me.rate}%</b> من سعر الحجز (قبل الضرائب). لا يتغير السعر على العميل.</p></div>
         <div class="grid2"><div class="card"><span class="ct">لينك الموقع (كمبيوتر)</span><div class="fld"><input readonly dir="ltr" value="${esc(linkOf(www, code))}"></div><button class="btn sm" data-c="${esc(linkOf(www, code))}">نسخ</button></div>
           <div class="card"><span class="ct">لينك التطبيق (موبايل)</span><div class="fld"><input readonly dir="ltr" value="${esc(linkOf(app, code))}"></div><button class="btn sm" data-c="${esc(linkOf(app, code))}">نسخ</button></div></div>
         <div class="card"><span class="ct">لينك لصفحة معيّنة (رحلة / فندق ...)</span><p class="muted">الصق أي رابط من الموقع وهنضيف كودك عليه.</p>
-          <div class="row" style="margin-top:8px"><input id="pg" dir="ltr" placeholder="https://www.discover-sharm.com/..." style="flex:1"><button class="btn" id="mk">اعمل اللينك</button></div><div id="mo" class="muted" style="margin-top:8px;word-break:break-all"></div></div>
+          <div class="row" style="margin-top:8px"><input id="pg" dir="ltr" placeholder="https://www.discover-sharm.com/..." style="flex:1"><button class="btn" id="mk">أنشئ الرابط</button></div><div id="mo" class="muted" style="margin-top:8px;word-break:break-all"></div></div>
         <div class="card"><span class="ct">QR Code للينكك</span><div id="qr" style="max-width:220px;margin-top:10px"></div></div>
-        <div class="card"><span class="ct">حجز لعميل من حسابك</span><ul class="fnotes-l"><li>افتح <a href="${esc(www)}" target="_blank" rel="noopener">الموقع</a> وسجّل دخول بنفس إيميل وباسورد لوحة السيلر.</li><li>اعمل الحجز وادخل بيانات العميل (الاسم والإيميل والموبايل) والفاوتشر هيوصله على إيميله.</li><li>الحجز بيتسجّل ليك تلقائيًا. الحجز على إيميلك الشخصي مفيهوش عمولة.</li></ul></div>`;
+        <div class="card"><span class="ct">حجز لعميل من حسابك</span><ul class="fnotes-l"><li>افتح <a href="${esc(www)}" target="_blank" rel="noopener">الموقع</a> وسجّل دخول بنفس إيميل وباسورد لوحة السيلر.</li><li>أنشئ الحجز وأدخل بيانات العميل (الاسم والبريد الإلكتروني والموبايل) وسيصله الفاوتشر على بريده.</li><li>الحجز بيتسجّل ليك تلقائيًا. الحجز على إيميلك الشخصي مفيهوش عمولة.</li></ul></div>`;
       try { $('#qr').innerHTML = DS.qrSvg(linkOf(www, code), { ecc: 'M', border: 2 }); } catch {}
       $('#mk').onclick = () => { try { const u = new URL($('#pg').value.trim()); u.searchParams.set('ref', code); $('#mo').innerHTML = `<b dir="ltr">${esc(u.toString())}</b> <button class="btn ghost sm" data-c="${esc(u.toString())}">نسخ</button>`; } catch { DS.toast('الرابط غير صحيح', true); } };
       m.onclick = e => { const c = e.target.closest('[data-c]'); if (c) copy(c.dataset.c); };
@@ -727,7 +727,7 @@ DS.sellerPanel = () => {
         { h: 'على', f: x => esc(x.item || x.type) }, { h: 'تاريخ الخدمة', f: x => esc(x.serviceDate || '') }, { h: 'قيمة الحجز', f: x => DS.money(x.subtotal) },
         { h: 'عمولتك', f: x => `<b>${DS.money(x.amount)}</b> <span class="muted">(${x.rate}%)</span>` }, { h: 'المصدر', f: x => x.viaOwnAccount ? 'حسابي' : 'لينك' },
         { h: 'الحالة', f: x => DS.badge(SS, state(x)) },
-        { h: '', f: (x, i) => x.viaOwnAccount && x.status === 'completed' ? `<button class="btn ghost sm" data-sv="${i}">الفاوتشر</button>` : '' }], b, { empty: 'مفيش حجوزات لسه' });
+        { h: '', f: (x, i) => x.viaOwnAccount && x.status === 'completed' ? `<button class="btn ghost sm" data-sv="${i}">الفاوتشر</button>` : '' }], b, { empty: 'لا توجد حجوزات بعد' });
       m.onclick = e => { const v = e.target.closest('[data-sv]'); if (v && DS.sellerVoucher) DS.sellerVoucher(me, b[+v.dataset.sv]); };
       $('#c1').onclick = () => DS.csv('seller-bookings.csv', ['الحجز', 'العميل', 'العنصر', 'تاريخ الخدمة', 'قيمة الحجز', 'عمولتك', 'الحالة'], b.map(x => [x.id, x.customer, x.item, x.serviceDate, x.subtotal, x.amount, SS[state(x)][0]]));
     } },

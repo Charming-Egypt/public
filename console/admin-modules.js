@@ -17,7 +17,7 @@ const rname = (roles, id) => { const r = roles.find(x => x.uid === id); return r
 const roles = async () => (await api('/roles')).roles;
 
 // ---- create / promote account ----
-const ACC = [{ k: 'role', l: 'نوع الحساب', t: 'select', opts: ROLE_OPTS }, { k: 'name', l: 'الاسم' }, { k: 'email', l: 'الإيميل', h: 'لحساب جديد' }, { k: 'pw', l: 'كلمة مرور مبدئية (6+ حروف)', t: 'pass', h: 'لحساب جديد' }, { k: 'phone', l: 'التليفون' }, { k: 'commissionRate', l: 'نسبة عمولة خاصة % (فاضي = الافتراضي)', t: 'num' }, { k: 'uid', l: 'أو: uid لحساب موجود', h: 'لو العميل مسجّل قبل كده (من تبويب العملاء) سيب الإيميل والباسورد فاضيين' }];
+const ACC = [{ k: 'role', l: 'نوع الحساب', t: 'select', opts: ROLE_OPTS }, { k: 'name', l: 'الاسم' }, { k: 'email', l: 'الإيميل', h: 'لحساب جديد' }, { k: 'pw', l: 'كلمة مرور مبدئية (6+ حروف)', t: 'pass', h: 'لحساب جديد' }, { k: 'phone', l: 'التليفون' }, { k: 'commissionRate', l: 'نسبة عمولة خاصة % (فاضي = الافتراضي)', t: 'num' }, { k: 'uid', l: 'أو: uid لحساب موجود', h: 'إذا كان العميل مسجلاً مسبقاً (من تبويب العملاء) اترك البريد وكلمة المرور فارغين' }];
 function accountModal(pre) {
   const f = form(ACC, pre || {});
   modal({ title: 'إنشاء / ترقية حساب أونر', body: f, actions: [{ t: 'حفظ', fn: async () => { const v = collect(f, ACC); await api('/roles', { method: 'POST', body: { role: v.role, name: v.name, email: v.email, password: v.pw, phone: v.phone, commissionRate: v.commissionRate, uid: v.uid || undefined } }); toast('تم'); setTimeout(DS.reload, 100); } }] });
@@ -26,13 +26,13 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
   sellers: { label: 'السيلرز', icon: 'shield', render: async m => {
     const [risk, reps] = await Promise.all([api('/sellers/risk'), api('/sellers/reports?status=open')]);
     const SIG = { repeat_email: 'نفس الإيميل 3+ مرات', repeat_phone: 'نفس الرقم 3+ مرات', many_per_day: '10+ حجوزات في يوم', many_deposits: '5+ حجوزات بعربون', open_report: 'بلاغ مفتوح', flagged: 'موقوف' };
-    m.innerHTML = `<h2 class="pt">السيلرز — حماية العملاء</h2><p class="muted" style="margin:-6px 0 14px;line-height:1.9">السيلر الجديد مش بيقدر يحجز لعملاء غير بعد التوثيق. العربون متاح بس لمن تفعّله له، وبحد أقصى للمتبقي على العميل. بلاغان على حجزين مختلفين بيوقفوا السيلر تلقائيًا ويتجمّد عمولته على الحجز المُبلَّغ عنه.</p>` +
+    m.innerHTML = `<h2 class="pt">السيلرز — حماية العملاء</h2><p class="muted" style="margin:-6px 0 14px;line-height:1.9">لا يستطيع السيلر الجديد الحجز للعملاء إلا بعد التوثيق. العربون متاح فقط لمن يُفعَّل له، وبحدٍّ أقصى للمبلغ المتبقي على العميل. يؤدي بلاغان على حجزين مختلفين إلى إيقاف السيلر تلقائياً وتجميد عمولته على الحجز المُبلَّغ عنه.</p>` +
       `<div class="card"><span class="ct">بلاغات العملاء المفتوحة (${reps.reports.length})</span>` + table([
         { h: 'الحجز', f: r => `<b dir="ltr">${esc(r.bookingId)}</b><div class="muted">${dt(r.createdAt)}</div>` }, { h: 'السيلر', f: r => esc(r.seller) },
         { h: 'العميل', f: r => `<span dir="ltr">${esc(r.contact)}</span>` }, { h: 'التفاصيل', f: r => esc(r.reason) },
         { h: 'المبلغ', f: r => `إجمالي ${money(r.total)} · مدفوع أونلاين ${money(r.paidOnline)}<div class="muted">عمولة مجمّدة: ${money(r.held)}</div>` },
-        { h: '', f: r => `<button class="btn ghost sm" data-rp="${r.id}" data-up="1">البلاغ صح (إيقاف السيلر)</button> <button class="btn ghost sm" data-rp="${r.id}" data-up="0">مش صح (رجّع العمولة)</button>` }],
-        reps.reports, { empty: 'مفيش بلاغات مفتوحة' }) + `</div>` +
+        { h: '', f: r => `<button class="btn ghost sm" data-rp="${r.id}" data-up="1">بلاغ صحيح (إيقاف السيلر)</button> <button class="btn ghost sm" data-rp="${r.id}" data-up="0">بلاغ غير صحيح (إعادة العمولة)</button>` }],
+        reps.reports, { empty: 'لا توجد بلاغات مفتوحة' }) + `</div>` +
       `<h2 class="pt" style="margin-top:22px">كل السيلرز (آخر 30 يوم)</h2>` + table([
         { h: 'السيلر', f: r => `<b>${esc(r.seller)}</b><div class="muted">${r.verified ? '<span class="badge b-green">موثّق</span>' : '<span class="badge b-amber">غير موثّق</span>'} ${r.flagged ? '<span class="badge b-red">موقوف</span>' : ''}</div>` },
         { h: 'الحجوزات', f: r => `${r.bookings30d} · ${money(r.amount30d)}<div class="muted">عربون: ${r.deposits30d} · أقصى يوم: ${r.maxPerDay}</div>` },
@@ -40,7 +40,7 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
         { h: 'إشارات', f: r => (r.signals || []).map(x => `<span class="badge b-amber">${SIG[x] || x}</span>`).join(' ') || '<span class="muted">—</span>' },
         { h: 'الصلاحيات', f: r => `عربون: ${r.depositOk ? 'مسموح (متبقي ≤ ' + money(r.depositMaxRemaining) + ')' : 'لأ'}<div class="muted">حد يومي: ${money(r.dailyLimit)}</div>` },
         { h: '', f: r => `<button class="btn ghost sm" data-sa="ver" data-s="${r.sellerId}">${r.verified ? 'إلغاء التوثيق' : 'توثيق'}</button> <button class="btn ghost sm" data-sa="flag" data-s="${r.sellerId}">${r.flagged ? 'فك الإيقاف' : 'إيقاف'}</button> <button class="btn ghost sm" data-sa="lim" data-s="${r.sellerId}">العربون والحدود</button>` }],
-        risk.sellers, { empty: 'مفيش سيلرز لسه' });
+        risk.sellers, { empty: 'لا يوجد سيلرز بعد' });
     m.onclick = async e => {
       try {
         const rp = e.target.closest('[data-rp]');
@@ -77,7 +77,7 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
         <div class="tools"><input type="search" id="qs" placeholder="بحث بالاسم..." value="${esc(q)}"><button class="btn" id="add">${DS.ic('plus')} إضافة</button></div>` +
         (list.length ? `<div class="igrid">${list.map(i => { const cv = DS.safeSrc(i.image || (i.images || [])[0]); return `<div class="ic"><div class="cv">${cv ? `<img src="${esc(cv)}" loading="lazy" alt="">` : DS.ic('layers')}${owned ? `<span class="badge ${i.owner ? 'b-blue' : 'b-gray'}">${i.owner ? rname(rs, i.owner) : 'بدون مالك'}</span>` : ''}${i.status && i.status !== 'published' ? `<span class="badge b-amber" style="inset-inline-end:8px;inset-inline-start:auto">${STL[i.status] || esc(i.status)}</span>` : ''}${i.pendingEdit ? `<span class="badge b-amber" style="inset-inline-end:8px;inset-inline-start:auto;top:34px">تعديل بانتظار الموافقة</span>` : ''}</div>
           <div class="bd"><b>${esc(nameOf(i))}</b><span class="muted">${esc(i.id)}${i.price != null ? ' · ' + money(i.price) + ' EGP' : ''}${i.rating ? ' · ★ ' + Number(i.rating).toFixed(1) : ''}</span></div>
-          <div class="ft">${PROP_TYPES.includes(type) && (i.status !== 'published' || i.pendingEdit) ? `<button class="btn sm" data-pub="${esc(i.id)}">${i.pendingEdit ? 'اعتماد التعديل' : 'نشر'}</button>` : ''}<button class="btn ghost sm" data-e="${esc(i.id)}">تعديل</button><button class="btn ghost sm" data-d="${esc(i.id)}">حذف</button></div></div>`; }).join('')}</div>` : '<div class="empty">مفيش عناصر</div>');
+          <div class="ft">${PROP_TYPES.includes(type) && (i.status !== 'published' || i.pendingEdit) ? `<button class="btn sm" data-pub="${esc(i.id)}">${i.pendingEdit ? 'اعتماد التعديل' : 'نشر'}</button>` : ''}<button class="btn ghost sm" data-e="${esc(i.id)}">تعديل</button><button class="btn ghost sm" data-d="${esc(i.id)}">حذف</button></div></div>`; }).join('')}</div>` : '<div class="empty">لا توجد عناصر</div>');
       const EDITOR = ['excursion', 'package', 'nightlife', 'hotel', 'transfer', 'restaurant', 'journal', 'destination'], STS = GH_ONLY.includes(type) ? STL_GH : STL;
       const edit = (it) => {
         const ownList = rs.filter(r => r.role === OWNER_ROLE[type]);
@@ -88,7 +88,7 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
             side: (el) => {
               sideEl = el; const st = (it ? it.status : 'draft');
               el.insertAdjacentHTML('beforeend', `<div class="edc side-c"><h4>النشر والملكية</h4>
-                <div class="edf-in" style="margin-bottom:12px"><label class="edl">حالة النشر</label><div class="wrapi"><select class="edi" id="ps">${Object.entries(STS).map(([k, v]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div class="edh">المسودة والمؤرشف مش بيظهروا للعملاء.</div></div>
+                <div class="edf-in" style="margin-bottom:12px"><label class="edl">حالة النشر</label><div class="wrapi"><select class="edi" id="ps">${Object.entries(STS).map(([k, v]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div class="edh">لا تظهر المسودات والعناصر المؤرشفة للعملاء.</div></div>
                 ${GH_ONLY.includes(type) ? '' : `<div class="edf-in"><label class="edl">المالك (اختياري)</label><div class="wrapi"><select class="edi" id="ow"><option value="">— بدون —</option>${ownList.map(r => `<option value="${r.uid}" ${it && it.owner === r.uid ? 'selected' : ''}>${esc(r.name || r.email)}</option>`).join('')}</select></div></div>`}
                 ${type === 'hotel' ? '<label class="sw" style="margin-top:12px"><input type="checkbox" id="fc"><span>تجاوز حد عدد الفنادق للمالك</span></label>' : ''}</div>`);
             },
@@ -103,15 +103,15 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
         }
         const b = document.createElement('div'), owners = rs.filter(r => r.role === OWNER_ROLE[type]), f = DS.form(schema, it || {});
         b.innerHTML = owned ? `<div class="card" style="background:var(--soft)"><div class="fld"><label>المالك (الأونر المسؤول عن العنصر)</label><select id="ow"><option value="">— بدون —</option>${owners.map(r => `<option value="${r.uid}" ${it && it.owner === r.uid ? 'selected' : ''}>${esc(r.name || r.email)}</option>`).join('')}</select></div>` + (type === 'hotel' ? '<label class="sw"><input type="checkbox" id="fc"><span>تجاوز حد الفندقين لهذا الأونر</span></label>' : '') + '</div>' : '';
-        if (PROP_TYPES.includes(type)) { const st = document.createElement('div'); st.className = 'fld'; st.innerHTML = `<label>حالة النشر</label><select id="ps">${Object.entries(STL).map(([k, v]) => `<option value="${k}" ${(it ? it.status : 'draft') === k ? 'selected' : ''}>${v}</option>`).join('')}</select><small>المنشور بس هو اللي بيظهر في الموقع. عناصر الأونرز بتوصل "بانتظار المراجعة" لحد ما تنشرها.</small>`; b.appendChild(st); }
+        if (PROP_TYPES.includes(type)) { const st = document.createElement('div'); st.className = 'fld'; st.innerHTML = `<label>حالة النشر</label><select id="ps">${Object.entries(STL).map(([k, v]) => `<option value="${k}" ${(it ? it.status : 'draft') === k ? 'selected' : ''}>${v}</option>`).join('')}</select><small>يظهر في الموقع المحتوى المنشور فقط. تبقى عناصر الأونرز «بانتظار المراجعة» حتى تنشرها.</small>`; b.appendChild(st); }
         b.appendChild(f);
         modal({ title: it ? 'تعديل: ' + nameOf(it) : 'إضافة جديد', body: b, wide: true, actions: [{ t: 'حفظ', fn: async () => {
           const o = { ...(it || {}), ...collect(f, schema) };
-          if (!nameOf(o) || nameOf(o) === o.id) throw new Error('اكتب الاسم الأول');
+          if (!nameOf(o) || nameOf(o) === o.id) throw new Error('أدخل الاسم الأول');
           if (owned) { const ow = b.querySelector('#ow').value; if (ow) o.owner = ow; else delete o.owner; }
           const ps = b.querySelector('#ps'); if (ps) o.status = ps.value;
           const force = b.querySelector('#fc') && b.querySelector('#fc').checked ? '?force=1' : '';
-          await api('/items/' + type + (it ? '/' + encodeURIComponent(it.id) : '') + force, { method: it ? 'PUT' : 'POST', body: o }); toast('اتحفظ'); setTimeout(draw, 100);
+          await api('/items/' + type + (it ? '/' + encodeURIComponent(it.id) : '') + force, { method: it ? 'PUT' : 'POST', body: o }); toast('تم الحفظ'); setTimeout(draw, 100);
         } }] });
       };
       m.querySelector('#add').onclick = () => edit(null);
@@ -128,15 +128,15 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
     await draw();
   } },
   sellerApps: { label: 'طلبات السيلرز', icon: 'users', render: async m => {
-    const ST = { new: ['جديد', 'blue'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] }, EXP = { none: 'مفيش خبرة', some: 'خبرة بسيطة', pro: 'شغال في المجال' };
+    const ST = { new: ['جديد', 'blue'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] }, EXP = { none: 'بدون خبرة', some: 'خبرة بسيطة', pro: 'شغال في المجال' };
     const list = (await api('/sellers/applications')).applications;
-    m.innerHTML = '<h2 class="pt">طلبات الشغل كسيلر</h2>' + table([{ h: 'المتقدم', f: a => `<b>${esc(a.fullName)}</b><div class="muted">${esc(a.email || '')}</div>` }, { h: 'التواصل', f: a => `<span dir="ltr">${esc(a.phone)}</span><div class="muted">${esc(a.city || '')}</div>` }, { h: 'الحالة', f: a => DS.badge(ST, a.status) }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'مفيش طلبات سيلرز' });
+    m.innerHTML = '<h2 class="pt">طلبات الشغل كسيلر</h2>' + table([{ h: 'المتقدم', f: a => `<b>${esc(a.fullName)}</b><div class="muted">${esc(a.email || '')}</div>` }, { h: 'التواصل', f: a => `<span dir="ltr">${esc(a.phone)}</span><div class="muted">${esc(a.city || '')}</div>` }, { h: 'الحالة', f: a => DS.badge(ST, a.status) }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات سيلرز' });
     m.onclick = e => {
       const r = e.target.closest('tr[data-i]'); if (!r) return; const a = list[+r.dataset.i], b = document.createElement('div'), open = a.status === 'new';
       b.innerHTML = `<div class="kv"><b>الاسم</b><span>${esc(a.fullName)}</span><b>إيميل الحساب</b><span>${esc(a.email || '')}</span><b>تليفون</b><span dir="ltr">${esc(a.phone)}</span><b>واتساب</b><span dir="ltr">${esc(a.whatsapp || '—')}</span><b>المدينة</b><span>${esc(a.city || '—')}</span><b>الخبرة</b><span>${esc(EXP[a.experience] || '—')}</span><b>قنوات الترويج</b><span>${esc((a.channels || []).join('، ') || '—')}</span><b>لينك</b><span dir="ltr">${a.link ? esc(a.link) : '—'}</span><b>حجوزات سابقة</b><span>${esc(a.completedBookings ?? 0)}</span><b>مستندات</b><span>${(a.documents || []).map((d, i) => `<a href="#" data-doc="${i}">${esc(d.name)}</a>`).join(' · ') || '—'}</span></div>
         ${a.message ? `<div class="fld"><label>رسالة المتقدم</label><div class="muted">${esc(a.message)}</div></div>` : ''}
         ${open ? `<div class="fld"><label>نسبة عمولة خاصة % (اتركها فاضية = النسبة الافتراضية)</label><input id="cm" type="number" min="0" max="100" step="0.5"></div>` : ''}
-        <div class="fld"><label>ملاحظة (بتظهر للمتقدم لو اترفض)</label><textarea id="nt">${esc(a.adminNote || '')}</textarea></div>`;
+        <div class="fld"><label>ملاحظة (تظهر للمتقدم عند الرفض)</label><textarea id="nt">${esc(a.adminNote || '')}</textarea></div>`;
       b.onclick = async ev => { const l = ev.target.closest('[data-doc]'); if (!l) return; ev.preventDefault(); try { const full = (await api('/sellers/applications/' + a.id)).application, d = full.documents[+l.dataset.doc]; const x = document.createElement('a'); x.href = d.data.startsWith('data:') ? d.data : 'data:application/octet-stream;base64,' + d.data; x.download = d.name; x.click(); } catch (er) { toast(er.message, true); } };
       const decide = approve => async () => { await api('/sellers/applications/' + a.id, { method: 'POST', body: { approve, note: b.querySelector('#nt').value, commission: b.querySelector('#cm') ? b.querySelector('#cm').value : '' } }); DS.reload(); };
       modal({ title: a.fullName, body: b, actions: open ? [{ t: 'قبول وتفعيل كسيلر', fn: decide(true) }, { t: 'رفض', cls: 'red', fn: decide(false) }] : [] });

@@ -27,9 +27,9 @@ DS.branchesView = (o = {}) => async (m) => {
       side: (el) => {
         sideEl = el;
         el.insertAdjacentHTML('beforeend', `<div class="edc side-c"><h4>المطعم / الكافيه</h4>
-          ${isNew ? `<div class="edf-in"><div class="wrapi"><select class="edi" id="bp">${rest.map(r => `<option value="${esc(r.id)}">${esc(tr(r.name))}</option>`).join('')}</select></div><div class="edh">الفرع بيتبع المطعم ده.</div></div>`
+          ${isNew ? `<div class="edf-in"><div class="wrapi"><select class="edi" id="bp">${rest.map(r => `<option value="${esc(r.id)}">${esc(tr(r.name))}</option>`).join('')}</select></div><div class="edh">هذا الفرع تابع لهذا المطعم.</div></div>`
                   : `<b>${esc(it.restaurant || '')}</b>`}
-          <div class="edh" style="margin-top:12px">${admin ? 'اعتماد الفرع بيتم من قايمة الفروع.' : '⚠ الفرع بعد الحفظ بيروح للسوبر أدمن للموافقة، وما بيظهرش للعملاء إلا بعد اعتماده. أي تعديل بعد كده بيرجّعه للمراجعة.'}</div></div>`);
+          <div class="edh" style="margin-top:12px">${admin ? 'يتم اعتماد الفرع من قائمة الفروع.' : '⚠ بعد الحفظ يُرسل الفرع إلى الإدارة للموافقة ولا يظهر للعملاء إلا بعد اعتماده. أي تعديل لاحق يعيده إلى المراجعة.'}</div></div>`);
       },
       save: async (out) => {
         if (isNew) { out.propertyId = sideEl.querySelector('#bp').value; await DS.api('/branches', { method: 'POST', body: out }); }
@@ -49,9 +49,9 @@ DS.branchesView = (o = {}) => async (m) => {
       { h: '', f: b => (admin && b.status !== 'approved' ? `<button class="btn sm" data-ok="${b.id}">اعتماد</button> ` : '') + (admin && b.status !== 'rejected' ? `<button class="btn red sm" data-no="${b.id}">رفض</button> ` : '') + `<button class="btn ghost sm" data-e="${b.id}">تعديل</button> <button class="btn ghost sm" data-d="${b.id}">حذف</button>` },
     ];
     m.innerHTML = `<h2 class="pt">${admin ? 'فروع المطاعم' : 'فروعي'} <span class="row">${admin ? '' : `<button class="btn" id="add" ${rest.length ? '' : 'disabled'}>+ إضافة فرع</button>`}</span></h2>
-      ${admin ? '' : `<div class="card" style="padding:14px 18px"><span class="muted">كل فرع جديد أو معدّل بيحتاج موافقة السوبر أدمن قبل ما يظهر للعملاء في صفحة مطعمك.${rest.length ? '' : ' <b>أضيف مطعم/كافيه الأول من "مطاعمي".</b>'}</span></div>`}
+      ${admin ? '' : `<div class="card" style="padding:14px 18px"><span class="muted">يتطلب كل فرع جديد أو معدَّل موافقة الإدارة قبل ظهوره للعملاء في صفحة مطعمك.${rest.length ? '' : ' <b>أضف مطعماً/كافيه أولاً من «مطاعمي».</b>'}</span></div>`}
       <div class="chips">${[['pending', `بانتظار الموافقة${pend ? ' (' + pend + ')' : ''}`], ['approved', 'معتمد'], ['rejected', 'مرفوض'], ['all', 'الكل']].map(([k, l]) => `<span class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${l}</span>`).join('')}</div>`
-      + DS.table(cols, shown, { empty: filter === 'pending' ? 'مفيش فروع بانتظار الموافقة 🎉' : 'مفيش فروع' });
+      + DS.table(cols, shown, { empty: filter === 'pending' ? 'لا توجد فروع بانتظار الموافقة' : 'لا توجد فروع' });
     const add = m.querySelector('#add'); if (add) add.onclick = () => editor(null);
   };
   draw();
@@ -60,7 +60,7 @@ DS.branchesView = (o = {}) => async (m) => {
     try {
       if (f) { filter = f.dataset.f; draw(); }
       if (ok) { await DS.api('/branches/' + ok.dataset.ok, { method: 'PUT', body: { status: 'approved' } }); DS.toast('تم اعتماد الفرع ✓'); DS.reload(); }
-      if (no) { const note = prompt('سبب الرفض (هيظهر للأونر):', ''); if (note === null) return; await DS.api('/branches/' + no.dataset.no, { method: 'PUT', body: { status: 'rejected', note } }); DS.toast('تم رفض الفرع'); DS.reload(); }
+      if (no) { const note = prompt('سبب الرفض (سيظهر للشريك):', ''); if (note === null) return; await DS.api('/branches/' + no.dataset.no, { method: 'PUT', body: { status: 'rejected', note } }); DS.toast('تم رفض الفرع'); DS.reload(); }
       if (ed) editor(list.find(b => b.id === ed.dataset.e));
       if (de && confirm('حذف الفرع نهائيًا؟')) { await DS.api('/branches/' + de.dataset.d, { method: 'DELETE' }); DS.toast('تم الحذف'); DS.reload(); }
     } catch (er) { DS.toast(er.message, true); }
@@ -86,7 +86,7 @@ DS.qrView = (o = {}) => async (m) => {
   const admin = !!o.admin;
   const [rs, bs] = await Promise.all([admin ? DS.api('/items/restaurant') : DS.api('/items'), DS.api('/branches').catch(() => ({ branches: [] }))]);
   const rest = rs.items.filter(r => r.status !== 'archived');
-  if (!rest.length) { m.innerHTML = '<h2 class="pt">QR Code</h2><div class="card"><div class="empty">أضيف مطعم أو كافيه الأول، وبعدها هتقدر تطلع الـ QR بتاعه.</div></div>'; return; }
+  if (!rest.length) { m.innerHTML = '<h2 class="pt">QR Code</h2><div class="card"><div class="empty">أضف مطعماً أو كافيه أولاً لإنشاء رمز QR الخاص به.</div></div>'; return; }
   const approved = bs.branches.filter(b => b.status === 'approved');
   const targets = rest.flatMap(r => [{ key: 'r:' + r.id, label: tr(r.name) || r.id, sub: 'المطعم الرئيسي', name: tr(r.name) || r.id, id: r.id, published: r.status === 'published' },
     ...approved.filter(b => b.propertyId === r.id).map(b => ({ key: 'b:' + b.id, label: tr(b.name) || 'فرع', sub: tr(r.name), name: (tr(r.name) || '') + ' — ' + (tr(b.name) || ''), id: r.id, branch: b.id, published: r.status === 'published' }))]);
@@ -98,19 +98,19 @@ DS.qrView = (o = {}) => async (m) => {
     m.innerHTML = `<h2 class="pt">QR Code</h2>
       <div class="g2"><div class="card"><span class="ct">اختار المطعم أو الفرع</span>
         <div class="chips" style="flex-direction:column;align-items:stretch">${targets.map(t => `<span class="chip ${t.key === cur.key ? 'on' : ''}" data-k="${esc(t.key)}" style="border-radius:16px;text-align:start"><b>${esc(t.label)}</b><br><small style="opacity:.75">${esc(t.sub)}</small></span>`).join('')}</div>
-        ${pendingN ? `<div class="muted" style="margin-top:8px">${pendingN} فرع لسه بانتظار الموافقة — الـ QR بتاعه هيظهر هنا أول ما يتعتمد.</div>` : ''}
+        ${pendingN ? `<div class="muted" style="margin-top:8px">${pendingN} فرع بانتظار الموافقة، وسيظهر رمز QR الخاص به هنا فور اعتماده.</div>` : ''}
         <div class="fld" style="margin-top:16px"><label>رابط الموقع (للـ QR)</label><input id="qb" dir="ltr" value="${esc(base)}"><small>الـ QR بيفتح صفحة المطعم على موقع التطبيق. غيّره فقط لو الدومين اتغيّر.</small></div></div>
       <div class="card" style="text-align:center"><span class="ct" style="text-align:start">${esc(cur.name)}</span>
         <div id="qpv">${svg}</div>
         <div class="muted" dir="ltr" style="word-break:break-all;margin-bottom:6px">${esc(url)}</div>
-        ${cur.published ? '' : '<div class="err" style="margin-top:8px">المطعم لسه مش منشور — الرابط هيشتغل بعد ما الإدارة تنشره.</div>'}
+        ${cur.published ? '' : '<div class="err" style="margin-top:8px">المطعم غير منشور بعد، وسيعمل الرابط بعد نشره من الإدارة.</div>'}
         <div class="row" style="justify-content:center;margin:12px 0"><label class="muted">اللون</label><input type="color" id="qc" value="${fg}" style="width:46px;height:36px;padding:2px;border-radius:10px"><label class="muted">تصحيح الأخطاء</label>
           <select id="qe" style="width:auto"><option value="M" ${ecc === 'M' ? 'selected' : ''}>متوسط (موصى)</option><option value="Q" ${ecc === 'Q' ? 'selected' : ''}>عالي</option><option value="H" ${ecc === 'H' ? 'selected' : ''}>أعلى (للطباعة الصغيرة)</option></select></div>
         <div class="row" style="justify-content:center"><button class="btn" id="pp">🖨 طباعة بوستر A4</button><button class="btn ghost" id="pc">كارت ترابيزة (A6)</button><button class="btn ghost" id="dp">تحميل PNG</button><button class="btn ghost" id="ds">تحميل SVG</button></div></div></div>`;
   };
   const file = (name) => name.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40) || 'qr';
   const download = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-  const poster = (card) => { const w = window.open('', '_blank'); if (!w) return DS.toast('اسمح للنوافذ المنبثقة عشان تتفتح الطباعة', true); w.document.write(posterHtml({ name: cur.name, sub: cur.branch ? '' : (tr(rest.find(r => r.id === cur.id).cuisine) || ''), svg: DS.qrSvg(urlOf(cur), { ecc, fg, border: 0 }), card })); w.document.close(); };
+  const poster = (card) => { const w = window.open('', '_blank'); if (!w) return DS.toast('يرجى السماح بالنوافذ المنبثقة لفتح الطباعة', true); w.document.write(posterHtml({ name: cur.name, sub: cur.branch ? '' : (tr(rest.find(r => r.id === cur.id).cuisine) || ''), svg: DS.qrSvg(urlOf(cur), { ecc, fg, border: 0 }), card })); w.document.close(); };
   draw();
   m.onclick = (e) => {
     const k = e.target.closest('[data-k]'); if (k) { cur = targets.find(t => t.key === k.dataset.k); draw(); return; }
@@ -138,11 +138,11 @@ DS.restaurantPanel = (c) => {
       const chart = days.length ? `<svg viewBox="0 0 ${days.length * 14} 70" style="width:100%;height:90px" preserveAspectRatio="none" role="img" aria-label="المشاهدات اليومية">${days.map((d, i) => { const h = Math.max(2, Math.round((Number(d.views) || 0) / max * 64)); return `<rect x="${i * 14 + 2}" y="${68 - h}" width="10" height="${h}" rx="3" fill="#f97316" opacity=".85"><title>${esc(String(d.day).slice(5))}: ${d.views}</title></rect>`; }).join('')}</svg>` : '';
       const status = (i) => i.status === 'published'
         ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="${esc(pub(i))}" target="_blank" rel="noopener">فتح صفحتي</a><button class="btn ghost sm" data-copy="${esc(pub(i))}">نسخ الرابط</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent((tr(i.name) || '') + ' — ' + pub(i))}">مشاركة واتساب</a></div>`
-        : `<span class="muted">${i.status === 'pending_review' ? 'بانتظار مراجعة الإدارة — هيتنشر أول ما تتعتمد.' : i.status === 'draft' ? 'مسودة — كمّل البيانات وابعتها للمراجعة.' : ''}</span>`;
+        : `<span class="muted">${i.status === 'pending_review' ? 'بانتظار مراجعة الإدارة، وسيُنشر فور الاعتماد.' : i.status === 'draft' ? 'مسودة. أكمل البيانات وأرسلها للمراجعة.' : ''}</span>`;
       const mine = it.map(i => `<div class="card" style="padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${esc(tr(i.name))}</b> ${DS.badge(LST, i.status || 'published')}</div>${status(i)}</div>`).join('');
-      const next = !it.length ? 'ابدأ بإضافة مطعمك أو الكافيه (الاسم، الصور، المنيو).'
+      const next = !it.length ? 'ابدأ بإضافة مطعمك أو الكافيه (الاسم، الصور، القائمة).'
         : it.every(i => i.status !== 'published') ? 'مطعمك بانتظار المراجعة. لحد ما يتنشر، جهّز المنيو واطبع الـ QR.'
-        : (st && !tot('scans') ? 'اطبع الـ QR Code وحطه على الترابيزات والكاشير عشان الزباين يشوفوا المنيو بلغتهم.' : 'كمّل تحديث المنيو والصور — الصفحة الكاملة بتجيب مشاهدات أكتر.');
+        : (st && !tot('scans') ? 'اطبع رمز QR وضعه على الطاولات وعند الكاشير ليتصفح العملاء القائمة بلغتهم.' : 'أكمل تحديث القائمة والصور؛ الصفحات المكتملة تحصد مشاهدات أكثر.');
       m.innerHTML = DS.hero('أهلًا ' + esc(me.name || ''), new Date().toLocaleDateString(window.DS_ALANG === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         `<button class="btn" data-go="مطاعمي">${DS.ic('plus')} ${it.length ? 'تعديل المنيو والبيانات' : 'إضافة مطعم / كافيه'}</button><button class="btn ghost" data-go="QR Code">QR Code</button>`) +
         `<div class="card" style="padding:14px 18px"><span class="ct">الخطوة الجاية</span><div>${next}</div></div>` + mine +
@@ -150,20 +150,20 @@ DS.restaurantPanel = (c) => {
         + `<div class="stats">${DS.stat(it.length + (me.maxItems ? ' / ' + me.maxItems : ''), 'مطاعمي وكافيهاتي', { icon: 'box', tone: 'gold' })}${DS.stat(n('approved'), 'فروع معتمدة', { icon: 'check', tone: 'green' })}${DS.stat(n('pending'), 'فروع بانتظار الموافقة', { icon: 'alert' })}${DS.stat(n('rejected'), 'فروع مرفوضة', { icon: 'alert', tone: 'red' })}</div>`;
       m.onclick = async e => {
         const g = e.target.closest('[data-go]'); if (g) return DS.go(g.dataset.go);
-        const c = e.target.closest('[data-copy]'); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); DS.toast('اتنسخ الرابط ✓'); } catch (_) { prompt('انسخ الرابط:', c.dataset.copy); } }
+        const c = e.target.closest('[data-copy]'); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); DS.toast('تم نسخ الرابط'); } catch (_) { prompt('انسخ الرابط:', c.dataset.copy); } }
       };
     } },
     { label: 'مطاعمي', icon: 'box', render: async m => {
       const list = await items(), full = me.maxItems && list.length >= me.maxItems;
       m.innerHTML = `<h2 class="pt">مطاعمي وكافيهاتي <span class="row"><span class="muted">${me.maxItems ? `الحد الأقصى ${me.maxItems}` : ''}</span><button class="btn" id="add" ${full ? 'disabled' : ''}>+ إضافة مطعم / كافيه</button></span></h2>` +
-        DS.itemCards(list, { title: i => esc(tr(i.name)), sub: i => esc(VT[i.venueType] || '') + (i.cuisine ? ' · ' + esc(tr(i.cuisine)) : ''), badge: i => DS.badge(LST, i.status || 'published'), empty: 'لسه ما أضفتش مطعم أو كافيه' }) + (full ? `<div class="card muted limitnote">وصلت للحد الأقصى (${me.maxItems}). لإضافة مكان تاني كلّم الإدارة وهي تزوّد العدد لحسابك.</div>` : '');
+        DS.itemCards(list, { title: i => esc(tr(i.name)), sub: i => esc(VT[i.venueType] || '') + (i.cuisine ? ' · ' + esc(tr(i.cuisine)) : ''), badge: i => DS.badge(LST, i.status || 'published'), empty: 'لم تتم إضافة مطعم أو كافيه بعد' }) + (full ? `<div class="card muted limitnote">بلغت الحد الأقصى (${me.maxItems}). لإضافة مكان آخر تواصل مع الإدارة لزيادة العدد المسموح لحسابك.</div>` : '');
       const edit = (it) => DS.itemEditor(m, { type: 'restaurant', item: it || {}, onBack: () => DS.reload(),
         save: async body => { await DS.api(it ? '/items/' + encodeURIComponent(it.id) : '/items', { method: it ? 'PUT' : 'POST', body }); if (!it) me.itemCount++; } });
       const add = m.querySelector('#add'); if (add) add.onclick = () => edit(null);
       m.onclick = async e => {
         const ed = e.target.closest('[data-e]'), de = e.target.closest('[data-d]');
         if (ed) edit(list.find(i => i.id === ed.dataset.e));
-        if (de && confirm('هيتم إخفاء المطعم/الكافيه من الموقع. تكمّل؟')) { await DS.api('/items/' + encodeURIComponent(de.dataset.d), { method: 'DELETE' }); DS.toast('تم'); DS.reload(); }
+        if (de && confirm('سيتم إخفاء المطعم/الكافيه من الموقع. هل تريد المتابعة؟')) { await DS.api('/items/' + encodeURIComponent(de.dataset.d), { method: 'DELETE' }); DS.toast('تم'); DS.reload(); }
       };
     } },
     { label: 'الفروع', icon: 'layers', render: DS.branchesView({}) },

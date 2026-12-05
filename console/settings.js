@@ -44,9 +44,9 @@ DS.settingsView = () => async (m) => {
     btn && (btn.disabled = true);
     try {
       const r = await DS.api('/settings', { method: 'PUT', body: { value: S } });
-      if (r && r.success && r.published === false) DS.toast('اتحفظ، لكن النسخة الثابتة على R2 ما اتحدّثتش: ' + (r.publishError || 'سبب غير معروف') + ' — الموقع مش هيشوف التغيير', 'err');
-      else if (r && r.success === true && r.published === undefined && !(window.DS_SUPABASE && window.DS_SUPABASE.settingsBase)) DS.toast('اتحفظ في قاعدة البيانات بس — DS_SETTINGS_BASE مش مضبوط في بناء الأدمن، فالموقع و R2 مش هيتحدّثوا', 'err');
-      else if (r && r.dbSynced === false) DS.toast('اتحفظ وظهر على الموقع، لكن قاعدة البيانات ما اتحدّثتش (' + (r.dbError || '') + ') — منع الحجز للأقسام المقفولة مش هيشتغل لحد ما تحفظ تاني', 'err');
+      if (r && r.success && r.published === false) DS.toast('تم الحفظ، لكن النسخة الثابتة على R2 لم تُحدَّث: ' + (r.publishError || 'سبب غير معروف') + ' — لن يظهر التغيير على الموقع', 'err');
+      else if (r && r.success === true && r.published === undefined && !(window.DS_SUPABASE && window.DS_SUPABASE.settingsBase)) DS.toast('تم الحفظ في قاعدة البيانات فقط. المتغير DS_SETTINGS_BASE غير مضبوط في بناء لوحة الإدارة، لذا لن يُحدَّث الموقع ولا R2', 'err');
+      else if (r && r.dbSynced === false) DS.toast('تم الحفظ وظهر على الموقع، لكن قاعدة البيانات لم تُحدَّث (' + (r.dbError || '') + ') — لن يعمل منع الحجز للأقسام المغلقة حتى تعيد الحفظ', 'err');
       else DS.toast('تم الحفظ — التغيير ظاهر على الموقع خلال ثواني ✓');
       if (extra) extra(); }
     catch (e) { DS.toast(e.message, true); } finally { btn && (btn.disabled = false); }
@@ -56,32 +56,32 @@ DS.settingsView = () => async (m) => {
   const draw = () => {
     const L = S.languages, en = new Set(L.enabled);
     const langRows = [...BUILTIN.map(([c, n]) => ({ code: c, name: n, builtin: true })), ...custom.map(l => ({ code: l.code, name: l.nativeName + ' · ' + l.name, builtin: false, keys: l.keys, db: l.enabled }))];
-    m.innerHTML = `<h2 class="pt">إعدادات الموقع <span class="muted">التغييرات بتظهر على www و app مباشرة</span></h2>
-      <div class="card"><span class="ct">الأقسام</span><p class="muted" style="margin-bottom:12px">لو قفلت قسم بيختفي من القوائم والصفحة الرئيسية والبحث (وبيفضل المحتوى محفوظ).</p>
+    m.innerHTML = `<h2 class="pt">إعدادات الموقع <span class="muted">تظهر التغييرات على www و app مباشرة</span></h2>
+      <div class="card"><span class="ct">الأقسام</span><p class="muted" style="margin-bottom:12px">عند إغلاق قسم يختفي من القوائم والصفحة الرئيسية والبحث، ويبقى المحتوى محفوظاً.</p>
         <div class="grid2">${SECTIONS.map(([k, l, ic]) => `<div class="li" style="margin:0;padding:12px 14px">${sw('sec_' + k, k === 'hotels' ? S.sections[k] === true : S.sections[k] !== false, `<span style="font-size:18px">${ic}</span> ${l}`)}</div>`).join('')}</div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_sec">حفظ الأقسام</button></div></div>
 
 
-      <div class="card"><span class="ct">البلاطات والعناصر</span><p class="muted" style="margin-bottom:12px">تحكّم في كل بلاطة وبلوك ورابط في الموقع لوحده. المغلق بيختفي فورًا (مفيش حاجة بتتمسح). لو قفلت قسم كامل من فوق، كل ما يخصه بيختفي تلقائي.</p>
+      <div class="card"><span class="ct">البلاطات والعناصر</span><p class="muted" style="margin-bottom:12px">تحكّم في كل عنصر وقسم ورابط في الموقع على حدة. يختفي العنصر المغلق فوراً دون حذف أي بيانات. وعند إغلاق قسم كامل يختفي كل ما يتبعه تلقائياً.</p>
         ${[...new Set(TILES.map(t => t[2]))].map(g => `<h4 style="margin:14px 0 8px">${g}</h4><div class="grid2">${TILES.filter(t => t[2] === g).map(([k, l]) => `<div class="li" style="margin:0;padding:10px 14px">${sw('tile_' + k, (S.tiles || {})[k] !== false, l)}</div>`).join('')}</div>`).join('')}
         <div class="row" style="margin-top:14px"><button class="btn" id="s_tiles">حفظ البلاطات</button> <button class="btn ghost" id="s_tiles_all">إظهار الكل</button></div></div>
 
-      <div class="card"><span class="ct">اللغات</span><p class="muted" style="margin-bottom:12px">فعّل/عطّل لغات الموقع واختار اللغة الافتراضية للزائر الجديد. اللغة اللي بتضيفها بتتترجم واجهتها تلقائيًا، وأي محتوى جديد (رحلات/فنادق/مطاعم) بيتترجم ليها عند الحفظ.</p>
+      <div class="card"><span class="ct">اللغات</span><p class="muted" style="margin-bottom:12px">فعّل لغات الموقع أو عطّلها واختر اللغة الافتراضية للزائر الجديد. تُترجم واجهة أي لغة تضيفها تلقائياً، ويُترجم المحتوى الجديد (رحلات/فنادق/مطاعم) إليها عند الحفظ.</p>
         ${DS.table([{ h: 'اللغة', f: r => `<b>${esc(r.name)}</b> <span class="muted" dir="ltr">${r.code}</span>${r.builtin ? '' : ` <span class="badge b-blue">مضافة · ${r.keys} نص</span>`}` },
           { h: 'مفعّلة', f: r => `<input type="checkbox" data-le="${r.code}" ${en.has(r.code) ? 'checked' : ''}>` },
           { h: 'الافتراضية', f: r => `<input type="radio" name="dl" data-ld="${r.code}" ${L.default === r.code ? 'checked' : ''}>` },
           { h: '', f: r => r.builtin ? '' : `<button class="btn ghost sm" data-lr="${r.code}">إعادة ترجمة</button> <button class="btn red sm" data-lx="${r.code}">حذف</button>` }], langRows)}
         <div class="row" style="margin-top:14px"><button class="btn" id="s_lang">حفظ اللغات</button></div>
-        <div class="li" style="margin-top:18px"><b>إضافة لغة جديدة</b><div class="grid2" style="margin-top:12px">${field('كود اللغة (حرفين)', 'nl_code', '', { dir: 'ltr', ph: 'fr', h: 'ISO 639-1 مثل fr, es, pl, zh' })}${field('الاسم بالإنجليزي', 'nl_name', '', { dir: 'ltr', ph: 'French' })}${field('الاسم كما يظهر للزائر', 'nl_native', '', { ph: 'Français' })}
+        <div class="li" style="margin-top:18px"><b>إضافة لغة جديدة</b><div class="grid2" style="margin-top:12px">${field('رمز اللغة (حرفان)', 'nl_code', '', { dir: 'ltr', ph: 'fr', h: 'ISO 639-1 مثل fr, es, pl, zh' })}${field('الاسم بالإنجليزي', 'nl_name', '', { dir: 'ltr', ph: 'French' })}${field('الاسم كما يظهر للزائر', 'nl_native', '', { ph: 'Français' })}
           <div class="fld"><label>اتجاه الكتابة</label><select id="nl_dir"><option value="ltr">من اليسار لليمين</option><option value="rtl">من اليمين لليسار</option></select></div></div>
-          <div class="row"><button class="btn" id="nl_add">إضافة وترجمة الواجهة تلقائيًا</button><span class="muted" id="nl_prog"></span></div><small class="muted">بتاخد دقيقة تقريبًا (حوالي 500 نص). راجع الترجمة بعدها من الموقع نفسه.</small></div></div>
+          <div class="row"><button class="btn" id="nl_add">إضافة وترجمة الواجهة تلقائيًا</button><span class="muted" id="nl_prog"></span></div><small class="muted">تستغرق نحو دقيقة (حوالي 500 نص). راجع الترجمة بعدها على الموقع.</small></div></div>
 
       <div class="card"><span class="ct">شريط إعلان أعلى الموقع</span>
         ${sw('an_on', S.announcement.enabled, 'تفعيل الشريط')}
         <div class="grid2" style="margin-top:12px"><div class="fld"><label>نص الإعلان (اكتبه بلغة واحدة)</label><input id="an_text" value="${esc(S.announcement.text.en || '')}" placeholder="Example: 20% off diving trips this week"></div>
           <div class="fld"><label>لغة النص</label><select id="an_lang"><option value="en" selected>English</option></select><small>بيتترجم لباقي اللغات عند الحفظ.</small></div>
           ${field('رابط عند الضغط (اختياري)', 'an_link', S.announcement.link, { dir: 'ltr', ph: 'https://…' })}
-          <div class="fld"><label>اللون</label><select id="an_tone"><option value="info" ${S.announcement.tone === 'info' ? 'selected' : ''}>برتقالي (عادي)</option><option value="promo" ${S.announcement.tone === 'promo' ? 'selected' : ''}>أخضر (عرض)</option><option value="warn" ${S.announcement.tone === 'warn' ? 'selected' : ''}>أحمر (تنبيه)</option></select></div></div>
+          <div class="fld"><label>اللون</label><select id="an_tone"><option value="info" ${S.announcement.tone === 'info' ? 'selected' : ''}>برتقالي (افتراضي)</option><option value="promo" ${S.announcement.tone === 'promo' ? 'selected' : ''}>أخضر (عرض)</option><option value="warn" ${S.announcement.tone === 'warn' ? 'selected' : ''}>أحمر (تنبيه)</option></select></div></div>
         <div class="row"><button class="btn" id="s_an">حفظ الإعلان</button></div></div>
 
       <div class="card"><span class="ct">وضع الصيانة</span><p class="muted" style="margin-bottom:10px">لو فعّلته الزوار بيشوفوا صفحة صيانة بدل الموقع. للمعاينة كموظف افتح أي رابط بـ <code dir="ltr">?preview=1</code>.</p>
@@ -103,15 +103,15 @@ DS.settingsView = () => async (m) => {
       if (b.id === 's_sec') { SECTIONS.forEach(([k]) => { S.sections[k] = $('#sec_' + k).checked; }); await save(b); }
       if (b.id === 's_lang') {
         const en = allLangs().filter(c => $(`[data-le="${c}"]`).checked), df = ($('[name=dl]:checked') || {}).dataset ? $('[name=dl]:checked').dataset.ld : S.languages.default;
-        if (!en.length) return DS.toast('لازم لغة واحدة على الأقل مفعّلة', true); if (!en.includes(df)) return DS.toast('اللغة الافتراضية لازم تكون مفعّلة', true);
+        if (!en.length) return DS.toast('يجب تفعيل لغة واحدة على الأقل', true); if (!en.includes(df)) return DS.toast('يجب أن تكون اللغة الافتراضية مفعّلة', true);
         S.languages = { enabled: en, default: df }; await save(b);
         for (const l of custom) if (l.enabled !== en.includes(l.code)) { await DS.api('/languages', { method: 'POST', body: { code: l.code, name: l.name, nativeName: l.nativeName, dir: l.dir, enabled: en.includes(l.code) } }); l.enabled = en.includes(l.code); }
       }
-      if (b.id === 's_an') { const on = $('#an_on').checked, txt = v('an_text').trim(); if (on && !txt) return DS.toast('اكتب نص الإعلان', true);
+      if (b.id === 's_an') { const on = $('#an_on').checked, txt = v('an_text').trim(); if (on && !txt) return DS.toast('أدخل نص الإعلان', true);
         b.disabled = true; b.textContent = 'جاري الترجمة…'; S.announcement = { enabled: on, text: txt ? await translateAll(txt, v('an_lang'), allLangs()) : {}, link: v('an_link').trim(), tone: v('an_tone') }; b.textContent = 'حفظ الإعلان'; await save(b); }
       if (b.id === 's_mt') { const on = $('#mt_on').checked, txt = v('mt_text').trim(); b.disabled = true; b.textContent = 'جاري الترجمة…'; S.maintenance = { enabled: on, message: txt ? await translateAll(txt, v('mt_lang'), allLangs()) : {} }; b.textContent = 'حفظ'; await save(b); }
-      if (b.id === 'pp') { if (!confirm('هيتم حذف جلسات checkout اللي انتهت من أكتر من 24 ساعة. تكمّل؟')) return; const r = await DS.api('/maintenance/purge-pending', { method: 'POST', body: {} }); DS.toast('تم حذف ' + r.removed); }
-      if (b.id === 'ri') { if (!confirm('هيتم إعادة ربط الحجوزات القديمة بأصحابها. تكمّل؟')) return; const r = await DS.api('/maintenance/reindex', { method: 'POST', body: {} }); DS.toast('تم تحديث ' + r.bookingsUpdated + ' حجز'); }
+      if (b.id === 'pp') { if (!confirm('سيتم حذف جلسات الدفع المنتهية منذ أكثر من 24 ساعة. هل تريد المتابعة؟')) return; const r = await DS.api('/maintenance/purge-pending', { method: 'POST', body: {} }); DS.toast('تم حذف ' + r.removed); }
+      if (b.id === 'ri') { if (!confirm('سيتم إعادة ربط الحجوزات القديمة بأصحابها. هل تريد المتابعة؟')) return; const r = await DS.api('/maintenance/reindex', { method: 'POST', body: {} }); DS.toast('تم تحديث ' + r.bookingsUpdated + ' حجز'); }
       if (b.id === 'nl_add' || b.dataset.lr) await addLanguage(b);
       if (b.dataset.lx && confirm('حذف اللغة وكل ترجماتها؟')) { await DS.api('/languages/' + b.dataset.lx, { method: 'DELETE' }); custom = custom.filter(l => l.code !== b.dataset.lx); S.languages.enabled = S.languages.enabled.filter(c => c !== b.dataset.lx); if (S.languages.default === b.dataset.lx) S.languages.default = 'en'; await save(null); draw(); }
     } catch (er) { DS.toast(er.message, true); const x = e.target.closest('button'); if (x) x.disabled = false; }
@@ -121,7 +121,7 @@ DS.settingsView = () => async (m) => {
     const redo = btn.dataset.lr, ex = custom.find(l => l.code === redo);
     const code = (redo || v('nl_code')).trim().toLowerCase(), name = ex ? ex.name : v('nl_name').trim(), nat = ex ? ex.nativeName : v('nl_native').trim(), dir = ex ? ex.dir : v('nl_dir');
     if (!/^[a-z]{2,3}$/.test(code) || !name || !nat) return DS.toast('امل الكود والاسم', true);
-    if (!redo && allLangs().includes(code)) return DS.toast('اللغة دي موجودة بالفعل', true);
+    if (!redo && allLangs().includes(code)) return DS.toast('هذه اللغة موجودة بالفعل', true);
     const prog = $('#nl_prog'); btn.disabled = true;
     const base = await (await fetch('/lang/en.json')).json(), keys = Object.keys(base).filter(k => typeof base[k] === 'string'), strings = {};
     const jobs = keys.map(k => { const p = protect(base[k]); return { k, p }; }), todo = jobs.filter(j => /[A-Za-z]{2}/.test(j.p.t));

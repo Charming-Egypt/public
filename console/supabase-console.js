@@ -20,9 +20,9 @@
   const CB = String(cfg.contentBase || '').replace(/\/+$/, '');
   async function content(method, path, body) {
     const tok = (await sb.auth.getSession()).data.session?.access_token;
-    if (!tok) throw Object.assign(new Error('الجلسة انتهت — سجّل دخول تاني'), { status: 401 });
+    if (!tok) throw Object.assign(new Error('انتهت الجلسة. يرجى تسجيل الدخول مجدداً'), { status: 401 });
     let r; try { r = await fetch(CB + path, { method, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }); }
-    catch { throw Object.assign(new Error('تعذّر الوصول لخدمة المحتوى — جرّب تاني'), { status: 503 }); }
+    catch { throw Object.assign(new Error('تعذّر الاتصال بخدمة المحتوى. حاول مرة أخرى'), { status: 503 }); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(AR[j.code] || j.error || 'فشل الطلب'), { status: r.status });
     return j;
@@ -47,9 +47,9 @@
   const sectionOn = (sec, kind) => { const k = KIND_SECTION[kind]; return k === 'hotels' ? sec.hotels === true : sec[k] !== false; };
   async function settingsApi(method, path, body) {
     const tok = (await sb.auth.getSession()).data.session?.access_token;
-    if (!tok) throw Object.assign(new Error('الجلسة انتهت — سجّل دخول تاني'), { status: 401 });
+    if (!tok) throw Object.assign(new Error('انتهت الجلسة. يرجى تسجيل الدخول مجدداً'), { status: 401 });
     let r; try { r = await fetch(SB_ + path, { method, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }); }
-    catch { throw Object.assign(new Error('تعذّر الوصول لخدمة الإعدادات — جرّب تاني'), { status: 503 }); }
+    catch { throw Object.assign(new Error('تعذّر الاتصال بخدمة الإعدادات. حاول مرة أخرى'), { status: 503 }); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'فشل الطلب'), { status: r.status });
     return j;
@@ -63,19 +63,19 @@
 
   const AR = {
     limit_reached: 'وصلت للحد الأقصى من العناصر المسموح بيه لحسابك',
-    too_early: 'ميعاد الخدمة لسه ماجاش — تقدر تسجّل التنفيذ بعده',
-    balance_due: 'العميل لسه ما سدّدش المتبقي من الحجز — تقدر تسجّل التنفيذ بعد ما يدفعه أونلاين',
+    too_early: 'لم يحن موعد الخدمة بعد. يمكن تسجيل التنفيذ بعد الموعد',
+    balance_due: 'لم يسدّد العميل المبلغ المتبقي بعد. يمكن تسجيل التنفيذ بعد السداد أونلاين',
     account_locked: 'طلبات الصرف متوقفة 24 ساعة بعد تغيير حساب الاستلام (حماية لحسابك)',
     price_changed: 'السعر اتغيّر',
-    deposit_not_allowed: 'الحجز لبكرة أو أقرب لازم يتدفع كامل — العربون مش متاح',
-    unavailable: 'التواريخ دي مش متاحة للحجز',
+    deposit_not_allowed: 'الحجوزات لغدٍ أو لتاريخ أقرب تتطلب الدفع الكامل، والعربون غير متاح',
+    unavailable: 'هذه التواريخ غير متاحة للحجز',
   };
   const fail = (message, status) => Object.assign(new Error(message), { status });
   const explain = (e) => {
     if (!e) return null;
-    if (e.code === '28000' || e.status === 401 || /JWT|not authenticated/i.test(e.message || '')) return fail('الجلسة انتهت — سجّل دخول تاني', 401);
-    if (e.code === '42501') return fail('مش مسموح لحسابك بالعملية دي', 403);
-    if (e.code === 'P0002') return fail('مش موجود', 404);
+    if (e.code === '28000' || e.status === 401 || /JWT|not authenticated/i.test(e.message || '')) return fail('انتهت الجلسة. يرجى تسجيل الدخول مجدداً', 401);
+    if (e.code === '42501') return fail('حسابك غير مخوّل بتنفيذ هذه العملية', 403);
+    if (e.code === 'P0002') return fail('غير موجود', 404);
     if (AR[e.details]) return fail(AR[e.details], 409);
     if (e.code === '23505') return fail('موجود بالفعل', 409);
     return fail(e.message || 'فشل الطلب', e.status || 400);
@@ -94,7 +94,7 @@
   let meCache = { t: 0, uid: null, v: null };       // one profile read per 30 s instead of one per click
   async function me() {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { meCache = { t: 0, uid: null, v: null }; throw fail('الجلسة انتهت — سجّل دخول تاني', 401); }
+    if (!session) { meCache = { t: 0, uid: null, v: null }; throw fail('انتهت الجلسة. يرجى تسجيل الدخول مجدداً', 401); }
     if (meCache.v && meCache.uid === session.user.id && Date.now() - meCache.t < 30000) return meCache.v;
     const p = await run(sb.from('profiles').select('id, display_name, email, role, owner_kinds, max_items, commission_rate, is_active, is_seller, seller_code').eq('id', session.user.id).single());
     if (!p.is_active) throw fail('الحساب موقوف', 403);
@@ -170,20 +170,20 @@
     if (a === 'langs') { const rows = await run(sb.from('ui_languages').select('code, native_name').eq('enabled', true).order('sort_order')); return { languages: rows.map(r => ({ code: r.code, nativeName: r.native_name })) }; }
 
     if (a === 'me') {
-      if (scope === 'admin') { if (!isAdmin) throw fail('الحساب ده مش سوبر أدمن', 403); return { uid: who.id, name: who.display_name, email: who.email, role: 'super_admin' }; }
+      if (scope === 'admin') { if (!isAdmin) throw fail('هذا الحساب ليس حساب مدير عام', 403); return { uid: who.id, name: who.display_name, email: who.email, role: 'super_admin' }; }
       if (scope === 'staff') {
         const sm = await rpc('staff_me');
-        if (!sm || !(sm.permissions || []).length) throw fail('الحساب ده مش مسجّل كموظف', 403);
+        if (!sm || !(sm.permissions || []).length) throw fail('هذا الحساب غير مسجّل كموظف', 403);
         return { uid: who.id, name: who.display_name, email: who.email, role: 'staff', staffRole: sm.role_key, permissions: sm.permissions, super: !!sm.super, noSide: true };
       }
       if (scope === 'seller') {
-        if (!who.is_seller) throw fail('الحساب ده مش مسجّل كسيلر', 403);
+        if (!who.is_seller) throw fail('هذا الحساب غير مسجّل كسيلر', 403);
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
       }
       if (who.role === 'user' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
         return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
-      if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('الحساب ده مش مسجّل كأونر للنوع ده', 403);
+      if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('هذا الحساب غير مسجّل كشريك لهذا النوع', 403);
       const { count } = await sb.from('properties').select('id', { count: 'exact', head: true }).eq('owner_id', who.id).eq('kind', kind).neq('status', 'archived');
       return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (['hotel', 'restaurant', 'nightlife'].includes(kind) ? 1 : null), itemCount: count || 0, hasReviews: true };
     }
@@ -203,7 +203,7 @@
 
     // ===== seller desk: book for a walk-in customer from the dashboard (price + booking are both decided by the database) =====
     if (a === 'desk' && scope === 'seller') {
-      if (!who.is_seller) throw fail('مش مسموح', 403);
+      if (!who.is_seller) throw fail('غير مسموح', 403);
       if (b === 'catalog') {
         let rows = await run(sb.from('properties').select('id, kind, data').eq('status', 'published').in('kind', ['hotel', 'excursion', 'package', 'transfer']).limit(1000));
         const sec = await siteSections(); rows = rows.filter(r => sectionOn(sec, r.kind));   // a section the admin switched off disappears from the seller desk too
@@ -216,7 +216,7 @@
 
     // ===== bookings (owner + admin) =====
     if (a === 'bookings' && scope === 'seller') {
-      if (!who.is_seller) throw fail('مش مسموح', 403);
+      if (!who.is_seller) throw fail('غير مسموح', 403);
       return { bookings: await rpc('seller_bookings', { p_limit: 1000 }) };
     }
     if (a === 'bookings') {
@@ -332,7 +332,7 @@
         : a === 'roles' ? (!b && method === 'GET' && has('catalog.manage'))
         : false;
       if (a === 'upload' && method === 'POST') { /* handled by the generic upload above */ }
-      else if (!okRoute) throw fail('مش موجود', 404);
+      else if (!okRoute) throw fail('غير موجود', 404);
       else if (a === 'roles') {   // owner list for the catalog editor's "owner" picker (names only)
         const ps = await run(sb.from('profiles').select('id, display_name, email, role').neq('role', 'user').neq('role', 'super_admin').limit(500));
         return { roles: ps.map(p => ({ uid: p.id, name: p.display_name, email: p.email, role: p.role })) };
@@ -341,7 +341,7 @@
 
     // ===== super admin only (and the staff routes above that reuse these handlers) =====
     if (scope === 'admin' || scope === 'staff') {
-      if (scope === 'admin' && !isAdmin) throw fail('مش مسموح', 403);
+      if (scope === 'admin' && !isAdmin) throw fail('غير مسموح', 403);
 
       if (a === 'stats') return await rpc('console_stats');
 
@@ -420,7 +420,7 @@
 
       if (a === 'items') {
         const type = b, id = c ? decodeURIComponent(c) : null;
-        if (!CB && type === 'journal') throw fail('التدوينات بتتخزن في GitHub — لازم متغير DS_CONTENT_BASE يتضبط الأول', 400);
+        if (!CB && type === 'journal') throw fail('تُخزَّن التدوينات في GitHub، ويلزم ضبط المتغير DS_CONTENT_BASE أولاً', 400);
         if (CB && (PROPERTY_TYPES.includes(type) || type === 'journal' || type === 'destination')) {
           const cid = id ? encodeURIComponent(id) : '';
           if (!id) return method === 'GET' ? content('GET', '/items/' + type) : content('POST', '/items/' + type, body);
@@ -555,7 +555,7 @@
           return { content: JSON.stringify(rows), sha: 'db' };
         }
         let arr; try { arr = JSON.parse(body.content); } catch { throw fail('JSON غير صالح', 400); }
-        if (!Array.isArray(arr) || arr.some(x => !x || typeof x.id !== 'string')) throw fail('لازم مصفوفة عناصر وكل عنصر له id', 400);
+        if (!Array.isArray(arr) || arr.some(x => !x || typeof x.id !== 'string')) throw fail('يجب إرسال مصفوفة عناصر لكل عنصر معرّف id', 400);
         for (const it of arr) {
           const { id, ...data } = it;
           if (PROPERTY_TYPES.includes(k)) { const e = await run(sb.from('properties').select('id').eq('id', id).maybeSingle()); if (e) await run(sb.from('properties').update({ data }).eq('id', id)); else await run(sb.from('properties').insert({ id, kind: k, status: 'published', data })); }
@@ -611,7 +611,7 @@
     },
     async signUp(name, email, password, kind) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null } } });
-      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'البريد ده مسجّل بالفعل — سجّل دخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب — جرّب تاني'));
+      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'هذا البريد مسجّل بالفعل. يرجى تسجيل الدخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب. حاول مرة أخرى'));
       return { confirm: !data.session };
     },
     // where should this signed-in account land? -> { role, kinds:[…owner types…], kind: the dashboard to open (or null = ask for the type) }
@@ -631,7 +631,7 @@
     },
     async forgot(email) {   // sends the "set a new password" e-mail (works for accounts created through Google too)
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
-      if (error) throw new Error('تعذّر إرسال رابط إعادة الضبط — جرّب بعد شوية');
+      if (error) throw new Error('تعذّر إرسال رابط إعادة التعيين. حاول لاحقاً');
     },
     async recovery() {      // the reset link lands on "/#access_token=…&type=recovery": open that session, then ask for the new password
       const h = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -643,7 +643,7 @@
     },
     async setPassword(pw) {
       const { error } = await sb.auth.updateUser({ password: pw });
-      if (error) throw new Error(/same|different/i.test(error.message) ? 'اختار كلمة مرور مختلفة عن القديمة' : 'تعذّر حفظ كلمة المرور (٨ حروف على الأقل)');
+      if (error) throw new Error(/same|different/i.test(error.message) ? 'اختر كلمة مرور مختلفة عن السابقة' : 'تعذّر حفظ كلمة المرور (٨ حروف على الأقل)');
     },
     async session() { const { data: { session } } = await sb.auth.getSession(); return !!session; },
     async logout() { meCache = { t: 0, uid: null, v: null }; try { await sb.auth.signOut(); } catch {} },
