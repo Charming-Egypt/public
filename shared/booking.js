@@ -225,6 +225,10 @@ async function renderAffiliatePage() {
   const status = document.getElementById('affStatus'), gate = document.getElementById('affGate'), form = document.getElementById('affForm');
   if (!status || !gate || !form) return;
   const hide = (el, on) => el.classList.toggle('hidden', !!on);
+  // seller accounts are separate from guest accounts: the application is made inside the seller portal
+  { const url = window.DS_SELLER_URL || 'https://seller.discover-sharm.com';
+    status.innerHTML = `<div class="pt-status wait"><span class="pt-ico"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span><div><h3>${t('afPortalTitle', 'Seller accounts are separate')}</h3><p>${t('afPortalText', 'Seller accounts are separate from guest accounts. Create your seller account in the seller portal to apply.')}</p><a class="pt-cta-btn" href="${url}">${t('afPortalCta', 'Open the seller portal')}</a></div></div>`;
+    hide(gate, true); hide(form, true); return; }
   if (!auth.isLoggedIn()) { status.innerHTML = ''; hide(gate, false); hide(form, true); return; }
   hide(gate, true);
   let app = null;

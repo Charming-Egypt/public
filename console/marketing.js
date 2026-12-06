@@ -55,14 +55,14 @@ DS.staffView = () => ({ label: 'الموظفين', icon: 'users', render: async 
   m.innerHTML = DS.hero('الموظفين وصلاحياتهم', 'إدارة حسابات الفريق وتحديد صلاحيات كل موظف', `<button class="btn" id="stadd">${DS.ic('plus')} موظف جديد</button>`)
     + (staff.length ? `<div class="icards">${staff.map(s => `<article class="icard stf ${s.active ? '' : 'off'}"><div class="icbody">
         <h3>${esc(s.name || s.email)}</h3><p class="icsub">${esc(s.email || '')}${s.phone ? ' · ' + esc(s.phone) : ''}</p>
-        <div class="stbadges"><span class="badge b-blue">${esc((DS.PRESETS[s.role_key] || DS.PRESETS.custom)[0])}</span><span class="badge b-${s.active ? 'green' : 'gray'}">${s.active ? 'مفعّل' : 'موقوف'}</span></div>
+        <div class="stbadges"><span class="badge b-blue">${esc((DS.PRESETS[s.role_key] || DS.PRESETS.custom)[0])}</span><span class="badge b-${s.pending ? 'amber' : s.active ? 'green' : 'gray'}">${s.pending ? 'بانتظار التفعيل' : s.active ? 'مفعّل' : 'موقوف'}</span></div>
         <div class="chips">${(s.permissions || []).map(x => `<span class="chip">${esc(PL[x] || x)}</span>`).join('') || '<span class="muted">بدون صلاحيات</span>'}</div>
         ${s.note ? `<p class="muted" style="margin:10px 0 0">${esc(s.note)}</p>` : ''}</div>
-      <div class="icact"><button class="btn" data-e="${esc(s.uid)}">تعديل</button><button class="btn ghost" data-t="${esc(s.uid)}">${s.active ? 'إيقاف' : 'تفعيل'}</button><button class="btn ghost" data-r="${esc(s.uid)}">إعادة تعيين كلمة المرور</button><button class="btn ghost" data-d="${esc(s.uid)}">حذف</button></div></article>`).join('')}</div>`
+      <div class="icact">${s.pending ? `<button class="btn ghost" data-x="${esc(s.email)}">إلغاء الدعوة</button>` : `<button class="btn" data-e="${esc(s.uid)}">تعديل</button><button class="btn ghost" data-t="${esc(s.uid)}">${s.active ? 'إيقاف' : 'تفعيل'}</button><button class="btn ghost" data-r="${esc(s.uid)}">إعادة تعيين كلمة المرور</button><button class="btn ghost" data-d="${esc(s.uid)}">حذف</button>`}</div></article>`).join('')}</div>`
       : '<div class="card muted">لم تتم إضافة موظفين بعد. اضغط «موظف جديد» للبدء.</div>');
   const edit = (s) => {
     const isNew = !s, cur = s || { role_key: 'marketing_manager', permissions: DS.PRESETS.marketing_manager[1], active: true };
-    const IDF = [{ k: 'name', l: 'الاسم' }, { k: 'email', l: 'الإيميل' }, { k: 'pw', l: 'كلمة المرور المبدئية (6 أحرف على الأقل)', t: 'pass' }, { k: 'phone', l: 'الموبايل' }];
+    const IDF = [{ k: 'name', l: 'الاسم' }, { k: 'email', l: 'الإيميل' }, { k: 'pw', l: 'كلمة المرور المبدئية (8 أحرف على الأقل)', t: 'pass' }, { k: 'phone', l: 'الموبايل' }];
     const SF = [{ k: 'note', l: 'ملاحظة داخلية (اختياري)' }];
     const box = document.createElement('div');
     const f1 = isNew ? form(IDF, {}) : null, f2 = form(SF, { note: cur.note || '' });
@@ -86,7 +86,8 @@ DS.staffView = () => ({ label: 'الموظفين', icon: 'users', render: async 
   };
   $('#stadd', m).onclick = () => edit(null);
   m.onclick = async (e) => {
-    const b = e.target.closest('[data-e],[data-t],[data-r],[data-d]'); if (!b) return;
+    const b = e.target.closest('[data-e],[data-t],[data-r],[data-d],[data-x]'); if (!b) return;
+    if (b.dataset.x) { try { await api('/staff/invite/' + encodeURIComponent(b.dataset.x), { method: 'DELETE' }); DS.reload(); } catch (er) { toast(er.message, true); } return; }
     const uid = b.dataset.e || b.dataset.t || b.dataset.r || b.dataset.d, s = staff.find(x => x.uid === uid);
     try {
       if (b.dataset.e) edit(s);

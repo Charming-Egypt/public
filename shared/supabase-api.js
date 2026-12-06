@@ -178,7 +178,9 @@ function dsRefCode() {
 
   const sessionUser = async (session) => {
     const { data: profile } = await sb.from('profiles')
-      .select('display_name, avatar_url, phone, country_code, role, loyalty_tier').eq('id', session.user.id).maybeSingle();
+      .select('display_name, avatar_url, phone, country_code, role, loyalty_tier, account_type').eq('id', session.user.id).maybeSingle();
+    // guest accounts only: partner, seller, staff and admin accounts live in their own consoles
+    if (profile && profile.account_type && profile.account_type !== 'guest') { try { await sb.auth.signOut(); } catch (e) { /* ignore */ } throw fail('This email belongs to a different account type. Please sign in with a guest account.', { status: 403 }); }
     return toUser(session, profile);
   };
 

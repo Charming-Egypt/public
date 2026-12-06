@@ -934,5 +934,8 @@
   "nlTicketsCount": "Biletler",
   "nlAgeNote": "Misafirler {n}+ olmalı ve kimlik taşımalıdır.",
   "nlRequestsPh": "Doğum günü, şişe servisi, oturma isteği… (isteğe bağlı)",
-  "nlEvery": "Her {d}"
+  "nlEvery": "Her {d}",
+  "afPortalTitle": "Satıcı hesapları ayrıdır",
+  "afPortalText": "Satıcı hesapları misafir hesaplarından ayrıdır. Başvurmak için satıcı portalında satıcı hesabınızı oluşturun.",
+  "afPortalCta": "Satıcı portalını aç"
 }

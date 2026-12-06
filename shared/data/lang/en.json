@@ -934,5 +934,8 @@
   "nlTicketsCount": "Tickets",
   "nlAgeNote": "Guests must be {n}+ and carry a photo ID.",
   "nlRequestsPh": "Birthday, bottle service, seating wishes… (optional)",
-  "nlEvery": "Every {d}"
+  "nlEvery": "Every {d}",
+  "afPortalTitle": "Seller accounts are separate",
+  "afPortalText": "Seller accounts are separate from guest accounts. Create your seller account in the seller portal to apply.",
+  "afPortalCta": "Open the seller portal"
 }

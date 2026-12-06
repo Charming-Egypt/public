@@ -96,7 +96,7 @@
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { meCache = { t: 0, uid: null, v: null }; throw fail('انتهت الجلسة. يرجى تسجيل الدخول مجدداً', 401); }
     if (meCache.v && meCache.uid === session.user.id && Date.now() - meCache.t < 30000) return meCache.v;
-    const p = await run(sb.from('profiles').select('id, display_name, email, role, owner_kinds, max_items, commission_rate, is_active, is_seller, seller_code').eq('id', session.user.id).single());
+    const p = await run(sb.from('profiles').select('id, display_name, email, role, owner_kinds, max_items, commission_rate, is_active, is_seller, seller_code, account_type').eq('id', session.user.id).single());
     if (!p.is_active) throw fail('الحساب موقوف', 403);
     meCache = { t: Date.now(), uid: session.user.id, v: { ...p, session } };
     return meCache.v;
@@ -177,18 +177,23 @@
         return { uid: who.id, name: who.display_name, email: who.email, role: 'staff', staffRole: sm.role_key, permissions: sm.permissions, super: !!sm.super, noSide: true };
       }
       if (scope === 'seller') {
+        if (who.account_type === 'seller' && !who.is_seller) return { applicant: true, kind: 'seller', uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };   // a seller account whose application is not approved yet
         if (!who.is_seller) throw fail('هذا الحساب غير مسجّل كسيلر', 403);
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
       }
-      if (who.role === 'user' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
+      if (who.role === 'user' && who.account_type === 'partner' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
         return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
       if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('هذا الحساب غير مسجّل كشريك لهذا النوع', 403);
       const { count } = await sb.from('properties').select('id', { count: 'exact', head: true }).eq('owner_id', who.id).eq('kind', kind).neq('status', 'archived');
       return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (['hotel', 'restaurant', 'nightlife'].includes(kind) ? 1 : null), itemCount: count || 0, hasReviews: true };
     }
 
-    if (a === 'application' && scope !== 'admin' && scope !== 'seller') {   // the partner application, filled inside the owner console
+    if (a === 'application' && scope === 'seller') {   // the seller application, filled inside the seller console
+      if (method === 'POST') return await rpc('submit_seller_application', { p: body }).then(() => ({ success: true }));
+      return { application: await rpc('my_seller_application') };
+    }
+    if (a === 'application' && scope !== 'admin') {   // the partner application, filled inside the owner console
       if (method === 'POST') return await rpc('submit_owner_application', { p: { ...body, kind } }).then(() => ({ success: true }));
       return { application: await rpc('my_owner_application', { p_kind: kind }) };
     }
@@ -347,18 +352,15 @@
 
       if (a === 'staff') {
         if (!b && method === 'GET') return { staff: await rpc('admin_list_staff') };
-        if (!b && method === 'POST') {
-          let uid = body.uid;
-          if (!uid) {
-            const { data: { session } } = await sb.auth.getSession();
-            const res = await fetch(`${cfg.url}/functions/v1/admin-create-user`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` },
-              body: JSON.stringify({ email: body.email, password: body.password, name: body.name, phone: body.phone }) });
-            const out = await res.json().catch(() => ({}));
-            if (!res.ok) throw fail(out.error || 'تعذّر إنشاء الحساب', res.status);
-            uid = out.uid;
-          }
-          await rpc('admin_set_staff', { p_user: uid, p_role_key: body.roleKey || 'custom', p_permissions: body.permissions || [], p_active: body.active !== false, p_note: body.note || null });
-          return { success: true, uid };
+        if (b === 'invite' && c && method === 'DELETE') { await rpc('admin_cancel_staff_invite', { p_email: decodeURIComponent(c) }); return { success: true }; }
+        if (!b && method === 'POST') {   // staff are invited by e-mail; the account is then created as a staff account (never converted from a guest / partner / seller)
+          await rpc('admin_invite_staff', { p_email: body.email, p_role_key: body.roleKey || 'custom', p_permissions: body.permissions || [], p_note: body.note || null });
+          const { data: { session } } = await sb.auth.getSession();
+          const res = await fetch(`${cfg.url}/functions/v1/admin-create-user`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ email: body.email, password: body.password, name: body.name, phone: body.phone, accountType: 'staff' }) });
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) { try { await rpc('admin_cancel_staff_invite', { p_email: body.email }); } catch {} throw fail(out.error || 'تعذّر إنشاء الحساب', res.status); }
+          return { success: true, uid: out.uid };
         }
         const uid = decodeURIComponent(b || '');
         if (c === 'reset-password' && method === 'POST') {
@@ -609,14 +611,15 @@
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw new Error('الإيميل أو الباسورد غلط');
     },
-    async signUp(name, email, password, kind) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null } } });
+    async signUp(name, email, password, kind, accountType) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null, account_type: accountType || 'partner' } } });
       if (error) throw new Error(/registered|exists/i.test(error.message) ? 'هذا البريد مسجّل بالفعل. يرجى تسجيل الدخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب. حاول مرة أخرى'));
       return { confirm: !data.session };
     },
     // where should this signed-in account land? -> { role, kinds:[…owner types…], kind: the dashboard to open (or null = ask for the type) }
     async whoami() {
       const who = await me(), TYPE = { 'Hotel': 'hotel', 'Trip Supplier': 'excursion', 'Transfer': 'transfer', 'Restaurant': 'restaurant', 'Nightlife': 'nightlife', 'Package Partner': 'package' };
+      if (who.account_type && who.account_type !== 'partner') return { role: who.role, accountType: who.account_type, kinds: [], kind: null, name: who.display_name };
       if (who.role === 'owner') return { role: 'owner', kinds: who.owner_kinds || [], kind: (who.owner_kinds || [])[0] || null, name: who.display_name };
       if (who.role !== 'user') return { role: who.role, kinds: [], kind: null, name: who.display_name };
       let kind = null;

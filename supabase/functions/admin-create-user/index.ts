@@ -1,5 +1,5 @@
 // Edge Function: admin-create-user
-// Lets a SUPER ADMIN create a login (e-mail + password) for a new owner from the admin console.
+// Lets a SUPER ADMIN create a login (e-mail + password) for a new staff member from the admin console (an invitation for that e-mail must exist: admin_invite_staff).
 // Creating an auth user needs the service-role key, so it can not run in the browser.
 //
 // Deploy:  supabase functions deploy admin-create-user
@@ -29,22 +29,22 @@ Deno.serve(async (req) => {
   if (isAdmin !== true) return json({ error: 'Forbidden' }, 403);
 
   // 2. validate the input
-  let body: { email?: string; password?: string; name?: string; phone?: string };
+  let body: { email?: string; password?: string; name?: string; phone?: string; accountType?: string };
   try { body = await req.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) return json({ error: 'إيميل غير صالح' }, 400);
-  if (password.length < 8 || password.length > 72) return json({ error: 'الباسورد لازم يكون 8 حروف على الأقل' }, 400);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) return json({ error: 'بريد إلكتروني غير صالح' }, 400);
+  if (password.length < 8 || password.length > 72) return json({ error: 'يجب ألا تقل كلمة المرور عن 8 أحرف' }, 400);
 
   // 3. create the login (the database trigger creates the matching profile row)
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const { data, error } = await admin.auth.admin.createUser({
     email, password, email_confirm: true,
-    user_metadata: { name: String(body.name || '').slice(0, 120), phone: String(body.phone || '').slice(0, 30) },
+    user_metadata: { name: String(body.name || '').slice(0, 120), phone: String(body.phone || '').slice(0, 30), account_type: body.accountType === 'staff' ? 'staff' : undefined },
   });
   if (error || !data.user) {
     const taken = /already|registered|exists/i.test(error?.message || '');
-    return json({ error: taken ? 'الإيميل ده مسجّل بالفعل — اختار "ترقية حساب موجود"' : (error?.message || 'تعذّر إنشاء الحساب') }, taken ? 409 : 400);
+    return json({ error: taken ? 'هذا البريد الإلكتروني مسجّل بالفعل' : (error?.message || 'تعذّر إنشاء الحساب') }, taken ? 409 : 400);
   }
 
   return json({ success: true, uid: data.user.id });

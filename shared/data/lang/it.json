@@ -934,5 +934,8 @@
   "nlTicketsCount": "Biglietti",
   "nlAgeNote": "Ospiti {n}+ con documento con foto.",
   "nlRequestsPh": "Compleanno, bottiglie, posti… (facoltativo)",
-  "nlEvery": "Ogni {d}"
+  "nlEvery": "Ogni {d}",
+  "afPortalTitle": "Gli account venditore sono separati",
+  "afPortalText": "Gli account venditore sono separati dagli account ospite. Crea il tuo account venditore nel portale venditori per candidarti.",
+  "afPortalCta": "Apri il portale venditori"
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Role icons for the three console PWAs (admin / owner / seller).
-Same Discover Sharm logo + navy base as the main app icon, plus a coloured role ring and a role pill, so the home screen tells them apart at a glance.
+Same Discover Sharm logo + navy base as the main app icon, plus the brand-orange ring and a role pill, so the home screen tells them apart at a glance.
 Usage:  python3 -I tools/make-role-icons.py      (reads shared/pwa/icon-512.png, writes shared/pwa-<role>/)"""
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -9,7 +9,7 @@ SRC = Image.open(os.path.join(ROOT, 'shared/pwa/icon-512.png')).convert('RGB')
 BG = SRC.getpixel((3, 3))
 LOGO = SRC.crop((51, 99, 460, 413))                     # the logo artwork only (flat background around it)
 FONT = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
-ROLES = {'admin': ('ADMIN', (124, 58, 237), (167, 139, 250)), 'owner': ('OWNER', (13, 148, 136), (45, 212, 191)), 'seller': ('SELLER', (22, 163, 74), (74, 222, 128)), 'staff': ('STAFF', (234, 88, 12), (251, 146, 60))}
+ROLES = {'admin': ('ADMIN', (234, 88, 12), (251, 146, 60)), 'owner': ('OWNER', (234, 88, 12), (251, 146, 60)), 'seller': ('SELLER', (234, 88, 12), (251, 146, 60)), 'staff': ('STAFF', (234, 88, 12), (251, 146, 60))}
 S = 4                                                    # supersample
 
 def make(role, maskable):

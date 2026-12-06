@@ -934,5 +934,8 @@
   "nlTicketsCount": "Tickets",
   "nlAgeNote": "Gäste müssen {n}+ sein und einen Lichtbildausweis dabeihaben.",
   "nlRequestsPh": "Geburtstag, Flaschenservice, Sitzwünsche … (optional)",
-  "nlEvery": "Jeden {d}"
+  "nlEvery": "Jeden {d}",
+  "afPortalTitle": "Verkäuferkonten sind getrennt",
+  "afPortalText": "Verkäuferkonten sind von Gästekonten getrennt. Erstellen Sie Ihr Verkäuferkonto im Verkäuferportal, um sich zu bewerben.",
+  "afPortalCta": "Verkäuferportal öffnen"
 }

@@ -85,7 +85,7 @@ function ensureSwitchers() {
 const css = document.createElement('style');
 css.textContent = `.dslang{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);margin-bottom:14px}
 .dslang button{border:0;background:transparent;color:#aab2d5;font:700 12px/1 Cairo,system-ui,sans-serif;padding:7px 11px;border-radius:9px;cursor:pointer}
-.dslang button.on{background:#fbbf24;color:#111}.dslang button:hover:not(.on){color:#fff}
+.dslang button.on{background:#f97316;color:#fff}.dslang button:hover:not(.on){color:#fff}
 .sfoot .dsl-btn{position:relative;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent2,#8b5cf6),var(--accent,#6366f1));color:#fff;display:grid;place-items:center}
 .sfoot .dsl-btn:hover{color:#fff;filter:brightness(1.1)}.dsl-btn i,.dsl-btn-m i{font:800 9px/1 system-ui,sans-serif;font-style:normal;position:absolute;bottom:5px;opacity:.95}.dsl-btn svg{margin-top:-6px}
 .dsl-btn-m{position:relative}.dsl-btn-m svg{margin-top:-5px}

@@ -357,20 +357,29 @@ DS.toggleTheme = () => {
 const AP_CSS = `.apform{display:flex;flex-direction:column;gap:14px}.apsec{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.apsec h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin:0 0 14px}.apsec h3 i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;display:grid;place-items:center;font:800 14px/1 inherit;font-style:normal}.apform em{color:var(--accent);font-style:normal}.aprow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.aprow{grid-template-columns:1fr;gap:0}}.aptiles{display:flex;flex-direction:column;gap:10px}.aptile{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--in);cursor:pointer;transition:.15s}.aptile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}.aptile i{font-style:normal;font-size:24px;flex:none}.aptile span{flex:1;min-width:0}.aptile b{display:block;font-size:14px}.aptile small{display:block;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aptile u{text-decoration:none;font-weight:700;font-size:12.5px;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px;flex:none}.aptile.ok{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.08)}.aptile.ok u{background:#22c55e;color:#fff}.aptile.ok u::after{content:' ✓'}.apdl{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;margin-bottom:12px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none}.apsubmit{width:100%;padding:15px;font-size:16px}`;   // inlined so the form is styled even if a cached stylesheet is served
 DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', render: async m => {
   if (!document.getElementById('apstyle')) { const st = document.createElement('style'); st.id = 'apstyle'; st.textContent = AP_CSS; document.head.appendChild(st); }
-  const kind = ME.kind, free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', package: 'باكدجات' }[kind] || '';
-  const SLOTS = free ? [] : [['commercialRegistration', 'السجل التجاري', 1], ['taxCard', 'البطاقة الضريبية', 1], ['ownerId', 'بطاقة المالك / المدير', 1], ['license', 'الترخيص', 1]];
-  const site = (window.DS_SITES && DS_SITES.app) || 'https://app.discover-sharm.com', contract = site + '/contracts/partner-ar.pdf';
+  const kind = ME.kind, sel = kind === 'seller', free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', package: 'باكدجات', seller: 'سيلر' }[kind] || '';
+  const SLOTS = sel ? [['idFront', 'بطاقة الرقم القومي أو صفحة جواز السفر', 1]] : free ? [] : [['commercialRegistration', 'السجل التجاري', 1], ['taxCard', 'البطاقة الضريبية', 1], ['ownerId', 'بطاقة المالك / المدير', 1], ['license', 'الترخيص', 1]];
+  const site = (window.DS_SITES && DS_SITES.app) || 'https://app.discover-sharm.com', contract = site + (sel ? '/contracts/affiliate-ar.pdf' : '/contracts/partner-ar.pdf');
   let app = null; try { app = (await DS.api('/application')).application; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
   const card = (cls, title, text, extra) => `<div class="card"><span class="ct">${title}</span><p style="line-height:1.9">${text}</p>${extra || ''}</div>`;
-  m.innerHTML = DS.hero('طلب الانضمام — ' + TYPE, free ? 'التسجيل مجاني تمامًا: من غير رسوم ولا عمولة ولا مستندات.' : 'كمّل بيانات نشاطك وارفع المستندات المطلوبة وهنراجعها.', '');
-  if (app && app.status === 'approved') { m.innerHTML += card('ok', 'تم قبول طلبك 🎉', 'تم تفعيل حساب الشريك. حدّث الصفحة لفتح لوحتك.', '<button class="btn" id="apreload">فتح لوحتي</button>'); m.querySelector('#apreload').onclick = () => location.reload(); return; }
-  if (app && (app.status === 'pending' || app.status === 'contacted')) { m.innerHTML += card('wait', 'طلبك قيد المراجعة', 'استلمنا طلب <b>' + esc(app.businessName) + '</b> وفريق الشراكات يراجعه حالياً. سيصلك إشعار فور قبوله، ثم يمكنك فتح لوحتك من نفس الحساب.'); return; }
-  if (app && app.status === 'rejected') m.innerHTML += card('no', 'لم يتم قبول طلبك السابق', esc(app.note || '') + ' يمكنك التقديم مجدداً بعد تعديل البيانات.');
+  m.innerHTML = DS.hero('طلب الانضمام — ' + TYPE, sel ? 'أكمل بياناتك وارفع المستندات المطلوبة لمراجعة الطلب.' : free ? 'التسجيل مجاني تمامًا، دون رسوم أو عمولة أو مستندات.' : 'أكمل بيانات النشاط وارفع المستندات المطلوبة لمراجعتها.', '');
+  if (app && app.status === 'approved') { m.innerHTML += card('ok', 'تم قبول طلبك 🎉', (sel ? 'تم تفعيل حساب السيلر. افتح لوحتك للمتابعة.' : 'تم تفعيل حساب الشريك. افتح لوحتك للمتابعة.'), '<button class="btn" id="apreload">فتح لوحتي</button>'); m.querySelector('#apreload').onclick = () => location.reload(); return; }
+  if (app && (app.status === 'pending' || app.status === 'contacted' || app.status === 'new')) { m.innerHTML += card('wait', 'طلبك قيد المراجعة', app.businessName ? 'تم استلام طلب <b>' + esc(app.businessName) + '</b> ويجري فريق الشراكات مراجعته. بعد القبول يمكنك فتح لوحتك من الحساب نفسه.' : 'تم استلام طلبك ويجري فريق الشراكات مراجعته. بعد القبول يمكنك فتح لوحتك من الحساب نفسه.'); return; }
+  if (app && app.status === 'rejected') m.innerHTML += card('no', 'لم يتم قبول طلبك السابق', esc(app.note || '') + ' يمكنك التقديم مجددًا بعد تعديل البيانات.');
   const store = {}, dl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
   const shrink = (f) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('الصورة غير صالحة')); }; im.src = u; });
   const tile = (k, label, req, ico) => `<label class="aptile" data-t="${k}"><input type="file" data-doc="${k}" accept="image/*,application/pdf"><i>${ico}</i><span><b>${label}${req ? ' <em>*</em>' : ''}</b><small data-st="${k}">اضغط لرفع صورة أو ملف PDF</small></span><u>رفع</u></label>`;
-  const IC = { commercialRegistration: '🏢', taxCard: '🧾', ownerId: '🪪', license: '📜', signedContract: '✍️' };
-  m.innerHTML += `<form class="apform" id="apf">
+  const IC = { idFront: '🪪', commercialRegistration: '🏢', taxCard: '🧾', ownerId: '🪪', license: '📜', signedContract: '✍️' };
+  m.innerHTML += sel ? `<form class="apform" id="apf">
+    <section class="apsec"><h3><i>1</i>بيانات السيلر</h3>
+      <div class="aprow"><div class="fld"><label>الاسم الكامل <em>*</em></label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
+      <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx"></div></div>
+      <div class="aprow"><div class="fld"><label>المدينة</label><input id="apcity" maxlength="80"></div><div class="fld"><label>رابط حسابك على وسائل التواصل</label><input id="aplink" maxlength="300" dir="ltr" placeholder="https://"></div></div>
+      <div class="fld"><label>نبذة عنك وعن قنوات التسويق</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div></section>
+    <section class="apsec"><h3><i>2</i>المستندات</h3><div class="aptiles">${tile('idFront', 'بطاقة الرقم القومي أو صفحة جواز السفر', 1, IC.idFront)}</div></section>
+    <section class="apsec"><h3><i>3</i>اتفاقية السيلر</h3><a class="apdl" href="${contract}" target="_blank" rel="noopener">⬇ تحميل الاتفاقية PDF — طباعتها وتوقيعها</a><div class="aptiles">${tile('signedContract', 'صورة الاتفاقية الموقّعة', 1, IC.signedContract)}</div>
+      <label class="permrow" style="margin-top:12px"><input type="checkbox" id="apterms"><span><b>أوافق على شروط برنامج السيلر</b></span></label></section>
+    <div id="aperr" class="err hide"></div><button class="btn apsubmit" id="apsub">إرسال الطلب</button></form>` : `<form class="apform" id="apf">
     <section class="apsec"><h3><i>1</i>بيانات ${free ? 'المطعم / الكافيه' : 'النشاط'}</h3>
       <div class="fld"><label>اسم ${free ? 'المطعم / الكافيه' : 'النشاط'} <em>*</em></label><input id="apb" required maxlength="200"></div>
       <div class="aprow"><div class="fld"><label>اسم المسؤول <em>*</em></label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
@@ -390,10 +399,13 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
   });
   m.querySelector('#apf').onsubmit = async e => {
     e.preventDefault(); const er = m.querySelector('#aperr'), b = m.querySelector('#apsub'); er.classList.add('hide');
-    if (!free && ['commercialRegistration', 'taxCard', 'ownerId', 'license', 'signedContract'].some(k => !store[k])) { er.textContent = 'ارفع كل المستندات: السجل التجاري، البطاقة الضريبية، بطاقة المالك، الترخيص، والعقد الموقّع'; er.classList.remove('hide'); return; }
+    if (sel && (!store.idFront || !store.signedContract)) { er.textContent = 'يرجى رفع صورة الهوية والاتفاقية الموقّعة'; er.classList.remove('hide'); return; }
+    if (sel && !m.querySelector('#apterms').checked) { er.textContent = 'يرجى الموافقة على شروط البرنامج'; er.classList.remove('hide'); return; }
+    if (!sel && !free && ['commercialRegistration', 'taxCard', 'ownerId', 'license', 'signedContract'].some(k => !store[k])) { er.textContent = 'ارفع كل المستندات: السجل التجاري، البطاقة الضريبية، بطاقة المالك، الترخيص، والعقد الموقّع'; er.classList.remove('hide'); return; }
     b.disabled = true;
     try {
-      await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });
+      if (sel) await DS.api('/application', { method: 'POST', body: { fullName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, city: m.querySelector('#apcity').value, link: m.querySelector('#aplink').value, message: m.querySelector('#apm').value, terms: true, documents: Object.values(store) } });
+      else await DS.api('/application', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, message: m.querySelector('#apm').value, documents: free ? [] : Object.values(store) } });
       DS.toast && DS.toast('تم إرسال طلبك'); DS.reload ? DS.reload() : location.reload();
     } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
   };
@@ -425,11 +437,11 @@ DS.start = (cfg) => {
     document.querySelectorAll('#main tbody tr, #main .igrid .ic, #main .rvgrid .rv-card, #main .upl .upr').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
   };
   let SIGNUP = false;   // owner consoles only: the login card doubles as "create a partner account"
-  const canSignup = false;   // creating a partner account lives on the owner site's single sign-in page (owner.discover-sharm.com/), never inside a console
+  const canSignup = CFG.key === 'seller';   // creating a partner account lives on the owner site's single sign-in page (owner.discover-sharm.com/), never inside a console
   const setMode = (on) => {
     SIGNUP = on; $('#nmf').classList.toggle('hide', !on); $('#lb').textContent = on ? 'إنشاء الحساب' : 'دخول';
-    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب شريك' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك لاستكمال طلب الانضمام والمستندات' : 'ادخل بحسابك للمتابعة';
-    $('#pw').autocomplete = on ? 'new-password' : 'current-password'; $('#lswt').textContent = on ? 'عندك حساب؟' : 'ليس لديك حساب؟'; $('#lsa').textContent = on ? 'تسجيل الدخول' : 'إنشاء حساب شريك';
+    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب سيلر' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك لاستكمال طلب الانضمام والمستندات' : 'أدخل بيانات حسابك للمتابعة';
+    $('#pw').autocomplete = on ? 'new-password' : 'current-password'; $('#lswt').textContent = on ? 'عندك حساب؟' : 'ليس لديك حساب؟'; $('#lsa').textContent = on ? 'تسجيل الدخول' : 'إنشاء حساب سيلر';
     $('#lerr').classList.add('hide'); $('#lok').classList.add('hide');
   };
   if (canSignup) { $('#lsw').classList.remove('hide'); $('#lsa').onclick = (e) => { e.preventDefault(); setMode(!SIGNUP); }; }
@@ -437,9 +449,9 @@ DS.start = (cfg) => {
     e.preventDefault(); const b = $('#lb'); b.disabled = true; $('#lerr').classList.add('hide');
     try {
       if (SIGNUP) {
-        const nm = $('#nm').value.trim(); if (nm.length < 2) throw new Error('أدخل اسمك');
+        const nm = $('#nm').value.trim(); if (nm.length < 2) throw new Error('يرجى إدخال الاسم الكامل');
         if ($('#pw').value.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف');
-        const r = await DSX.signUp(nm, $('#em').value.trim(), $('#pw').value);
+        const r = await DSX.signUp(nm, $('#em').value.trim(), $('#pw').value, null, 'seller');
         if (r.confirm) { setMode(false); $('#pw').value = ''; $('#lok').textContent = 'تم إرسال رابط التأكيد إلى بريدك الإلكتروني. أكّد حسابك ثم سجّل الدخول لاستكمال طلب الانضمام.'; $('#lok').classList.remove('hide'); b.disabled = false; return; }
         TOKEN = 'sb'; $('#pw').value = ''; await enter(); b.disabled = false; return;
       }
