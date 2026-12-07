@@ -373,9 +373,9 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
   m.innerHTML += sel ? `<form class="apform" id="apf">
     <section class="apsec"><h3><i>1</i>بيانات السيلر</h3>
       <div class="aprow"><div class="fld"><label>الاسم الكامل <em>*</em></label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
-      <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx"></div></div>
-      <div class="aprow"><div class="fld"><label>المدينة</label><input id="apcity" maxlength="80"></div><div class="fld"><label>رابط حسابك على وسائل التواصل</label><input id="aplink" maxlength="300" dir="ltr" placeholder="https://"></div></div>
-      <div class="fld"><label>نبذة عنك وعن قنوات التسويق</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div></section>
+      <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx" value="${esc((ME.meta || {}).phone || '')}"></div></div>
+      <div class="aprow"><div class="fld"><label>المدينة</label><input id="apcity" maxlength="80" value="${esc((ME.meta || {}).city || '')}"></div><div class="fld"><label>رابط حسابك على وسائل التواصل</label><input id="aplink" maxlength="300" dir="ltr" placeholder="https://" value="${esc((ME.meta || {}).link || '')}"></div></div>
+      <div class="fld"><label>نبذة عنك وعن قنوات التسويق</label><textarea id="apm" rows="3" maxlength="2000">${esc([(ME.meta || {}).about, ((ME.meta || {}).channels || []).join('، ')].filter(Boolean).join('\n'))}</textarea></div></section>
     <section class="apsec"><h3><i>2</i>المستندات</h3><div class="aptiles">${tile('idFront', 'بطاقة الرقم القومي أو صفحة جواز السفر', 1, IC.idFront)}</div></section>
     <section class="apsec"><h3><i>3</i>اتفاقية السيلر</h3><a class="apdl" href="${contract}" target="_blank" rel="noopener">⬇ تحميل الاتفاقية PDF — طباعتها وتوقيعها</a><div class="aptiles">${tile('signedContract', 'صورة الاتفاقية الموقّعة', 1, IC.signedContract)}</div>
       <label class="permrow" style="margin-top:12px"><input type="checkbox" id="apterms"><span><b>أوافق على شروط برنامج السيلر</b></span></label></section>
@@ -415,14 +415,13 @@ DS.start = (cfg) => {
   document.body.innerHTML = `
   <div id="login"><div class="lbrand"><div><div class="brand">${logoMark()}<b>Discover<span>Sharm</span></b><img class="lgimg" src="${LOGO_WIDE}" alt="Discover Sharm"></div><h1 style="margin-top:38px">${esc(cfg.title)}</h1><p>لوحة تحكم متكاملة لإدارة الحجوزات والأرباح والمحتوى — بشكل آمن وسريع من أي جهاز.</p></div>
     <div class="lpts"><div>${DS.ic('shield')} صلاحيات محمية من السيرفر</div><div>${DS.ic('wallet')} محاسبة وأرباح شفافة</div><div>${DS.ic('trend')} تقارير وإحصائيات لحظية</div></div></div>
-    <div class="lform"><form class="lcard" id="lf"><h2>تسجيل الدخول</h2><p>ادخل بحسابك للمتابعة</p><div id="lerr" class="err hide"></div>
-    <div class="fld hide" id="nmf"><label>الاسم</label><input id="nm" autocomplete="name"></div>
+    <div class="lform"><form class="lcard" id="lf"><h2>تسجيل الدخول</h2><p>ادخل بحسابك للمتابعة</p><div id="lerr" class="err hide"></div><div id="swz" class="hide"></div><div id="lfl">
     <div class="fld"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required></div>
     <div class="fld"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" required></div>
-    <button class="btn" style="width:100%;padding:13px" id="lb">دخول</button>
+    <button class="btn" style="width:100%;padding:13px" id="lb">دخول</button></div>
     <p id="lsw" class="hide" style="margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)"><span id="lswt">ليس لديك حساب؟</span> <a href="#" id="lsa" style="color:var(--accent,#e8590c);font-weight:700">إنشاء حساب شريك</a></p>
     <div id="lok" class="hide" style="background:#e8f7ee;color:#157347;padding:11px 14px;border-radius:14px;font-size:13px;margin-top:14px;font-weight:600"></div>
-    <p style="margin:14px 0 0;text-align:center"><a href="#" id="lforgot" style="color:var(--accent,#e8590c);font-weight:700;font-size:13px">نسيت كلمة المرور؟</a></p>
+    <p id="lfg" style="margin:14px 0 0;text-align:center"><a href="#" id="lforgot" style="color:var(--accent,#e8590c);font-weight:700;font-size:13px">نسيت كلمة المرور؟</a></p>
     <div id="lgoogle" class="hide" style="margin-top:16px"><div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px">—</div><div id="gbtn" style="display:flex;justify-content:center"></div></div></form></div></div>
   <div id="app" class="hide"><aside class="side"><div class="brand">${logoMark()}</div><nav id="nav" aria-label="القائمة"></nav>
     <div class="sfoot"><button id="themeBtn" class="themebtn" type="button" title="${savedTheme() === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}">${DS.ic(savedTheme() === 'light' ? 'moon' : 'sun')}</button><button id="out" title="خروج">${DS.ic('out')}</button></div></aside>
@@ -438,15 +437,44 @@ DS.start = (cfg) => {
   };
   let SIGNUP = false;   // owner consoles only: the login card doubles as "create a partner account"
   const canSignup = CFG.key === 'seller';   // creating a partner account lives on the owner site's single sign-in page (owner.discover-sharm.com/), never inside a console
+  const WZ = { step: 1, v: { channels: [], exp: '' } }, CH = ['فيسبوك', 'إنستغرام', 'تيك توك', 'واتساب', 'تيليجرام', 'يوتيوب', 'أخرى'], EXP = ['مبتدئ', 'متوسط', 'محترف'];
+  const wzDraw = () => {
+    const w = $('#swz'), v = WZ.v, n = WZ.step, T = ['البيانات الشخصية', 'القنوات والنشاط', 'نبذة عنك', 'بيانات الدخول'][n - 1];
+    const chips = (arr, sel, k) => `<div class="chips">${arr.map(x => `<span class="chip ${(Array.isArray(sel) ? sel.includes(x) : sel === x) ? 'on' : ''}" data-${k}="${x}">${x}</span>`).join('')}</div>`;
+    const body = n === 1 ? `<div class="fld"><label>الاسم الكامل</label><input id="w_name" autocomplete="name" maxlength="120" value="${esc(v.name || '')}"></div><div class="fld"><label>رقم الواتساب</label><input id="w_phone" type="tel" dir="ltr" autocomplete="tel" maxlength="30" placeholder="01xxxxxxxxx" value="${esc(v.phone || '')}"></div>`
+      : n === 2 ? `<div class="fld"><label>المدينة</label><input id="w_city" maxlength="80" value="${esc(v.city || '')}"></div><div class="fld"><label>قنوات التسويق</label>${chips(CH, v.channels, 'ch')}</div><div class="fld"><label>رابط حسابك الرئيسي</label><input id="w_link" dir="ltr" maxlength="300" placeholder="https://" value="${esc(v.link || '')}"></div>`
+      : n === 3 ? `<div class="fld"><label>مستوى الخبرة في التسويق</label>${chips(EXP, v.exp, 'ex')}</div><div class="fld"><label>نبذة عنك وعن طريقة عملك</label><textarea id="w_about" rows="4" maxlength="1000">${esc(v.about || '')}</textarea></div>`
+      : `<div class="fld"><label>البريد الإلكتروني</label><input id="w_em" type="email" dir="ltr" autocomplete="username" value="${esc(v.email || '')}"></div><div class="fld"><label>كلمة المرور</label><input id="w_pw" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>`;
+    w.innerHTML = `<div class="wzb">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div><div class="wzs">الخطوة ${n} من 4</div><h3 class="wzt">${T}</h3>${body}
+      <div class="wza">${n > 1 ? '<button type="button" class="btn ghost" id="w_bk">السابق</button>' : ''}<button type="button" class="btn" id="w_nx">${n === 4 ? 'إنشاء الحساب' : 'التالي'}</button></div>`;
+    w.onclick = e => { const c = e.target.closest('[data-ch]'), x = e.target.closest('[data-ex]'); if (c) { wzKeep(); const k = c.dataset.ch, i = v.channels.indexOf(k); i < 0 ? v.channels.push(k) : v.channels.splice(i, 1); wzDraw(); } if (x) { wzKeep(); v.exp = x.dataset.ex; wzDraw(); } };
+    $('#w_bk') && ($('#w_bk').onclick = () => { wzKeep(); WZ.step--; wzDraw(); }); $('#w_nx').onclick = wzNext;
+    w.querySelectorAll('input').forEach(i => i.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); wzNext(); } });
+  };
+  const wzKeep = () => { const g = id => { const e = $('#' + id); return e ? e.value.trim() : undefined; }, v = WZ.v; ['name', 'phone', 'city', 'link', 'about'].forEach(k => { const x = g('w_' + k); if (x !== undefined) v[k] = x; }); const em = g('w_em'); if (em !== undefined) v.email = em; };
+  const wzNext = async () => {
+    wzKeep(); const v = WZ.v, n = WZ.step, er = m => { $('#lerr').textContent = m; $('#lerr').classList.remove('hide'); }; $('#lerr').classList.add('hide');
+    if (n === 1) { if ((v.name || '').length < 3) return er('يرجى إدخال الاسم الكامل'); if (!/^[+0-9\s-]{8,20}$/.test(v.phone || '')) return er('يرجى إدخال رقم واتساب صحيح'); }
+    if (n === 2) { if (!v.city) return er('يرجى إدخال المدينة'); if (!v.channels.length) return er('يرجى اختيار قناة تسويق واحدة على الأقل'); }
+    if (n === 3) { if (!v.exp) return er('يرجى اختيار مستوى الخبرة'); }
+    if (n < 4) { WZ.step++; wzDraw(); return; }
+    const pw = $('#w_pw').value; if (!v.email) return er('يرجى إدخال البريد الإلكتروني'); if (pw.length < 8) return er('كلمة المرور يجب ألا تقل عن 8 أحرف');
+    const b = $('#w_nx'); b.disabled = true;
+    try {
+      const r = await DSX.signUp(v.name, v.email, pw, null, 'seller', { phone: v.phone, city: v.city, channels: v.channels, link: v.link || '', exp: v.exp, about: v.about || '' });
+      if (r.confirm) { setMode(false); $('#em').value = v.email; $('#lok').textContent = 'تم إرسال رابط التأكيد إلى بريدك الإلكتروني. أكّد حسابك ثم سجّل الدخول لاستكمال المستندات.'; $('#lok').classList.remove('hide'); return; }
+      TOKEN = 'sb'; await enter();
+    } catch (ex) { er(ex.message); b.disabled = false; }
+  };
   const setMode = (on) => {
-    SIGNUP = on; $('#nmf').classList.toggle('hide', !on); $('#lb').textContent = on ? 'إنشاء الحساب' : 'دخول';
-    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب سيلر' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أنشئ حسابك لاستكمال طلب الانضمام والمستندات' : 'أدخل بيانات حسابك للمتابعة';
-    $('#pw').autocomplete = on ? 'new-password' : 'current-password'; $('#lswt').textContent = on ? 'عندك حساب؟' : 'ليس لديك حساب؟'; $('#lsa').textContent = on ? 'تسجيل الدخول' : 'إنشاء حساب سيلر';
-    $('#lerr').classList.add('hide'); $('#lok').classList.add('hide');
+    SIGNUP = on; $('#lfl').classList.toggle('hide', on); $('#lfg').classList.toggle('hide', on); $('#swz').classList.toggle('hide', !on);
+    $('#lf').querySelector('h2').textContent = on ? 'إنشاء حساب سيلر' : 'تسجيل الدخول'; $('#lf').querySelector('p').textContent = on ? 'أكمل الخطوات التالية لإنشاء حسابك وتقديم طلب الانضمام' : 'أدخل بيانات حسابك للمتابعة';
+    $('#lswt').textContent = on ? 'لديك حساب؟' : 'ليس لديك حساب؟'; $('#lsa').textContent = on ? 'تسجيل الدخول' : 'إنشاء حساب سيلر';
+    $('#lerr').classList.add('hide'); $('#lok').classList.add('hide'); if (on) { WZ.step = 1; wzDraw(); }
   };
   if (canSignup) { $('#lsw').classList.remove('hide'); $('#lsa').onclick = (e) => { e.preventDefault(); setMode(!SIGNUP); }; }
   $('#lf').onsubmit = async e => {
-    e.preventDefault(); const b = $('#lb'); b.disabled = true; $('#lerr').classList.add('hide');
+    e.preventDefault(); if (SIGNUP) return wzNext(); const b = $('#lb'); b.disabled = true; $('#lerr').classList.add('hide');
     try {
       if (SIGNUP) {
         const nm = $('#nm').value.trim(); if (nm.length < 2) throw new Error('يرجى إدخال الاسم الكامل');

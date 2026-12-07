@@ -29,42 +29,20 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
     const owners = Object.entries(s.roleCounts).filter(([k]) => k !== 'super_admin').reduce((a, [, v]) => a + v, 0), rev = Object.values(s.revenue).reduce((a, v) => a + v, 0);
     const TL = { hotel: 'فنادق', excursion: 'رحلات', package: 'باكدجات', transfer: 'ترانسفير' }, TC = { hotel: 'var(--blue)', excursion: 'var(--gold)', package: 'var(--purple, #a78bfa)', transfer: 'var(--green)' };
     const lab = s.series.map(x => x.d.slice(5).replace('-', '/')), todo = s.needsRefund + s.payoutsOpen.count + s.applications;
-    m.innerHTML = DS.hero('لوحة التحكم', new Date().toLocaleDateString(window.DS_ALANG === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), `<button class="btn" data-go="المحاسبة">${DS.ic('wallet')} المحاسبة</button><button class="btn ghost" data-go="الأونرز">${DS.ic('plus')} حساب أونر</button>`) +
+    m.innerHTML = DS.hero('لوحة التحكم', new Date().toLocaleDateString(window.DS_ALANG === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), `<button class="btn" data-go="المحاسبة">${DS.ic('wallet')} المحاسبة</button><button class="btn ghost" data-go="الحسابات">${DS.ic('plus')} إضافة حساب</button>`) +
       `<div class="stats">${DS.stat(money(rev), 'إجمالي المبيعات المدفوعة (جنيه)', { icon: 'coins', tone: 'gold' })}${DS.stat(s.bookings, 'إجمالي الحجوزات', { icon: 'cal', sub: s.last30 + ' آخر 30 يوم' })}${DS.stat(s.payoutsOpen.count, 'طلبات صرف مفتوحة', { icon: 'wallet', tone: s.payoutsOpen.count ? 'red' : 'green', sub: money(s.payoutsOpen.amount) + ' جنيه' })}${DS.stat(s.needsRefund, 'استرداد مطلوب', { icon: 'alert', tone: s.needsRefund ? 'red' : 'green' })}
       ${DS.stat(owners, 'حسابات الأونرز', { icon: 'shield', tone: 'purple' })}${DS.stat((s.items.hotel ?? 0) + (s.items.excursion ?? 0) + (s.items.package ?? 0) + (s.items.transfer ?? 0), 'عناصر على الموقع', { icon: 'layers', sub: `${s.items.hotel ?? '؟'} فندق · ${s.items.excursion ?? '؟'} رحلة · ${s.items.package ?? '؟'} باكدج · ${s.items.transfer ?? '؟'} ترانسفير` })}${DS.stat(s.applications, 'طلبات شركاء', { icon: 'brief', tone: 'gold' })}${DS.stat(s.messages, 'رسائل تواصل', { icon: 'mail' })}</div>
       <div class="g2"><div class="card"><span class="ct">الإيراد اليومي — آخر 30 يوم (جنيه)</span>${DS.area(lab, s.series.map(x => x.rev), 'var(--gold)', 'r1')}</div>
         <div class="card"><span class="ct">المبيعات حسب النوع</span>${DS.donut(Object.entries(s.revenueByType).map(([k, v]) => ({ l: TL[k] || k, v: Math.round(v), c: TC[k] || '#999' })))}</div></div>
       <div class="g2"><div class="card"><span class="ct">عدد الحجوزات اليومي</span>${DS.bars(lab, s.series.map(x => x.n), 'var(--blue)')}</div>
-        <div class="card"><span class="ct">حالة الحجوزات</span>${DS.hbars(Object.entries(s.byStatus).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}<span class="ct" style="margin-top:18px">إجراءات سريعة</span><div class="qa"><button data-go="الحجوزات">${DS.ic('cal')}الحجوزات</button><button data-go="المحتوى">${DS.ic('layers')}المحتوى</button><button data-go="طلبات الشركاء">${DS.ic('brief')}الطلبات${s.applications ? ' (' + s.applications + ')' : ''}</button><button data-go="الأونرز">${DS.ic('shield')}الأونرز</button></div></div></div>
+        <div class="card"><span class="ct">حالة الحجوزات</span>${DS.hbars(Object.entries(s.byStatus).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}<span class="ct" style="margin-top:18px">إجراءات سريعة</span><div class="qa"><button data-go="الحجوزات">${DS.ic('cal')}الحجوزات</button><button data-go="المحتوى">${DS.ic('layers')}المحتوى</button><button data-go="طلبات الشركاء">${DS.ic('brief')}الطلبات${s.applications ? ' (' + s.applications + ')' : ''}</button><button data-go="الحسابات">${DS.ic('users')}الحسابات</button></div></div></div>
       <h2 class="pt">آخر الحجوزات ${todo ? `<span class="badge b-amber">${todo} عناصر تحتاج متابعة</span>` : ''}</h2>` + table([{ h: 'الحجز', f: b => `<b>${esc(b.id)}</b><div class="muted">${dt(b.createdAt)}</div>` }, { h: 'النوع', f: b => TL[b.type] || b.type }, { h: 'العميل', f: b => esc(b.name || '') }, { h: 'الأونر', f: b => rname(rs, b.ownerUid) }, { h: 'الإجمالي', f: b => money(b.total) }, { h: 'الدفع', f: b => DS.payBadge(b) }], bk.bookings.slice(0, 7), { empty: 'لا توجد حجوزات بعد' });
     m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) DS.go(g.dataset.go); };
   } },
-  // ================= owner accounts =================
-  { label: 'الأونرز', icon: 'shield', render: async m => {
-    const list = (await roles());
-    m.innerHTML = `<h2 class="pt">حسابات الأونرز <button class="btn" id="add">+ حساب جديد</button></h2>` + table([
-      { h: 'الاسم', f: r => `<b>${esc(r.name || '—')}</b><div class="muted">${esc(r.email || '')}</div>` }, { h: 'النوع', f: r => ROLE_L[r.role] || r.role },
-      { h: 'العمولة', f: r => (r.commissionRate != null ? r.commissionRate + '%' : '<span class="muted">افتراضي</span>') + (r.sellerCode ? `<div class="muted" dir="ltr">كود: ${esc(r.sellerCode)}</div>` : '') }, { h: 'حساب الاستلام', f: r => r.hasPayout ? DS.METHOD[r.payoutMethod] : '<span class="muted">—</span>' },
-      { h: 'الحالة', f: r => r.status === 'suspended' ? '<span class="badge b-red">موقوف</span>' : '<span class="badge b-green">نشط</span>' },
-      { h: 'العناصر', f: r => (Object.entries(r.itemCounts || {}).map(([t, n]) => (TYPES[t] || t) + ': ' + n).join('<br>') || '—') + (r.maxItems ? `<div class="muted">الحد: ${r.maxItems}</div>` : '') },
-      { h: '', f: r => `<button class="btn ghost sm" data-a="edit" data-u="${r.uid}">تعديل</button> <button class="btn ghost sm" data-a="tog" data-u="${r.uid}">${r.status === 'suspended' ? 'تفعيل' : 'إيقاف'}</button> <button class="btn ghost sm" data-a="pw" data-u="${r.uid}">باسورد</button> <button class="btn ghost sm" data-a="del" data-u="${r.uid}">حذف</button>` }],
-      list.filter(r => r.role !== 'super_admin'), { empty: 'لا توجد حسابات أونرز بعد' });
-    m.querySelector('#add').onclick = () => accountModal();
-    m.onclick = async e => {
-      const b = e.target.closest('[data-a]'); if (!b) return; const r = list.find(x => x.uid === b.dataset.u), a = b.dataset.a;
-      try {
-        if (a === 'tog') { await api('/roles/' + r.uid, { method: 'PUT', body: { status: r.status === 'suspended' ? 'active' : 'suspended' } }); DS.reload(); }
-        if (a === 'pw') { if (confirm('نبعت إيميل إعادة تعيين الباسورد لـ ' + r.email + '؟')) { await api('/roles/' + r.uid + '/reset-password', { method: 'POST', body: {} }); toast('تم الإرسال'); } }
-        if (a === 'del') { if (confirm('إزالة صلاحيات الحساب؟ سيبقى الحساب كعميل عادي وتبقى عناصره مسجلة باسمه.')) { await api('/roles/' + r.uid, { method: 'DELETE' }); DS.reload(); } }
-        if (a === 'edit') { const S = [{ k: 'name', l: 'الاسم' }, { k: 'phone', l: 'التليفون' }, { k: 'role', l: 'النوع', t: 'select', opts: ROLE_OPTS }, { k: 'commissionRate', l: 'نسبة عمولة خاصة % (فاضي = الافتراضي)', t: 'num' }, { k: 'maxItems', l: 'عدد الأماكن المسموح بيه (فاضي = مكان واحد للفندق والمطعم والديسكو)', t: 'num' }], f = form(S, r);
-          modal({ title: 'تعديل ' + (r.name || ''), body: f, actions: [{ t: 'حفظ', fn: async () => { const v = collect(f, S); if (!('commissionRate' in v)) v.commissionRate = null; if (!('maxItems' in v)) v.maxItems = null; await api('/roles/' + r.uid, { method: 'PUT', body: v }); DS.reload(); } }] }); }
-      } catch (er) { toast(er.message, true); }
-    };
-  } },
+  // ================= accounts: every account type, full control (super admin) =================
+  DS.accountsView(),
   // ================= sellers: verification, deposit / limits, risk signals, customer reports =================
   M.sellers,
-  // ================= customers =================
-  M.customers,
   // ================= content (visual editor — no JSON editing) =================
   M.content,
   // ================= bookings =================

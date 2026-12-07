@@ -183,3 +183,10 @@ body:has(#login:not(.hide))::before{display:none!important}
 html[data-theme=app] #login .lcard{padding:22px 18px}
 #login .btn,#login .btn:hover{background:var(--accent);box-shadow:none;filter:none;transform:none}
 html[data-theme=app] .dslang button.on{background:var(--accent)}
+
+/* seller sign-up wizard */
+#swz .wzb{display:flex;gap:6px;margin-bottom:6px}#swz .wzb i{flex:1;height:5px;border-radius:9px;background:var(--line)}#swz .wzb i.on{background:var(--accent)}
+#swz .wzs{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px}#swz .wzt{font-size:17px;font-weight:800;margin-bottom:14px}
+#swz .wza{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:6px}#swz .wza .btn{width:100%;padding:13px}#swz .wza .btn:only-child{grid-column:1/-1}
+#swz textarea{width:100%;font:600 15px 'Cairo','Inter',system-ui,sans-serif;color:var(--ink);background:var(--in,var(--soft));border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;outline:none;resize:vertical}
+#swz .chips{display:flex;flex-wrap:wrap;gap:8px}

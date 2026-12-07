@@ -100,10 +100,12 @@ document.head.appendChild(css);
 let queued = false;
 function start() {
   ensureSwitchers();
+  let pend = [];
   const mo = new MutationObserver(muts => {
+    pend.push(...muts);                       // keep every record: several callbacks can land inside one frame
     if (queued) return; queued = true;
     requestAnimationFrame(() => {
-      queued = false;
+      queued = false; muts = pend; pend = [];
       ensureSwitchers();
       if (!rx) return;
       for (const m of muts) {

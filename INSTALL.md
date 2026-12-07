@@ -17,13 +17,15 @@
 - `admin-src/owner-index.html`
 - `shared/` (supabase-api.js، booking.js، data/lang/*.json، أيقونات pwa-admin / pwa-owner / pwa-seller / pwa-staff)
 - `tools/make-role-icons.py`
-- `supabase/migrations/20261206000100_account_types.sql` و `20261206000200_separate_accounts.sql`
-- `supabase/functions/admin-create-user/index.ts`
+- `supabase/migrations/20261206000100_account_types.sql` و `20261206000200_separate_accounts.sql` و `20261207000100_admin_accounts.sql`
+- `supabase/functions/admin-create-user/index.ts` و `supabase/functions/admin-delete-user/index.ts` (جديدة)
+- `console/accounts.js` (جديد) و `admin-src/admin.js` و `tools/build.mjs`
 
 ## 3) قاعدة البيانات (بالترتيب)
 في Supabase ← SQL Editor، تأكد أن كل migrations السابقة مطبّقة حتى `20261205000100`، ثم نفّذ:
 1. محتوى `20261206000100_account_types.sql`
 2. محتوى `20261206000200_separate_accounts.sql`
+3. محتوى `20261207000100_admin_accounts.sql` (دوال صفحة الحسابات للسوبر أدمن)
 
 تحقق بعد التنفيذ:
 ```sql
@@ -38,6 +40,7 @@ select id, email, role, account_type from public.profiles
 ## 4) دالة إنشاء الموظفين
 ```
 supabase functions deploy admin-create-user
+supabase functions deploy admin-delete-user
 ```
 
 ## 5) البناء والنشر

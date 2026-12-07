@@ -51,6 +51,17 @@
   .install{display:none;margin:16px auto 0;border:1px solid var(--line);cursor:pointer;font:700 13.5px 'Cairo',system-ui,sans-serif;color:var(--ink);background:var(--card);border-radius:999px;padding:12px 22px}
   .install.on{display:flex;align-items:center;gap:8px}
   .hint{display:none;margin-top:16px;padding:12px 14px;border-radius:18px;background:var(--soft);font-size:12.5px;line-height:1.7;text-align:center}.hint.on{display:block}
+  .pick{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:var(--fld);border:1.5px solid var(--line);color:inherit;font:600 15px 'Cairo',system-ui,sans-serif;cursor:pointer;text-align:start;margin-bottom:16px}
+  .pick .ph{flex:1;color:var(--muted)}.pick .tx{flex:1}.pick .tx b{display:block;font-size:15px;font-weight:800}.pick .tx small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+  .pick .chev{color:var(--muted);flex:none;display:grid;place-items:center}.pick:focus-visible{border-color:var(--accent);outline:none}
+  #sbg{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+  #sh{position:fixed;inset-inline:0;bottom:0;z-index:51;max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:86dvh;overflow:auto}
+  body.so #sbg{opacity:1;pointer-events:auto}body.so #sh{transform:none}
+  #sh .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+  #sh h3{font-size:17px;font-weight:800;margin-bottom:4px}#sh .sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font-family:inherit;text-align:start;cursor:pointer}
+  .opt:last-of-type{border-bottom:0}.opt .tx{flex:1}.opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+  .opt.on .rd{border-color:var(--accent)}.opt.on .rd::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--accent)}
   .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:22px}
   .dslang.float{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;background:var(--card)!important;border-color:var(--line)!important;border-radius:999px;box-shadow:none}
   .dslang.float button{color:var(--muted)!important;border-radius:999px!important}.dslang.float button.on{background:var(--accent)!important;color:#fff!important}
@@ -70,6 +81,7 @@
   <div class="hint" id="hint">لتثبيت التطبيق على iPhone: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</div>
   <p class="foot">Discover Sharm · Partners</p>
 </main>
+<div id="sbg"></div><div id="sh" role="dialog" aria-modal="true"></div>
 <script>
 (function () {
   var D = window.DSX, card = document.getElementById('card');
@@ -92,6 +104,23 @@
   function tabs() { return '<div class="tabs"><button type="button" data-m="login" class="' + (mode === 'login' ? 'on' : '') + '">تسجيل الدخول</button><button type="button" data-m="signup" class="' + (mode === 'signup' ? 'on' : '') + '">حساب جديد</button></div>'; }
   function bar() { return '<div class="steps">' + [1, 2, 3].map(function (n) { return '<i class="' + (n <= step ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="stl">الخطوة ' + step + ' من 3</div>'; }
   function pwField(id, label, ac) { return '<div class="fld"><label>' + label + '</label><div class="pw"><input id="' + id + '" type="password" autocomplete="' + ac + '"><button type="button" data-eye="' + id + '" aria-label="إظهار كلمة المرور">' + EYE + '</button></div></div>'; }
+
+  var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  function pickField() {
+    var x = picked && byK[picked];
+    return '<button type="button" class="pick" id="pk" aria-haspopup="dialog">' + (x ? ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span>' : '<span class="ph">اختر نوع المنشأة</span>') + '<span class="chev">' + CHEV + '</span></button>';
+  }
+  function openSheet(done) {
+    var sh = document.getElementById('sh');
+    sh.innerHTML = '<div class="grab"></div><h3>نوع المنشأة</h3><p class="sub">اختر نوع النشاط الذي ينطبق على منشأتك.</p>' + KINDS.map(function (y) {
+      return '<button type="button" class="opt' + (y.k === picked ? ' on' : '') + '" data-o="' + y.k + '">' + ic(y) + '<span class="tx"><b>' + esc(y.t) + '</b><small>' + esc(y.d) + '</small></span><span class="rd"></span></button>';
+    }).join('');
+    document.body.classList.add('so');
+    function close() { document.body.classList.remove('so'); }
+    sh.onclick = function (e) { var b = e.target.closest('[data-o]'); if (!b) return; picked = b.getAttribute('data-o'); close(); done(); };
+    document.getElementById('sbg').onclick = close;
+    document.onkeydown = function (e) { if (e.key === 'Escape') close(); };
+  }
   function keep() { var n = $('#nm'), e = $('#em'); if (n) form.name = n.value; if (e) form.email = e.value; }
 
   // ---- screens ----
@@ -100,10 +129,8 @@
     if (mode === 'signup') {
       var x = picked && byK[picked];
       if (step === 1) {
-        card.innerHTML = tabs() + bar() + '<h2>نوع المنشأة</h2><p class="lead">اختر نوع النشاط الذي ينطبق على منشأتك.</p><div class="grid">' + KINDS.map(function (y) {
-          return '<button type="button" class="tile' + (y.k === picked ? ' on' : '') + '" data-k="' + y.k + '">' + ic(y) + '<span><b>' + esc(y.t) + '</b><small>' + esc(y.d) + '</small></span></button>';
-        }).join('') + '</div><button class="btn" id="nx"' + (picked ? '' : ' disabled') + '>التالي</button>';
-        card.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; picked = b.getAttribute('data-k'); render(); };
+        card.innerHTML = tabs() + bar() + '<h2>نوع المنشأة</h2><p class="lead">اختر نوع النشاط الذي ينطبق على منشأتك.</p>' + pickField() + '<button class="btn" id="nx"' + (picked ? '' : ' disabled') + '>التالي</button>';
+        $('#pk').onclick = function () { openSheet(render); };
       } else if (step === 2) {
         card.innerHTML = tabs() + bar() + '<h2>بيانات المنشأة</h2><p class="lead">يُنشأ الحساب باسم المنشأة وليس باسم شخصي.</p><div class="msg" id="msg"></div><div class="chosen">' + ic(x) + '<b>' + esc(x.t) + '</b><a id="chg">تغيير</a></div>'
           + '<div class="fld"><label>' + esc(x.n) + '</label><input id="nm" autocomplete="organization" value="' + esc(form.name) + '"></div><div class="acts"><button class="btn ghost" id="bk" type="button">السابق</button><button class="btn" id="nx" type="button">التالي</button></div>';
@@ -116,10 +143,8 @@
     } else if (mode === 'recovery') {
       card.innerHTML = '<h2>كلمة مرور جديدة</h2><p class="lead">أدخل كلمة المرور الجديدة لحسابك.</p><div class="msg" id="msg"></div><form id="f" novalidate>' + pwField('pw', 'كلمة المرور الجديدة', 'new-password') + '<button class="btn" id="go">حفظ والدخول</button></form>';
     } else if (mode === 'kind') {   // an applicant whose type we do not know yet
-      card.innerHTML = '<h2>نوع المنشأة</h2><p class="lead">اختر نوع النشاط لمتابعة طلب الانضمام.</p><div class="msg" id="msg"></div><div class="grid">' + KINDS.map(function (y) {
-        return '<button type="button" class="tile' + (y.k === picked ? ' on' : '') + '" data-k="' + y.k + '">' + ic(y) + '<span><b>' + esc(y.t) + '</b><small>' + esc(y.d) + '</small></span></button>';
-      }).join('') + '</div><button class="btn" id="go"' + (picked ? '' : ' disabled') + '>متابعة</button><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
-      card.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; picked = b.getAttribute('data-k'); render(); };
+      card.innerHTML = '<h2>نوع المنشأة</h2><p class="lead">اختر نوع النشاط لمتابعة طلب الانضمام.</p><div class="msg" id="msg"></div>' + pickField() + '<button class="btn" id="go"' + (picked ? '' : ' disabled') + '>متابعة</button><span class="lnk"><a id="so">تسجيل الخروج</a></span>';
+      $('#pk').onclick = function () { openSheet(render); };
       $('#go').onclick = function () { if (picked) go(picked); }; $('#so').onclick = signOut;
     } else if (mode === 'dash') {   // an owner with more than one type
       card.innerHTML = '<h2>اختر لوحة التحكم</h2><p class="lead">حسابك مرتبط بأكثر من نوع نشاط.</p><div class="rows">' + dashKinds.map(function (k) { var x = byK[k]; return '<button type="button" class="row" data-k="' + k + '">' + ic(x) + '<span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span></button>'; }).join('') + '</div><span class="lnk"><a id="so">تسجيل الخروج</a></span>';

@@ -177,7 +177,7 @@
         return { uid: who.id, name: who.display_name, email: who.email, role: 'staff', staffRole: sm.role_key, permissions: sm.permissions, super: !!sm.super, noSide: true };
       }
       if (scope === 'seller') {
-        if (who.account_type === 'seller' && !who.is_seller) return { applicant: true, kind: 'seller', uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };   // a seller account whose application is not approved yet
+        if (who.account_type === 'seller' && !who.is_seller) return { applicant: true, kind: 'seller', uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true, meta: (await sb.auth.getUser()).data.user?.user_metadata || {} };   // a seller account whose application is not approved yet
         if (!who.is_seller) throw fail('هذا الحساب غير مسجّل كسيلر', 403);
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
@@ -389,7 +389,7 @@
           if (!uid) {
             const { data: { session } } = await sb.auth.getSession();
             const res = await fetch(`${cfg.url}/functions/v1/admin-create-user`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` },
-              body: JSON.stringify({ email: body.email, password: body.password, name: body.name, phone: body.phone }) });
+              body: JSON.stringify({ email: body.email, password: body.password, name: body.name, phone: body.phone, accountType: body.role === 'seller' ? 'seller' : 'partner' }) });
             const out = await res.json().catch(() => ({}));
             if (!res.ok) throw fail(out.error || 'تعذّر إنشاء الحساب', res.status);
             uid = out.uid;
@@ -410,6 +410,32 @@
           return { success: true };
         }
         if (method === 'DELETE') { await rpc('admin_set_user_role', { p_user: uid, p_role: 'user' }); await rpc('admin_remove_seller', { p_user: uid }); return { success: true }; }
+      }
+
+      if (a === 'accounts') {   // every account of every type (super admin only; the database enforces it)
+        const fn = async (name, extra) => {
+          const { data: { session } } = await sb.auth.getSession();
+          const res = await fetch(`${cfg.url}/functions/v1/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(extra) });
+          const out = await res.json().catch(() => ({})); if (!res.ok) throw fail(out.error || 'تعذّر تنفيذ العملية', res.status); return out;
+        };
+        if (!b && method === 'GET') {
+          const sp = url.searchParams;
+          return await rpc('admin_list_accounts', { p_type: sp.get('type') || null, p_q: sp.get('q') || null, p_status: sp.get('status') || null, p_limit: Number(sp.get('limit') || 30), p_offset: Number(sp.get('offset') || 0) });
+        }
+        if (b === 'overview' && method === 'GET') return await rpc('admin_accounts_overview');
+        if (!b && method === 'POST') {   // new partner / seller account with an initial password
+          if (!['partner', 'seller'].includes(body.type)) throw fail('نوع الحساب غير مدعوم', 400);
+          return await fn('admin-create-user', { email: body.email, password: body.password, name: body.name, phone: body.phone, accountType: body.type });
+        }
+        const uid = decodeURIComponent(b || '');
+        if (c === 'reset-password' && method === 'POST') {
+          const p = await run(sb.from('accounts').select('email').eq('id', uid).single());
+          const { error } = await sb.auth.resetPasswordForEmail(p.email, { redirectTo: location.origin + '/' });
+          if (error) throw fail(error.message, 400); return { success: true };
+        }
+        if (method === 'GET') return { account: await rpc('admin_get_account', { p_id: uid }) };
+        if (method === 'PUT') { await rpc('admin_update_account', { p_id: uid, p: body }); return { success: true }; }
+        if (method === 'DELETE') return await fn('admin-delete-user', { uid });
       }
 
       if (a === 'customers') {
@@ -611,8 +637,8 @@
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw new Error('الإيميل أو الباسورد غلط');
     },
-    async signUp(name, email, password, kind, accountType) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null, account_type: accountType || 'partner' } } });
+    async signUp(name, email, password, kind, accountType, extra) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null, account_type: accountType || 'partner', ...(extra || {}) } } });
       if (error) throw new Error(/registered|exists/i.test(error.message) ? 'هذا البريد مسجّل بالفعل. يرجى تسجيل الدخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب. حاول مرة أخرى'));
       return { confirm: !data.session };
     },

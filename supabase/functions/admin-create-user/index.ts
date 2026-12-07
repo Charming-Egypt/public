@@ -1,5 +1,5 @@
 // Edge Function: admin-create-user
-// Lets a SUPER ADMIN create a login (e-mail + password) for a new staff member from the admin console (an invitation for that e-mail must exist: admin_invite_staff).
+// Lets a SUPER ADMIN create a login (e-mail + password) for a new partner, seller or staff member from the admin console (staff need an invitation for that e-mail first: admin_invite_staff).
 // Creating an auth user needs the service-role key, so it can not run in the browser.
 //
 // Deploy:  supabase functions deploy admin-create-user
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const { data, error } = await admin.auth.admin.createUser({
     email, password, email_confirm: true,
-    user_metadata: { name: String(body.name || '').slice(0, 120), phone: String(body.phone || '').slice(0, 30), account_type: body.accountType === 'staff' ? 'staff' : undefined },
+    user_metadata: { name: String(body.name || '').slice(0, 120), phone: String(body.phone || '').slice(0, 30), account_type: ['staff', 'partner', 'seller'].includes(String(body.accountType)) ? body.accountType : undefined },
   });
   if (error || !data.user) {
     const taken = /already|registered|exists/i.test(error?.message || '');
