@@ -1,3 +1,217 @@
-/* www.discover-sharm.com — desktop site: the bottom tab bar belongs to the app site only. */
+/* www.discover-sharm.com — desktop site.
+ * 1) the bottom tab bar belongs to the app site only
+ * 2) "Red Sea Night" design layer: deep navy surfaces, glass cards, gold→orange pill buttons (www ONLY — the app and the consoles do not load this file) */
 [data-site="www"] .bottom-nav { display: none !important; }
 [data-site="www"] [data-app-only] { display: none !important; }
+[data-site="www"] [data-www-only] { display: revert !important; }
+
+/* ---------- tokens ---------- */
+html[data-site="www"] {
+  --w-gold: linear-gradient(135deg, #ffd23f 0%, #ffae1a 48%, #ff7a18 100%);
+  --w-gold-solid: #ffb21e;
+  --w-on-gold: #1c1303;
+  --w-ring: rgba(255, 178, 30, .55);
+  --w-radius: 22px;
+}
+html[data-site="www"][data-theme="dark"] {
+  --bg-body: #06122b;
+  --bg-card: #0d2147;
+  --border-card: rgba(120, 170, 255, .16);
+  --bg-field: #0a1b3c;
+  --border-field: rgba(120, 170, 255, .22);
+  --text-primary: #f3f7ff;
+  --text-secondary: #a9bcdc;
+  --chrome-bg-solid: #08173a;
+  --chrome-bg: rgba(8, 23, 58, .78);
+  --chrome-border: rgba(140, 180, 255, .16);
+  --chrome-field-bg: rgba(255, 255, 255, .06);
+  --chrome-text: #f3f7ff;
+  --hero-fade-mid: rgba(6, 18, 43, .55);
+  --w-glass: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  --w-glass-b: rgba(150, 190, 255, .2);
+  --w-shadow: 0 24px 60px -28px rgba(0, 0, 0, .75);
+  --search-shell-bg: rgba(8, 23, 58, .78);
+  --dx-text: #f3f7ff; --dx-muted: rgba(220, 232, 255, .78); --dx-ink: #ffb21e; --dx-on-ink: #1c1303; --dx-accent: #ffb21e;
+  --dx-glass: rgba(8, 23, 58, .62); --dx-line: rgba(150, 190, 255, .22); --dx-chip: rgba(255, 255, 255, .09);
+  --dx-wash: linear-gradient(90deg, rgba(5, 14, 38, .88) 0%, rgba(5, 14, 38, .5) 42%, rgba(5, 14, 38, .06) 78%), linear-gradient(180deg, rgba(5, 14, 38, .5) 0%, transparent 28%, transparent 60%, var(--bg-body) 100%);
+}
+html[data-site="www"][data-theme="light"] {
+  --bg-body: #eaf3fd;
+  --bg-card: #ffffff;
+  --border-card: rgba(20, 70, 140, .12);
+  --bg-field: #f1f6fc;
+  --border-field: rgba(20, 70, 140, .16);
+  --text-primary: #0b1f44;
+  --text-secondary: #53678a;
+  --chrome-bg-solid: #ffffff;
+  --chrome-bg: rgba(255, 255, 255, .84);
+  --chrome-border: rgba(20, 70, 140, .12);
+  --chrome-field-bg: rgba(11, 31, 68, .05);
+  --chrome-text: #0b1f44;
+  --hero-fade-mid: rgba(234, 243, 253, .6);
+  --w-glass: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,255,255,.82));
+  --w-glass-b: rgba(20, 70, 140, .12);
+  --w-shadow: 0 22px 50px -26px rgba(11, 45, 110, .35);
+  --brand-500: #ff8a1f; --brand-600: #f26a00; --gold-400: #ff9f1c; --gold-500: #f26a00;
+  --dx-text: #0b1f44; --dx-muted: rgba(11, 31, 68, .72); --dx-ink: #ff9f1c; --dx-on-ink: #1c1303; --dx-accent: #f26a00;
+  --dx-glass: rgba(255, 255, 255, .78); --dx-line: rgba(20, 70, 140, .14); --dx-chip: rgba(11, 31, 68, .06);
+  --dx-wash: linear-gradient(90deg, rgba(240, 247, 255, .94) 0%, rgba(240, 247, 255, .66) 42%, rgba(240, 247, 255, .04) 78%), linear-gradient(180deg, rgba(240, 247, 255, .4) 0%, transparent 25%, transparent 60%, var(--bg-body) 100%);
+}
+html[data-site="www"][data-theme="dark"] { --brand-500: #ffae1a; --brand-600: #ff7a18; --gold-400: #ffc233; --gold-500: #ff9f1c; }
+
+/* ---------- page canvas ---------- */
+html[data-site="www"] { background-color: var(--bg-body); }
+html[data-site="www"][data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 620px at 85% -8%, rgba(34, 110, 220, .38), transparent 62%),
+    radial-gradient(900px 520px at -5% 18%, rgba(255, 140, 30, .10), transparent 60%),
+    linear-gradient(180deg, #071733 0%, #06122b 45%, #040d20 100%);
+}
+html[data-site="www"][data-theme="light"] body {
+  background:
+    radial-gradient(1000px 560px at 85% -8%, rgba(70, 150, 255, .22), transparent 62%),
+    radial-gradient(800px 480px at -5% 20%, rgba(255, 170, 60, .16), transparent 60%),
+    linear-gradient(180deg, #f2f8ff 0%, #e7f1fb 100%);
+}
+html[data-site="www"] #mainApp, html[data-site="www"] .page { background: transparent; }
+
+/* ---------- header: floating glass bar ---------- */
+html[data-site="www"] #desktopNav {
+  top: 14px; left: 24px; right: 24px; inset-inline: 24px; height: 68px; padding: 0 18px 0 22px;
+  border: 1px solid var(--w-glass-b); border-radius: 22px;
+  background: var(--chrome-bg); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--w-shadow);
+}
+html[data-site="www"] #desktopNav.scrolled { background: var(--chrome-bg); border-color: var(--w-glass-b); }
+html[data-site="www"] #desktopNav .dn-pill { background: transparent !important; border: 0 !important; box-shadow: none !important; gap: 2px; }
+html[data-site="www"] #desktopNav .dn-link { border-radius: 999px !important; padding: 8px 11px !important; color: var(--chrome-text) !important; font-weight: 700; font-size: 13px; background: transparent !important; transition: background .2s, color .2s; }
+html[data-site="www"] #desktopNav .dn-link:hover { background: var(--chrome-field-bg) !important; }
+html[data-site="www"] #desktopNav .dn-link.active { background: var(--w-gold) !important; color: var(--w-on-gold) !important; box-shadow: 0 8px 20px -10px rgba(255, 140, 20, .9); }
+html[data-site="www"] #desktopNav .dn-round { background: var(--chrome-field-bg) !important; border: 1px solid var(--w-glass-b) !important; color: var(--chrome-text) !important; }
+html[data-site="www"] #desktopNav .dn-round i { color: var(--w-gold-solid); }
+html[data-site="www"] #desktopNav .dn-cta { background: var(--w-gold) !important; color: var(--w-on-gold) !important; border: 0 !important; border-radius: 999px !important; font-weight: 800; box-shadow: 0 10px 26px -12px rgba(255, 130, 20, .95); }
+html[data-site="www"] #desktopNav [class*="text-white"] { color: var(--chrome-text) !important; }
+html[data-site="www"] #mainApp .page:not(#homePage) { padding-top: 104px; }
+
+/* ---------- home hero ---------- */
+html[data-site="www"] .hero-section { height: auto; min-height: 860px; padding-bottom: 36px; background: transparent; }
+html[data-site="www"] .hero-bg-img { filter: saturate(1.15) contrast(1.04); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+html[data-site="www"] .dh-side { display: none; }
+html[data-site="www"] .hero-content { max-width: 1280px; margin: 0 auto; padding: 120px 40px 0 !important; text-align: start; color: var(--dx-text); }
+html[data-site="www"] .hero-content > .px-6 { text-align: start !important; padding: 80px 0 28px !important; }
+html[data-site="www"] .ww-hero { margin-bottom: 8px; }
+html[data-site="www"] .ww-h1 { margin: 0; font: 400 clamp(40px, 5vw, 70px)/1 'Playfair Display', Georgia, serif; font-style: italic; color: var(--dx-text); }
+html[data-site="www"] .ww-h1 b { display: block; font: 900 clamp(70px, 9.5vw, 132px)/.95 'Inter', system-ui, sans-serif; font-style: italic; letter-spacing: -2px; background: var(--w-gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 22px rgba(255, 130, 20, .35)); }
+html[data-site="www"] .ww-tag { margin: 18px 0 0; max-width: 520px; font-size: clamp(18px, 1.8vw, 26px); font-weight: 700; line-height: 1.3; color: var(--dx-text); }
+html[data-site="www"] .wx { margin: 26px 0 0; max-width: none; align-items: flex-start; }
+html[data-site="www"] .wx-place { color: var(--w-gold-solid); }
+html[data-site="www"] .wx-pill { background: var(--dx-glass); border: 1px solid var(--dx-line); backdrop-filter: blur(14px); color: var(--dx-text); }
+html[data-site="www"] .wx-cond, html[data-site="www"] .wx-temp, html[data-site="www"] .wx-stats, html[data-site="www"] .wx-off { color: var(--dx-text); text-shadow: none; }
+html[data-site="www"] .wx-stats { justify-content: flex-start; }
+html[data-site="www"] .dh-cta { display: flex; gap: 14px; margin-top: 26px; justify-content: flex-start; }
+html[data-site="www"] .dh-btn-dark { background: var(--w-gold) !important; color: var(--w-on-gold) !important; border: 0 !important; border-radius: 16px !important; padding: 16px 28px !important; font-weight: 800; font-size: 17px; box-shadow: 0 16px 34px -14px rgba(255, 130, 20, .95); transition: transform .2s, filter .2s; }
+html[data-site="www"] .dh-btn-dark:hover { transform: translateY(-2px); filter: brightness(1.05); }
+html[data-site="www"] .dh-btn-dark i, html[data-site="www"] .dh-btn-dark svg { color: var(--w-on-gold) !important; }
+html[data-site="www"] .dh-btn-ghost { color: var(--dx-text) !important; font-weight: 700; }
+html[data-site="www"] .dh-play { background: var(--dx-glass); border: 1px solid var(--dx-line); }
+html[data-site="www"] .dh-play i { color: var(--w-gold-solid); }
+
+/* ---------- search: one wide glass pill ---------- */
+html[data-site="www"] .ds-search { max-width: 1100px; margin: 8px 0 0; padding: 0; }
+html[data-site="www"] .ds-search-tabs { justify-content: flex-start; margin-bottom: 12px; gap: 8px; }
+html[data-site="www"] .ds-search-tab { border-radius: 999px; padding: 9px 18px; background: var(--dx-glass); border: 1px solid var(--dx-line); color: var(--dx-text); font-weight: 700; backdrop-filter: blur(10px); }
+html[data-site="www"] .ds-search-tab.active { background: var(--w-gold); color: var(--w-on-gold); border-color: transparent; }
+html[data-site="www"] .ds-search-card .ds-submit, html[data-site="www"] .ds-submit { background: var(--w-gold) !important; color: var(--w-on-gold) !important; border-radius: 18px !important; font-weight: 800; box-shadow: 0 14px 30px -14px rgba(255, 130, 20, .95); }
+html[data-site="www"] .ds-submit i { color: var(--w-on-gold); }
+html[data-site="www"] .ds-label { color: var(--text-secondary); }
+html[data-site="www"] .ds-cell:hover { background: rgba(255,255,255,.05); }
+html[data-site="www"] .ds-cell > span:first-child:not(.ds-label), html[data-site="www"] .ds-cell-icon { background: rgba(255, 178, 30, .14); color: var(--w-gold-solid); }
+
+/* ---------- hero feature cards ---------- */
+html[data-site="www"] .dh-cards { max-width: 1280px; margin-top: 28px; gap: 18px; }
+html[data-site="www"] .dh-card { border-radius: var(--w-radius); border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); backdrop-filter: blur(14px); }
+html[data-site="www"] .dh-stats { background: var(--w-glass); color: var(--text-primary); }
+html[data-site="www"] .dh-nums b, html[data-site="www"] .dh-nums strong { color: var(--w-gold-solid); }
+
+/* ---------- category tiles ---------- */
+html[data-site="www"] .category-tile-grid { max-width: 1280px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }
+html[data-site="www"] .category-tile { background: var(--w-glass), var(--bg-card); border: 1px solid var(--w-glass-b); border-radius: 26px; box-shadow: var(--w-shadow); flex-direction: column; justify-content: center; text-align: center; gap: 12px; padding: 22px 16px; font-size: 15px; font-weight: 800; position: relative; overflow: hidden; }
+html[data-site="www"] .category-tile::after { content: ""; position: absolute; inset: auto 20% 0 20%; height: 2px; background: var(--w-gold); opacity: 0; transition: opacity .25s; }
+html[data-site="www"] .category-tile:hover { border-color: var(--w-ring); transform: translateY(-5px); box-shadow: 0 26px 50px -24px rgba(255, 140, 20, .55); }
+html[data-site="www"] .category-tile:hover::after { opacity: 1; }
+html[data-site="www"] .category-tile-icon { width: 64px; height: 64px; border-radius: 20px; font-size: 26px; background: var(--w-gold); color: var(--w-on-gold); box-shadow: 0 12px 26px -12px rgba(255, 130, 20, .9); }
+
+/* ---------- section headings: centred with golden rules ---------- */
+html[data-site="www"] .section-title { font: 800 30px/1.15 'Inter', system-ui, sans-serif; letter-spacing: -.3px; color: var(--text-primary); }
+html[data-site="www"] .section-subtitle { color: var(--w-gold-solid); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+html[data-site="www"] .section-subtitle::before { background: var(--w-gold) !important; }
+html[data-site="www"] [data-i18n="viewAll"] { color: var(--w-gold-solid) !important; font-weight: 800; }
+
+/* ---------- content cards ---------- */
+html[data-site="www"] .creative-card, html[data-site="www"] .hotel-card, html[data-site="www"] .lc, html[data-site="www"] .article-card, html[data-site="www"] .review-slide-card, html[data-site="www"] .em-card, html[data-site="www"] .destination-card {
+  border-radius: var(--w-radius); border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); transition: transform .3s cubic-bezier(.16, 1, .3, 1), border-color .3s, box-shadow .3s;
+}
+html[data-site="www"] .hotel-card, html[data-site="www"] .lc, html[data-site="www"] .article-card, html[data-site="www"] .review-slide-card, html[data-site="www"] .em-card { background: var(--w-glass), var(--bg-card); }
+html[data-site="www"] .creative-card:hover, html[data-site="www"] .hotel-card:hover, html[data-site="www"] .lc:hover, html[data-site="www"] .article-card:hover, html[data-site="www"] .destination-card:hover { transform: translateY(-6px); border-color: var(--w-ring); box-shadow: 0 30px 60px -26px rgba(255, 140, 20, .45); }
+html[data-site="www"] .book-btn, html[data-site="www"] .lc-cta, html[data-site="www"] .tpb-btn { background: var(--w-gold) !important; color: var(--w-on-gold) !important; border: 0 !important; border-radius: 14px !important; font-weight: 800; box-shadow: 0 12px 26px -12px rgba(255, 130, 20, .95); }
+html[data-site="www"] .book-btn i, html[data-site="www"] .lc-cta i { color: var(--w-on-gold) !important; }
+html[data-site="www"] .price-value, html[data-site="www"] .lc-price b, html[data-site="www"] .hotel-card-body .tabular-nums { color: var(--w-gold-solid); }
+html[data-site="www"] .duration-badge, html[data-site="www"] .lc-badge { background: rgba(6, 18, 43, .72); color: #fff; border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(8px); border-radius: 999px; }
+html[data-site="www"] .rating-number { color: #ffc233; }
+html[data-site="www"] .em-num { color: var(--w-gold-solid); }
+
+/* ---------- generic controls on every page ---------- */
+html[data-site="www"] .btn-primary, html[data-site="www"] .btn-gold, html[data-site="www"] button.primary, html[data-site="www"] .cta-btn, html[data-site="www"] .ripple.bg-gold-400 {
+  background: var(--w-gold) !important; color: var(--w-on-gold) !important; border: 0 !important; border-radius: 16px !important; font-weight: 800; box-shadow: 0 14px 30px -14px rgba(255, 130, 20, .95);
+}
+html[data-site="www"] .input-field, html[data-site="www"] input[type="text"], html[data-site="www"] input[type="email"], html[data-site="www"] input[type="password"], html[data-site="www"] input[type="tel"], html[data-site="www"] input[type="search"], html[data-site="www"] textarea, html[data-site="www"] select {
+  background: var(--bg-field); border-color: var(--border-field); border-radius: 14px; color: var(--text-primary);
+}
+html[data-site="www"] .input-field:focus, html[data-site="www"] input:focus, html[data-site="www"] textarea:focus, html[data-site="www"] select:focus { border-color: var(--w-gold-solid) !important; box-shadow: 0 0 0 3px rgba(255, 178, 30, .22) !important; outline: none; }
+html[data-site="www"] .page-title, html[data-site="www"] h1.page-title { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; }
+html[data-site="www"] .modal-panel, html[data-site="www"] .modal-content, html[data-site="www"] .ds-sheet-panel { border-radius: 24px; border: 1px solid var(--w-glass-b); background: var(--bg-card); }
+html[data-site="www"] .ds-category-btn.active { background: var(--w-gold); color: var(--w-on-gold); border-color: transparent; }
+
+/* ---------- transfer promo ---------- */
+html[data-site="www"] #transferPromoBanner { border-radius: 30px; overflow: hidden; border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); }
+
+/* ---------- footer ---------- */
+html[data-site="www"] footer { background: linear-gradient(180deg, transparent, rgba(4, 12, 30, .85)); border-top: 0; }
+html[data-site="www"][data-theme="light"] footer { background: linear-gradient(180deg, transparent, rgba(11, 31, 68, .06)); }
+html[data-site="www"] .footer-col h4, html[data-site="www"] .footer-col .footer-title { color: var(--w-gold-solid); }
+html[data-site="www"] .footer-social-btn { border-radius: 14px; background: var(--chrome-field-bg); border: 1px solid var(--w-glass-b); }
+html[data-site="www"] .footer-social-btn:hover { background: var(--w-gold); color: var(--w-on-gold); }
+
+/* ---------- specificity fixes (older rules use !important) ---------- */
+html[data-site="www"] #desktopNav .dn-left { flex: 0 0 auto; }
+html[data-site="www"] #desktopNav .desktop-nav-logo { width: auto !important; height: 44px !important; max-width: none; object-fit: contain; }
+html[data-site="www"] #desktopNav .dn-pill::before, html[data-site="www"] #desktopNav .dn-pill::after, html[data-site="www"] #desktopNav .dn-left::before, html[data-site="www"] #desktopNav .dn-left::after { display: none !important; }
+html[data-site="www"] #searchCard .ds-search-tab.active { background: var(--w-gold) !important; color: var(--w-on-gold) !important; border-color: transparent !important; }
+html[data-site="www"] #searchCard .ds-search-tab.active i { color: var(--w-on-gold) !important; }
+html[data-site="www"] #searchCard .ds-submit { background: var(--w-gold) !important; color: var(--w-on-gold) !important; }
+html[data-site="www"] #searchCard .ds-submit span, html[data-site="www"] #searchCard .ds-submit i { color: var(--w-on-gold) !important; }
+html[data-site="www"] .category-tile .category-tile-icon { background: var(--w-gold) !important; color: var(--w-on-gold) !important; }
+html[data-site="www"] .category-tile .category-tile-icon i { color: var(--w-on-gold) !important; }
+html[data-site="www"] .ds-cell > span:first-child:not(.ds-label), html[data-site="www"] .ds-cell-icon { border: 1px solid rgba(255, 178, 30, .35); }
+
+html[data-site="www"] #heroSection .ds-search-card .ds-form .ds-submit { background: var(--w-gold) !important; color: var(--w-on-gold) !important; }
+html[data-site="www"] #desktopNav { padding: 0 14px 0 18px; }
+html[data-site="www"] #desktopNav .dn-cta { white-space: nowrap; padding: 0 18px; flex: 0 0 auto; }
+html[data-site="www"] #desktopNav .dn-pill { flex: 0 1 auto; min-width: 0; }
+html[data-site="www"] #desktopNav .dn-right { flex: 0 0 auto; gap: 8px; }
+html[data-site="www"] .lc .lc-cta, html[data-site="www"] .lf-apply, html[data-site="www"] .btn-gold { background: var(--w-gold) !important; color: var(--w-on-gold) !important; }
+html[data-site="www"] .lc:hover .lc-cta { background: var(--w-gold) !important; color: var(--w-on-gold) !important; filter: brightness(1.06); }
+html[data-site="www"] .lc, html[data-site="www"] .detail-main, html[data-site="www"] .detail-sidebar-card { background: var(--w-glass), var(--bg-card) !important; }
+html[data-site="www"] .listing-title, html[data-site="www"] .section-title { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 800; letter-spacing: -.5px; }
+html[data-site="www"] .lc-title, html[data-site="www"] .detail-main h2.font-display { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 800 !important; }
+html[data-site="www"] .listing-eyebrow, html[data-site="www"] .section-subtitle { color: var(--w-gold-solid) !important; font-weight: 800; letter-spacing: 3px; }
+
+/* listing pages: align the search / filter bar with the page title */
+html[data-site="www"] .lf-host { padding-inline: calc(var(--dx-gutter) - 20px); box-sizing: border-box; }
+html[data-site="www"] .lf-bar { width: 100%; }
+/* light theme: readable fields + eyebrows */
+html[data-site="www"][data-theme="light"] input, html[data-site="www"][data-theme="light"] textarea, html[data-site="www"][data-theme="light"] select, html[data-site="www"][data-theme="light"] .input-field { background: #fff; border: 1px solid rgba(20, 70, 140, .2); }
+html[data-site="www"][data-theme="light"] .section-subtitle, html[data-site="www"][data-theme="light"] .listing-eyebrow, html[data-site="www"][data-theme="light"] .wx-place { color: #c25a00 !important; }
+html[data-site="www"][data-theme="light"] .price-value, html[data-site="www"][data-theme="light"] .lc-price b, html[data-site="www"][data-theme="light"] .em-num, html[data-site="www"][data-theme="light"] [data-i18n="viewAll"] { color: #d9690a !important; }
+html[data-site="www"][data-theme="light"] .ww-h1 b { filter: drop-shadow(0 6px 14px rgba(255, 130, 20, .25)); }
+html[data-site="www"][data-theme="light"] .ww-h1 b { background-image: linear-gradient(135deg, #ffb21e 0%, #f58a0a 50%, #e0560a 100%); }

@@ -937,5 +937,8 @@
   "nlEvery": "Jeden {d}",
   "afPortalTitle": "Verkäuferkonten sind getrennt",
   "afPortalText": "Verkäuferkonten sind von Gästekonten getrennt. Erstellen Sie Ihr Verkäuferkonto im Verkäuferportal, um sich zu bewerben.",
-  "afPortalCta": "Verkäuferportal öffnen"
+  "afPortalCta": "Verkäuferportal öffnen",
+  "wwHeroA": "Entdecke",
+  "wwHeroB": "Sharm",
+  "wwHeroTag": "Dein Traumziel am Roten Meer"
 }

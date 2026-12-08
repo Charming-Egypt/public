@@ -606,3 +606,6 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
   min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-end; max-width: 100%;
   padding: 0 !important; font-size: 12.5px !important; line-height: 1.2; text-align: end; color: var(--ap-accent, #ff7a1a) !important;
 }
+
+/* elements that only the desktop site (www) shows */
+[data-www-only] { display: none !important; }
