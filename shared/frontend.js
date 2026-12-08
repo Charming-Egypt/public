@@ -2078,10 +2078,9 @@ function applyCategoryVisibility() {
   });
 
   // Bottom bar: the two slots left of the logo normally hold Excursions and Transfers. When one is switched off, the slot is
-  // given to another enabled section (hotels, packages, restaurants, nightlife) so the bar never has an empty gap; restored when it is switched back on.
+  // given to another enabled section (hotels, packages, then Reviews) so the bar never has an empty gap; restored when it is switched back on.
   {
-    const SUB = [['hotels', SHOW_HOTELS, 'fa-hotel', 'navHotels', 'Hotels'], ['packages', SHOW_PACKAGES, 'fa-gift', 'navPackages', 'Packages'],
-      ['restaurants', SHOW_RESTAURANTS, 'fa-utensils', 'navRestaurants', 'Restaurants'], ['nightlife', SHOW_NIGHTLIFE, 'fa-martini-glass', 'navNightlife', 'Nightlife']];
+    const SUB = [['hotels', SHOW_HOTELS, 'fa-hotel', 'navHotels', 'Hotels'], ['packages', SHOW_PACKAGES, 'fa-gift', 'navPackages', 'Packages']];
     const slots = [...document.querySelectorAll('.bottom-nav .nav-item[data-slot-home], .bottom-nav .nav-item[data-page="excursions"], .bottom-nav .nav-item[data-page="transfers"]')];
     const used = new Set();
     slots.forEach(item => {
