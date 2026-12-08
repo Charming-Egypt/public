@@ -20,6 +20,18 @@ let SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);
 let SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS);
 let SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);   // packages are excursions with a packageType (see packagesUi)
 let SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
+// First paint: hide every link / tab / tile of a switched-off section with plain CSS, so nothing flashes before the scripts and settings load.
+function dsOffCss() {
+  const off = { excursions: !SHOW_EXCURSIONS, transfers: !SHOW_TRANSFERS, packages: !SHOW_PACKAGES, nightlife: !SHOW_NIGHTLIFE, restaurants: !SHOW_RESTAURANTS };
+  const r = [];
+  for (const [k, o] of Object.entries(off)) if (o) r.push(`[onclick*="nav.go('${k}')"]:not([data-slot-home]),[data-page="${k}"]:not([data-slot-home]),a[href="/${k}/"]:not([data-slot-home]){display:none!important}`);
+  if (off.excursions) r.push('#searchTabExcursions,#excursionSearchForm{display:none!important}');
+  if (off.transfers) r.push('#searchTabTransfers,#transferSearchForm{display:none!important}');
+  if (off.excursions && off.transfers) r.push('#searchCard{display:none!important}');
+  let el = document.getElementById('dsOffCss'); if (!el) { el = document.createElement('style'); el.id = 'dsOffCss'; document.head.appendChild(el); }
+  el.textContent = r.join('\n');
+}
+dsOffCss();
 let SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS);
 let SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
 
@@ -2086,7 +2098,7 @@ function applyCategoryVisibility() {
     slots.forEach(item => {
       if (!item.dataset.slotHome) { item.dataset.slotHome = item.getAttribute('data-page'); item.dataset.slotIcon = item.querySelector('i').className; item.dataset.slotKey = item.querySelector('.nav-label').getAttribute('data-i18n'); item.dataset.slotLabel = item.querySelector('.nav-label').textContent; item.dataset.slotTitle = item.getAttribute('title') || ''; }
       const home = item.dataset.slotHome, on = home === 'excursions' ? SHOW_EXCURSIONS : SHOW_TRANSFERS;
-      const set = (page, icon, key, label, title) => { item.style.display = ''; item.setAttribute('data-page', page); item.setAttribute('onclick', `nav.go('${page}')`); item.title = title; item.setAttribute('aria-label', title);
+      const set = (page, icon, key, label, title) => { item.style.display = ''; item.setAttribute('data-page', page); item.setAttribute('onclick', `nav.go('${page}')`); if (item.hasAttribute('href')) item.setAttribute('href', `/${page}/`); item.title = title; item.setAttribute('aria-label', title);
         item.querySelector('i').className = icon; const l = item.querySelector('.nav-label'); l.setAttribute('data-i18n', key); l.textContent = (typeof t === 'function' && t(key) !== key && t(key)) || label; };
       if (on) { set(home, item.dataset.slotIcon, item.dataset.slotKey, item.dataset.slotLabel, item.dataset.slotTitle); return; }
       const alt = SUB.find(([pg, ok]) => ok && !used.has(pg) && !document.querySelector(`.bottom-nav .nav-item[data-page="${pg}"]:not([data-slot-home])`));
@@ -2168,7 +2180,8 @@ function applySectionVisibility() {
   const hide = (el, k, off) => { if (off) { if (el.dataset.dsHid !== k) { el.dataset.dsPrev = el.style.display; el.dataset.dsHid = k; } el.style.display = 'none'; } else if (el.dataset.dsHid === k) { el.style.display = el.dataset.dsPrev || ''; delete el.dataset.dsHid; delete el.dataset.dsPrev; } };
   for (const [k, shown] of Object.entries(on)) {
     if (k === 'hotels') continue;   // hotels have their own switches (ds-hotels-ui / hidden classes)
-    document.querySelectorAll(`[onclick*="nav.go('${k}')"], [data-page="${k}"]`).forEach(el => {
+    document.querySelectorAll(`[onclick*="nav.go('${k}')"], [data-page="${k}"], a[href="/${k}/"]`).forEach(el => {
+      if (el.dataset.slotHome && el.getAttribute('data-page') !== k) return;   // bottom-bar slot currently showing another section
       const wrap = el.matches('[data-i18n="viewAll"]') ? el.closest('.px-5.mb-8, .mb-8') : null;   // a "View all" button belongs to a whole home block
       hide(wrap || el, k, !shown);
     });
@@ -2358,7 +2371,7 @@ function applySiteSettings(v) {
   SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
   SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS); SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
   applyContactSettings(window.DS_CONFIG.CONTACT);   // phone / e-mail / social links: Cloudflare variables (DS_CONTACT_*, DS_SOCIAL_*)
-  applySectionVisibility(); applyTiles(); renderSiteBits();
+  dsOffCss(); applySectionVisibility(); applyTiles(); renderSiteBits();
 }
 const pick = (o) => (o && (o[I18N.get()] || o.en || o.ar || Object.values(o)[0])) || '';
 
