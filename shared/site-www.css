@@ -312,3 +312,18 @@ html[data-site="www"] .lc-media { aspect-ratio: 4 / 3 !important; height: auto !
 html[data-site="www"] .lc-media img { width: 100%; height: 100%; object-fit: cover; }
 html[data-site="www"] #excursionsList .lc-grid, html[data-site="www"] #hotelsList .lc-grid, html[data-site="www"] #restaurantsFullList .lc-grid, html[data-site="www"] #transfersList .lc-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; gap: 22px !important; }
 html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[data-site="www"] #restaurantsFullList, html[data-site="www"] #transfersList, html[data-site="www"] #favoritesList, html[data-site="www"] #bookingsList { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; gap: 22px !important; }
+
+/* ---- edge-to-edge (match mock): square full-bleed header + banners ---- */
+html[data-site="www"] #desktopNav { top: 0; left: 0; right: 0; inset-inline: 0; border-radius: 0; border-width: 0 0 1px; height: 72px; padding: 0 28px; background: var(--chrome-bg); }
+html[data-site="www"] .listing-hero { max-width: none !important; width: 100%; border-radius: 0 !important; border-width: 0 0 1px; margin: -14px 0 28px !important; min-height: 300px; box-shadow: none; }
+html[data-site="www"] .listing-hero-inner { padding: 44px 28px 40px !important; max-width: none; }
+html[data-site="www"] .page:not(#homePage) .min-h-screen > .px-5, html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[data-site="www"] #transfersList, html[data-site="www"] #restaurantsFullList, html[data-site="www"] #bookingsList { max-width: none !important; padding-inline: 28px !important; margin-inline: 0 !important; }
+html[data-site="www"] .wh-in, html[data-site="www"] .wh-main { max-width: none !important; padding-inline: 28px; }
+html[data-site="www"] .wf { max-width: none !important; margin-inline: 0; padding-inline: 28px; }
+html[data-site="www"] .wh-hero { margin-top: 0; }
+html[data-site="www"] .wh-tile { width: 100% !important; max-width: none !important; }
+html[data-site="www"] .wh-hero .wx { inset-inline-end: 28px; }
+html[data-site="www"] .wh-main > *, html[data-site="www"] .wh-main .wh-sec, html[data-site="www"] .wh-tiles, html[data-site="www"] .wh-duo { padding-inline: 0 !important; }
+html[data-site="www"] { --dx-gutter: 28px; }
+html[data-site="www"] #homePage .z-20 > div { padding-inline: 28px !important; }
+html[data-site="www"] #homePage .wh-main > div { padding-inline: 0 !important; }
