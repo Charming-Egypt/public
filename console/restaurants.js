@@ -166,7 +166,7 @@ DS.restaurantPanel = (c) => {
         if (de && confirm('سيتم إخفاء المطعم/الكافيه من الموقع. هل تريد المتابعة؟')) { await DS.api('/items/' + encodeURIComponent(de.dataset.d), { method: 'DELETE' }); DS.toast('تم'); DS.reload(); }
       };
     } },
-    { label: 'الفروع', icon: 'layers', render: DS.branchesView({}) },
+    { label: 'الفروع', icon: 'pin', render: DS.branchesView({}) },
     { label: 'QR Code', icon: 'qr', render: DS.qrView({}) },
     { label: 'التقييمات', icon: 'star', render: DS.reviewsView({}) },
   ] });

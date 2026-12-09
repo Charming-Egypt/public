@@ -153,7 +153,7 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
   DS.staffView(),
   // ================= raw files =================
   // ================= maintenance =================
-  { label: 'فروع المطاعم', icon: 'layers', render: DS.branchesView({ admin: true }) },
+  { label: 'فروع المطاعم', icon: 'pin', render: DS.branchesView({ admin: true }) },
   { label: 'QR Code', icon: 'qr', render: DS.qrView({ admin: true }) },
   { label: 'إعدادات الموقع', icon: 'cog', render: DS.settingsView() },
 ] });

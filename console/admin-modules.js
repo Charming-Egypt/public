@@ -23,7 +23,7 @@ function accountModal(pre) {
   modal({ title: 'إنشاء / ترقية حساب أونر', body: f, actions: [{ t: 'حفظ', fn: async () => { const v = collect(f, ACC); await api('/roles', { method: 'POST', body: { role: v.role, name: v.name, email: v.email, password: v.pw, phone: v.phone, commissionRate: v.commissionRate, uid: v.uid || undefined } }); toast('تم'); setTimeout(DS.reload, 100); } }] });
 }
 DS.adminModules = (opt) => { opt = opt || {}; return {
-  sellers: { label: 'السيلرز', icon: 'shield', render: async m => {
+  sellers: { label: 'السيلرز', icon: 'badge', render: async m => {
     const [risk, reps] = await Promise.all([api('/sellers/risk'), api('/sellers/reports?status=open')]);
     const SIG = { repeat_email: 'نفس الإيميل 3+ مرات', repeat_phone: 'نفس الرقم 3+ مرات', many_per_day: '10+ حجوزات في يوم', many_deposits: '5+ حجوزات بعربون', open_report: 'بلاغ مفتوح', flagged: 'موقوف' };
     m.innerHTML = `<h2 class="pt">السيلرز — حماية العملاء</h2><p class="muted" style="margin:-6px 0 14px;line-height:1.9">لا يستطيع السيلر الجديد الحجز للعملاء إلا بعد التوثيق. العربون متاح فقط لمن يُفعَّل له، وبحدٍّ أقصى للمبلغ المتبقي على العميل. يؤدي بلاغان على حجزين مختلفين إلى إيقاف السيلر تلقائياً وتجميد عمولته على الحجز المُبلَّغ عنه.</p>` +
@@ -67,7 +67,7 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
     };
     await load();
   } },
-  content: { label: 'المحتوى', icon: 'layers', render: async m => {
+  content: { label: 'المحتوى', icon: 'pen', render: async m => {
     let type = 'hotel', q = '', rs = await roles();
     const draw = async () => {
       window.DS_UPLOAD_CAT = type;   // photos go to api/<category>/img/ in the data repo
@@ -127,7 +127,7 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
     };
     await draw();
   } },
-  sellerApps: { label: 'طلبات السيلرز', icon: 'users', render: async m => {
+  sellerApps: { label: 'طلبات السيلرز', icon: 'userplus', render: async m => {
     const ST = { new: ['جديد', 'blue'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] }, EXP = { none: 'بدون خبرة', some: 'خبرة بسيطة', pro: 'شغال في المجال' };
     const list = (await api('/sellers/applications')).applications;
     m.innerHTML = '<h2 class="pt">طلبات الشغل كسيلر</h2>' + table([{ h: 'المتقدم', f: a => `<b>${esc(a.fullName)}</b><div class="muted">${esc(a.email || '')}</div>` }, { h: 'التواصل', f: a => `<span dir="ltr">${esc(a.phone)}</span><div class="muted">${esc(a.city || '')}</div>` }, { h: 'الحالة', f: a => DS.badge(ST, a.status) }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات سيلرز' });

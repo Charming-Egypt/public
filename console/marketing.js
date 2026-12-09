@@ -50,7 +50,7 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const pctw = (a, b) => b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
 
 // ---------- super admin: staff page ----------
-DS.staffView = () => ({ label: 'الموظفين', icon: 'users', render: async (m) => {
+DS.staffView = () => ({ label: 'الموظفين', icon: 'shield', render: async (m) => {
   const { staff } = await api('/staff');
   m.innerHTML = DS.hero('الموظفين وصلاحياتهم', 'إدارة حسابات الفريق وتحديد صلاحيات كل موظف', `<button class="btn" id="stadd">${DS.ic('plus')} موظف جديد</button>`)
     + (staff.length ? `<div class="icards">${staff.map(s => `<article class="icard stf ${s.active ? '' : 'off'}"><div class="icbody">

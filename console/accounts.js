@@ -26,7 +26,7 @@ function stateOf(a) {
   return ['نشط', 'green'];
 }
 
-DS.accountsView = () => ({ label: 'الحسابات', icon: 'users', render: async m => {
+DS.accountsView = () => ({ label: 'الحسابات', icon: 'idcard', render: async m => {
   const st = { type: '', status: '', q: '', off: 0 }, LIM = 25;
   m.innerHTML = `<div class="acv"><div class="acv-h"><div><h2 class="pt">الحسابات</h2><p class="muted" id="acn"></p></div><button class="btn" id="acadd">${DS.ic('plus')} إضافة حساب</button></div>
     <div class="acv-types" id="act"></div>
