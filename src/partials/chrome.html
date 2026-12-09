@@ -376,6 +376,15 @@
       <button onclick="nav.go('nightlife')" data-page="nightlife" class="nav-item dn-link drawer-link" data-i18n="navNightlife">Nightlife</button>
       <button onclick="nav.go('bookings')" data-page="bookings" class="nav-item dn-link" data-i18n="myBookings">My Bookings</button>
       <button onclick="nav.go('reviews')" data-page="reviews" class="nav-item dn-link" data-i18n="navReviews">Reviews</button>
+      <div class="dn-more" data-www-only>
+        <button type="button" class="dn-link dn-more-btn" aria-haspopup="true" onclick="this.parentElement.classList.toggle('open')"><span data-i18n="navMore">More</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        <div class="dn-more-panel">
+          <button onclick="nav.go('packages')" class="dn-link" data-i18n="navPackages">Packages</button>
+          <button onclick="nav.go('transfers')" class="dn-link" data-i18n="navTransfers">Transfers</button>
+          <button onclick="nav.go('bookings')" class="dn-link" data-i18n="myBookings">My Bookings</button>
+          <button onclick="nav.go('reviews')" class="dn-link" data-i18n="navReviews">Reviews</button>
+        </div>
+      </div>
     </div>
     <div class="dn-right flex items-center gap-2">
       <button type="button" aria-label="Open menu" data-i18n-aria="ariaMenu" onclick="sidebar.open()" class="dn-round"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>

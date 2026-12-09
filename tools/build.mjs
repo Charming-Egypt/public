@@ -297,7 +297,8 @@ ${linkify(bottomNav)}
   const urls = []; let count = 0;
   for (const [key, meta] of Object.entries(cfg.pages)) {
     if (!pageEnabled(key)) continue;
-    const bodyHtml = read(`src/pages/${key}.html`).replace('class="page"', 'class="page active"');
+    const wwwOnly = site === 'www' && fs.existsSync(path.join(ROOT, `src/www/${key}.html`));   // a page can have its own desktop (www) layout in src/www/
+    const bodyHtml = read(wwwOnly ? `src/www/${key}.html` : `src/pages/${key}.html`).replace('class="page"', 'class="page active"');
     const html = head({ title: meta.title, description: meta.description, canonicalPath: meta.path, noindex: meta.noindex })
       + '\n' + bodyShell({ route: key, pageHtml: linkify(bodyHtml) }) + scripts();
     out.write(meta.path === '/' ? 'index.html' : path.join(meta.path, 'index.html'), html);
