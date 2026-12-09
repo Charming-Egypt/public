@@ -304,7 +304,7 @@ html[data-site="www"] .photo-grid, html[data-site="www"] .gallery-grid { border-
 html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[data-site="www"] #transfersList, html[data-site="www"] #restaurantsFullList, html[data-site="www"] #bookingsList {
   padding-inline: 0 !important; max-width: min(1760px, calc(100% - 56px)) !important; margin-inline: auto !important; }
 html[data-site="www"] .lc-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 22px !important; }
-html[data-site="www"] .listing-hero::before { background-position: center 72%; }
+html[data-site="www"] .listing-hero::before { background-position: center 50%; }
 html[data-site="www"] .listing-hero { }
 html[data-site="www"] .listing-hero::after { background: linear-gradient(90deg, rgba(5,14,38,.82) 0%, rgba(5,14,38,.4) 42%, rgba(5,14,38,0) 100%), linear-gradient(0deg, rgba(5,14,38,.35), transparent 50%); }
 html[data-site="www"] .lc-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; }
@@ -354,3 +354,4 @@ html[dir="rtl"][data-site="www"] .listing-hero::before { transform: scaleX(-1); 
 html[dir="rtl"][data-site="www"] .listing-hero::after { background: linear-gradient(270deg, rgba(5,14,38,.82) 0%, rgba(5,14,38,.4) 42%, rgba(5,14,38,0) 100%), linear-gradient(0deg, rgba(5,14,38,.35), transparent 50%) !important; }
 html[dir="rtl"][data-site="www"] .wh-hero { background-image: url("/img/scenes/hero.jpg"); }
 html[data-site="www"] .page:not(#homePage) { padding-top: 72px !important; }
+html[data-site="www"] .listing-hero::before { background-position: center 50% !important; }
