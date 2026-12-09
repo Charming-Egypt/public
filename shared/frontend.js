@@ -2433,3 +2433,31 @@ window.DS_renderSiteBits = renderSiteBits;
   document.addEventListener('mousedown', go, true); document.addEventListener('touchstart', go, { capture: true, passive: false });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('select.lang-select')) { e.preventDefault(); open(e.target); } }, true);
 })();
+
+// ---- www only: every listing page gets a photo banner (title, subtitle, breadcrumb) like the design ----
+(function () {
+  if (document.documentElement.getAttribute('data-site') !== 'www') return;
+  let q = 0;
+  const run = () => {
+    q = 0;
+    document.querySelectorAll('.page.active .listing-hero').forEach(h => {
+      const inner = h.querySelector('.listing-hero-inner'); if (!inner) return;
+      const title = inner.querySelector('.listing-title');
+      if (!inner.querySelector('.lh-crumb') && title) {
+        const home = (typeof t === 'function' && t('navHome') !== 'navHome' && t('navHome')) || 'Home';
+        const c = document.createElement('nav'); c.className = 'lh-crumb'; c.setAttribute('aria-label', 'Breadcrumb');
+        c.innerHTML = '<a onclick="nav.go(\'home\')"></a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span></span>';
+        c.firstChild.textContent = home; c.lastChild.textContent = title.textContent; inner.prepend(c);
+      } else if (title) { const sp = inner.querySelector('.lh-crumb span'); if (sp && sp.textContent !== title.textContent) sp.textContent = title.textContent; }
+      if (!h.style.getPropertyValue('--lh-img')) {
+        const pg = h.closest('.page'), id = ((pg && pg.id) || '').toLowerCase();
+        const map = [[/excurs|tour/, 'tours'], [/hotel/, 'hotels'], [/restaur/, 'restaurants'], [/night/, 'nightlife'], [/transfer/, 'transfers'], [/package|boat|sea/, 'sea']];
+        const hit = map.find(m => m[0].test(id));
+        h.style.setProperty('--lh-img', 'url("/img/scenes/' + (hit ? hit[1] : 'coast') + '.svg")');
+      }
+    });
+  };
+  const kick = () => { if (!q) q = setTimeout(run, 250); };
+  new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('load', kick);
+})();
