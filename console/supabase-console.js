@@ -412,6 +412,8 @@
         if (method === 'DELETE') { await rpc('admin_set_user_role', { p_user: uid, p_role: 'user' }); await rpc('admin_remove_seller', { p_user: uid }); return { success: true }; }
       }
 
+      if (a === 'visitors' && method === 'GET') return await rpc('admin_live_visitors');   // live visitors (super admin only; the database enforces it)
+
       if (a === 'accounts') {   // every account of every type (super admin only; the database enforces it)
         const fn = async (name, extra) => {
           const { data: { session } } = await sb.auth.getSession();

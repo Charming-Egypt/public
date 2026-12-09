@@ -2437,10 +2437,32 @@ window.DS_renderSiteBits = renderSiteBits;
         const map = [[/excurs|tour/, 'tours'], [/hotel/, 'hotels'], [/restaur/, 'restaurants'], [/night/, 'nightlife'], [/transfer/, 'transfers'], [/package|boat|sea/, 'sea']];
         const hit = map.find(m => m[0].test(id));
         h.style.setProperty('--lh-img', 'url("/img/scenes/' + (hit ? hit[1] : 'coast') + '.jpg")');
+        h.style.setProperty('--lh-pos', ({ tours: '28%', nightlife: '30%', coast: '32%', transfers: '58%', sea: '62%', hotels: '58%', restaurants: '50%' })[hit ? hit[1] : 'coast'] || '40%');
       }
     });
   };
   const kick = () => { if (!q) q = setTimeout(run, 250); };
   new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('load', kick);
+})();
+
+// ---- live visitors: anonymous heartbeat (no cookie, no IP stored; the country comes from the CDN header on the server) ----
+(function () {
+  try {
+    const cfg = window.DS_SUPABASE; if (!cfg || !cfg.url || !cfg.anonKey) return;
+    if (navigator.doNotTrack === '1' || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) return;
+    const site = document.documentElement.getAttribute('data-site') === 'www' ? 'www' : 'app';
+    let sid = ''; try { sid = sessionStorage.getItem('ds_sid') || ''; } catch (e) {}
+    if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); try { sessionStorage.setItem('ds_sid', sid); } catch (e) {} }
+    const w = Math.min(screen.width || 1024, innerWidth || 1024), device = w < 640 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop';
+    let ref = ''; try { const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h; } catch (e) {}
+    const ping = () => {
+      if (document.hidden) return;
+      fetch(cfg.url + '/functions/v1/track-visit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
+        body: JSON.stringify({ sid, site, path: location.pathname, lang: (document.documentElement.lang || navigator.language || '').slice(0, 2), device, ref }) }).catch(() => {});
+      ref = '';
+    };
+    ping(); setInterval(ping, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+  } catch (e) { /* analytics must never break the page */ }
 })();

@@ -436,7 +436,7 @@ function buildStaff(site) {
   const isOwner = site === 'owner', isSeller = site === 'seller', isAdmin = site === 'admin', isStaff = site === 'staff', out = mk(site), domain = SITES[site];
   fs.rmSync(outRoot(site), { recursive: true, force: true });
 
-  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'accounts.js', 'schemas.js', 'supabase-console.js'];
+  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'accounts.js', 'world-geo.js', 'visitors.js', 'schemas.js', 'supabase-console.js'];
   const V = {};
   for (const f of files) { const b = fs.readFileSync(path.join(ROOT, 'console', f)); out.write(`console/${f}`, b); V[f] = sha(b); }
   if (isAdmin) { const adminJs = fs.readFileSync(path.join(ROOT, 'admin-src', 'admin.js')); out.write('admin.js', adminJs); V['admin.js'] = sha(adminJs); }
@@ -487,7 +487,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
       .replace('src="../console/supabase-console.js"', `src="/console/supabase-console.js?v=${V['supabase-console.js']}"`)
       .replace('src="../console/console.js"', `src="/console/console.js?v=${V['console.js']}"`)
       // schemas + the console modules (editor, QR, restaurants, settings) load right after console.js, before any inline script
-      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'settings', 'seller-desk', 'marketing', 'admin-modules', 'accounts'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
+      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'settings', 'seller-desk', 'marketing', 'admin-modules', 'accounts', 'world-geo', 'visitors'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
       .replace('src="admin.js"', `src="/admin.js?v=${V['admin.js']}"`)
       .replace(/(<link rel="stylesheet" href="\/console\/console\.css\?v=[^"]+">)/, `$1\n<link rel="stylesheet" href="/console/console-app.css?v=${V['console-app.css']}">`);
     h = pwaHead(h);

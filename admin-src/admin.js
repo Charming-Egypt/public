@@ -41,6 +41,8 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
   } },
   // ================= accounts: every account type, full control (super admin) =================
   DS.accountsView(),
+  // ================= live visitors on a world map =================
+  DS.visitorsView(),
   // ================= sellers: verification, deposit / limits, risk signals, customer reports =================
   M.sellers,
   // ================= content (visual editor — no JSON editing) =================
