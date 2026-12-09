@@ -26,10 +26,12 @@ Deno.serve(async (req) => {
   const device = ['mobile', 'tablet', 'desktop'].includes(String(b.device)) ? String(b.device) : 'desktop';
   let ref = String(b.ref || '').slice(0, 120).toLowerCase().replace(/^www\./, '');
   if (!/^[a-z0-9.-]+$/.test(ref)) ref = '';
-  const country = (req.headers.get('cf-ipcountry') || '').toUpperCase();
+  // the CDN header when the platform forwards it, otherwise the country the site read from Cloudflare (/cdn-cgi/trace)
+  let country = (req.headers.get('cf-ipcountry') || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = String(b.cc || '').toUpperCase();
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   await admin.rpc('track_visit', {
-    p_sid: sid, p_site: site, p_country: /^[A-Z]{2}$/.test(country) ? country : null,
+    p_sid: sid, p_site: site, p_country: /^[A-Z]{2}$/.test(country) && country !== 'XX' && country !== 'T1' ? country : null,
     p_path: String(b.path || '/').slice(0, 200), p_lang: String(b.lang || '').slice(0, 8), p_device: device, p_ref: ref,
   });
   return ok();

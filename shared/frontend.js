@@ -2456,13 +2456,16 @@ window.DS_renderSiteBits = renderSiteBits;
     if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); try { sessionStorage.setItem('ds_sid', sid); } catch (e) {} }
     const w = Math.min(screen.width || 1024, innerWidth || 1024), device = w < 640 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop';
     let ref = ''; try { const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h; } catch (e) {}
+    // country: Cloudflare answers /cdn-cgi/trace on every proxied domain ("loc=EG"); asked once per session. The server also reads its own CDN header and prefers it.
+    let cc = ''; try { cc = sessionStorage.getItem('ds_cc') || ''; } catch (e) {}
+    const geo = cc ? Promise.resolve() : fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /^loc=([A-Z]{2})$/m.exec(t); if (m) { cc = m[1]; try { sessionStorage.setItem('ds_cc', cc); } catch (e) {} } }).catch(() => {});
     const ping = () => {
       if (document.hidden) return;
       fetch(cfg.url + '/functions/v1/track-visit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
-        body: JSON.stringify({ sid, site, path: location.pathname, lang: (document.documentElement.lang || navigator.language || '').slice(0, 2), device, ref }) }).catch(() => {});
+        body: JSON.stringify({ sid, site, path: location.pathname, lang: (document.documentElement.lang || navigator.language || '').slice(0, 2), device, ref, cc }) }).catch(() => {});
       ref = '';
     };
-    ping(); setInterval(ping, 30000);
+    geo.then(ping); setInterval(ping, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
   } catch (e) { /* analytics must never break the page */ }
 })();
