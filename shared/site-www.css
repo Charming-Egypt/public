@@ -168,7 +168,7 @@ html[data-site="www"] .dn-more-panel { display: none; position: absolute; top: c
 html[data-site="www"] .dn-more.open .dn-more-panel { display: flex; }
 html[data-site="www"] .dn-more-panel .dn-link { text-align: start; width: 100%; }
 
-html[data-site="www"] .wh-hero { position: relative; min-height: 760px; overflow: hidden; color: var(--dx-text); background: var(--bg-body) url("/img/scenes/hero.svg") center/cover no-repeat; }
+html[data-site="www"] .wh-hero { position: relative; min-height: 760px; overflow: hidden; color: var(--dx-text); background: var(--bg-body) url("/img/scenes/hero.jpg") center/cover no-repeat; }
 html[data-site="www"] .wh-hero .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15) contrast(1.05); }
 html[data-site="www"] .wh-shade { position: absolute; inset: 0; background: var(--dx-wash); }
 html[data-site="www"] .wh-in { position: relative; z-index: 2; max-width: min(1760px, calc(100% - 56px)); margin: 0 auto; padding: 150px 0 56px; }
@@ -279,7 +279,7 @@ html[data-site="www"] .wh-hero .wx .wx-place { color: #ffc233; }
  * ===================================================================================================================== */
 html[data-site="www"] #mainApp .page:not(#homePage) { padding-top: 98px; }
 html[data-site="www"] .page:not(#homePage) .min-h-screen > .px-5 { max-width: min(1760px, calc(100% - 56px)); margin-inline: auto; padding-inline: 0 !important; }
-html[data-site="www"] .listing-hero { position: relative; max-width: min(1760px, calc(100% - 56px)); margin: 0 auto 26px; padding: 0; border-radius: 30px; overflow: hidden; min-height: 250px; display: flex !important; align-items: flex-end;
+html[data-site="www"] .listing-hero { position: relative; max-width: min(1760px, calc(100% - 56px)); margin: 0 auto 26px; padding: 0; border-radius: 30px; overflow: hidden; display: flex !important; align-items: flex-end;
   background: radial-gradient(900px 300px at 85% 0%, rgba(40, 120, 230, .55), transparent 60%), linear-gradient(120deg, #0a1f46, #0b2d63 55%, #0c3a7a); border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); }
 html[data-site="www"] .listing-hero::before { content: ""; position: absolute; inset: 0; background-image: var(--lh-img, none); background-size: cover; background-position: center; filter: saturate(1.15); }
 html[data-site="www"] .listing-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 14, 38, .92) 0%, rgba(5, 14, 38, .6) 45%, rgba(5, 14, 38, .08) 100%), linear-gradient(0deg, rgba(5, 14, 38, .55), transparent 55%); }
@@ -305,7 +305,7 @@ html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[d
   padding-inline: 0 !important; max-width: min(1760px, calc(100% - 56px)) !important; margin-inline: auto !important; }
 html[data-site="www"] .lc-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 22px !important; }
 html[data-site="www"] .listing-hero::before { background-position: center 72%; }
-html[data-site="www"] .listing-hero { min-height: 280px; }
+html[data-site="www"] .listing-hero { }
 html[data-site="www"] .listing-hero::after { background: linear-gradient(90deg, rgba(5,14,38,.82) 0%, rgba(5,14,38,.4) 42%, rgba(5,14,38,0) 100%), linear-gradient(0deg, rgba(5,14,38,.35), transparent 50%); }
 html[data-site="www"] .lc-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; }
 html[data-site="www"] .lc-media { aspect-ratio: 4 / 3 !important; height: auto !important; }
@@ -315,7 +315,7 @@ html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[d
 
 /* ---- edge-to-edge (match mock): square full-bleed header + banners ---- */
 html[data-site="www"] #desktopNav { top: 0; left: 0; right: 0; inset-inline: 0; border-radius: 0; border-width: 0 0 1px; height: 72px; padding: 0 28px; background: var(--chrome-bg); }
-html[data-site="www"] .listing-hero { max-width: none !important; width: 100%; border-radius: 0 !important; border-width: 0 0 1px; margin: -14px 0 28px !important; min-height: 300px; box-shadow: none; }
+html[data-site="www"] .listing-hero { max-width: none !important; width: 100%; border-radius: 0 !important; border-width: 0 0 1px; margin: 0 0 28px !important; box-shadow: none; }
 html[data-site="www"] .listing-hero-inner { padding: 44px 28px 40px !important; max-width: none; }
 html[data-site="www"] .page:not(#homePage) .min-h-screen > .px-5, html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[data-site="www"] #transfersList, html[data-site="www"] #restaurantsFullList, html[data-site="www"] #bookingsList { max-width: none !important; padding-inline: 28px !important; margin-inline: 0 !important; }
 html[data-site="www"] .wh-in, html[data-site="www"] .wh-main { max-width: none !important; padding-inline: 28px; }
@@ -342,7 +342,15 @@ html[data-site="www"] .rd-title { font-size: clamp(28px, 2.6vw, 40px); }
 /* transfers: drop legacy van art from the banner (scene is used instead) */
 html[data-site="www"] #transfersPage .listing-hero img, html[data-site="www"] .page .listing-hero > img { display: none; }
 /* login / signup: square edge-to-edge brand panel with the generated scene */
-html[data-site="www"] .relative.z-10.min-h-full > .hidden.lg\:flex { border-radius: 0 !important; margin: 0 !important; border: 0 !important; min-height: 100vh; background-image: linear-gradient(90deg, rgba(5,14,38,.15), rgba(5,14,38,.55)), linear-gradient(0deg, rgba(5,14,38,.85), rgba(5,14,38,0) 55%), url("/img/scenes/coast.svg") !important; background-size: cover !important; background-position: center !important; }
+html[data-site="www"] .relative.z-10.min-h-full > .hidden.lg\:flex { border-radius: 0 !important; margin: 0 !important; border: 0 !important; min-height: 100vh; background-image: linear-gradient(90deg, rgba(5,14,38,.15), rgba(5,14,38,.55)), linear-gradient(0deg, rgba(5,14,38,.85), rgba(5,14,38,0) 55%), url("/img/scenes/coast.jpg") !important; background-size: cover !important; background-position: center !important; }
 html[data-site="www"] .detail-price-row b, html[data-site="www"] .ex-price, html[data-site="www"] .detail-sidebar-card [class*="orange"] { color: #ffae1a !important; }
 html[data-site="www"] .relative.z-10.min-h-full { padding: 0 !important; gap: 0 !important; }
 html[data-site="www"] .relative.z-10.min-h-full > .hidden.lg\:flex { margin: 0 !important; }
+
+/* banner sits flush under the header; photo mirrors in RTL so the subject stays opposite the title */
+html[data-site="www"] .listing-hero { margin-top: 0 !important; }
+html[data-site="www"] .listing-hero::before { background-size: cover; background-position: center; }
+html[dir="rtl"][data-site="www"] .listing-hero::before { transform: scaleX(-1); }
+html[dir="rtl"][data-site="www"] .listing-hero::after { background: linear-gradient(270deg, rgba(5,14,38,.82) 0%, rgba(5,14,38,.4) 42%, rgba(5,14,38,0) 100%), linear-gradient(0deg, rgba(5,14,38,.35), transparent 50%) !important; }
+html[dir="rtl"][data-site="www"] .wh-hero { background-image: url("/img/scenes/hero.jpg"); }
+html[data-site="www"] .page:not(#homePage) { padding-top: 72px !important; }

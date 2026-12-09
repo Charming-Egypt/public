@@ -2089,24 +2089,7 @@ function applyCategoryVisibility() {
     if (onclick.includes("nav.go('nightlife')") && !SHOW_NIGHTLIFE) link.style.display = 'none';
   });
 
-  // Bottom bar: the two slots left of the logo normally hold Excursions and Transfers. When one is switched off, the slot is
-  // given to another enabled section (hotels, packages, then Reviews) so the bar never has an empty gap; restored when it is switched back on.
-  {
-    const SUB = [['hotels', SHOW_HOTELS, 'fa-hotel', 'navHotels', 'Hotels'], ['packages', SHOW_PACKAGES, 'fa-gift', 'navPackages', 'Packages']];
-    const slots = [...document.querySelectorAll('.bottom-nav .nav-item[data-slot-home], .bottom-nav .nav-item[data-page="excursions"], .bottom-nav .nav-item[data-page="transfers"]')];
-    const used = new Set();
-    slots.forEach(item => {
-      if (!item.dataset.slotHome) { item.dataset.slotHome = item.getAttribute('data-page'); item.dataset.slotIcon = item.querySelector('i').className; item.dataset.slotKey = item.querySelector('.nav-label').getAttribute('data-i18n'); item.dataset.slotLabel = item.querySelector('.nav-label').textContent; item.dataset.slotTitle = item.getAttribute('title') || ''; }
-      const home = item.dataset.slotHome, on = home === 'excursions' ? SHOW_EXCURSIONS : SHOW_TRANSFERS;
-      const set = (page, icon, key, label, title) => { item.style.display = ''; item.setAttribute('data-page', page); item.setAttribute('onclick', `nav.go('${page}')`); if (item.hasAttribute('href')) item.setAttribute('href', `/${page}/`); item.title = title; item.setAttribute('aria-label', title);
-        item.querySelector('i').className = icon; const l = item.querySelector('.nav-label'); l.setAttribute('data-i18n', key); l.textContent = (typeof t === 'function' && t(key) !== key && t(key)) || label; };
-      if (on) { set(home, item.dataset.slotIcon, item.dataset.slotKey, item.dataset.slotLabel, item.dataset.slotTitle); return; }
-      const alt = SUB.find(([pg, ok]) => ok && !used.has(pg) && !document.querySelector(`.bottom-nav .nav-item[data-page="${pg}"]:not([data-slot-home])`));
-      if (alt) { used.add(alt[0]); set(alt[0], alt[2] + ' fa-solid text-[22px]', alt[3], alt[4], alt[4]); }
-      else if (!used.has('reviews') && !document.querySelector('.bottom-nav .nav-item[data-page="reviews"]:not([data-slot-home])')) { used.add('reviews'); set('reviews', 'fa-solid fa-star text-[22px]', 'navReviews', 'Reviews', 'Reviews'); }
-      else item.style.display = 'none';
-    });
-  }
+  // Bottom bar is fixed: Reviews, Favorites, Home, Bookings, Notifications — it never lists sections, so nothing to switch here.
 
   if (!SHOW_HOTELS) document.getElementById('hotelsPage')?.remove();
   if (!SHOW_EXCURSIONS) document.getElementById('excursionsPage')?.remove();
@@ -2453,7 +2436,7 @@ window.DS_renderSiteBits = renderSiteBits;
         const pg = h.closest('.page'), id = ((pg && pg.id) || '').toLowerCase();
         const map = [[/excurs|tour/, 'tours'], [/hotel/, 'hotels'], [/restaur/, 'restaurants'], [/night/, 'nightlife'], [/transfer/, 'transfers'], [/package|boat|sea/, 'sea']];
         const hit = map.find(m => m[0].test(id));
-        h.style.setProperty('--lh-img', 'url("/img/scenes/' + (hit ? hit[1] : 'coast') + '.svg")');
+        h.style.setProperty('--lh-img', 'url("/img/scenes/' + (hit ? hit[1] : 'coast') + '.jpg")');
       }
     });
   };
