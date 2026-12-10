@@ -2047,7 +2047,7 @@ function showRestaurantPage(id, opts = {}) {
 
   page.innerHTML = `
     <div class="min-h-screen pb-28 restaurant-lux rd" style="background:var(--bg-card)">
-      ${detailHero({ favId: v.id, images: imgs, icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rd-hero' })}
+      ${detailHero({ favId: r.id, images: imgs, icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rd-hero' })}
       ${renderPhotoGrid(gallery)}
       <div class="detail-layout">
         <div class="detail-main relative -mt-6 rounded-t-[28px] p-5 rd-main" style="background:var(--bg-card)">
