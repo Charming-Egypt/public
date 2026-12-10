@@ -2220,6 +2220,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (stored) currentUser = JSON.parse(stored);
     } catch {}
   }
+  if (!auth.isLoggedIn() && currentUser) {   // a saved profile without a session = stale: forget it (otherwise the menu shows an account you can't log out of)
+    currentUser = null;
+    try { localStorage.removeItem('ds_current_user'); } catch {}
+  }
 
   search.init();
 

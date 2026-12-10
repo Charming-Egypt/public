@@ -331,6 +331,8 @@ async function apiFetch(endpoint, options = {}, skipAuthRedirect = false) {
         currentUser = null;
         localStorage.removeItem('ds_auth_token');
         localStorage.removeItem('ds_current_user');
+        try { updateDrawerUser(t('guest'), '', null); } catch {}   // the menu must not keep showing the old account
+        try { SB.signOut().catch(() => {}); } catch {}            // and drop the dead session so it can't half-restore on the next load
         nav.showAuth();
       }
       throw e;
@@ -665,7 +667,14 @@ const auth = {
     } catch (e) { auth._needsConfirm = !!e.confirm; toast(e.message, e.confirm ? 'info' : 'error'); return null; }
   },
   async logout() {
-    if (!authToken) { nav.showAuth('login'); return; }   // a guest tapping "Log in" in the menu
+    if (!authToken) {   // a guest tapping "Log in" in the menu — but first wipe any stale half-session so the drawer can't keep showing an old account
+      currentUser = null;
+      try { ['ds_auth_token', 'ds_current_user'].forEach(k => localStorage.removeItem(k)); } catch {}
+      if (window.SB) { try { SB.signOut().catch(() => {}); } catch {} }
+      try { updateDrawerUser(t('guest'), '', null); } catch {}
+      try { sidebar.close(); } catch {}
+      nav.showAuth('login'); return;
+    }
     try { sidebar.close(); } catch {}
     try { sessionStorage.removeItem('ds_guest'); } catch {}
     try { window.PWA && PWA.pushLogout && PWA.pushLogout(); } catch {}
@@ -1391,7 +1400,7 @@ const favorites = {
     if (!authToken) { state.favorites = []; this.paint(); this.render(); return; }
     const hit = !force && userCache.get('fav');
     if (hit) { state.favorites = hit; this.paint(); this.render(); return; }
-    try { const data = await apiFetch('/api/user/favorites'); state.favorites = data.favorites || []; userCache.set('fav', state.favorites); } catch (e) { state.favorites = []; }
+    try { const data = await apiFetch('/api/user/favorites', {}, true); state.favorites = data.favorites || []; userCache.set('fav', state.favorites); } catch (e) { state.favorites = []; }
     this.paint(); this.render();
   },
   paint() {   // refresh every heart on screen without re-rendering the lists
