@@ -1380,31 +1380,42 @@ const userCache = {
   set(name, d) { try { sessionStorage.setItem(this.key(name), JSON.stringify({ t: Date.now(), d })); } catch {} },
   clear(name) { try { sessionStorage.removeItem(this.key(name)); } catch {} },
 };
+// ---- favorites: a heart on every listing card and detail page; the list is one page ("Favorites") across hotels, trips, packages, transfers, restaurants and nightlife ----
+function favBtn(id, cls) {
+  if (!id) return '';
+  const on = (state.favorites || []).includes(id);
+  return `<button type="button" class="${cls || ''} ds-fav${on ? ' is-on' : ''}" data-fav="${id}" onclick="event.stopPropagation();favorites.toggle('${id}')" aria-pressed="${on}" aria-label="Favorite"><i class="fa-${on ? 'solid' : 'regular'} fa-heart" aria-hidden="true"></i></button>`;
+}
 const favorites = {
   async load(force) {
-    if (!authToken) { this.render(); return; }
+    if (!authToken) { state.favorites = []; this.paint(); this.render(); return; }
     const hit = !force && userCache.get('fav');
-    if (hit) { state.favorites = hit; this.render(); return; }
+    if (hit) { state.favorites = hit; this.paint(); this.render(); return; }
     try { const data = await apiFetch('/api/user/favorites'); state.favorites = data.favorites || []; userCache.set('fav', state.favorites); } catch (e) { state.favorites = []; }
-    this.render();
+    this.paint(); this.render();
+  },
+  paint() {   // refresh every heart on screen without re-rendering the lists
+    const fav = state.favorites || [];
+    document.querySelectorAll('[data-fav]').forEach(b => { const on = fav.includes(b.dataset.fav); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); const i = b.querySelector('i'); if (i) i.className = 'fa-' + (on ? 'solid' : 'regular') + ' fa-heart'; });
+    const c = document.getElementById('favCount'); if (c) c.textContent = fav.length;
   },
   async toggle(id) {
     if (!auth.isLoggedIn()) { auth.require(() => favorites.toggle(id), t('authNeedLoginAccount', 'Log in or create an account to continue')); return; }
-    try {
-      await apiFetch('/api/user/favorites', { method: 'POST', body: JSON.stringify({ itemId: id }) });
-      const idx = state.favorites.indexOf(id);
-      if (idx > -1) state.favorites.splice(idx, 1); else state.favorites.push(id);
-      userCache.set('fav', state.favorites);
-      this.render(); refreshCatalogUI();
-    } catch (e) { toast('Could not update favorites', 'error'); }
+    const had = state.favorites.includes(id);
+    if (had) state.favorites.splice(state.favorites.indexOf(id), 1); else state.favorites.push(id);   // instant
+    this.paint(); this.render();
+    try { await apiFetch('/api/user/favorites', { method: 'POST', body: JSON.stringify({ itemId: id }) }); userCache.set('fav', state.favorites); toast(t(had ? 'favRemoved' : 'favAdded', had ? 'Removed from favorites' : 'Added to favorites')); }
+    catch (e) { if (had) state.favorites.push(id); else state.favorites.splice(state.favorites.indexOf(id), 1); this.paint(); this.render(); toast(t('favFailed', 'Could not update favorites'), 'error'); }
   },
   render() {
     const list = document.getElementById('favoritesList'); if (!list) return;
-    const favs = CATALOG.hotels.filter(h => state.favorites.includes(h.id));
-    const empty = document.getElementById('emptyFavorites');
-    if (favs.length === 0) { list.innerHTML = ''; if (empty) empty.classList.remove('hidden'); return; }
-    if (empty) empty.classList.add('hidden');
-    list.innerHTML = favs.map(h => ui.renderHotelCard(h)).join('');
+    const fav = state.favorites || [], empty = document.getElementById('emptyFavorites');
+    const C = CATALOG, pick = (arr, fn) => (arr || []).filter(x => fav.includes(x.id)).map(fn).join('');
+    const html = (SHOW_HOTELS ? pick(C.hotels, h => ui.renderHotelCard(h)) : '') + pick(C.excursions, x => excursionsUi.renderCard(x)) + pick(C.packages, x => packagesUi.renderCard(x))
+      + pick(C.transfers, v => transfersUi.renderCard(v)) + pick(C.restaurants, r => restaurantsUi.renderCard(r)) + pick(C.nightlife, v => (window.nightlifeUi ? nightlifeUi.card(v) : ''));
+    list.innerHTML = html;
+    if (empty) empty.classList.toggle('hidden', !!html.trim());
+    this.paint();
   }
 };
 

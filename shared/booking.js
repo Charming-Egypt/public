@@ -1155,7 +1155,8 @@ async function payAndConfirmHotelBooking(roomTotal, taxes, total, nights) {
 // One hero for every detail page: swipeable gallery, back (inline-start) + share (inline-end) buttons, photo counter and dots.
 // Positions use logical CSS (.dh-back / .dh-share in style.css) — NOT Tailwind utilities: tailwind.css is a precompiled subset, so a class like `end-4`
 // that no page used before simply does not exist (that is what stacked the share button on top of the back button).
-function detailHero({ images, icon = 'fa-image', back, badge = '', cls = '', share = true, extra = '' }) {
+function detailHero({ images, icon = 'fa-image', back, badge = '', cls = '', share = true, extra = '', favId = '' }) {
+  if (favId && !extra) extra = favBtn(favId, 'dh-btn dh-extra ds-detail-back');
   const imgs = (images || []).filter(Boolean);
   const list = imgs.length ? imgs : [''];
   window.__lightboxImages = imgs;
@@ -1232,7 +1233,7 @@ function showExcursionPage(excursionId, opts = {}) {
 
   page.innerHTML = `
     <div class="min-h-screen rd ex" style="background:var(--bg-card)">
-      ${detailHero({ images: imgs, icon: 'fa-water', back: 'closeExcursionPage()', cls: 'detail-gallery', badge: x.packageType ? `<span class="dh-badge"><i class="fa-solid fa-gift" aria-hidden="true"></i> ${E(pkgLabel(x.packageType))} · ${E(t('pkgPackage', 'Package'))}</span>` : (x.category ? `<span class="dh-badge">${E(excursionsUi.categoryLabel(x.category))}</span>` : '') })}
+      ${detailHero({ favId: x.id, images: imgs, icon: 'fa-water', back: 'closeExcursionPage()', cls: 'detail-gallery', badge: x.packageType ? `<span class="dh-badge"><i class="fa-solid fa-gift" aria-hidden="true"></i> ${E(pkgLabel(x.packageType))} · ${E(t('pkgPackage', 'Package'))}</span>` : (x.category ? `<span class="dh-badge">${E(excursionsUi.categoryLabel(x.category))}</span>` : '') })}
       ${renderPhotoGrid(imgs.length ? imgs : [PLACEHOLDER_IMG])}
       <div class="detail-layout">
         <div class="detail-main has-mbar relative -mt-6 rounded-t-[28px] p-5 rd-main ex-main" style="background:var(--bg-card)">
@@ -1630,7 +1631,7 @@ function showRestaurantPage(id, opts = {}) {
 
   page.innerHTML = `
     <div class="min-h-screen rd ex" style="background:var(--bg-card)">
-      ${detailHero({ images: imgs, icon: 'fa-water', back: 'closeExcursionPage()', cls: 'detail-gallery', badge: x.packageType ? `<span class="dh-badge"><i class="fa-solid fa-gift" aria-hidden="true"></i> ${E(pkgLabel(x.packageType))} · ${E(t('pkgPackage', 'Package'))}</span>` : (x.category ? `<span class="dh-badge">${E(excursionsUi.categoryLabel(x.category))}</span>` : '') })}
+      ${detailHero({ favId: x.id, images: imgs, icon: 'fa-water', back: 'closeExcursionPage()', cls: 'detail-gallery', badge: x.packageType ? `<span class="dh-badge"><i class="fa-solid fa-gift" aria-hidden="true"></i> ${E(pkgLabel(x.packageType))} · ${E(t('pkgPackage', 'Package'))}</span>` : (x.category ? `<span class="dh-badge">${E(excursionsUi.categoryLabel(x.category))}</span>` : '') })}
       ${renderPhotoGrid(imgs.length ? imgs : [PLACEHOLDER_IMG])}
       <div class="detail-layout">
         <div class="detail-main has-mbar relative -mt-6 rounded-t-[28px] p-5 rd-main ex-main" style="background:var(--bg-card)">
@@ -2046,7 +2047,7 @@ function showRestaurantPage(id, opts = {}) {
 
   page.innerHTML = `
     <div class="min-h-screen pb-28 restaurant-lux rd" style="background:var(--bg-card)">
-      ${detailHero({ images: imgs, icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rd-hero' })}
+      ${detailHero({ favId: v.id, images: imgs, icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rd-hero' })}
       ${renderPhotoGrid(gallery)}
       <div class="detail-layout">
         <div class="detail-main relative -mt-6 rounded-t-[28px] p-5 rd-main" style="background:var(--bg-card)">

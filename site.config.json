@@ -166,6 +166,13 @@
       "nav": "settings",
       "noindex": true
     },
+    "favorites": {
+      "path": "/favorites/",
+      "title": "Favorites — Discover Sharm",
+      "description": "Your saved trips, hotels and places.",
+      "nav": "favorites",
+      "noindex": true
+    },
     "notifications": {
       "path": "/notifications/",
       "title": "Notifications — Discover Sharm",

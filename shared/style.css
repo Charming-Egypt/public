@@ -5854,3 +5854,12 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 .ds-pick-o{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--chrome-border,rgba(120,120,120,.2));background:var(--chrome-field-bg,transparent);color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:start}
 .ds-pick-o i{opacity:0;color:#f97316}.ds-pick-o.on{border-color:#f97316;background:rgba(249,115,22,.1);font-weight:600}.ds-pick-o.on i{opacity:1}
 select.lang-select{cursor:pointer}
+
+/* ---- favorites: heart buttons + page ---- */
+.ds-fav{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;background:rgba(10,18,38,.55);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:15px;transition:transform .15s,background .15s}
+.ds-fav:active{transform:scale(.9)}.ds-fav.is-on{color:#ff4d6a;background:rgba(255,255,255,.92)}
+.lc-fav,.fav-top{position:absolute;top:10px;inset-inline-end:10px;z-index:4}.fav-top{inset-inline-end:54px}
+.lc-media{position:relative}
+.fav-count{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--accent-soft,rgba(255,122,24,.15));color:var(--accent,#ff7a18);vertical-align:middle}
+.fav-empty{width:84px;height:84px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#ff4d6a;background:rgba(255,77,106,.12)}
+#favoritesList.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}

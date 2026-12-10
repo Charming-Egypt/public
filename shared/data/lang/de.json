@@ -944,5 +944,11 @@
   "wwExplore": "Sharm entdecken",
   "wwTopExp": "Top-Erlebnisse in Sharm",
   "wwFooterScript": "Sharm El Sheikh · Ägypten",
-  "navMore": "Mehr"
+  "navMore": "Mehr",
+  "favEyebrow": "— GESPEICHERT",
+  "favEmptyTitle": "Noch keine Favoriten",
+  "favEmptyText": "Tippe auf das Herz bei einem Ausflug, Hotel, Restaurant oder Transfer, um es hier zu speichern.",
+  "favAdded": "Zu Favoriten hinzugefügt",
+  "favRemoved": "Aus Favoriten entfernt",
+  "favFailed": "Favoriten konnten nicht aktualisiert werden"
 }

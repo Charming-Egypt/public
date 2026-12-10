@@ -944,5 +944,11 @@
   "wwExplore": "Şarm'ı Keşfet",
   "wwTopExp": "Şarm'da En İyi Deneyimler",
   "wwFooterScript": "Şarm El Şeyh · Mısır",
-  "navMore": "Daha fazla"
+  "navMore": "Daha fazla",
+  "favEyebrow": "— KAYDEDİLENLER",
+  "favEmptyTitle": "Henüz favori yok",
+  "favEmptyText": "Buraya kaydetmek için herhangi bir tur, otel, restoran veya transferin kalbine dokunun.",
+  "favAdded": "Favorilere eklendi",
+  "favRemoved": "Favorilerden çıkarıldı",
+  "favFailed": "Favoriler güncellenemedi"
 }

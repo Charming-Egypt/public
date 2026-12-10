@@ -56,6 +56,7 @@ const ROUTES = {
   profile: '/profile/',
   settings: '/settings/',
   notifications: '/notifications/',
+  favorites: '/favorites/',
   about: '/about/',
   journal: '/journal/',
   contact: '/contact/',
@@ -81,6 +82,7 @@ const PAGE_TITLES = {
   profile: 'My Profile — Discover Sharm',
   settings: 'Settings — Discover Sharm',
   notifications: 'Notifications — Discover Sharm',
+  favorites: 'Favorites — Discover Sharm',
   about: 'About Us — Discover Sharm',
   journal: 'Travel Journal — Discover Sharm',
   contact: 'Contact Us — Discover Sharm',
@@ -165,7 +167,7 @@ function enterApp() {
   if (__entered) {   // signed in from the overlay: don't boot twice — load the account data, unlock the reviews page, then carry on with what the visitor was doing
     if (auth.isLoggedIn()) {
       updateDrawerUser((currentUser && (currentUser.displayName || currentUser.email)) || '', (currentUser && currentUser.email) || '', currentUser && currentUser.photoURL);
-      if (SHOW_HOTELS) favorites.load();
+      favorites.load();
       bookings.load(); notifications.load(); loadUserProfile();
     }
     updateStickyHeaderState(); if (typeof reviewsPg !== 'undefined') reviewsPg.rerender();
@@ -183,7 +185,7 @@ function enterApp() {
     updateDrawerUser(t('guest'), '', localStorage.getItem('ds_avatar'));
   }
 
-  if (SHOW_HOTELS && auth.isLoggedIn()) favorites.load();
+  if (auth.isLoggedIn()) favorites.load();
   if (auth.isLoggedIn()) {
     bookings.load();
     notifications.load();
@@ -981,7 +983,7 @@ function changeCurrency(c) {
   applyCurrencyAvailability();
   refreshCatalogUI();
   bookings.render();
-  if (SHOW_HOTELS) favorites.render();
+  favorites.render();
   toast(t('currencyUpdatedMsg'), 'info');
 }
 
@@ -1044,6 +1046,7 @@ const ui = {
     return `
       <div onclick="showHotelPage('${h.id}')" class="hotel-card cursor-pointer">
         <div class="hotel-card-img-wrap">
+          ${favBtn(h.id, 'lc-fav')}
           <img alt="" src="${img}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'" class="hotel-card-img hover:scale-105 transition-transform duration-500">
           ${h.category ? `<span class="absolute top-2 left-2 bg-violet-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-md">${hotels.categoryLabel(h.category)}</span>` : ''}
           <div class="absolute bottom-2 right-2 rating-pill px-1.5 py-0.5 rounded-md flex items-center gap-1"><i class="fa-solid fa-star text-gold-400 text-[8px]"></i><span class="text-[9px] font-bold text-gold-400">${h.rating}</span></div>
@@ -1203,6 +1206,7 @@ const excursionsUi = {
           <div class="image-overlay-top"></div>
           <div class="image-overlay"></div>
           <div class="duration-badge"><i class="far fa-clock"></i> ${esc(duration)}</div>
+          ${favBtn(x.id, 'fav-top')}
           <button class="share-btn-top" data-share="https://www.discover-sharm.com/p/tour.html?trip-id=${x.id}" onclick="event.stopPropagation();"><i class="fas fa-share-alt"></i></button>
           <div class="card-content">
             <h3 class="card-title">${esc(x.title)}</h3>
@@ -1407,7 +1411,7 @@ function showTransferPage(id, opts = {}) {
     <p class="detail-sidebar-note"><i class="fa-solid fa-users"></i> ${capacityLine}</p>`;
   page.innerHTML = `
     <div class="min-h-screen pb-28" style="background:var(--bg-card)">
-      ${detailHero({ images: v.images || [v.image], icon: 'fa-shuttle-van', back: 'closeTransferPage()', cls: 'detail-gallery', badge: `<span class="dh-badge"><i class="fa-solid fa-shuttle-van"></i>${v.vehicleType}</span>` })}
+      ${detailHero({ favId: v.id, images: v.images || [v.image], icon: 'fa-shuttle-van', back: 'closeTransferPage()', cls: 'detail-gallery', badge: `<span class="dh-badge"><i class="fa-solid fa-shuttle-van"></i>${v.vehicleType}</span>` })}
       ${renderPhotoGrid(v.images || [v.image])}
       <div class="detail-layout">
         <div class="detail-main has-mbar relative -mt-6 rounded-t-[28px] p-5 space-y-6 pb-32" style="background:var(--bg-card)">
@@ -1892,6 +1896,7 @@ function lcCard(o) {
   return `
     <article class="lc${o.cls ? ' ' + o.cls : ''}" onclick="${o.click}" tabindex="0" onkeydown="if(event.key==='Enter'){${o.click}}">
       <div class="lc-media">
+        ${favBtn((/Page\('([^']+)'\)/.exec(o.click || '') || [])[1], 'lc-fav')}
         <img alt="" loading="lazy" src="${o.img}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
         <span class="lc-shade"></span>
         ${o.badge ? `<span class="lc-badge">${o.badge}</span>` : ''}

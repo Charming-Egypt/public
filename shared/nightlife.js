@@ -96,7 +96,7 @@
       `<button type="button" class="rd-act" onclick="dhShare()" aria-label="${t('rdShare', 'Share')}"><i class="fa-solid fa-share-nodes"></i><span class="rd-sr">${t('rdShare', 'Share')}</span></button>`].join('');
     page.innerHTML = `
       <div class="min-h-screen pb-28 restaurant-lux rd nl" style="background:var(--bg-card)">
-        ${detailHero({ images: imgs, icon: 'fa-champagne-glasses', back: 'closeNightlifePage()', cls: 'detail-gallery rd-hero' })}
+        ${detailHero({ favId: v.id, images: imgs, icon: 'fa-champagne-glasses', back: 'closeNightlifePage()', cls: 'detail-gallery rd-hero' })}
         ${renderPhotoGrid(gallery)}
         <div class="detail-layout">
           <div class="detail-main relative -mt-6 rounded-t-[28px] p-5 rd-main" style="background:var(--bg-card)">

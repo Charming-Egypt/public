@@ -944,5 +944,11 @@
   "wwExplore": "Esplora Sharm",
   "wwTopExp": "Le migliori esperienze a Sharm",
   "wwFooterScript": "Sharm El Sheikh · Egitto",
-  "navMore": "Altro"
+  "navMore": "Altro",
+  "favEyebrow": "— SALVATI",
+  "favEmptyTitle": "Ancora nessun preferito",
+  "favEmptyText": "Tocca il cuore su qualsiasi escursione, hotel, ristorante o transfer per salvarlo qui.",
+  "favAdded": "Aggiunto ai preferiti",
+  "favRemoved": "Rimosso dai preferiti",
+  "favFailed": "Impossibile aggiornare i preferiti"
 }
