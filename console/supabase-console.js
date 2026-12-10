@@ -183,7 +183,7 @@
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
       }
       if (who.role === 'user' && who.account_type === 'partner') {   // approved but never promoted (older approvals): promote now, then re-read the profile
-        let fixed = false; try { fixed = !!(await rpc('claim_approved_application')); } catch (e) { /* no approved application: stay an applicant */ }
+        let fixed = false; try { fixed = !!(await rpc('claim_approved_application')); } catch (e) { console.warn('claim_approved_application', e && e.message); }
         if (fixed) { meCache = { t: 0, uid: null, v: null }; who = await me(); }
       }
       if (who.role === 'user' && who.account_type === 'partner' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
