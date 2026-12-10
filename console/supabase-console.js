@@ -162,7 +162,7 @@
     const url = new URL(path, 'http://x'), seg = url.pathname.split('/').filter(Boolean), method = (o.method || 'GET').toUpperCase(), body = o.body || {};
     const scope = CFG.key;                       // 'admin' | 'trips' | 'hotel' | 'transfer'
     const kind = KIND_OF_SCOPE[scope];
-    const who = await me();
+    let who = await me();
     const isAdmin = who.role === 'super_admin';
     const [a, b, c, d] = seg;
 
@@ -181,6 +181,10 @@
         if (!who.is_seller) throw fail('هذا الحساب غير مسجّل كسيلر', 403);
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
+      }
+      if (who.role === 'user' && who.account_type === 'partner') {   // approved but never promoted (older approvals): promote now, then re-read the profile
+        let fixed = false; try { fixed = !!(await rpc('claim_approved_application')); } catch (e) { /* no approved application: stay an applicant */ }
+        if (fixed) { meCache = { t: 0, uid: null, v: null }; who = await me(); }
       }
       if (who.role === 'user' && who.account_type === 'partner' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
         return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
