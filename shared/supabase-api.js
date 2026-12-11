@@ -186,6 +186,11 @@ function dsRefCode() {
 
   // ---- catalog ---------------------------------------------------------------------
   const PROPERTY_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant', 'nightlife.json': 'nightlife' };
+  // the built-in testimonials live in the database (site_content, kind 'testimonial') so the super admin controls them; the static file is only the safety net
+  async function defaultReviewsDb() {
+    const rows = await run(sb.from('site_content').select('id, data').eq('kind', 'testimonial').eq('published', true).order('sort_order').limit(500));
+    return rows.map(r => ({ ...(r.data || {}), id: r.id }));
+  }
   const CONTENT_FILES = { 'destinations.json': 'destination', 'articles.json': 'article', 'promoSlides.json': 'promo_slide', 'reviews.json': 'testimonial' };
 
   // Items live as JSON files in the private GitHub data repo; the content Worker serves the published ones (cfg.contentBase).
@@ -271,7 +276,7 @@ function dsRefCode() {
         const real = rows.filter(r => String(r.comment || '').trim().length >= 25).slice(0, 20)
           .map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, images: (Array.isArray(r.images) ? r.images : []).filter(u => /^https:\/\//.test(u)).slice(0, 4), text: String(r.comment).trim(), itemName: r.properties.name || '', section: r.properties.kind, itemId: r.properties.id || '' }));
         if (real.length) {   // real reviews first, the default ones after them (they are never hidden)
-          let defaults = []; try { const r = await fetch(`/data/reviews.json${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`); if (r.ok) defaults = await r.json(); } catch {}
+          let defaults = []; try { defaults = await defaultReviewsDb(); } catch {} if (!defaults.length) { try { const r = await fetch(`/data/reviews.json${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`); if (r.ok) defaults = await r.json(); } catch {} }
           return real.concat(defaults);
         }
       } catch (e) { /* fall through to the static file */ }
@@ -282,6 +287,7 @@ function dsRefCode() {
         if (!(j.fallback && !(j.items || []).length)) return j.items || [];
       } catch (e) { /* fall through to the static file */ }
     }
+    if (file === 'reviews.json') { try { const d = await defaultReviewsDb(); if (d.length) return d; } catch (e) { /* static file below */ } }
     if (CONTENT_FILES[file]) {   // editorial content is static JSON (data/*.json), not a table
       const r = await fetch(`/data/${file}${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`);
       if (!r.ok) throw fail('Unknown catalog file', { status: 404 });
@@ -300,6 +306,7 @@ function dsRefCode() {
     // --- public reads: no account involved
     if (path === '/api/catalog' && cfg.contentBase) return await readBundle();
     if (path === '/api/reviews' && method === 'GET') return await readReviews(url.searchParams.get('id'));
+    if (path === '/api/default-reviews' && method === 'GET') { try { const d = await defaultReviewsDb(); if (d.length) return { reviews: d }; } catch (e) { /* fall back to the file */ } return { reviews: null }; }
     if (path === '/api/guide-reviews-home' && method === 'GET') {   // guide mode: newest published general reviews for the home page
       const g = await run(sb.from('guide_reviews').select('id, name, nationality, photo_url, images, rating, comment, item_kind, item_id, item_name, created_at')
         .eq('status', 'published').gte('rating', 4).order('created_at', { ascending: false }).limit(20));

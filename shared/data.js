@@ -596,7 +596,7 @@ async function loadCatalogFromWorker() {
         // never hidden — exactly like the direct-Supabase route does. Without this, one real review meant a home page with one review.
         if (Array.isArray(b.reviews) && b.reviews.length) {
           try {
-            const defaults = await staticFile('reviews'), seen = new Set(b.reviews.map(r => String(r.id)));
+            const defaults = await loadDefaultReviews(), seen = new Set(b.reviews.map(r => String(r.id)));
             fresh.reviews = b.reviews.concat((Array.isArray(defaults) ? defaults : []).filter(r => !seen.has(String(r.id))));
           } catch (e) { console.warn('Default reviews unavailable:', e); }
         }
@@ -1231,8 +1231,8 @@ const reviews = {
 let __defaultReviewsPromise = null;
 function loadDefaultReviews() {   // the static file itself (not CATALOG.reviews): once real reviews exist, the home-page catalog list contains them too
   if (!__defaultReviewsPromise) {
-    __defaultReviewsPromise = fetch(`/data/reviews.json${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`)
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    __defaultReviewsPromise = apiFetch("/api/default-reviews", {}, true).then(d => d && d.reviews).catch(() => null)   // from the database (the super admin controls them); the static file is the safety net
+      .then(db => db || fetch(`/data/reviews.json${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }))
       .catch(() => { __defaultReviewsPromise = null; return []; });
   }
   return __defaultReviewsPromise;
