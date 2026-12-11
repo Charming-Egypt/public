@@ -129,7 +129,7 @@
                 <div class="auth-field">
                   <label for="authPhone" data-i18n="phoneNumber">PHONE NUMBER</label>
                   <div class="auth-phone">
-                    <select id="authCountryCode" aria-label="Country code" data-i18n-aria="countryCode"></select>
+                    <select data-sheet="" id="authCountryCode" aria-label="Country code" data-i18n-aria="countryCode"></select>
                     <div class="auth-input">
                       <i class="fa-solid fa-phone auth-input-icon" aria-hidden="true"></i>
                       <input type="tel" id="authPhone" placeholder="1xx xxx xxxx" maxlength="20" autocomplete="tel-national" inputmode="tel" />
@@ -279,7 +279,7 @@
         </div>
         <div>
           <label class="block text-[10px] tracking-widest text-violet-500 font-semibold mb-1.5" data-i18n="cabinClass">CABIN CLASS</label>
-          <select id="fpCabin" class="input-field w-full px-3 py-2.5 text-sm" style="color:var(--text-primary)"><option>Economy</option><option>Business</option><option>First</option></select>
+          <select data-sheet="" id="fpCabin" class="input-field w-full px-3 py-2.5 text-sm" style="color:var(--text-primary)"><option>Economy</option><option>Business</option><option>First</option></select>
         </div>
       </div>
       <button onclick="flightSearch.applyPax()" class="btn-gold w-full py-4 rounded-2xl font-bold text-ink-900 mt-6" data-i18n="apply">Apply</button>

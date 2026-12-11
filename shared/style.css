@@ -5943,3 +5943,7 @@ html[data-mode="guide"] a[href="/refund-policy/"],
 html[data-mode="guide"] a[href="/cancellation-policy/"],
 html[data-mode="guide"] a[data-i18n="footerAffiliate"],
 html[data-mode="guide"] .wf-links a[data-i18n="footerAffiliate"] + span{display:none!important}
+.ds-pick-l{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ds-pick-g{margin:10px 6px 2px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f97316}
+.ds-pick-q{width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid var(--chrome-border,rgba(120,120,120,.25));background:var(--chrome-field-bg,transparent);color:inherit;font:inherit;font-size:16px}
+.ds-pick{display:flex;flex-direction:column;overflow:hidden}.ds-pick-l{flex:1;min-height:0}

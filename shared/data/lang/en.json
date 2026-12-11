@@ -975,5 +975,9 @@
   "rvHeroSubGuide": "Honest opinions from travellers about Discover Sharm and the places it lists.",
   "rvHeroTitleGuide": "Shared by {n} travellers",
   "rvErrDoneGuide": "You already reviewed this. One review per place.",
-  "rvSignInSubGuide": "Sign in to share your opinion about Discover Sharm or any place in the guide."
+  "rvSignInSubGuide": "Sign in to share your opinion about Discover Sharm or any place in the guide.",
+  "rvThanksPending": "Thanks! Your photos are checked by our team first, then your review goes live.",
+  "rvErrBad": "Please keep your review respectful and free of links or phone numbers.",
+  "rvErrMany": "You have posted many reviews today. Please try again tomorrow.",
+  "search": "Search"
 }

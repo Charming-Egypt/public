@@ -291,7 +291,7 @@ ${r._guide ? '' : `<span class="rvp-vbadge"><i class="fa-solid fa-ticket" aria-h
     el.innerHTML = `<div class="rvp-panel">
       ${GUIDE() ? `<label for="rvpSubj" class="rvp-label">${tt('rvAbout', 'WHAT ARE YOU REVIEWING?')}</label>
       <div class="rvp-sel"><span class="rvp-sel-flag" aria-hidden="true"><i class="fa-solid ${KIND_ICON[(S.gsub || {}).kind] || 'fa-circle-info'}"></i></span>
-        <select id="rvpSubj" class="lf-keep">${subjOptions()}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></div>` : steps(2)}
+        <select id="rvpSubj" class="lf-keep" data-sheet="${E(tt('rvAbout', 'WHAT ARE YOU REVIEWING?'))}">${subjOptions()}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></div>` : steps(2)}
       <div class="rvp-svc"${GUIDE() ? ' hidden' : ''}>
         ${v.image ? `<img src="${E(v.image)}" alt="" onerror="this.remove()">` : `<span class="rvp-svc-ico"><i class="fa-solid ${KIND_ICON[v.kind] || 'fa-ticket'}" aria-hidden="true"></i></span>`}
         <div class="rvp-svc-t"><span class="rvp-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${tt('rvVoucherOk', 'Voucher verified')}</span><b>${E(v.title || v.id)}</b>
@@ -301,7 +301,7 @@ ${r._guide ? '' : `<span class="rvp-vbadge"><i class="fa-solid fa-ticket" aria-h
       <form id="rvpForm" novalidate>
         <label for="rvpNat" class="rvp-label">${tt('rvNationality', 'YOUR COUNTRY')}</label>
         <div class="rvp-sel"><span class="rvp-sel-flag" id="rvpNatFlag" aria-hidden="true">${S.nat ? flag(S.nat) : '🌍'}</span>
-          <select id="rvpNat" class="lf-keep"><option value="">${tt('rvNationalityPick', 'Select your country')}</option>${natOptions()}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></div>
+          <select id="rvpNat" class="lf-keep" data-sheet="${E(tt('rvNationality', 'YOUR COUNTRY'))}"><option value="">${tt('rvNationalityPick', 'Select your country')}</option>${natOptions()}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></div>
         <p class="rvp-label" id="rvpRateLbl">${tt('yourRating', 'YOUR RATING')}</p>
         <div class="rvp-rate" role="radiogroup" aria-label="${tt('yourRating', 'YOUR RATING')}">
           ${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${st === n}" aria-label="${n}" class="${n <= st ? 'on' : ''}" data-n="${n}"><i class="fa-solid fa-star" aria-hidden="true"></i></button>`).join('')}
@@ -354,7 +354,7 @@ ${r._guide ? '' : `<span class="rvp-vbadge"><i class="fa-solid fa-ticket" aria-h
     const d = S.doneInfo || {};
     el.innerHTML = `<div class="rvp-panel rvp-done"><div class="rvp-done-ico"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
       <h3>${tt('rvThanksTitle', 'Thank you!')}</h3>
-      <p>${tt('rvThanksSub', 'Your review is live. It helps other travellers choose with confidence.')}</p>
+      <p>${d.pending ? tt('rvThanksPending', 'Thanks! Your photos are checked by our team first, then your review goes live.') : tt('rvThanksSub', 'Your review is live. It helps other travellers choose with confidence.')}</p>
       ${d.rating ? `<div class="rvp-done-stars">${stars(d.rating)}</div>` : ''}
       <button type="button" class="rvp-cta" onclick="reviewsPg.afterDone()"><i class="fa-regular fa-comments" aria-hidden="true"></i> ${tt('rvSeeReviews', 'See all reviews')}</button></div>`;
   }
@@ -428,7 +428,7 @@ ${r._guide ? '' : `<span class="rvp-vbadge"><i class="fa-solid fa-ticket" aria-h
         ? await c.rpc('submit_guide_review', { p: { itemKind: S.gsub.kind, itemId: S.gsub.id, itemName: S.gsub.name, rating: S.stars, comment: txt, nationality: S.nat, images } })
         : await c.rpc('submit_review', { p: { bookingId: S.voucher.id, rating: S.stars, comment: txt, nationality: S.nat, images } });
       if (error) throw error;
-      S.doneInfo = { rating: S.stars };
+      S.doneInfo = { rating: S.stars, pending: !!(GUIDE() && uploaded.length) };
       try { Object.keys(sessionStorage).filter(k => k.startsWith('ds_rv_')).forEach(k => sessionStorage.removeItem(k)); } catch {}
       try { userCache.clear('bk'); } catch {}
       S.files.forEach(f => URL.revokeObjectURL(f.url)); S.files = []; S.step = 'done'; S._draft = '';
@@ -438,7 +438,9 @@ ${r._guide ? '' : `<span class="rvp-vbadge"><i class="fa-solid fa-ticket" aria-h
     } catch (e) {
       if (uploaded.length) { try { await client().storage.from('review-media').remove(uploaded); } catch {} }   // do not leave orphan photos behind
       const code = e && e.code, msg = String((e && e.message) || '');
-      S.err = code === '23505' ? (GUIDE() ? tt('rvErrDoneGuide', 'You already reviewed this. One review per place.') : tt('rvErrDone', 'This voucher has already been reviewed. One review per voucher.'))
+      S.err = /ds_inappropriate/.test(msg) ? tt('rvErrBad', 'Please keep your review respectful and free of links or phone numbers.')
+        : /ds_too_many/.test(msg) ? tt('rvErrMany', 'You have posted many reviews today. Please try again tomorrow.')
+        : code === '23505' ? (GUIDE() ? tt('rvErrDoneGuide', 'You already reviewed this. One review per place.') : tt('rvErrDone', 'This voucher has already been reviewed. One review per voucher.'))
         : code === 'P0002' ? tt('rvErrNotFound', REASON.not_found[1])
         : code === 'P0001' ? tt('rvErrNotYet', REASON.not_yet[1])
         : code === '28000' ? tt('rvErrAuth', 'Your session expired. Please sign in again.')

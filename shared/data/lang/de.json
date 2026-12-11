@@ -975,5 +975,9 @@
   "rvHeroSubGuide": "Ehrliche Meinungen von Reisenden über Discover Sharm und die gelisteten Orte.",
   "rvHeroTitleGuide": "Von {n} Reisenden geteilt",
   "rvErrDoneGuide": "Sie haben dies bereits bewertet. Eine Bewertung pro Ort.",
-  "rvSignInSubGuide": "Melden Sie sich an, um Ihre Meinung zu Discover Sharm oder einem Ort im Guide zu teilen."
+  "rvSignInSubGuide": "Melden Sie sich an, um Ihre Meinung zu Discover Sharm oder einem Ort im Guide zu teilen.",
+  "rvThanksPending": "Danke! Unser Team prüft zuerst die Fotos, dann wird Ihre Bewertung veröffentlicht.",
+  "rvErrBad": "Bitte bleiben Sie respektvoll und verzichten Sie auf Links oder Telefonnummern.",
+  "rvErrMany": "Sie haben heute viele Bewertungen verfasst. Bitte versuchen Sie es morgen erneut.",
+  "search": "Suchen"
 }

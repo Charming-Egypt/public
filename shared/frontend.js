@@ -429,7 +429,7 @@ function renderChildAgeInputs() {
   const html = count === 0 ? '' : ages.map((age, i) => `
     <div class="flex items-center justify-between" style="padding-inline-start:8px;">
       <label for="childAge_${i}" class="text-xs" style="color:var(--text-secondary)" data-i18n="childAgeLabel">Child ${i + 1} age</label>
-      <select id="childAge_${i}" class="field-box px-3 py-2 text-sm" style="min-width:110px" onchange="setChildAge(${i}, this.value)">
+      <select data-sheet="" id="childAge_${i}" class="field-box px-3 py-2 text-sm" style="min-width:110px" onchange="setChildAge(${i}, this.value)">
         <option value="" ${age === null ? 'selected' : ''}>${t('selectAge')}</option>
         ${Array.from({ length: DEFAULT_CHILD_AGE_MAX + 1 }, (_, y) => `<option value="${y}" ${age === y ? 'selected' : ''}>${y}</option>`).join('')}
       </select>
@@ -2010,11 +2010,18 @@ const reviewsHomeUi = {
     try { n = new Intl.DisplayNames([(typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en'], { type: 'region' }).of(cc) || cc; } catch {}
     return `<span class="rv-home-nat"><span aria-hidden="true">${typeof countryFlagEmoji === 'function' ? countryFlagEmoji(cc) : ''}</span>${esc(n)}</span>`;
   },
+  guide: null,   // guide mode: general reviews (no booking) are shown first on the home page
+  loadGuide() {
+    if (!window.DS_GUIDE || this._gl) return; this._gl = true;
+    apiFetch('/api/guide-reviews-home').then(d => { this.guide = (d && d.reviews) || []; this.render(); }).catch(() => { this._gl = false; });
+  },
   render() {
     const row = document.getElementById('reviewsRow');
     if (!row) return;
+    this.loadGuide();
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
-    row.innerHTML = (CATALOG_RAW.reviews || []).slice(0, 24).map((rv, i) => `
+    const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(CATALOG_RAW.reviews || []);
+    row.innerHTML = all.slice(0, 24).map((rv, i) => `
       <div class="review-slide-card">
         <div class="flex items-center gap-3 mb-3">
           ${this.avatar(rv, 'review-avatar-badge')}
@@ -2429,22 +2436,29 @@ window.DS_renderSiteBits = renderSiteBits;
 (function () {
   const open = sel => {
     if (document.getElementById('dsPick')) return;
-    const cur = sel.value, tt = k => (typeof t === 'function' && t(k) !== k && t(k)) || null;
+    const isLang = sel.classList.contains('lang-select');
+    const cur = sel.value, tt = k => (typeof t === 'function' && t(k) !== k && t(k)) || null, esc2 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const bg = document.createElement('div'); bg.id = 'dsPickBg'; bg.className = 'ds-pick-bg';
     const sh = document.createElement('div'); sh.id = 'dsPick'; sh.className = 'ds-pick'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
-    sh.innerHTML = '<div class="ds-pick-grab"></div><h3 class="ds-pick-t">' + (tt('language') || 'Language') + '</h3><div class="ds-pick-l">' +
-      [...sel.options].map(o => '<button type="button" class="ds-pick-o' + (o.value === cur ? ' on' : '') + '" data-v="' + o.value + '"><span>' + o.textContent + '</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>').join('') + '</div>';
+    const one = o => '<button type="button" class="ds-pick-o' + (o.value === cur ? ' on' : '') + '" data-v="' + esc2(o.value) + '"><span>' + esc2(o.textContent) + '</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>';
+    const kids = [...sel.children], total = sel.options.length;
+    const list = kids.map(k => k.tagName === 'OPTGROUP' ? '<div class="ds-pick-g">' + esc2(k.label) + '</div>' + [...k.children].map(one).join('') : one(k)).join('');
+    sh.innerHTML = '<div class="ds-pick-grab"></div><h3 class="ds-pick-t">' + esc2(isLang ? (tt('language') || 'Language') : (sel.dataset.sheet || (sel.id && document.querySelector('label[for="' + sel.id + '"]') ? document.querySelector('label[for="' + sel.id + '"]').textContent : '') || '')) + '</h3>' +
+      (total > 12 ? '<input type="search" class="ds-pick-q" autocomplete="off" placeholder="' + esc2(tt('search') || 'Search') + '">' : '') + '<div class="ds-pick-l">' + list + '</div>';
     document.body.append(bg, sh);
     const close = () => { bg.classList.remove('on'); sh.classList.remove('on'); setTimeout(() => { bg.remove(); sh.remove(); }, 260); document.removeEventListener('keydown', key); };
     const key = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', key); bg.onclick = close;
-    sh.onclick = e => { const b = e.target.closest('.ds-pick-o'); if (!b) return; sel.value = b.dataset.v; close(); if (b.dataset.v !== cur) I18N.set(b.dataset.v); };
+    const q = sh.querySelector('.ds-pick-q');
+    if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); sh.querySelectorAll('.ds-pick-o').forEach(b => { b.style.display = !v || b.textContent.toLowerCase().includes(v) ? '' : 'none'; }); sh.querySelectorAll('.ds-pick-g').forEach(g => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains('ds-pick-g')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } g.style.display = any ? '' : 'none'; }); };
+    sh.onclick = e => { const b = e.target.closest('.ds-pick-o'); if (!b) return; sel.value = b.dataset.v; close(); if (b.dataset.v !== cur) { if (isLang) I18N.set(b.dataset.v); else sel.dispatchEvent(new Event('change', { bubbles: true })); } };
     requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); });
   };
+  window.DS_pickSelect = open;
   window.DS_openLangSheet = () => { const sel = document.querySelector('select.lang-select'); if (sel) open(sel); };   // the bottom-bar language button (guide mode)
-  const go = e => { const sel = e.target.closest && e.target.closest('select.lang-select'); if (sel) { e.preventDefault(); sel.blur(); open(sel); } };
+  const go = e => { const sel = e.target.closest && e.target.closest('select.lang-select, select[data-sheet]'); if (sel) { e.preventDefault(); sel.blur(); open(sel); } };
   document.addEventListener('mousedown', go, true); document.addEventListener('touchstart', go, { capture: true, passive: false });
-  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('select.lang-select')) { e.preventDefault(); open(e.target); } }, true);
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('select.lang-select, select[data-sheet]')) { e.preventDefault(); open(e.target); } }, true);
 })();
 
 // ---- www only: every listing page gets a photo banner (title, subtitle, breadcrumb) like the design ----

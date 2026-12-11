@@ -2363,5 +2363,9 @@
  "دليل سياحي + حجوزات وأسعار وإشعارات.": "Travel guide + bookings, prices and notifications.",
  "دليل سياحي فقط": "Travel guide only",
  "العناصر تظهر كما هي، لكن تختفي الأسعار ونظام الحجز بالكامل. وتظهر في القائمة السفلية أزرار اللغة والثيم بدل الحجوزات والإشعارات.": "Items stay listed, but prices and the whole booking system are hidden. The bottom bar shows Language and Theme buttons instead of Bookings and Notifications.",
- "حفظ النمط": "Save mode"
+ "حفظ النمط": "Save mode",
+ "دليل": "Guide",
+ "مخفي": "Hidden",
+ "موافقة ونشر": "Approve & publish",
+ "إخفاء": "Hide"
 }

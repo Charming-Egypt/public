@@ -20,9 +20,9 @@
                 <div class="pt-field fx-amount"><label for="fxAmount" data-i18n="fxAmount">Amount</label><input id="fxAmount" type="text" inputmode="decimal" value="100" autocomplete="off" class="input-field w-full px-3 py-3 text-lg font-bold" oninput="fxUpdate()"></div>
               </div>
               <div class="fx-row fx-pair">
-                <div class="pt-field"><label for="fxFrom" data-i18n="fxFrom">From</label><select id="fxFrom" class="input-field w-full px-3 py-3 text-sm" onchange="fxUpdate()"></select></div>
+                <div class="pt-field"><label for="fxFrom" data-i18n="fxFrom">From</label><select data-sheet="" id="fxFrom" class="input-field w-full px-3 py-3 text-sm" onchange="fxUpdate()"></select></div>
                 <button type="button" class="fx-swap" onclick="fxSwap()" aria-label="Swap" title="Swap"><i class="fa-solid fa-right-left" aria-hidden="true"></i></button>
-                <div class="pt-field"><label for="fxTo" data-i18n="fxTo">To</label><select id="fxTo" class="input-field w-full px-3 py-3 text-sm" onchange="fxUpdate()"></select></div>
+                <div class="pt-field"><label for="fxTo" data-i18n="fxTo">To</label><select data-sheet="" id="fxTo" class="input-field w-full px-3 py-3 text-sm" onchange="fxUpdate()"></select></div>
               </div>
               <div class="fx-result" aria-live="polite">
                 <p class="fx-from-line" id="fxFromLine"></p>

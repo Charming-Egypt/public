@@ -300,6 +300,11 @@ function dsRefCode() {
     // --- public reads: no account involved
     if (path === '/api/catalog' && cfg.contentBase) return await readBundle();
     if (path === '/api/reviews' && method === 'GET') return await readReviews(url.searchParams.get('id'));
+    if (path === '/api/guide-reviews-home' && method === 'GET') {   // guide mode: newest published general reviews for the home page
+      const g = await run(sb.from('guide_reviews').select('id, name, nationality, photo_url, rating, comment, item_kind, item_id, item_name, created_at')
+        .eq('status', 'published').gte('rating', 4).order('created_at', { ascending: false }).limit(20));
+      return { reviews: g.filter(r => String(r.comment || '').trim().length >= 25).map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, text: String(r.comment).trim(), itemName: r.item_name || 'Discover Sharm', section: r.item_kind, itemId: r.item_id || '' })) };
+    }
 
     const { data: { session } } = await sb.auth.getSession();
     const need = () => { if (!session) throw fail('Authentication failed', { status: 401 }); return session; };
