@@ -169,8 +169,8 @@ function applyCurrencyAvailability() {
   if (note) note.classList.toggle('hidden', currencyAvailable);
 }
 
-function formatPrice(egpAmount) {
-  if (window.DS_GUIDE) return '';   // guide-only mode: no prices anywhere
+function formatPrice(egpAmount, always) {
+  if (window.DS_GUIDE && !always) return '';   // guide-only mode: no prices anywhere
   if (!currencyAvailable || state.currency === 'EGP' || !currencyRates || !currencyRates[state.currency]) {
     return 'ج.م ' + Math.round(egpAmount).toLocaleString();
   }
@@ -192,6 +192,7 @@ const utils = {
   addDays(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return this.isoLocal(d); },
   formatDate(iso) { if (!iso) return '—'; return new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); },
   formatPrice: formatPrice,
+  formatPriceAlways: (n) => formatPrice(n, true),   // restaurant menus have no booking, so their prices stay visible in guide mode
   generateId() { return 'DS-' + Math.random().toString(36).substr(2, 6).toUpperCase(); },
   renderStars(rating) { let s=''; const r=Math.round(rating||0); for(let i=1;i<=5;i++) s += i<=r ? '<i class="fa-solid fa-star text-gold-400 text-[10px]"></i>' : '<i class="fa-solid fa-star text-[10px]" style="color:#453f5c"></i>'; return s; },
   avgRating(list) { return list.length ? list.reduce((s, r) => s + Number(r.rating || 0), 0) / list.length : null; },

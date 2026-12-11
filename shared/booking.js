@@ -879,7 +879,7 @@ function showHotelPage(hotelId, opts = {}) {
     <div class="min-h-screen" style="background:var(--bg-card)">
       ${detailHero({ images: h.images || [h.image], icon: 'fa-hotel', back: 'closeHotelPage()', cls: 'detail-gallery',
         badge: h.bestseller ? `<span class="dh-badge"><i class="fa-solid fa-crown"></i>${t('bestSellerBadge')}</span>` : '',
-        extra: `<button type="button" class="dh-btn dh-extra ds-detail-back" onclick="favorites.toggle('${h.id}')" aria-label="Favorite"><i class="fa-${state.favorites.includes(h.id) ? 'solid text-red-500' : 'regular'} fa-heart" aria-hidden="true"></i></button>` })}
+        favId: h.id })}
       ${renderPhotoGrid(h.images || [h.image])}
       <div class="detail-layout">
         <div class="detail-main has-mbar relative -mt-6 rounded-t-[28px] p-5 space-y-6 pb-32" style="background:var(--bg-card)">
@@ -902,7 +902,7 @@ function showHotelPage(hotelId, opts = {}) {
           <h3 class="font-display text-lg font-bold mb-3">${t('roomOptionsHeader')}</h3>
           <div class="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0" id="hotelRoomsList">
             ${(h.rooms || []).map((r, i) => `
-              <div class="card room-option-card rounded-2xl p-3 flex gap-3 cursor-pointer ${i === 0 ? 'room-selected' : ''}" onclick="selectRoomOnDetail('${h.id}', ${i})">
+              <div class="card room-option-card rounded-2xl p-3 flex gap-3 ${window.DS_GUIDE ? '' : `cursor-pointer ${i === 0 ? 'room-selected' : ''}" onclick="selectRoomOnDetail('${h.id}', ${i})`}">
                 <img alt="" src="${getImageUrl(r.image)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'" class="w-24 h-24 rounded-xl object-cover flex-shrink-0">
                 <div class="flex-1 flex flex-col justify-between">
                   <div>
@@ -910,10 +910,10 @@ function showHotelPage(hotelId, opts = {}) {
                     <div class="flex items-center gap-2 text-[10px] mb-1"><span><i class="fa-solid fa-user-group"></i>${r.guests || 2}</span><span><i class="fa-solid fa-ruler-combined"></i>${r.size || '25m²'}</span></div>
                     <p class="text-[10px]"><i class="fa-solid fa-bed"></i>${r.beds || '1 Queen Bed'}</p>
                   </div>
-                  <div class="flex items-center justify-between">
+                  ${window.DS_GUIDE ? '' : `<div class="flex items-center justify-between">
                     <p class="font-display font-bold text-violet-500 text-lg">${utils.formatPrice(r.price)}<span class="text-[10px]"> /${t('nightLabel')}</span></p>
-                    <span class="text-[10px] font-bold text-violet-500"><i class="fa-solid fa-circle-check text-amber-500"></i> Selected</span>
-                  </div>
+                    <span class="text-[10px] font-bold text-violet-500"><i class="fa-solid fa-circle-check text-amber-500"></i> ${t('roomSelected')}</span>
+                  </div>`}
                 </div>
               </div>`).join('')}
           </div>
@@ -2031,7 +2031,7 @@ function showRestaurantPage(id, opts = {}) {
             ${sec.items.map(it => `
               <div class="rd-item">
                 <div class="rd-item-main"><p class="rd-item-name">${E(it.name)}</p>${it.description ? `<p class="rd-item-desc">${E(it.description)}</p>` : ''}</div>
-                ${Number(it.price) > 0 ? `<span class="rd-item-price">${utils.formatPrice(it.price)}</span>` : ''}
+                ${Number(it.price) > 0 ? `<span class="rd-item-price">${utils.formatPriceAlways(it.price)}</span>` : ''}
               </div>`).join('')}
           </div>
         </div>`).join('')}` : `<div class="rd-empty"><i class="fa-solid fa-utensils" aria-hidden="true"></i><p>${t('rdMenuSoon', 'The menu will be available soon.')}</p></div>`;

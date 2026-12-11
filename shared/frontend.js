@@ -1055,8 +1055,8 @@ const ui = {
         <div class="hotel-card-img-wrap">
           ${favBtn(h.id, 'lc-fav')}
           <img alt="" src="${img}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'" class="hotel-card-img hover:scale-105 transition-transform duration-500">
-          ${h.category ? `<span class="absolute top-2 left-2 bg-violet-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-md">${hotels.categoryLabel(h.category)}</span>` : ''}
-          <div class="absolute bottom-2 right-2 rating-pill px-1.5 py-0.5 rounded-md flex items-center gap-1"><i class="fa-solid fa-star text-gold-400 text-[8px]"></i><span class="text-[9px] font-bold text-gold-400">${h.rating}</span></div>
+          ${h.category ? `<span class="absolute top-2 bg-violet-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-md" style="inset-inline-start:.5rem">${hotels.categoryLabel(h.category)}</span>` : ''}
+          ${h.rating ? `<div class="absolute bottom-2 right-2 rating-pill px-1.5 py-0.5 rounded-md flex items-center gap-1"><i class="fa-solid fa-star text-gold-400 text-[8px]"></i><span class="text-[9px] font-bold text-gold-400">${h.rating}</span></div>` : ''}
         </div>
         <div class="hotel-card-body">
           <div>
@@ -1068,7 +1068,7 @@ const ui = {
           </div>
           <div class="flex items-center justify-between">
             <div class="hotel-card-amenities">${(h.amenities || []).slice(0, 2).map(a => `<span class="px-1.5 py-0.5 rounded" style="background:var(--bg-field)">${a}</span>`).join('')}</div>
-            <div class="text-left flex-shrink-0"><p class="text-base md:text-lg font-bold text-violet-500 tabular-nums">${utils.formatPrice(perNight)}</p><p class="text-[8px]">${isEstimate ? t('estimatedPerNight') : '/ ' + t('nightLabel')}</p></div>
+            ${window.DS_GUIDE ? '' : `<div class="text-left flex-shrink-0"><p class="text-base md:text-lg font-bold text-violet-500 tabular-nums">${utils.formatPrice(perNight)}</p><p class="text-[8px]">${isEstimate ? t('estimatedPerNight') : '/ ' + t('nightLabel')}</p></div>`}
           </div>
         </div>
       </div>`;
@@ -1538,11 +1538,11 @@ const restaurantsUi = {
   },
   listCard(r) {
     return lcCard({ click: `showRestaurantPage('${r.id}')`, img: getImageUrl(r.image), badge: t(r.category === 'cafe' ? 'cafeCategoryLabel' : 'restaurantCategoryLabel'), rating: r.rating || '', reviews: r.reviews,
-      cls: 'lc-full', title: lf.esc(r.name), loc: lf.esc(r.location), meta: [['fa-solid fa-utensils', lf.esc(r.cuisine)]],
+      cls: 'lc-full lc-rest', title: lf.esc(r.name), loc: lf.esc(r.location), meta: [['fa-solid fa-utensils', lf.esc(r.cuisine)]],
       from: t('priceLevelLabel'), price: '$'.repeat(r.priceLevel || 2), cta: t('viewDetailsBtn') });
   },
   renderCard(r) {   // home row: the same card as the listing pages (lcCard), at a fixed scroll width; the full name always shows
-    return lcCard({ cls: 'lc-full lc-row', click: `showRestaurantPage('${r.id}')`, img: getImageUrl(r.image), badge: t(r.category === 'cafe' ? 'cafeCategoryLabel' : 'restaurantCategoryLabel'), rating: r.rating || '', reviews: r.reviews,
+    return lcCard({ cls: 'lc-full lc-row lc-rest', click: `showRestaurantPage('${r.id}')`, img: getImageUrl(r.image), badge: t(r.category === 'cafe' ? 'cafeCategoryLabel' : 'restaurantCategoryLabel'), rating: r.rating || '', reviews: r.reviews,
       title: lf.esc(r.name), loc: lf.esc(r.location), meta: [['fa-solid fa-utensils', lf.esc(r.cuisine)]],
       from: t('priceLevelLabel'), price: '$'.repeat(r.priceLevel || 2), cta: t('viewDetailsBtn') });
   }
@@ -1675,7 +1675,8 @@ const LF = {
 };
 
 // guide-only mode: no price filter, no sorting by price (the filter sheet is rebuilt from sections() every time it opens)
-Object.values(LF).forEach(c => {
+Object.entries(LF).forEach(([kind, c]) => {
+  if (kind === 'restaurants') return;   // restaurants have no booking: their price level stays
   const orig = c.sections;
   c.sections = () => {
     const all = orig();

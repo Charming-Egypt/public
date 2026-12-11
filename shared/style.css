@@ -5883,14 +5883,11 @@ html[data-mode="guide"] #bookingsPage,
 html[data-mode="guide"] #notificationsPage,
 html[data-mode="guide"] #checkoutPage { display: none !important; }
 /* prices (formatPrice() already returns '' — this removes the labels and boxes around them) */
-html[data-mode="guide"] .lc-price,
+html[data-mode="guide"] .lc:not(.lc-rest) .lc-price,
 html[data-mode="guide"] .price-block,
 html[data-mode="guide"] .detail-sidebar-price,
 html[data-mode="guide"] .pay-option-price,
 html[data-mode="guide"] [data-price-egp],
-html[data-mode="guide"] .rd-price,
-html[data-mode="guide"] .rest-price,
-html[data-mode="guide"] .price-level,
 html[data-mode="guide"] .tpb,
 html[data-mode="guide"] .bk-bar,
 html[data-mode="guide"] .detail-sidebar-card,
@@ -5913,3 +5910,11 @@ html[data-mode="guide"] .lf-ctx { display: none !important; }
 .theme-ic-moon { display: none !important; }
 :root:not([data-theme="dark"]) .theme-ic-sun { display: none !important; }
 :root:not([data-theme="dark"]) .theme-ic-moon { display: inline-block !important; }
+html[data-mode="guide"] .detail-mobile-bar,
+html[data-mode="guide"] #profileStatsGrid > div:has(#statBookings) { display: none !important; }
+html[data-mode="guide"] #profileStatsGrid { grid-template-columns: repeat(2, 1fr) !important; }
+/* the heart sits beside the share button (physical sides, like the share/duration chips), never on top of the duration chip */
+.creative-card .fav-top { inset-inline-end: auto; left: auto; right: 64px; top: 16px; }
+/* the home date / guests / "check availability" search is a booking tool */
+html[data-mode="guide"] #searchCard,
+html[data-mode="guide"] .ds-search { display: none !important; }
