@@ -269,7 +269,7 @@ function dsRefCode() {
           .eq('status', 'published').eq('properties.status', 'published').gte('rating', 4).not('comment', 'is', null)
           .order('created_at', { ascending: false }).limit(40));
         const real = rows.filter(r => String(r.comment || '').trim().length >= 25).slice(0, 20)
-          .map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, text: String(r.comment).trim(), itemName: r.properties.name || '', section: r.properties.kind, itemId: r.properties.id || '' }));
+          .map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, images: (Array.isArray(r.images) ? r.images : []).filter(u => /^https:\/\//.test(u)).slice(0, 4), text: String(r.comment).trim(), itemName: r.properties.name || '', section: r.properties.kind, itemId: r.properties.id || '' }));
         if (real.length) {   // real reviews first, the default ones after them (they are never hidden)
           let defaults = []; try { const r = await fetch(`/data/reviews.json${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`); if (r.ok) defaults = await r.json(); } catch {}
           return real.concat(defaults);
@@ -301,7 +301,7 @@ function dsRefCode() {
     if (path === '/api/catalog' && cfg.contentBase) return await readBundle();
     if (path === '/api/reviews' && method === 'GET') return await readReviews(url.searchParams.get('id'));
     if (path === '/api/guide-reviews-home' && method === 'GET') {   // guide mode: newest published general reviews for the home page
-      const g = await run(sb.from('guide_reviews').select('id, name, nationality, photo_url, rating, comment, item_kind, item_id, item_name, created_at')
+      const g = await run(sb.from('guide_reviews').select('id, name, nationality, photo_url, images, rating, comment, item_kind, item_id, item_name, created_at')
         .eq('status', 'published').gte('rating', 4).order('created_at', { ascending: false }).limit(20));
       return { reviews: g.filter(r => String(r.comment || '').trim().length >= 25).map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, text: String(r.comment).trim(), itemName: r.item_name || 'Discover Sharm', section: r.item_kind, itemId: r.item_id || '' })) };
     }

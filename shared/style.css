@@ -5946,3 +5946,5 @@ html[data-mode="guide"] .wf-links a[data-i18n="footerAffiliate"] + span{display:
 .ds-pick{display:flex;flex-direction:column;overflow:hidden}.ds-pick-l{flex:1;min-height:0}
 
 html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-box{display:none!important}
+
+.rv-home-imgs{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 .75rem}.rv-home-imgs.two{grid-template-columns:1fr 1fr}.rv-home-imgs img{width:100%;height:120px;object-fit:cover;border-radius:12px;display:block}
