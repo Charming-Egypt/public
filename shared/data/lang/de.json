@@ -950,5 +950,6 @@
   "favEmptyText": "Tippe auf das Herz bei einem Ausflug, Hotel, Restaurant oder Transfer, um es hier zu speichern.",
   "favAdded": "Zu Favoriten hinzugefügt",
   "favRemoved": "Aus Favoriten entfernt",
-  "favFailed": "Favoriten konnten nicht aktualisiert werden"
+  "favFailed": "Favoriten konnten nicht aktualisiert werden",
+  "navTheme": "Design"
 }

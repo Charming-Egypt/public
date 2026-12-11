@@ -2356,5 +2356,12 @@
  "الموقع (ويب)": "Website",
  "التطبيق": "App",
  "الآن": "now",
- "تعذّر تحميل البيانات — تأكد إنك شغّلت ملف الـ SQL الجديد (20261209000100_live_visitors.sql).": "Could not load the data — make sure you ran the new SQL file (20261209000100_live_visitors.sql)."
+ "تعذّر تحميل البيانات — تأكد إنك شغّلت ملف الـ SQL الجديد (20261209000100_live_visitors.sql).": "Could not load the data — make sure you ran the new SQL file (20261209000100_live_visitors.sql).",
+ "نمط الموقع": "Site mode",
+ "اختر شكل الموقع للزوار. التغيير يظهر على www و app فوراً دون حذف أي بيانات.": "Choose how the site looks to visitors. The change appears on www and app immediately and no data is deleted.",
+ "الموقع الكامل": "Full site",
+ "دليل سياحي + حجوزات وأسعار وإشعارات.": "Travel guide + bookings, prices and notifications.",
+ "دليل سياحي فقط": "Travel guide only",
+ "العناصر تظهر كما هي، لكن تختفي الأسعار ونظام الحجز بالكامل. وتظهر في القائمة السفلية أزرار اللغة والثيم بدل الحجوزات والإشعارات.": "Items stay listed, but prices and the whole booking system are hidden. The bottom bar shows Language and Theme buttons instead of Bookings and Notifications.",
+ "حفظ النمط": "Save mode"
 }

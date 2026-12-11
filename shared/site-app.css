@@ -609,3 +609,6 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 
 /* elements that only the desktop site (www) shows */
 [data-www-only] { display: none !important; }
+/* guide-only mode: Language / Theme take the places of Bookings / Notifications */
+[data-site="app"] .bottom-nav .nav-item:nth-child(6) { left: 69%; }
+[data-site="app"] .bottom-nav .nav-item:nth-child(7) { left: 88%; }

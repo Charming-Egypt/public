@@ -5865,3 +5865,51 @@ select.lang-select{cursor:pointer}
 .fav-count{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--accent-soft,rgba(255,122,24,.15));color:var(--accent,#ff7a18);vertical-align:middle}
 .fav-empty{width:84px;height:84px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#ff4d6a;background:rgba(255,77,106,.12)}
 #favoritesList.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+
+/* =====================================================================
+   "Guide only" mode — html[data-mode="guide"] (admin → site settings → نمط الموقع)
+   Everything stays listed; prices and the whole booking system are hidden, and the bottom bar swaps
+   Bookings / Notifications for Language / Theme. Full mode: [data-guide-only] stays hidden, nothing else changes.
+   ===================================================================== */
+[data-guide-only] { display: none !important; }
+html[data-mode="guide"] [data-guide-only] { display: flex !important; }
+html[data-mode="guide"] .bottom-nav [data-page="bookings"],
+html[data-mode="guide"] .bottom-nav [data-page="notifications"],
+html[data-mode="guide"] [onclick*="nav.go('bookings')"],
+html[data-mode="guide"] [onclick*="nav.go('notifications')"],
+html[data-mode="guide"] a[href="/bookings/"],
+html[data-mode="guide"] a[href="/notifications/"],
+html[data-mode="guide"] #bookingsPage,
+html[data-mode="guide"] #notificationsPage,
+html[data-mode="guide"] #checkoutPage { display: none !important; }
+/* prices (formatPrice() already returns '' — this removes the labels and boxes around them) */
+html[data-mode="guide"] .lc-price,
+html[data-mode="guide"] .price-block,
+html[data-mode="guide"] .detail-sidebar-price,
+html[data-mode="guide"] .pay-option-price,
+html[data-mode="guide"] [data-price-egp],
+html[data-mode="guide"] .rd-price,
+html[data-mode="guide"] .rest-price,
+html[data-mode="guide"] .price-level,
+html[data-mode="guide"] .tpb,
+html[data-mode="guide"] .bk-bar,
+html[data-mode="guide"] .detail-sidebar-card,
+html[data-mode="guide"] .detail-book-btn,
+html[data-mode="guide"] [onclick*="startBooking("],
+html[data-mode="guide"] [onclick*="startExcursionBooking("],
+html[data-mode="guide"] [onclick*="startTransferBooking("],
+html[data-mode="guide"] [onclick*="startPackageBooking("],
+html[data-mode="guide"] [onclick*="startRestaurantBooking("],
+html[data-mode="guide"] [onclick*="startNightlifeBooking("] { display: none !important; }
+html[data-mode="guide"] .ex-trust,
+html[data-mode="guide"] .dn-cta,
+html[data-mode="guide"] .detail-sidebar,
+html[data-mode="guide"] .dn-link[data-page="bookings"],
+html[data-mode="guide"] .dn-link[onclick*="bookings"] { display: none !important; }
+html[data-mode="guide"][data-site="www"] .detail-layout { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-mode="guide"] .detail-layout { display: block; }
+html[data-mode="guide"] .lf-ctx { display: none !important; }
+/* theme button icon: sun while dark (tap = light), moon while light (tap = dark) */
+.theme-ic-moon { display: none !important; }
+:root:not([data-theme="dark"]) .theme-ic-sun { display: none !important; }
+:root:not([data-theme="dark"]) .theme-ic-moon { display: inline-block !important; }

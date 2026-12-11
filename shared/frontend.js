@@ -14,6 +14,10 @@ try { SITE_SET = (JSON.parse(localStorage.getItem('ds_site_settings') || 'null')
 const secFlag = (k, def) => (SITE_SET.sections && SITE_SET.sections[k] !== undefined ? !!SITE_SET.sections[k] : def);
 // Hotels are OFF unless the admin has explicitly switched them on (site settings) — the build config / missing setting never enables them.
 const hotelsOn = () => !!(SITE_SET.sections && SITE_SET.sections.hotels === true);
+// "Guide only" mode (admin → site settings → mode): everything stays listed, but prices and the whole booking system disappear (see html[data-mode="guide"] in style.css).
+const guideOn = () => SITE_SET.mode === 'guide';
+window.DS_GUIDE = guideOn();
+document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
 let SHOW_HOTELS = hotelsOn();
 let SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS);
 let SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);
@@ -160,6 +164,7 @@ window.addEventListener('scroll', updateStickyHeaderState, { passive: true });
 let __entered = false;
 // pages that only make sense with an account: a guest is asked to log in / sign up first (everything else is open to browse, like Booking.com)
 const ACCOUNT_PAGES = ['bookings', 'profile', 'notifications', 'favorites'];
+const BOOKING_PAGES = ['bookings', 'notifications', 'checkout'];   // do not exist in guide mode
 function enterApp() {
   if (!window.__authKeepOpen) { document.getElementById('authPage')?.classList.add('hidden'); document.body.style.overflow = ''; }   // (a link from an e-mail keeps its own screen open until "Continue")
   document.documentElement.removeAttribute('data-gate');
@@ -197,6 +202,7 @@ function enterApp() {
 
   // Each HTML file knows which screen it is (<body data-route / data-detail>).
   const route = document.body.dataset.route || 'home';
+  if (window.DS_GUIDE && BOOKING_PAGES.includes(route)) { location.replace(pathForPage('home')); return; }   // guide-only mode: no bookings / notifications pages
   if (route === 'hotels' && !SHOW_HOTELS && !document.body.dataset.detail) { location.replace(pathForPage('home')); return; }   // hotels switched off: no dead page
   const detail = document.body.dataset.detail;
   if (!detail && ACCOUNT_PAGES.includes(route) && !auth.isLoggedIn()) {   // e.g. /bookings/ opened by a guest
@@ -225,6 +231,7 @@ const nav = {
     if (page === 'destinations' && !SHOW_DESTINATIONS) return;
     if (page === 'journal' && !SHOW_JOURNAL) return;
     if (!ROUTES[page]) return;
+    if (window.DS_GUIDE && BOOKING_PAGES.includes(page)) return;
     if (ACCOUNT_PAGES.includes(page) && !auth.isLoggedIn()) { auth.require(() => nav.go(page, opts)); return; }
 
     const here = document.body.dataset.route;
@@ -1222,7 +1229,7 @@ const excursionsUi = {
                 <span class="price-per-person">/ ${x.priceMode === 'package' ? t('pkgPerPackage', 'package') : t('perPersonLabel')}</span>
               </div>
               <button class="book-btn action-btn" onclick="event.stopPropagation(); showExcursionPage('${x.id}')">
-                <i class="fas fa-bolt"></i> ${t('bookNowBtn')}
+                <i class="fas fa-bolt"></i> ${window.DS_GUIDE ? t('viewDetailsBtn') : t('bookNowBtn')}
               </button>
             </div>
           </div>
@@ -1323,7 +1330,7 @@ const excursionsUi = {
   renderCard(x) {
     return lcCard({ click: `showExcursionPage('${x.id}')`, img: getImageUrl(x.image), badge: this.categoryLabel(x.category), rating: x.rating ? Number(x.rating).toFixed(1) : '', reviews: x.reviews,
       title: lf.esc(x.title), loc: lf.esc(x.meetingPoint || t('sharmElSheikhShort')), meta: [['fa-regular fa-clock', lf.esc(x.duration || t('fullDayLabel'))]],
-      from: `${utils.formatPrice(x.price)} / ${t('perPersonLabel')}`, price: utils.formatPrice(x.price * (state.tripPax || 2)), per: t((state.tripPax || 2) === 1 ? 'forPeopleN1' : 'forPeopleN').replace('{n}', state.tripPax || 2), cta: t('bookNowBtn') });
+      from: `${utils.formatPrice(x.price)} / ${t('perPersonLabel')}`, price: utils.formatPrice(x.price * (state.tripPax || 2)), per: t((state.tripPax || 2) === 1 ? 'forPeopleN1' : 'forPeopleN').replace('{n}', state.tripPax || 2), cta: window.DS_GUIDE ? t('viewDetailsBtn') : t('bookNowBtn') });
   }
 };
 
@@ -1423,9 +1430,9 @@ function showTransferPage(id, opts = {}) {
 
         <div class="trust-badge-row">
           <div class="trust-badge"><i class="fa-solid fa-star"></i><span>${Number(v.rating || 4.5).toFixed(1)} ${t('ratingLabel')}</span></div>
-          <div class="trust-badge"><i class="fa-solid fa-rotate-left"></i><span>${t('freeCancellationBadge')}</span></div>
+          ${window.DS_GUIDE ? '' : `<div class="trust-badge"><i class="fa-solid fa-rotate-left"></i><span>${t('freeCancellationBadge')}</span></div>
           <div class="trust-badge"><i class="fa-solid fa-bolt"></i><span>${t('instantConfirmationBadge')}</span></div>
-          <div class="trust-badge"><i class="fa-solid fa-shield-heart"></i><span>${t('secureBookingBadge')}</span></div>
+          <div class="trust-badge"><i class="fa-solid fa-shield-heart"></i><span>${t('secureBookingBadge')}</span></div>`}
         </div>
 
         <div>
@@ -1579,7 +1586,7 @@ const packagesUi = {
       ...(x.priceMode === 'package'
         ? { from: `${t('fromLabel')} ${utils.formatPrice(x.price)} / ${t('pkgPerPackage', 'package')}`, price: utils.formatPrice(x.price), per: t('pkgForPeople', 'for {n} people').replace('{n}', Math.max(1, Number(x.groupSize) || 2)) }
         : { from: `${t('fromLabel')} ${utils.formatPrice(x.price)} / ${t('perPersonLabel')}`, price: utils.formatPrice(x.price * (state.tripPax || 2)), per: t((state.tripPax || 2) === 1 ? 'forPeopleN1' : 'forPeopleN').replace('{n}', state.tripPax || 2) }),
-      cta: t('bookNowBtn'),
+      cta: window.DS_GUIDE ? t('viewDetailsBtn') : t('bookNowBtn'),
     });
   },
   render() {
@@ -1666,6 +1673,17 @@ const LF = {
     ],
   },
 };
+
+// guide-only mode: no price filter, no sorting by price (the filter sheet is rebuilt from sections() every time it opens)
+Object.values(LF).forEach(c => {
+  const orig = c.sections;
+  c.sections = () => {
+    const all = orig();
+    if (!window.DS_GUIDE) return all;
+    return all.filter(sec => sec.kind !== 'price' && sec.key !== 'plevel' && !/price/i.test(sec.key))
+      .map(sec => sec.key === 'sort' ? { ...sec, options: sec.options.filter(o => !/^price/.test(o.v)) } : sec);
+  };
+});
 
 const lf = {
   cur: null,
@@ -2199,7 +2217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tick = async () => { if (busy || document.hidden) return; busy = true; try { const st = await window.DS_REFRESH_SETTINGS(); const j = st && st.value ? JSON.stringify(st.value) : null; if (j && j !== last) {
         const was = JSON.parse(last || '{}'), now = st.value;
         last = j; applySiteSettings(st.value);   // announcement / maintenance / contact apply instantly
-        if (JSON.stringify([was.sections, was.languages, was.site]) !== JSON.stringify([now.sections, now.languages, now.site])) dsUpdatedPill();   // (tiles apply instantly, no refresh needed)   // sections & languages rebuild the pages: offer a refresh instead of yanking the page
+        if (JSON.stringify([was.sections, was.languages, was.site, was.mode]) !== JSON.stringify([now.sections, now.languages, now.site, now.mode])) dsUpdatedPill();   // (tiles apply instantly, no refresh needed)   // sections & languages rebuild the pages: offer a refresh instead of yanking the page
       } } finally { busy = false; } };
     document.addEventListener('visibilitychange', tick); window.addEventListener('focus', tick);
   }
@@ -2359,6 +2377,7 @@ function dsUpdatedPill() {
 }
 function applySiteSettings(v) {
   SITE_SET = v || {};
+  window.DS_GUIDE = guideOn(); document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
   SHOW_HOTELS = hotelsOn(); SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS); SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);
   SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
   SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS); SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
@@ -2421,6 +2440,7 @@ window.DS_renderSiteBits = renderSiteBits;
     sh.onclick = e => { const b = e.target.closest('.ds-pick-o'); if (!b) return; sel.value = b.dataset.v; close(); if (b.dataset.v !== cur) I18N.set(b.dataset.v); };
     requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); });
   };
+  window.DS_openLangSheet = () => { const sel = document.querySelector('select.lang-select'); if (sel) open(sel); };   // the bottom-bar language button (guide mode)
   const go = e => { const sel = e.target.closest && e.target.closest('select.lang-select'); if (sel) { e.preventDefault(); sel.blur(); open(sel); } };
   document.addEventListener('mousedown', go, true); document.addEventListener('touchstart', go, { capture: true, passive: false });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('select.lang-select')) { e.preventDefault(); open(e.target); } }, true);

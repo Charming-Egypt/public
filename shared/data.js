@@ -170,6 +170,7 @@ function applyCurrencyAvailability() {
 }
 
 function formatPrice(egpAmount) {
+  if (window.DS_GUIDE) return '';   // guide-only mode: no prices anywhere
   if (!currencyAvailable || state.currency === 'EGP' || !currencyRates || !currencyRates[state.currency]) {
     return 'ج.م ' + Math.round(egpAmount).toLocaleString();
   }

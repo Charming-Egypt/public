@@ -950,5 +950,6 @@
   "favEmptyText": "Tocca il cuore su qualsiasi escursione, hotel, ristorante o transfer per salvarlo qui.",
   "favAdded": "Aggiunto ai preferiti",
   "favRemoved": "Rimosso dai preferiti",
-  "favFailed": "Impossibile aggiornare i preferiti"
+  "favFailed": "Impossibile aggiornare i preferiti",
+  "navTheme": "Tema"
 }

@@ -950,5 +950,6 @@
   "favEmptyText": "Buraya kaydetmek için herhangi bir tur, otel, restoran veya transferin kalbine dokunun.",
   "favAdded": "Favorilere eklendi",
   "favRemoved": "Favorilerden çıkarıldı",
-  "favFailed": "Favoriler güncellenemedi"
+  "favFailed": "Favoriler güncellenemedi",
+  "navTheme": "Tema"
 }

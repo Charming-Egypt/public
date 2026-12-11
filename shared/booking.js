@@ -1255,7 +1255,7 @@ function showExcursionPage(excursionId, opts = {}) {
 
           <section class="rd-sec" id="ex-overview"><h3 class="rd-h">${t('overviewHeader')}</h3><p class="rd-about">${E(x.fullDescription || x.description)}</p></section>
 
-          ${(inc.length || exc.length || bring.length) ? `<section class="rd-sec" id="ex-included"><h3 class="rd-h">${t('pricesInclusionsLabel')}</h3>
+          ${(inc.length || exc.length || bring.length) ? `<section class="rd-sec" id="ex-included"><h3 class="rd-h">${window.DS_GUIDE ? t('excWhatsIncluded') : t('pricesInclusionsLabel')}</h3>
             <div class="ex-inc">
               ${inc.length ? `<div class="ex-inc-card ex-in"><p><i class="fa-solid fa-circle-check"></i>${t('excSectionIncluded')}</p><ul>${inc.map(i => `<li>${E(i)}</li>`).join('')}</ul></div>` : ''}
               ${exc.length ? `<div class="ex-inc-card ex-out"><p><i class="fa-solid fa-circle-xmark"></i>${t('notIncludedLabel')}</p><ul>${exc.map(i => `<li>${E(i)}</li>`).join('')}</ul></div>` : ''}
@@ -1653,7 +1653,7 @@ function showRestaurantPage(id, opts = {}) {
 
           <section class="rd-sec" id="ex-overview"><h3 class="rd-h">${t('overviewHeader')}</h3><p class="rd-about">${E(x.fullDescription || x.description)}</p></section>
 
-          ${(inc.length || exc.length || bring.length) ? `<section class="rd-sec" id="ex-included"><h3 class="rd-h">${t('pricesInclusionsLabel')}</h3>
+          ${(inc.length || exc.length || bring.length) ? `<section class="rd-sec" id="ex-included"><h3 class="rd-h">${window.DS_GUIDE ? t('excWhatsIncluded') : t('pricesInclusionsLabel')}</h3>
             <div class="ex-inc">
               ${inc.length ? `<div class="ex-inc-card ex-in"><p><i class="fa-solid fa-circle-check"></i>${t('excSectionIncluded')}</p><ul>${inc.map(i => `<li>${E(i)}</li>`).join('')}</ul></div>` : ''}
               ${exc.length ? `<div class="ex-inc-card ex-out"><p><i class="fa-solid fa-circle-xmark"></i>${t('notIncludedLabel')}</p><ul>${exc.map(i => `<li>${E(i)}</li>`).join('')}</ul></div>` : ''}

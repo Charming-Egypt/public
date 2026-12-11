@@ -23,7 +23,7 @@ const TILES = [
 const RTL = new Set(['ar', 'fa', 'ur', 'he', 'ps', 'sd', 'ku', 'yi']);
 const DEFAULTS = { sections: Object.fromEntries(SECTIONS.map(([k]) => [k, k !== 'hotels'])), languages: { enabled: BUILTIN.map(l => l[0]), default: 'en' },
   tiles: {}, announcement: { enabled: false, text: {}, link: '', tone: 'info' }, maintenance: { enabled: false, message: {} },
-  site: { name: 'Discover Sharm' } };
+  site: { name: 'Discover Sharm' }, mode: 'full' };
 const merge = (d, v) => { const o = Array.isArray(d) ? [] : { ...d }; for (const k of Object.keys(v || {})) o[k] = (v[k] && typeof v[k] === 'object' && !Array.isArray(v[k]) && d && typeof d[k] === 'object') ? merge(d[k], v[k]) : v[k]; return o; };
 
 // protect {placeholders}, %s and <tags> so the translator leaves them alone
@@ -57,6 +57,13 @@ DS.settingsView = () => async (m) => {
     const L = S.languages, en = new Set(L.enabled);
     const langRows = [...BUILTIN.map(([c, n]) => ({ code: c, name: n, builtin: true })), ...custom.map(l => ({ code: l.code, name: l.nativeName + ' · ' + l.name, builtin: false, keys: l.keys, db: l.enabled }))];
     m.innerHTML = `<h2 class="pt">إعدادات الموقع <span class="muted">تظهر التغييرات على www و app مباشرة</span></h2>
+      <div class="card"><span class="ct">نمط الموقع</span><p class="muted" style="margin-bottom:12px">اختر شكل الموقع للزوار. التغيير يظهر على www و app فوراً دون حذف أي بيانات.</p>
+        <div class="grid2">
+          <label class="li" style="margin:0;padding:14px;cursor:pointer;display:block"><input type="radio" name="sm" value="full" ${S.mode !== 'guide' ? 'checked' : ''}> <b>الموقع الكامل</b><br><small class="muted">دليل سياحي + حجوزات وأسعار وإشعارات.</small></label>
+          <label class="li" style="margin:0;padding:14px;cursor:pointer;display:block"><input type="radio" name="sm" value="guide" ${S.mode === 'guide' ? 'checked' : ''}> <b>دليل سياحي فقط</b><br><small class="muted">العناصر تظهر كما هي، لكن تختفي الأسعار ونظام الحجز بالكامل. وتظهر في القائمة السفلية أزرار اللغة والثيم بدل الحجوزات والإشعارات.</small></label>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="s_mode">حفظ النمط</button></div></div>
+
       <div class="card"><span class="ct">الأقسام</span><p class="muted" style="margin-bottom:12px">عند إغلاق قسم يختفي من القوائم والصفحة الرئيسية والبحث، ويبقى المحتوى محفوظاً.</p>
         <div class="grid2">${SECTIONS.map(([k, l, ic]) => `<div class="li" style="margin:0;padding:12px 14px">${sw('sec_' + k, k === 'hotels' ? S.sections[k] === true : S.sections[k] !== false, `<span style="font-size:18px">${ic}</span> ${l}`)}</div>`).join('')}</div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_sec">حفظ الأقسام</button></div></div>
@@ -100,6 +107,7 @@ DS.settingsView = () => async (m) => {
     try {
       if (b.id === 's_tiles_all') { TILES.forEach(([k]) => { $('#tile_' + k).checked = true; }); return; }
       if (b.id === 's_tiles') { S.tiles = {}; TILES.forEach(([k]) => { if (!$('#tile_' + k).checked) S.tiles[k] = false; }); await save(b); }
+      if (b.id === 's_mode') { S.mode = ($('[name=sm]:checked') || {}).value === 'guide' ? 'guide' : 'full'; await save(b); }
       if (b.id === 's_sec') { SECTIONS.forEach(([k]) => { S.sections[k] = $('#sec_' + k).checked; }); await save(b); }
       if (b.id === 's_lang') {
         const en = allLangs().filter(c => $(`[data-le="${c}"]`).checked), df = ($('[name=dl]:checked') || {}).dataset ? $('[name=dl]:checked').dataset.ld : S.languages.default;
