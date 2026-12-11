@@ -2032,7 +2032,7 @@ const reviewsHomeUi = {
             <div class="flex items-center gap-2 min-w-0"><div class="flex">${utils.renderStars(rv.rating)}</div>${this.country(rv)}</div></div>
         </div>
         ${reviewTextHtml('home_' + i, reviewTextPair(rv.text, rv.nationality || rv.country, lg), 'text-xs leading-relaxed mb-3 rv-q')}
-        ${(rv.images || []).length ? `<div class="rv-home-imgs${rv.images.length > 1 ? " two" : ""}">${rv.images.slice(0, 4).map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}
+        ${(rv.images || []).length ? (window.__reviewPhotoSets = window.__reviewPhotoSets || {}, window.__reviewPhotoSets['home_' + i] = rv.images, `<div class="rvp-photos n${Math.min(rv.images.length, 3)}">${rv.images.slice(0, 3).map((src, j) => `<button type="button" onclick="openLightboxSet('home_${i}', ${j})" aria-label="Open photo"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">${j === 2 && rv.images.length > 3 ? `<span>+${rv.images.length - 3}</span>` : ''}</button>`).join('')}</div>`) : ''}
         <p class="text-[10px] font-semibold text-violet-500 truncate">${esc(localizeValue(rv.itemName, lg) || '')}</p>
       </div>`; }).join('');
   }

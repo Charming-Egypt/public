@@ -76,7 +76,7 @@ const reviewsPg = (() => {
     S.staticRows = raw.map((r, i) => ({
       id: r.id || 's' + i, name: r.name, nationality: r.nationality || r.country || '', photo_url: r.avatar || null, rating: Number(r.rating) || 5,
       comment: r.text || '',   // the multi-language text object: card() picks the writer's language and the translation (reviewTextPair)
-      images: Array.isArray(r.images) ? r.images.filter(Boolean) : [], owner_reply: null, created_at: null,
+      images: Array.isArray(r.images) && r.images.length ? r.images.filter(Boolean) : (r.image ? [r.image] : []), owner_reply: null, created_at: null,
       properties: { nameRaw: r.itemName || '', name: '', kind: r.section || 'excursion', id: r.itemId || null },
     }));
     return S.staticRows;

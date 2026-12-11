@@ -155,6 +155,12 @@
     if (scope === 'admin') {   // the built-in testimonials shown on the home page (site_content) — managed here as well
       try { defaults = (await run(sb.from('site_content').select('id, data, published').eq('kind', 'testimonial').order('sort_order').limit(500))).map(r => { const d = r.data || {}; return { id: r.id, type: 'default:' + (d.section || 'other'), itemId: d.itemId || r.id, itemName: nameOf(d.itemName) || 'Discover Sharm', rating: d.rating || 5, name: d.name || '', comment: typeof d.text === 'string' ? d.text : nameOf(d.text), photoURL: d.avatar || '', images: d.image ? [d.image] : [], createdAt: d.date || '', isDefault: true }; }); } catch (e) { console.warn('default reviews', e && e.message); }
     }
+    if (scope === 'admin') {   // built-in testimonials that live only in the site's reviews.json (not in site_content): listed too, so nothing is hidden from the super admin
+      try {
+        const have = new Set(defaults.map(d => String(d.id))), st = await (await fetch('/console/default-reviews.json')).json();
+        for (const d of st) if (!have.has(String(d.id))) defaults.push({ id: d.id, type: 'default:' + (d.section || 'other'), itemId: d.itemId || d.id, itemName: nameOf(d.itemName) || 'Discover Sharm', rating: d.rating || 5, name: d.name || '', comment: typeof d.text === 'string' ? d.text : nameOf(d.text), photoURL: d.avatar || '', images: d.image ? [d.image] : [], createdAt: '', isDefault: true, fileOnly: true });
+      } catch (e) { console.warn('static reviews', e && e.message); }
+    }
     return guide.concat(defaults).concat(rows.filter(r => scope === 'admin' || r.status === 'published').map(r => ({
       status: r.status, id: r.id, type: (r.properties || {}).kind || 'other', itemId: r.property_id, itemName: (r.properties || {}).name || '—', rating: r.rating, name: r.name, comment: r.comment,
       photoURL: r.photo_url, images: r.images || [], createdAt: r.created_at,

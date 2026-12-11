@@ -70,6 +70,15 @@ function renderLightbox() {
   const counter = document.getElementById('lightboxCounter');
   if (counter) counter.textContent = `${__lightboxIndex + 1} / ${imgs.length}`;
 }
+// swipe left / right in the lightbox (touch screens)
+(function () {
+  let x0 = null, y0 = 0;
+  document.addEventListener('touchstart', (e) => { const b = document.getElementById('photoLightbox'); if (!b || b.classList.contains('hidden') || !b.contains(e.target)) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) lightboxStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 document.addEventListener('keydown', (e) => {
   const box = document.getElementById('photoLightbox');
   if (!box || box.classList.contains('hidden')) return;

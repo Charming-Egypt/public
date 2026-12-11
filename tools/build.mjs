@@ -504,6 +504,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
   else page('index.html', 'index.html');
   for (const f of fs.readdirSync(path.join(ROOT, 'console', 'admin-lang'))) out.copy(`console/admin-lang/${f}`, `lang/admin-${f}`);   // console interface languages (see console/i18n.js)
   out.copy(`shared/pwa-${ROLE}/favicon.ico`, 'favicon.ico');
+  out.copy('shared/data/reviews.json', 'console/default-reviews.json');   // the built-in testimonials: the super admin lists them next to every other review (console/supabase-console.js listReviews)
   out.copy('shared/data/lang/en.json', 'lang/en.json');   // the English UI strings: the source text when a new language is added (console/settings.js)
 
   {   // service worker: pre-cache the shell of this site

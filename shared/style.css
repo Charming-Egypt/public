@@ -5948,3 +5948,11 @@ html[data-mode="guide"] .wf-links a[data-i18n="footerAffiliate"] + span{display:
 html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-box{display:none!important}
 
 .rv-home-imgs{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 .75rem}.rv-home-imgs.two{grid-template-columns:1fr 1fr}.rv-home-imgs img{width:100%;height:120px;object-fit:cover;border-radius:12px;display:block}
+
+/* photo lightbox: arrows above the image, clearly visible */
+.lightbox-overlay .lightbox-arrow{z-index:3;width:52px;height:52px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 18px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.lightbox-overlay .lightbox-arrow i{color:#fff}
+.lightbox-overlay .lightbox-arrow-prev{left:10px}.lightbox-overlay .lightbox-arrow-next{right:10px}
+.lightbox-overlay .lightbox-close,.lightbox-overlay .lightbox-counter{z-index:3}
+.lightbox-overlay .lightbox-img{touch-action:pan-y;user-select:none;-webkit-user-drag:none}
+.review-slide-card .rvp-photos{margin:0 0 .75rem}.review-slide-card .rvp-photos button{border-radius:12px}
