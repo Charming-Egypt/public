@@ -364,7 +364,10 @@ function updateProfileStats() {
   const sf = document.getElementById('statFavorites');
   if (sf) sf.textContent = state.favorites.length;
   const sr = document.getElementById('statReviews');
-  if (sr) sr.textContent = state.bookings.filter(b => b.reviewed).length;
+  if (sr) {
+    sr.textContent = state.bookings.filter(b => b.reviewed).length;
+    if (window.DS_GUIDE && auth.isLoggedIn()) apiFetch('/api/user/guide-review-count', {}, true).then(d => { if (d && typeof d.count === 'number') sr.textContent = d.count; }).catch(() => {});   // guide mode: reviews written without a booking
+  }
 
   const level = (currentUser && currentUser.geniusLevel) || 0;
   const badge = document.getElementById('profileTierBadge');
@@ -2021,7 +2024,7 @@ const reviewsHomeUi = {
     this.loadGuide();
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
     const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(CATALOG_RAW.reviews || []);
-    row.innerHTML = all.slice(0, 24).map((rv, i) => `
+    row.innerHTML = all.slice(0, 5).map((rv, i) => `
       <div class="review-slide-card">
         <div class="flex items-center gap-3 mb-3">
           ${this.avatar(rv, 'review-avatar-badge')}

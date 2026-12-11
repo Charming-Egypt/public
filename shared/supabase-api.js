@@ -391,6 +391,11 @@ function dsRefCode() {
       return { success: true, booking: b };
     }
 
+    if (path === '/api/user/guide-review-count' && method === 'GET') {
+      need();
+      const r = await sb.from('guide_reviews').select('id', { count: 'exact', head: true }).eq('user_id', session.user.id);
+      return { count: r.count || 0 };
+    }
     // --- favorites
     if (path === '/api/user/favorites' && method === 'GET') {
       need();

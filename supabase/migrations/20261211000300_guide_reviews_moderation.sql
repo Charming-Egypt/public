@@ -119,4 +119,6 @@ begin
 end $$;
 revoke all on function public.admin_list_guide_reviews() from public, anon;
 grant execute on function public.admin_list_guide_reviews() to authenticated;
+drop policy if exists guide_reviews_own on public.guide_reviews;
+create policy guide_reviews_own on public.guide_reviews for select to authenticated using (user_id = (select auth.uid()));   -- a user sees (and counts) their own reviews, also while pending
 notify pgrst, 'reload schema';

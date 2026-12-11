@@ -151,7 +151,11 @@
     if (scope === 'admin') {   // guide-mode reviews (no booking): pending ones first, so the admin can approve / hide / delete
       try { guide = (await rpc('admin_list_guide_reviews')).map(r => ({ id: r.id, type: 'guide:' + r.item_kind, itemId: r.item_id || 'platform', itemName: r.item_name || 'Discover Sharm', rating: r.rating, name: r.name, comment: r.comment, photoURL: r.photo_url, images: r.images || [], createdAt: r.created_at, guide: true, status: r.status })); } catch (e) { console.warn('guide reviews', e && e.message); }
     }
-    return guide.concat(rows.filter(r => scope === 'admin' || r.status === 'published').map(r => ({
+    let defaults = [];
+    if (scope === 'admin') {   // the built-in testimonials shown on the home page (site_content) — managed here as well
+      try { defaults = (await run(sb.from('site_content').select('id, data, published').eq('kind', 'testimonial').order('sort_order').limit(500))).map(r => { const d = r.data || {}; return { id: r.id, type: 'default:' + (d.section || 'other'), itemId: d.itemId || r.id, itemName: nameOf(d.itemName) || 'Discover Sharm', rating: d.rating || 5, name: d.name || '', comment: typeof d.text === 'string' ? d.text : nameOf(d.text), photoURL: d.avatar || '', images: d.image ? [d.image] : [], createdAt: d.date || '', isDefault: true }; }); } catch (e) { console.warn('default reviews', e && e.message); }
+    }
+    return guide.concat(defaults).concat(rows.filter(r => scope === 'admin' || r.status === 'published').map(r => ({
       status: r.status, id: r.id, type: (r.properties || {}).kind || 'other', itemId: r.property_id, itemName: (r.properties || {}).name || '—', rating: r.rating, name: r.name, comment: r.comment,
       photoURL: r.photo_url, images: r.images || [], createdAt: r.created_at,
       ...(r.owner_reply ? { reply: { text: r.owner_reply, byName: who.display_name || '', at: r.replied_at } } : {}),
@@ -255,6 +259,7 @@
       // admin: /reviews/<type>/<itemId>/<id>[/reply]   owner: /reviews/<itemId>/<id>[/reply]
       const rid = decodeURIComponent((scope === 'admin' ? seg[3] : seg[2]) || '');
       const tail = scope === 'admin' ? seg[4] : seg[3];
+      if (scope === 'admin' && decodeURIComponent(seg[1] || '').startsWith('default:') && !tail && method === 'DELETE') { await run(sb.from('site_content').delete().eq('kind', 'testimonial').eq('id', rid)); return { success: true }; }
       if (scope === 'admin' && decodeURIComponent(seg[1] || '').startsWith('guide:')) {   // guide reviews: approve / hide / delete
         if (tail === 'status' && method === 'PUT') { await rpc('admin_set_guide_review_status', { p_id: rid, p_status: body.status }); return { success: true }; }
         if (!tail && method === 'DELETE') { await rpc('admin_delete_guide_review', { p_id: rid }); return { success: true }; }
