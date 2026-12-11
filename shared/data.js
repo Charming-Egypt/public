@@ -1216,6 +1216,10 @@ function updateDrawerUser(name, email, photoURL) {
 // (with the voucher already filled in when it comes from My Bookings).
 const reviews = {
   openModal(type, id, bookingId = '') {
+    if (window.DS_GUIDE) {   // guide-only mode: no voucher, the review is about this item
+      location.assign(pathForPage('reviews') + '?write=1&kind=' + encodeURIComponent(type || 'platform') + (id ? '&item=' + encodeURIComponent(id) : ''));
+      return;
+    }
     location.assign(pathForPage('reviews') + '?write=1' + (bookingId ? '&v=' + encodeURIComponent(bookingId) : ''));
   },
 };

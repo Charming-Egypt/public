@@ -220,7 +220,15 @@ function dsRefCode() {
       rows = await run(sb.from('reviews').select('id, name, nationality, rating, comment, photo_url, images, owner_reply, created_at')
         .eq('property_id', id).eq('status', 'published').order('created_at', { ascending: false }).limit(50));
     }
-    const d = { reviews: rows.map(r => ({ id: r.id, name: r.name, nationality: r.nationality || '', rating: r.rating, comment: r.comment, photoURL: r.photo_url, images: r.images, reply: r.owner_reply, createdAt: r.created_at })) };
+    let list = rows.map(r => ({ id: r.id, name: r.name, nationality: r.nationality || '', rating: r.rating, comment: r.comment, photoURL: r.photo_url, images: r.images, reply: r.owner_reply, createdAt: r.created_at }));
+    if (window.DS_GUIDE) {   // guide-only mode: general reviews (no booking needed) for this item come first
+      try {
+        const g = await run(sb.from('guide_reviews').select('id, name, nationality, rating, comment, photo_url, images, created_at')
+          .eq('item_id', id).eq('status', 'published').order('created_at', { ascending: false }).limit(50));
+        list = g.map(r => ({ id: r.id, name: r.name, nationality: r.nationality || '', rating: r.rating, comment: r.comment, photoURL: r.photo_url, images: r.images, reply: null, createdAt: r.created_at })).concat(list);
+      } catch (e) { console.warn('guide reviews', e && e.message); }
+    }
+    const d = { reviews: list };
     try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch {}
     return d;
   }

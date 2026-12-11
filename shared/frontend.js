@@ -164,7 +164,7 @@ window.addEventListener('scroll', updateStickyHeaderState, { passive: true });
 let __entered = false;
 // pages that only make sense with an account: a guest is asked to log in / sign up first (everything else is open to browse, like Booking.com)
 const ACCOUNT_PAGES = ['bookings', 'profile', 'notifications', 'favorites'];
-const BOOKING_PAGES = ['bookings', 'notifications', 'checkout'];   // do not exist in guide mode
+const BOOKING_PAGES = ['bookings', 'notifications', 'checkout', 'affiliate', 'exchange', 'refundPolicy', 'cancellationPolicy'];   // do not exist in guide mode
 function enterApp() {
   if (!window.__authKeepOpen) { document.getElementById('authPage')?.classList.add('hidden'); document.body.style.overflow = ''; }   // (a link from an e-mail keeps its own screen open until "Continue")
   document.documentElement.removeAttribute('data-gate');

@@ -5918,3 +5918,28 @@ html[data-mode="guide"] #profileStatsGrid { grid-template-columns: repeat(2, 1fr
 /* the home date / guests / "check availability" search is a booking tool */
 html[data-mode="guide"] #searchCard,
 html[data-mode="guide"] .ds-search { display: none !important; }
+/* guide-only: no payments, no seller programme; "Become a partner" has its own listing-only version */
+.pt-guide { display: none; }
+html[data-mode="guide"] .pt-guide { display: block; }
+html[data-mode="guide"] .pt-full,
+html[data-mode="guide"] .footer-payment-col,
+html[data-mode="guide"] .footer-payment-note,
+html[data-mode="guide"] [onclick*="nav.go('affiliate')"],
+html[data-mode="guide"] [onclick*="nav.go('exchange')"],
+html[data-mode="guide"] [onclick*="nav.go('refundPolicy')"],
+html[data-mode="guide"] [onclick*="nav.go('cancellationPolicy')"],
+html[data-mode="guide"] .ft-item:has([onclick*="nav.go('exchange')"]),
+html[data-mode="guide"] .ft-item:has([onclick*="nav.go('refundPolicy')"]),
+html[data-mode="guide"] .ft-item:has([onclick*="nav.go('cancellationPolicy')"]) { display: none !important; }
+
+/* guide mode: www footer — no payments, no seller */
+html[data-mode="guide"] .wf-pay,
+html[data-mode="guide"] .wf-note,
+html[data-mode="guide"] .wf-links a[onclick*="affiliate"],
+html[data-mode="guide"] .wf-links a[onclick*="affiliate"] + span{display:none!important}
+html[data-mode="guide"] a[href="/affiliate/"],
+html[data-mode="guide"] a[href="/exchange/"],
+html[data-mode="guide"] a[href="/refund-policy/"],
+html[data-mode="guide"] a[href="/cancellation-policy/"],
+html[data-mode="guide"] a[data-i18n="footerAffiliate"],
+html[data-mode="guide"] .wf-links a[data-i18n="footerAffiliate"] + span{display:none!important}
