@@ -2024,7 +2024,7 @@ const reviewsHomeUi = {
     this.loadGuide();
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
     const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(CATALOG_RAW.reviews || []);
-    row.innerHTML = all.slice(0, 5).map((rv, i) => `
+    row.innerHTML = all.slice(0, 5).map((rv, i) => { rv = { ...rv, images: (rv.images && rv.images.length) ? rv.images : (rv.image ? [rv.image] : []) }; return `
       <div class="review-slide-card">
         <div class="flex items-center gap-3 mb-3">
           ${this.avatar(rv, 'review-avatar-badge')}
@@ -2032,9 +2032,9 @@ const reviewsHomeUi = {
             <div class="flex items-center gap-2 min-w-0"><div class="flex">${utils.renderStars(rv.rating)}</div>${this.country(rv)}</div></div>
         </div>
         ${reviewTextHtml('home_' + i, reviewTextPair(rv.text, rv.nationality || rv.country, lg), 'text-xs leading-relaxed mb-3 rv-q')}
-        ${(rv.images || []).length ? `<div class="rv-home-imgs${rv.images.length > 1 ? ' two' : ''}">${rv.images.slice(0, 2).map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}
+        ${(rv.images || []).length ? `<div class="rv-home-imgs${rv.images.length > 1 ? " two" : ""}">${rv.images.slice(0, 4).map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}
         <p class="text-[10px] font-semibold text-violet-500 truncate">${esc(localizeValue(rv.itemName, lg) || '')}</p>
-      </div>`).join('');
+      </div>`; }).join('');
   }
 };
 

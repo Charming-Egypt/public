@@ -265,7 +265,7 @@ function dsRefCode() {
     }
     if (file === 'reviews.json') {   // home page testimonials = REAL customer reviews (4★+ with a written comment) first, followed by the default reviews from the static file
       try {
-        const rows = await run(sb.from('reviews').select('id, name, nationality, photo_url, rating, comment, created_at, properties!inner(id, name, kind, status)')
+        const rows = await run(sb.from('reviews').select('id, name, nationality, photo_url, images, rating, comment, created_at, properties!inner(id, name, kind, status)')
           .eq('status', 'published').eq('properties.status', 'published').gte('rating', 4).not('comment', 'is', null)
           .order('created_at', { ascending: false }).limit(40));
         const real = rows.filter(r => String(r.comment || '').trim().length >= 25).slice(0, 20)
@@ -303,7 +303,7 @@ function dsRefCode() {
     if (path === '/api/guide-reviews-home' && method === 'GET') {   // guide mode: newest published general reviews for the home page
       const g = await run(sb.from('guide_reviews').select('id, name, nationality, photo_url, images, rating, comment, item_kind, item_id, item_name, created_at')
         .eq('status', 'published').gte('rating', 4).order('created_at', { ascending: false }).limit(20));
-      return { reviews: g.filter(r => String(r.comment || '').trim().length >= 25).map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, text: String(r.comment).trim(), itemName: r.item_name || 'Discover Sharm', section: r.item_kind, itemId: r.item_id || '' })) };
+      return { reviews: g.filter(r => String(r.comment || '').trim().length >= 25).map(r => ({ id: r.id, name: (r.name || '').trim() || 'Guest', nationality: r.nationality || '', avatar: r.photo_url || '', rating: r.rating, images: (Array.isArray(r.images) ? r.images : []).filter(u => /^https:\/\//.test(u)).slice(0, 4), text: String(r.comment).trim(), itemName: r.item_name || 'Discover Sharm', section: r.item_kind, itemId: r.item_id || '' })) };
     }
 
     const { data: { session } } = await sb.auth.getSession();
