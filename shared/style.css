@@ -5925,10 +5925,8 @@ html[data-mode="guide"] .pt-full,
 html[data-mode="guide"] .footer-payment-col,
 html[data-mode="guide"] .footer-payment-note,
 html[data-mode="guide"] [onclick*="nav.go('affiliate')"],
-html[data-mode="guide"] [onclick*="nav.go('exchange')"],
 html[data-mode="guide"] [onclick*="nav.go('refundPolicy')"],
 html[data-mode="guide"] [onclick*="nav.go('cancellationPolicy')"],
-html[data-mode="guide"] .ft-item:has([onclick*="nav.go('exchange')"]),
 html[data-mode="guide"] .ft-item:has([onclick*="nav.go('refundPolicy')"]),
 html[data-mode="guide"] .ft-item:has([onclick*="nav.go('cancellationPolicy')"]) { display: none !important; }
 
@@ -5938,7 +5936,6 @@ html[data-mode="guide"] .wf-note,
 html[data-mode="guide"] .wf-links a[onclick*="affiliate"],
 html[data-mode="guide"] .wf-links a[onclick*="affiliate"] + span{display:none!important}
 html[data-mode="guide"] a[href="/affiliate/"],
-html[data-mode="guide"] a[href="/exchange/"],
 html[data-mode="guide"] a[href="/refund-policy/"],
 html[data-mode="guide"] a[href="/cancellation-policy/"],
 html[data-mode="guide"] a[data-i18n="footerAffiliate"],
@@ -5947,3 +5944,5 @@ html[data-mode="guide"] .wf-links a[data-i18n="footerAffiliate"] + span{display:
 .ds-pick-g{margin:10px 6px 2px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f97316}
 .ds-pick-q{width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid var(--chrome-border,rgba(120,120,120,.25));background:var(--chrome-field-bg,transparent);color:inherit;font:inherit;font-size:16px}
 .ds-pick{display:flex;flex-direction:column;overflow:hidden}.ds-pick-l{flex:1;min-height:0}
+
+html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-box{display:none!important}

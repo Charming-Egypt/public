@@ -143,16 +143,16 @@
   }
 
   async function listReviews(scope, who) {
-    let q = sb.from('reviews').select('id, rating, name, comment, photo_url, images, owner_reply, replied_at, created_at, status, property_id, properties!inner(kind, name, owner_id)')
+    let q = sb.from('reviews').select('id, rating, name, comment, photo_url, images, owner_reply, replied_at, created_at, status, property_id, properties(kind, name, owner_id)')
       .order('created_at', { ascending: false }).limit(500);
-    if (scope !== 'admin') q = q.eq('properties.owner_id', who.id).eq('properties.kind', KIND_OF_SCOPE[scope]);
+    if (scope !== 'admin') q = q.not('properties', 'is', null).eq('properties.owner_id', who.id).eq('properties.kind', KIND_OF_SCOPE[scope]);
     const rows = await run(q);
     let guide = [];
     if (scope === 'admin') {   // guide-mode reviews (no booking): pending ones first, so the admin can approve / hide / delete
       try { guide = (await rpc('admin_list_guide_reviews')).map(r => ({ id: r.id, type: 'guide:' + r.item_kind, itemId: r.item_id || 'platform', itemName: r.item_name || 'Discover Sharm', rating: r.rating, name: r.name, comment: r.comment, photoURL: r.photo_url, images: r.images || [], createdAt: r.created_at, guide: true, status: r.status })); } catch (e) { console.warn('guide reviews', e && e.message); }
     }
-    return guide.concat(rows.filter(r => r.status === 'published').map(r => ({
-      id: r.id, type: r.properties.kind, itemId: r.property_id, itemName: r.properties.name, rating: r.rating, name: r.name, comment: r.comment,
+    return guide.concat(rows.filter(r => scope === 'admin' || r.status === 'published').map(r => ({
+      status: r.status, id: r.id, type: (r.properties || {}).kind || 'other', itemId: r.property_id, itemName: (r.properties || {}).name || '—', rating: r.rating, name: r.name, comment: r.comment,
       photoURL: r.photo_url, images: r.images || [], createdAt: r.created_at,
       ...(r.owner_reply ? { reply: { text: r.owner_reply, byName: who.display_name || '', at: r.replied_at } } : {}),
     })));

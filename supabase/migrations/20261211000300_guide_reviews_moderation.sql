@@ -1,6 +1,6 @@
 -- Guide reviews: moderation. Safe to re-run.
 --  * text filter (profanity in Arabic/English, links, phone numbers, e-mails) -> the review is REJECTED with 'ds_inappropriate'
---  * any review that carries photos is saved as 'pending' and is only shown after a super admin approves it
+--  * EVERY review is saved as 'pending' and is only shown after a super admin approves it
 --  * at most 10 new reviews per user per day
 --  * super admin can list (all statuses), approve / hide, and delete
 alter table public.guide_reviews drop constraint if exists guide_reviews_status_check;
@@ -59,7 +59,7 @@ declare
   v_prefix  text;
   v_prof    public.profiles;
   v_row     public.guide_reviews;
-  v_status  text := 'published';
+  v_status  text := 'pending';   -- every guide review waits for a super admin
 begin
   if v_uid is null then raise exception 'Not authenticated' using errcode = '28000'; end if;
   select value ->> 'mode' into v_mode from public.site_settings where id = 1;
@@ -79,7 +79,6 @@ begin
       if v_img ~ '^https://[^/ ]+' and position(v_prefix in v_img) > 0 and char_length(v_img) <= 600 then v_images := v_images || to_jsonb(v_img); end if;
     end loop;
   end if;
-  if jsonb_array_length(v_images) > 0 then v_status := 'pending'; end if;   -- photos are never shown before a human looked at them
   select * into v_prof from public.profiles where id = v_uid;
   insert into public.guide_reviews (user_id, item_kind, item_id, item_name, rating, name, nationality, comment, photo_url, images, status)
   values (v_uid, v_kind, v_item, v_name, v_rating,

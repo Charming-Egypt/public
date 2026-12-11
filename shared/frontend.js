@@ -20,7 +20,7 @@ window.DS_GUIDE = guideOn();
 document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
 let SHOW_HOTELS = hotelsOn();
 let SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS);
-let SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);
+let SHOW_TRANSFERS = !guideOn() && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);   // transfers are a pure booking service: never in guide mode
 let SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS);
 let SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);   // packages are excursions with a packageType (see packagesUi)
 let SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
@@ -164,7 +164,7 @@ window.addEventListener('scroll', updateStickyHeaderState, { passive: true });
 let __entered = false;
 // pages that only make sense with an account: a guest is asked to log in / sign up first (everything else is open to browse, like Booking.com)
 const ACCOUNT_PAGES = ['bookings', 'profile', 'notifications', 'favorites'];
-const BOOKING_PAGES = ['bookings', 'notifications', 'checkout', 'affiliate', 'exchange', 'refundPolicy', 'cancellationPolicy'];   // do not exist in guide mode
+const BOOKING_PAGES = ['bookings', 'notifications', 'checkout', 'affiliate', 'refundPolicy', 'cancellationPolicy'];   // do not exist in guide mode
 function enterApp() {
   if (!window.__authKeepOpen) { document.getElementById('authPage')?.classList.add('hidden'); document.body.style.overflow = ''; }   // (a link from an e-mail keeps its own screen open until "Continue")
   document.documentElement.removeAttribute('data-gate');
@@ -2387,7 +2387,7 @@ function applySiteSettings(v) {
   SITE_SET = v || {};
   window.DS_GUIDE = guideOn(); document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
   SHOW_HOTELS = hotelsOn(); SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS); SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);
-  SHOW_TRANSFERS = secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
+  SHOW_TRANSFERS = !guideOn() && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
   SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS); SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
   applyContactSettings(window.DS_CONFIG.CONTACT);   // phone / e-mail / social links: Cloudflare variables (DS_CONTACT_*, DS_SOCIAL_*)
   dsOffCss(); applySectionVisibility(); applyTiles(); renderSiteBits();

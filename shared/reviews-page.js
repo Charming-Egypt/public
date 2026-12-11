@@ -43,18 +43,18 @@ const reviewsPg = (() => {
   const validCC = (cc) => /^[A-Z]{2}$/.test(cc || '');
   const kinds0 = () => ['excursion', 'transfer', 'restaurant', ...((typeof SHOW_HOTELS !== 'undefined' && SHOW_HOTELS) ? ['hotel'] : [])]
     .filter(k => ({ excursion: typeof SHOW_EXCURSIONS === 'undefined' || SHOW_EXCURSIONS, transfer: typeof SHOW_TRANSFERS === 'undefined' || SHOW_TRANSFERS, restaurant: typeof SHOW_RESTAURANTS === 'undefined' || SHOW_RESTAURANTS, hotel: true })[k]);
-  const kinds = () => (window.DS_GUIDE ? [...kinds0(), 'nightlife', 'platform'] : kinds0());
+  const kinds = () => (window.DS_GUIDE ? [...kinds0().filter(k => k !== 'transfer'), 'nightlife', 'platform'] : kinds0());
 
   // ---------------------------------------------------------------- guide-only mode: reviews without a voucher (table guide_reviews)
   const GUIDE = () => !!window.DS_GUIDE;
   const GCOLS = 'id, name, nationality, rating, comment, photo_url, images, created_at, item_kind, item_id, item_name';
   const gRow = (r) => ({ id: r.id, name: r.name, nationality: r.nationality, rating: r.rating, comment: r.comment, photo_url: r.photo_url, images: r.images || [], owner_reply: null, created_at: r.created_at,
     _guide: true, properties: { id: r.item_id, name: r.item_kind === 'platform' ? tt('rvAboutPlatform', 'Discover Sharm') : (r.item_name || ''), kind: r.item_kind } });
-  const itemName = (x) => { const n = x && x.name; return typeof n === 'string' ? n : (n && typeof localizeValue === 'function' ? localizeValue(n, lang()) : ''); };
+  const itemName = (x) => { const n = x && (x.name || x.title); return typeof n === 'string' ? n : (n && typeof localizeValue === 'function' ? localizeValue(n, lang()) : ''); };
   const SUBJ = { excursion: 'excursions', hotel: 'hotels', transfer: 'transfers', restaurant: 'restaurants', nightlife: 'nightlife', package: 'packages' };
   function subjOptions() {
     const sel = S.gsub || { kind: 'platform', id: '' };
-    const order = ['excursion', 'hotel', 'transfer', 'restaurant', 'nightlife', 'package'].filter(k => k !== 'hotel' || (typeof SHOW_HOTELS !== 'undefined' && SHOW_HOTELS));
+    const order = ['excursion', 'hotel', 'restaurant', 'nightlife', 'package'].filter(k => k !== 'hotel' || (typeof SHOW_HOTELS !== 'undefined' && SHOW_HOTELS));
     const groups = order.map(k => {
       const list = (typeof CATALOG !== 'undefined' && CATALOG[SUBJ[k]]) || [];
       if (!list.length) return '';
@@ -428,7 +428,7 @@ ${r._guide ? '' : `<span class="rvp-vbadge"><i class="fa-solid fa-ticket" aria-h
         ? await c.rpc('submit_guide_review', { p: { itemKind: S.gsub.kind, itemId: S.gsub.id, itemName: S.gsub.name, rating: S.stars, comment: txt, nationality: S.nat, images } })
         : await c.rpc('submit_review', { p: { bookingId: S.voucher.id, rating: S.stars, comment: txt, nationality: S.nat, images } });
       if (error) throw error;
-      S.doneInfo = { rating: S.stars, pending: !!(GUIDE() && uploaded.length) };
+      S.doneInfo = { rating: S.stars, pending: !!GUIDE() };
       try { Object.keys(sessionStorage).filter(k => k.startsWith('ds_rv_')).forEach(k => sessionStorage.removeItem(k)); } catch {}
       try { userCache.clear('bk'); } catch {}
       S.files.forEach(f => URL.revokeObjectURL(f.url)); S.files = []; S.step = 'done'; S._draft = '';
