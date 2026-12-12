@@ -558,7 +558,8 @@ const CATALOG_FRESH_MS = (window.DS_SUPABASE && window.DS_SUPABASE.mediaBase) ? 
 async function loadCatalogFromWorker() {
   const files = CATALOG_FILES;
   const viaBundle = !!(window.SB && window.DS_SUPABASE && window.DS_SUPABASE.contentBase);
-  const staticFile = async (f) => {   // editorial content shipped with the site (data/*.json): a plain static file, never the database
+  const staticFile = async (f) => {
+    if (f === 'reviews') { const d = await loadDefaultReviews(); if (Array.isArray(d) && d.length) return d; }   // the built-in testimonials come from the database   // editorial content shipped with the site (data/*.json): a plain static file, never the database
     const r = await fetch(`/data/${f}.json${window.DS_DATA_V ? '?v=' + window.DS_DATA_V : ''}`);
     if (!r.ok) throw new Error(`${f}.json: HTTP ${r.status}`);
     return await r.json();

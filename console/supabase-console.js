@@ -83,7 +83,7 @@
   const run = async (p) => { const { data, error } = await p; if (error) throw explain(error); return data; };
   const rpc = (name, args) => run(sb.rpc(name, args || {}));
 
-  const absImg = (u) => /^\/img\//.test(u || '') ? String(cfg.mediaBase || cfg.contentBase || '').replace(/\/+$/, '') + u : (u || '');   // the built-in testimonials point to /img/... on the public site
+  const absImg = (u) => /^\/img\//.test(u || '') ? String((window.DS_SITES && window.DS_SITES.www) || cfg.mediaBase || cfg.contentBase || '').replace(/\/+$/, '') + u : (u || '');   // the built-in testimonials point to /img/... on the public site (www)
   const nameOf = (v) => (v && typeof v === 'object') ? (v.en || v.ar || Object.values(v)[0] || '') : (v || '');
   const itemName = (b) => nameOf(b.hotelName || b.title || b.vehicleType);
   const iso = (v) => v || null;

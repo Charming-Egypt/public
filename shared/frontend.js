@@ -2023,7 +2023,10 @@ const reviewsHomeUi = {
     if (!row) return;
     this.loadGuide();
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
-    const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(CATALOG_RAW.reviews || []);
+    if (!this._dl) { this._dl = true; loadDefaultReviews().then(d => { if (Array.isArray(d) && d.length) { this.db = d; this.render(); } }).catch(() => {}); }
+    // real customer reviews have UUID ids; the built-in ones always come from the database (never from a cached catalog or the static file)
+    const base = this.db ? (CATALOG_RAW.reviews || []).filter(r => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(r.id))).concat(this.db) : (CATALOG_RAW.reviews || []);
+    const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(base);
     this.list = all.slice(0, 5).map(rv => ({ ...rv, images: (rv.images && rv.images.length) ? rv.images : (rv.image ? [rv.image] : []) }));
     window.__reviewPhotoSets = window.__reviewPhotoSets || {};
     row.innerHTML = this.list.map((rv, i) => {
