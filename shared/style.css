@@ -5925,9 +5925,7 @@ html[data-mode="guide"] .pt-full,
 html[data-mode="guide"] .footer-payment-col,
 html[data-mode="guide"] .footer-payment-note,
 html[data-mode="guide"] [onclick*="nav.go('affiliate')"],
-html[data-mode="guide"] [onclick*="nav.go('refundPolicy')"],
 html[data-mode="guide"] [onclick*="nav.go('cancellationPolicy')"],
-html[data-mode="guide"] .ft-item:has([onclick*="nav.go('refundPolicy')"]),
 html[data-mode="guide"] .ft-item:has([onclick*="nav.go('cancellationPolicy')"]) { display: none !important; }
 
 /* guide mode: www footer — no payments, no seller */
@@ -5936,7 +5934,6 @@ html[data-mode="guide"] .wf-note,
 html[data-mode="guide"] .wf-links a[onclick*="affiliate"],
 html[data-mode="guide"] .wf-links a[onclick*="affiliate"] + span{display:none!important}
 html[data-mode="guide"] a[href="/affiliate/"],
-html[data-mode="guide"] a[href="/refund-policy/"],
 html[data-mode="guide"] a[href="/cancellation-policy/"],
 html[data-mode="guide"] a[data-i18n="footerAffiliate"],
 html[data-mode="guide"] .wf-links a[data-i18n="footerAffiliate"] + span{display:none!important}
@@ -5979,3 +5976,9 @@ html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-
 .rvp-photos.n1,.rvp-photos.n2,.rvp-photos.n3{aspect-ratio:3/2;grid-template-rows:1fr}
 .rvp-photos.n3{grid-template-rows:1fr 1fr}
 .rvp-photos.n1 button,.rvp-photos.n2 button,.rvp-photos.n3 button{aspect-ratio:auto;height:100%;min-height:0}
+
+/* guide mode: transfers are never shown (also before the scripts run, so nothing flashes) */
+html[data-mode="guide"] [onclick*="nav.go('transfers')"]:not([data-slot-home]),
+html[data-mode="guide"] [data-page="transfers"]:not([data-slot-home]),
+html[data-mode="guide"] a[href="/transfers/"]:not([data-slot-home]),
+html[data-mode="guide"] #searchTabTransfers,html[data-mode="guide"] #transferSearchForm{display:none!important}

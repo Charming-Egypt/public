@@ -228,6 +228,7 @@ function buildPublic(site) {
         var l = localStorage.getItem('ds_lang') || 'en';
         d.lang = l; d.dir = l === 'ar' ? 'rtl' : 'ltr';
         var ss = JSON.parse(localStorage.getItem('ds_site_settings') || 'null');   // hotels: hidden unless the admin switched them on
+        var gm = !!(ss && ss.value && ss.value.mode === 'guide'); d.dataset.mode = gm ? 'guide' : 'full'; window.DS_GUIDE = gm;   // guide-only mode is known before the first paint: no flash of the booking UI
         d.dataset.hotels = ss && ss.value && ss.value.sections && ss.value.sections.hotels === true ? 'on' : 'off';
         // (no log-in gate any more: the site is open to guests, like Booking.com — log-in / sign-up is asked only when an action needs an account)
       } catch (e) {}
