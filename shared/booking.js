@@ -2036,11 +2036,12 @@ function showRestaurantPage(id, opts = {}) {
         </div>`; }).join('')}</div>` : '';
 
   const menuHtml = menu.length ? `
-      <div class="rx-menu-head"><h3 class="rx-menu-title"><span class="rx-ln"></span><i class="fa-solid fa-utensils" aria-hidden="true"></i>${t('rxOurMenu', 'Our Menu')}<span class="rx-ln"></span></h3><p>${t('rxMenuSub', 'Explore our delicious dishes made with love and the freshest ingredients.')}</p></div>
+      <div class="rx-menu-head"><p class="rx-menu-kicker">${t('rxCuisine', 'A taste of Sharm')}</p><h3 class="rx-menu-title"><span class="rx-ln"></span><i class="fa-solid fa-utensils" aria-hidden="true"></i>${t('rxOurMenu', 'Our Menu')}<span class="rx-ln"></span></h3><p>${t('rxMenuSub', 'Explore our delicious dishes made with love and the freshest ingredients.')}</p><span class="rx-menu-count">${itemsCount} ${t('rxMenuItems', 'dishes & drinks')}</span></div>
       <div class="rx-cats" role="tablist">
         <button type="button" class="rx-cat on" data-c="-1" onclick="rxCat(-1)"><span class="rx-cat-i"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i></span><b>${t('rxAll', 'All')}</b></button>
         ${menu.map((sec, i) => `<button type="button" class="rx-cat" data-c="${i}" onclick="rxCat(${i})"><span class="rx-cat-i"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></span><b>${E(sec.category)}</b></button>`).join('')}
       </div>
+      <label class="rx-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="${E(t('rxSearchMenu', 'Search dishes and drinks...'))}" oninput="rxSearch(this.value)" aria-label="${E(t('rxSearchMenu', 'Search dishes and drinks...'))}"><span class="rx-search-hint"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span></label>
       ${menu.map((sec, i) => `
         <div class="rx-sec" data-c="${i}">
           <h4 class="rx-sec-title"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i>${E(sec.category)}</h4>
@@ -2067,16 +2068,33 @@ function showRestaurantPage(id, opts = {}) {
       <div class="rx-sheet">
         <span class="rx-palm rx-palm-l" aria-hidden="true">${RX_FROND}</span><span class="rx-palm rx-palm-r" aria-hidden="true">${RX_FROND}</span><span class="rx-palm rx-palm-l2" aria-hidden="true">${RX_FROND}</span>
         <div class="rx-head">
-          <div class="rx-logo">${r.logo ? `<img alt="" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
+          <div class="rx-logo">${r.logo ? `<img alt="${E(r.name)}" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
           <div class="rx-id">
             <h1 class="rx-title">${E(r.name)}</h1>
-            ${hasRating(r) ? `<div class="rx-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b>${ratingNum(r)}</b>${nRev ? `<span>(${nRev} ${t('rxReviewsWord', 'Reviews')})</span>` : ''}</div>` : ''}
+            ${hasRating(r) ? `<div class="rx-rate"><span class="rx-stars" aria-label="${ratingNum(r)}"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span><b>${ratingNum(r)}</b>${nRev ? `<span>(${nRev} ${t('rxReviewsWord', 'Reviews')})</span>` : ''}</div>` : ''}
             ${r.location ? `<p class="rx-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${E(r.location)}</p>` : ''}
-            ${feats.length ? `<div class="rx-chips">${feats.map(f => `<span class="rx-chip"><i class="fa-solid fa-${rxFeatIcon(f)}" aria-hidden="true"></i>${E(f)}</span>`).join('')}</div>` : ''}
           </div>
-          ${(os || r.openHours) ? `<div class="rx-hours">${os ? `<span class="rx-open ${os.open ? 'on' : 'off'}"><i></i>${os.open ? t('rdOpenNow', 'Open now') : t('rdClosedNow', 'Closed now')}</span>` : ''}${r.openHours ? `<span class="rx-hrs"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>${E(r.openHours)}</span></span>` : ''}</div>` : ''}
-          ${short || desc ? `<p class="rx-desc">${E(short || desc)}</p>` : ''}
-          ${mapUrl ? `<a class="rx-go" href="${E(mapUrl)}" target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i>${t('rxGetDirections', 'Get Directions')}</a>` : ''}
+          <div class="rx-desc-row">
+            ${short || desc ? `<p class="rx-desc">${E(short || desc)}</p>` : ''}
+            ${mapUrl ? `<a class="rx-go" href="${E(mapUrl)}" target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i>${t('rxGetDirections', 'Get Directions')}</a>` : ''}
+          </div>
+        </div>
+        <div class="rx-facts-strip">
+          <div class="rx-fact rx-fact-hours">
+            <span class="rx-fact-icon"><i class="fa-regular fa-clock"></i></span>
+            <span class="rx-fact-copy">${os ? `<b class="rx-open ${os.open ? 'on' : 'off'}"><i></i>${os.open ? t('rdOpenNow', 'Open now') : t('rdClosedNow', 'Closed now')}</b>` : `<b>${t('rdHours', 'Opening Hours')}</b>`}<small>${E(r.openHours || '—')}</small></span>
+          </div>
+          <div class="rx-fact">
+            <span class="rx-fact-icon"><i class="fa-solid fa-utensils"></i></span>
+            <span class="rx-fact-copy"><b>${t('rxCuisine', 'Cuisine')}</b><small>${E(r.cuisine || (isCafe ? 'Cafe' : (r.category || 'Restaurant')))}</small></span>
+          </div>
+          ${feats.slice(0,2).map(f => `<div class="rx-fact rx-fact-feature"><span class="rx-fact-icon"><i class="fa-solid fa-${rxFeatIcon(f)}"></i></span><span class="rx-fact-copy"><b>${E(f)}</b><small>${t('rxAvailable', 'Available')}</small></span></div>`).join('')}
+        </div>
+        <div class="rx-action-row">
+          ${phone ? `<a class="rx-action" href="tel:${E(tel)}" onclick="dsTrack('${E(r.id)}','call')"><i class="fa-solid fa-phone"></i><span>${t('branchCall', 'Call')}</span></a>` : ''}
+          ${mapUrl ? `<a class="rx-action" href="${E(mapUrl)}" target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"><i class="fa-solid fa-location-arrow"></i><span>${t('branchDirections', 'Directions')}</span></a>` : ''}
+          ${menu.length ? `<button type="button" class="rx-action rx-action-primary" onclick="rxTab('menu');document.getElementById('rxTabs')?.scrollIntoView({behavior:'smooth',block:'start'})"><i class="fa-solid fa-utensils"></i><span>${t('rxMenu', 'Menu')}</span></button>` : ''}
+          <button type="button" class="rx-action" onclick="dhShare()"><i class="fa-solid fa-share-nodes"></i><span>${t('rdShare', 'Share')}</span></button>
         </div>
         <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')"><i class="fa-solid fa-${tb[2]}" aria-hidden="true"></i>${tb[1]}</button>`).join('')}</nav>
         <section class="rx-panel ${first === 'menu' ? 'on' : ''}" data-p="menu">${menuHtml}</section>
@@ -2133,6 +2151,20 @@ function rxCat(c) {
   page.querySelectorAll('.rx-cat').forEach(b => b.classList.toggle('on', +b.dataset.c === c));
   page.querySelectorAll('.rx-sec').forEach(s => { s.hidden = c !== -1 && +s.dataset.c !== c; });
 }
+function rxSearch(query) {
+  const page = document.getElementById('restaurantDetailPage'); if (!page) return;
+  const q = String(query || '').trim().toLocaleLowerCase();
+  page.querySelectorAll('.rx-sec').forEach(sec => {
+    let visible = false;
+    sec.querySelectorAll('.rx-item').forEach(item => {
+      const match = !q || item.textContent.toLocaleLowerCase().includes(q);
+      item.hidden = !match; if (match) visible = true;
+    });
+    sec.hidden = !visible;
+  });
+  if (q) page.querySelectorAll('.rx-cat').forEach(b => b.classList.toggle('on', b.dataset.c === '-1'));
+  else rxCat(-1);
+}
 function rxWriteReview(id) { reviews.openModal('restaurant', id); }
 // reviews of this place + a Gallery that also shows every photo guests attached to their reviews, each credited to the guest who posted it
 async function rxLoadReviews(r, ownImgs) {
@@ -2165,7 +2197,7 @@ async function rxLoadReviews(r, ownImgs) {
     const em = document.getElementById('rxGalEmpty'); if (em) em.hidden = true;
   }
 }
-window.rxTab = rxTab; window.rxCat = rxCat; window.rxWriteReview = rxWriteReview;
+window.rxTab = rxTab; window.rxCat = rxCat; window.rxSearch = rxSearch; window.rxWriteReview = rxWriteReview;
 
 // highlight the tab of the section being read
 function rdSpy(page) {
