@@ -17,3 +17,7 @@ Updated the restaurant detail page to match the supplied Mahony Restaurant refer
 `node tools/build.mjs app` completed successfully.
 
 The build emitted the existing warning that Supabase credentials were not provided in the local environment. Configure the project's existing environment variables before deploying if Supabase-backed sign-in, bookings, and catalog access are required.
+
+
+
+.
