@@ -2016,6 +2016,7 @@ function showRestaurantPage(id, opts = {}) {
   const short = r.description || '';
   const menu = (r.menu || []).filter(sec => sec && (sec.items || []).length);
   const branches = r.branches || [];
+  const itemsCount = menu.reduce((n, sec) => n + sec.items.length, 0);
   const feats = (Array.isArray(r.features) ? r.features : []).filter(Boolean);
   const os = openState(r.openHours);
   const pl = Math.min(4, Math.max(1, Number(r.priceLevel) || 0));
