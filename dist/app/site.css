@@ -612,3 +612,245 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 /* guide-only mode: Language / Theme take the places of Bookings / Notifications */
 [data-site="app"] .bottom-nav .nav-item:nth-child(6) { left: 69%; }
 [data-site="app"] .bottom-nav .nav-item:nth-child(7) { left: 88%; }
+
+/* =====================================================================
+   Discover Sharm — Restaurant profile v2
+   Scoped to the restaurant detail page in the app build. The approved
+   reference is a warm, light editorial restaurant page; keep this visual
+   system stable even when the rest of the app is using dark mode.
+   ===================================================================== */
+:root[data-site="app"]:has(#restaurantDetailPage) {
+  --rx-paper: #fffaf5;
+  --rx-paper-2: #fff3e8;
+  --rx-ink: #17233f;
+  --rx-muted: #687080;
+  --rx-orange: #f47712;
+  --rx-orange-2: #ff963e;
+  --rx-card-shadow: 0 5px 18px rgba(111, 67, 31, .10);
+}
+:root[data-site="app"]:has(#restaurantDetailPage) body,
+:root[data-site="app"]:has(#restaurantDetailPage) #mainApp {
+  background: var(--rx-paper) !important;
+}
+:root[data-site="app"] #restaurantDetailPage .rx {
+  --rx-navy: var(--rx-ink);
+  --rx-card: #fff;
+  --rd-accent: var(--rx-orange);
+  color: var(--rx-ink);
+  background: linear-gradient(180deg, #fff5eb 0%, #fffaf6 28%, #fff 72%) !important;
+  padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: 100svh;
+}
+:root[data-site="app"][data-theme="dark"] #restaurantDetailPage .rx {
+  --rx-navy: #1d2a49;
+  --rx-card: #fff;
+  color: #17233f;
+  background: linear-gradient(180deg, #fff5eb 0%, #fffaf6 28%, #fff 72%) !important;
+}
+#restaurantDetailPage .dh.rx-hero {
+  height: auto !important;
+  overflow: visible;
+  background: #fff5eb;
+}
+#restaurantDetailPage .dh.rx-hero .dh-track {
+  height: clamp(164px, 46vw, 188px) !important;
+  border-radius: 0 0 30px 30px !important;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0c5073 0%, #1687a5 42%, #f5b46d 100%);
+}
+#restaurantDetailPage .dh.rx-hero .dh-slide img:not(.dh-ph) {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 48%;
+}
+#restaurantDetailPage .dh.rx-hero .dh-btn {
+  width: 40px !important; height: 40px !important;
+  border: 1px solid rgba(255,255,255,.72) !important;
+  border-radius: 50% !important;
+  color: #17233f !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 4px 14px rgba(22,35,63,.16) !important;
+  backdrop-filter: blur(12px);
+}
+#restaurantDetailPage .dh.rx-hero .dh-btn i { color: var(--rx-orange) !important; }
+#restaurantDetailPage .rx-sheet {
+  max-width: 980px;
+  padding: 0 13px 26px;
+}
+#restaurantDetailPage .rx-head {
+  margin-top: -68px;
+  margin-left: 2px;
+  gap: 13px;
+  align-items: flex-start;
+}
+#restaurantDetailPage .rx-logo {
+  width: 88px; height: 88px;
+  border-radius: 19px;
+  border: 3px solid #fff;
+  background: #211a17;
+  box-shadow: 0 7px 18px rgba(24,31,48,.22);
+}
+#restaurantDetailPage .rx-id { padding-top: 35px; }
+#restaurantDetailPage .rx-title {
+  color: #111d38;
+  font-size: clamp(17px, 4.8vw, 20px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  font-weight: 800;
+}
+#restaurantDetailPage .rx-rate { gap: 5px; height: 20px; color: #596274; }
+#restaurantDetailPage .rx-stars,
+#restaurantDetailPage .rx-stars i { color: #f47712 !important; }
+#restaurantDetailPage .rx-rate b { color: #17233f; font-size: 13px; }
+#restaurantDetailPage .rx-loc { color: #27334b; font-size: 10px; height: auto; white-space: normal; line-height: 1.35; }
+#restaurantDetailPage .rx-acts { gap: 7px; margin-top: 15px; }
+#restaurantDetailPage .rx-act {
+  height: 42px;
+  border-radius: 17px;
+  background: rgba(255,255,255,.96);
+  color: #17233f;
+  box-shadow: 0 4px 13px rgba(104,67,35,.10);
+  font-size: 10px;
+  border: 1px solid rgba(232,218,204,.55);
+}
+#restaurantDetailPage .rx-act i { color: var(--rx-orange); font-size: 16px; }
+#restaurantDetailPage .rx-act.on {
+  color: #fff;
+  background: linear-gradient(135deg, #ff922f, #f36c08);
+  box-shadow: 0 7px 16px rgba(244,113,12,.25);
+}
+#restaurantDetailPage .rx-act.on i { color: #fff !important; }
+#restaurantDetailPage .rx-cards { gap: 8px; margin-top: 9px; }
+#restaurantDetailPage .rx-card {
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: var(--rx-card-shadow);
+  border: 1px solid rgba(239,226,213,.55);
+}
+#restaurantDetailPage .rx-card > i { color: var(--rx-orange); }
+#restaurantDetailPage .rx-ci { background: var(--rx-orange); }
+#restaurantDetailPage .rx-card small { color: #777d88; font-size: 9.5px; }
+#restaurantDetailPage .rx-card b { color: #17233f; font-size: 11.5px; font-weight: 600; }
+#restaurantDetailPage .rx-h {
+  color: #111d38;
+  font-size: 18px;
+  line-height: 1.2;
+  margin: 15px 0 4px 2px;
+}
+#restaurantDetailPage .rx-about {
+  color: #687080;
+  font-size: 10.8px;
+  line-height: 1.42;
+  margin: 0 2px;
+}
+#restaurantDetailPage .rx-strip { gap: 6px; margin-top: 10px; }
+#restaurantDetailPage .rx-sp {
+  height: clamp(60px, 16.5vw, 76px);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(47,39,31,.13);
+}
+#restaurantDetailPage .rx-tabs {
+  gap: 0;
+  margin-top: 11px;
+  padding: 0;
+  border-radius: 99px;
+  background: #fff5ec;
+  box-shadow: 0 4px 13px rgba(115,71,34,.09);
+  overflow: hidden;
+}
+#restaurantDetailPage .rx-tab {
+  height: 31px;
+  border-radius: 99px;
+  background: transparent;
+  box-shadow: none;
+  color: #27334b;
+  font-size: 11px;
+}
+#restaurantDetailPage .rx-tab.on {
+  color: #fff;
+  background: linear-gradient(135deg, #ff922f, #f36c08);
+  box-shadow: 0 4px 12px rgba(244,113,12,.22);
+}
+#restaurantDetailPage .rx-panel { padding-top: 11px; }
+#restaurantDetailPage .rx-menu-head { gap: 10px; margin: 5px 0 8px; }
+#restaurantDetailPage .rx-menu-title { color: #111d38; font-size: 17px; line-height: 1.2; }
+#restaurantDetailPage .rx-menu-title i { color: var(--rx-orange); }
+#restaurantDetailPage .rx-ln { background: linear-gradient(90deg, transparent, #f0a45f); }
+#restaurantDetailPage .rx-ln.r { background: linear-gradient(270deg, transparent, #f0a45f); }
+#restaurantDetailPage .rx-cats { gap: 6px; padding: 3px 1px 9px; }
+#restaurantDetailPage .rx-cat {
+  flex: 0 0 47px; max-width: 47px;
+  background: #fff;
+  color: #27334b;
+  box-shadow: 0 4px 12px rgba(100,71,44,.11);
+}
+#restaurantDetailPage .rx-cat > i { color: #263553; }
+#restaurantDetailPage .rx-cat b { font-size: 7.7px; }
+#restaurantDetailPage .rx-cat.on {
+  color: #fff;
+  background: linear-gradient(145deg, #ff963b, #f36c08);
+  box-shadow: 0 6px 14px rgba(244,113,12,.25);
+}
+#restaurantDetailPage .rx-cat.on > i { color: #fff; }
+#restaurantDetailPage .rx-search {
+  height: 27px;
+  border: 1px solid rgba(231,216,201,.8);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(100,71,44,.08);
+}
+#restaurantDetailPage .rx-search input { color: #17233f; font-size: 10.5px; }
+#restaurantDetailPage .rx-search i,
+#restaurantDetailPage .rx-sortb { color: #27334b; }
+#restaurantDetailPage .rx-item {
+  min-height: 104px;
+  padding: 5px;
+  gap: 10px;
+  border: 1px solid rgba(238,225,212,.75);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 17px rgba(103,70,40,.10);
+}
+#restaurantDetailPage .rx-item-img {
+  flex-basis: 42%;
+  min-height: 96px;
+  border-radius: 11px;
+  background: #fff0e5;
+}
+#restaurantDetailPage .rx-item-name { color: #111d38; font-size: 14px; }
+#restaurantDetailPage .rx-item-desc { color: #687080; font-size: 10.5px; line-height: 1.45; }
+#restaurantDetailPage .rx-heart { color: #263553; }
+#restaurantDetailPage .rx-item-price {
+  color: #fff;
+  background: linear-gradient(135deg, #ff963b, #f36c08);
+  box-shadow: 0 5px 12px rgba(244,113,12,.24);
+}
+:root[data-site="app"]:has(#restaurantDetailPage) .bottom-nav {
+  --nv-glass: rgba(255,250,245,.96);
+  --nv-ring: #fffaf5;
+  --nv-ring-line: rgba(35,44,64,.14);
+  --nav-ico: #27334b;
+  --nv-label: #27334b;
+  --nv-active: #ed7414;
+  --nv-badge-ring: #fffaf5;
+}
+:root[data-site="app"]:has(#restaurantDetailPage) .bottom-nav .nav-item,
+:root[data-site="app"]:has(#restaurantDetailPage) .bottom-nav .nav-item .nav-label { color: #27334b !important; }
+:root[data-site="app"]:has(#restaurantDetailPage) .bottom-nav .nav-item-home { background: #fffaf5; }
+@media (min-width: 700px) {
+  #restaurantDetailPage .dh.rx-hero .dh-track { height: 300px !important; }
+  #restaurantDetailPage .rx-logo { width: 130px; height: 130px; }
+  #restaurantDetailPage .rx-head { margin-top: -60px; gap: 18px; }
+  #restaurantDetailPage .rx-id { padding-top: 62px; }
+  #restaurantDetailPage .rx-title { font-size: 30px; }
+  #restaurantDetailPage .rx-act { height: 64px; font-size: 14px; }
+  #restaurantDetailPage .rx-card { min-height: 80px; padding: 14px 18px; }
+  #restaurantDetailPage .rx-h { font-size: 26px; }
+  #restaurantDetailPage .rx-about { font-size: 15px; line-height: 1.6; }
+  #restaurantDetailPage .rx-sp { height: 150px; }
+  #restaurantDetailPage .rx-tab { height: 44px; font-size: 15px; }
+  #restaurantDetailPage .rx-menu-title { font-size: 26px; }
+  #restaurantDetailPage .rx-cat { flex-basis: 78px; max-width: 78px; }
+  #restaurantDetailPage .rx-cat b { font-size: 11px; }
+  #restaurantDetailPage .rx-search { height: 44px; }
+  #restaurantDetailPage .rx-item { min-height: 180px; }
+}

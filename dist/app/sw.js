@@ -7,7 +7,7 @@
  *  - versioned assets (?v=hash): cache first · versioned /data JSON: cache first · fonts/CDN: stale-while-revalidate · photos: cache first (bounded)
  *  - API, Supabase, auth, payments and every non-GET request are never touched
  */
-const VERSION = '3b340707';
+const VERSION = 'f79f3008';
 const SHELL = 'ds-shell-' + VERSION;
 const RUNTIME = 'ds-runtime-v1';
 const IMAGES = 'ds-images-v1';
@@ -42,7 +42,7 @@ const PRECACHE = [
   "/tailwind.css?v=ffd6f9de",
   "/data.js?v=6389a41b",
   "/supabase-api.js?v=88f3698e",
-  "/booking.js?v=536a8475",
+  "/booking.js?v=9e2951a0",
   "/frontend.js?v=29fae22a",
   "/nightlife.js?v=766055b2",
   "/reviews-page.js?v=12878aa3",
@@ -50,7 +50,7 @@ const PRECACHE = [
   "/ds-bridge.js?v=1ddb6335",
   "/ds-site.js?v=9f5214f8",
   "/pwa.js?v=2fb1a1de",
-  "/site.css?v=7f3d87dc",
+  "/site.css?v=65b74f35",
   "/data/destinations.json?v=c8d207dc",
   "/data/articles.json?v=c8d207dc",
   "/data/reviews.json?v=c8d207dc",

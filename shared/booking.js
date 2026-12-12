@@ -2032,13 +2032,13 @@ function showRestaurantPage(id, opts = {}) {
   const tel = phone.replace(/[^\d+]/g, '');
   const coords = r.coordinates && r.coordinates.lat && r.coordinates.lng ? r.coordinates : null;
   const mapUrl = r.google_maps_url || (coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : '');
-  const address = r.address_full || r.location || '';
-  const desc = r.fullDescription || r.description || '';
+  const address = r.address_full || L(r.location) || '';
+  const desc = L(r.fullDescription) || L(r.description) || '';
   const menu = (r.menu || []).filter(sec => sec && (sec.items || []).length);
   const branches = r.branches || [];
   const feats = (Array.isArray(r.features) ? r.features : []).filter(Boolean);
   const nRev = reviewsN(r);
-  let hours = String(r.openHours || '').trim(), hoursSub = '';
+  let hours = String(L(r.openHours) || '').trim(), hoursSub = '';
   const dm = hours.match(/^(.*?)[\s,·-]*\b(daily|every day|يوميًا|يوميا|كل يوم)\s*$/i);
   if (dm && dm[1]) { hours = dm[1].trim(); hoursSub = t('rxDaily', 'Daily'); }
   const pl = Math.min(4, Math.max(1, Number(r.priceLevel) || 0));
@@ -2060,7 +2060,7 @@ function showRestaurantPage(id, opts = {}) {
   const menuHtml = menu.length ? `
       <div class="rx-menu-head"><span class="rx-ln"></span><h3 class="rx-menu-title"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i>${t('rxOurMenu', 'Our Menu')}</h3><span class="rx-ln r"></span></div>
       <div class="rx-cats" role="tablist">
-        ${menu.map((sec, i) => `<button type="button" class="rx-cat ${i ? '' : 'on'}" data-c="${i}" onclick="rxCat(${i})"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i><b>${E(sec.category)}</b></button>`).join('')}
+        ${menu.map((sec, i) => `<button type="button" class="rx-cat ${i ? '' : 'on'}" data-c="${i}" onclick="rxCat(${i})"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i><b>${E(L(sec.category))}</b></button>`).join('')}
       </div>
       <div class="rx-searchrow">
         <label class="rx-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="rxQ" autocomplete="off" placeholder="${t('rxSearchMenu', 'Search in menu…')}" oninput="rxFilter()"></label>
@@ -2068,11 +2068,11 @@ function showRestaurantPage(id, opts = {}) {
       </div>
       <div class="rx-items" id="rxItems">
         ${menu.map((sec, i) => sec.items.map((it, j) => `
-          <div class="rx-item" data-c="${i}" data-i="${j}" data-p="${Number(it.price) || 0}" data-s="${E((String(it.name || '') + ' ' + String(it.description || '')).toLowerCase())}">
+          <div class="rx-item" data-c="${i}" data-i="${j}" data-p="${Number(it.price) || 0}" data-s="${E((String(L(it.name) || '') + ' ' + String(L(it.description) || '')).toLowerCase())}">
             <div class="rx-item-img ${it.image ? '' : 'noimg'}">${it.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(it.image)}" onerror="this.onerror=null;this.parentNode.classList.add('noimg');this.remove()">` : ''}<i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></div>
             <div class="rx-item-main">
-              <div class="rx-item-top"><p class="rx-item-name">${E(it.name)}</p><button type="button" class="rx-heart ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${j})" aria-label="Favorite">${RX_HEART(rxFavHas(r.id, it))}</button></div>
-              ${it.description ? `<p class="rx-item-desc">${E(it.description)}</p>` : ''}
+              <div class="rx-item-top"><p class="rx-item-name">${E(L(it.name))}</p><button type="button" class="rx-heart ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${j})" aria-label="Favorite">${RX_HEART(rxFavHas(r.id, it))}</button></div>
+              ${it.description ? `<p class="rx-item-desc">${E(L(it.description))}</p>` : ''}
               ${Number(it.price) > 0 ? `<span class="rx-item-price">${utils.formatPriceAlways(it.price)}</span>` : `<span class="rx-item-price ask"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>${t('rxAskPrice', 'Ask restaurant for price')}</span>`}
             </div>
           </div>`).join('')).join('')}
@@ -2090,9 +2090,9 @@ function showRestaurantPage(id, opts = {}) {
         <div class="rx-head">
           <div class="rx-logo">${r.logo ? `<img alt="" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
           <div class="rx-id">
-            <h1 class="rx-title">${E(r.name)}</h1>
+            <h1 class="rx-title">${E(L(r.name))}</h1>
             ${hasRating(r) ? `<div class="rx-rate"><span class="rx-stars">${utils.renderStars(r.rating)}</span><b>${ratingNum(r)}</b>${nRev ? `<span class="rx-cnt">(${nRev})</span>` : ''}</div>` : ''}
-            ${r.location ? `<p class="rx-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${E(r.location)}</p>` : ''}
+            ${r.location ? `<p class="rx-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${E(L(r.location))}</p>` : ''}
           </div>
         </div>
         <div class="rx-acts">
@@ -2103,7 +2103,7 @@ function showRestaurantPage(id, opts = {}) {
         </div>
         ${hours || r.cuisine ? `<div class="rx-cards">
           ${hours ? `<div class="rx-card"><span class="rx-ci"><i class="fa-regular fa-clock" aria-hidden="true"></i></span><div><small>${t('rdHours', 'Opening hours')}</small><b>${E(hours)}</b>${hoursSub ? `<em>${E(hoursSub)}</em>` : ''}</div></div>` : ''}
-          ${r.cuisine ? `<div class="rx-card"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><b>${E(r.cuisine)}</b></div></div>` : ''}
+          ${r.cuisine ? `<div class="rx-card"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><b>${E(L(r.cuisine))}</b></div></div>` : ''}
         </div>` : ''}
         ${desc ? `<h2 class="rx-h">${t('aboutPlace', 'About')}</h2><p class="rx-about">${E(desc)}</p>` : ''}
         ${shown.length ? `<div class="rx-strip n${shown.length}" id="rxStrip">${shown.map((u, i) => `<button type="button" class="rx-sp" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()">${i === shown.length - 1 && imgs.length > shown.length ? `<span class="rx-more"><i class="fa-regular fa-image" aria-hidden="true"></i><b>+${imgs.length - shown.length}</b></span>` : ''}</button>`).join('')}</div>` : ''}

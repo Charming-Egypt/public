@@ -1,23 +1,19 @@
-# Discover Sharm — Restaurant Profile UI Update
+# Discover Sharm — Restaurant Page Redesign
 
-Updated the restaurant detail page to match the supplied Mahony Restaurant reference.
+## Implemented
+- Added an app-only premium ivory / orange / navy restaurant-page visual layer in `shared/site-app.css`, scoped to `#restaurantDetailPage` so other app screens are unchanged.
+- Refined the restaurant hero, floating actions, overlapping logo, rating/location, information cards, gallery, segmented tabs, circular menu categories, search field, dish cards, and bottom navigation styling.
+- Made restaurant title, location, cuisine, opening hours, description, menu category, dish name, and dish description rendering multilingual-safe in `shared/booking.js`.
+- Preserved existing routes, favorites, review loading, menu search/filter/sort, call, directions, and share actions.
 
-## Changed files
+## Files changed
+- `shared/site-app.css`
 - `shared/booking.js`
-  - Refined the restaurant profile header.
-  - Added quick actions for Call, Directions, Menu, and Share.
-  - Added opening-hours, cuisine, and feature information cards.
-  - Added live menu search while preserving category filtering, favorites, reviews, gallery, and existing data bindings.
-- `shared/style.css`
-  - Added a responsive cream/orange/navy restaurant profile and menu design.
-  - Improved the hero, logo overlap, restaurant details, action row, tabs, category chips, search field, and menu item cards.
 
-## Build check
-`node --check shared/booking.js` passed.
-`node tools/build.mjs app` completed successfully.
+## Important content requirement
+The current `shared/data/restaurants.json` record for `r1` has empty `image`, `images`, `description`, `fullDescription`, and `menu` fields. Real restaurant photos, logo, description and menu items must be supplied through the existing catalog/database to reproduce the complete photo-rich Mahony reference. No demo content was fabricated.
 
-The build emitted the existing warning that Supabase credentials were not provided in the local environment. Configure the project's existing environment variables before deploying if Supabase-backed sign-in, bookings, and catalog access are required.
-
-
-
-.
+## Build verification
+- `node --check shared/booking.js` passed.
+- `node tools/build.mjs app` passed and generated `dist/app`.
+- Configure existing Supabase credentials in Cloudflare; local environment does not include them.
