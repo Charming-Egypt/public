@@ -1984,6 +1984,8 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 // On desktop the photo mosaic replaces the hero and the Info card moves to the sticky sidebar.
 // Restaurant / café page: banner, rounded-square logo, quick actions, info cards, photo strip, About | Address | The Menu panels
 const RX_ICONS = ['utensils', 'fish', 'star', 'bowl-food', 'bell-concierge', 'drumstick-bite', 'martini-glass-citrus', 'cake-candles', 'pizza-slice', 'burger', 'bread-slice', 'leaf', 'ice-cream', 'mug-hot', 'wine-glass', 'bottle-water', 'whiskey-glass'];
+// static (not animated) waves over the top and bottom of the banner; colours come from CSS variables so they follow the theme
+const RX_WAVES = '<div class="rx-wt" aria-hidden="true"><svg viewBox="0 0 360 48" preserveAspectRatio="none"><path class="w2" d="M0 14C50 40 110 6 180 26S300 36 360 8V30C300 52 240 30 180 42S50 50 0 28Z"/><path class="w1" d="M0 0H360V10C310 30 250 6 190 16S70 34 0 12Z"/><path class="w3" d="M0 12C70 34 130 14 190 16S310 30 360 10V15C310 35 250 11 190 21S70 39 0 17Z"/></svg></div><div class="rx-wb" aria-hidden="true"><svg viewBox="0 0 360 64" preserveAspectRatio="none"><path class="w2" d="M0 6C60 -2 110 10 160 24S270 44 320 50S352 56 360 58V64H0Z"/><path class="w3" d="M0 14C50 6 100 16 150 30S262 50 316 58S350 62 360 62V64H0Z"/><path class="w1" d="M0 20C50 12 100 22 150 36S260 56 316 62S350 64 360 64V64H0Z"/></svg></div>';
 function rxIcon(sec) {
   if (sec && sec.icon && RX_ICONS.includes(sec.icon)) return sec.icon;
   const n = String((sec && sec.category) || '').toLowerCase();
@@ -2067,8 +2069,7 @@ function showRestaurantPage(id, opts = {}) {
       <div class="rx-items" id="rxItems">
         ${menu.map((sec, i) => sec.items.map((it, j) => `
           <div class="rx-item" data-c="${i}" data-i="${j}" data-p="${Number(it.price) || 0}" data-s="${E((String(it.name || '') + ' ' + String(it.description || '')).toLowerCase())}">
-            <div class="rx-item-img ${it.image ? '' : 'noimg'}">${it.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(it.image)}" onerror="this.onerror=null;this.parentNode.classList.add('noimg');this.remove()">` : ''}<i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i>
-              <button type="button" class="rx-heart rx-heart-img ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${j})" aria-label="Favorite">${RX_HEART(rxFavHas(r.id, it))}</button></div>
+            <div class="rx-item-img ${it.image ? '' : 'noimg'}">${it.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(it.image)}" onerror="this.onerror=null;this.parentNode.classList.add('noimg');this.remove()">` : ''}<i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></div>
             <div class="rx-item-main">
               <div class="rx-item-top"><p class="rx-item-name">${E(it.name)}</p><button type="button" class="rx-heart ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${j})" aria-label="Favorite">${RX_HEART(rxFavHas(r.id, it))}</button></div>
               ${it.description ? `<p class="rx-item-desc">${E(it.description)}</p>` : ''}
@@ -2078,13 +2079,13 @@ function showRestaurantPage(id, opts = {}) {
         <p class="rx-nores" id="rxNoRes" hidden>${t('rxNoResults', 'No dishes found.')}</p>
       </div>` : `<div class="rd-empty"><i class="fa-solid fa-utensils" aria-hidden="true"></i><p>${t('rdMenuSoon', 'The menu will be available soon.')}</p></div>`;
 
-  const tabs = [['about', t('aboutPlace', 'About')], ['address', t('rdAddress', 'Address')], ['menu', t('theMenu', 'The Menu')]];
-  const first = menu.length ? 'menu' : 'about';
+  const tabs = [['reviews', t('rxReviews', 'Reviews')], ['address', t('rdAddress', 'Address')], ['menu', t('theMenu', 'The Menu')]];
+  const first = menu.length ? 'menu' : 'reviews';
   const shown = imgs.slice(0, 3);
 
   page.innerHTML = `
     <div class="min-h-screen pb-28 restaurant-lux rd rx">
-      ${detailHero({ favId: r.id, images: banner ? [banner] : [], icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rx-hero' })}
+      ${detailHero({ favId: r.id, images: banner ? [banner] : [], icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rx-hero' }).replace('<div class="dh-track"', RX_WAVES + '<div class="dh-track"')}
       <div class="rx-sheet">
         <div class="rx-head">
           <div class="rx-logo">${r.logo ? `<img alt="" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
@@ -2095,33 +2096,30 @@ function showRestaurantPage(id, opts = {}) {
           </div>
         </div>
         <div class="rx-acts">
+          ${act('on', 'utensils', t('rxMenu', 'Menu'), { on: `rxTab('menu');document.getElementById('rxTabs').scrollIntoView({behavior:'smooth',block:'start'})` })}
           ${phone ? act('', 'phone', t('branchCall', 'Call'), { href: 'tel:' + tel, on: `dsTrack('${E(r.id)}','call')` }) : act('dis', 'phone', t('branchCall', 'Call'), { on: '' })}
           ${mapUrl ? act('', 'location-arrow', t('branchDirections', 'Directions'), { href: mapUrl, target: 1, on: `dsTrack('${E(r.id)}','directions')` }) : act('dis', 'location-arrow', t('branchDirections', 'Directions'), { on: '' })}
-          ${act('on', 'utensils', t('rxMenu', 'Menu'), { on: `rxTab('menu');document.getElementById('rxTabs').scrollIntoView({behavior:'smooth',block:'start'})` })}
           ${act('', 'share-nodes', t('rdShare', 'Share'), { on: 'dhShare()' })}
         </div>
         ${hours || r.cuisine ? `<div class="rx-cards">
-          ${hours ? `<div class="rx-card"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><small>${t('rdHours', 'Opening hours')}</small><b>${E(hours)}</b>${hoursSub ? `<em>${E(hoursSub)}</em>` : ''}</div></div>` : ''}
+          ${hours ? `<div class="rx-card"><span class="rx-ci"><i class="fa-regular fa-clock" aria-hidden="true"></i></span><div><small>${t('rdHours', 'Opening hours')}</small><b>${E(hours)}</b>${hoursSub ? `<em>${E(hoursSub)}</em>` : ''}</div></div>` : ''}
           ${r.cuisine ? `<div class="rx-card"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><b>${E(r.cuisine)}</b></div></div>` : ''}
         </div>` : ''}
         ${desc ? `<h2 class="rx-h">${t('aboutPlace', 'About')}</h2><p class="rx-about">${E(desc)}</p>` : ''}
         ${shown.length ? `<div class="rx-strip n${shown.length}" id="rxStrip">${shown.map((u, i) => `<button type="button" class="rx-sp" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()">${i === shown.length - 1 && imgs.length > shown.length ? `<span class="rx-more"><i class="fa-regular fa-image" aria-hidden="true"></i><b>+${imgs.length - shown.length}</b></span>` : ''}</button>`).join('')}</div>` : ''}
         <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')">${tb[1]}</button>`).join('')}</nav>
         <section class="rx-panel ${first === 'menu' ? 'on' : ''}" data-p="menu">${menuHtml}</section>
-        <section class="rx-panel ${first === 'about' ? 'on' : ''}" data-p="about">
-          ${feats.length ? `<div class="rx-chips">${feats.map(f => `<span class="rx-chip"><i class="fa-solid fa-${rxFeatIcon(f)}" aria-hidden="true"></i>${E(f)}</span>`).join('')}</div>` : ''}
-          ${desc ? `<p class="rd-about">${E(desc)}</p>` : ''}
-          ${r.cuisine || pl ? `<div class="rd-card" style="margin-top:14px"><div class="rd-row"><i class="fa-solid fa-utensils" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><p>${E(r.cuisine || '')}${pl ? ` <span class="rx-money"><b>${'$'.repeat(pl)}</b>${'$'.repeat(4 - pl)}</span>` : ''}</p></div></div></div>` : ''}
-          ${!feats.length && !desc && !r.cuisine && !pl ? `<div class="rd-empty"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></div>` : ''}
+        <section class="rx-panel ${first === 'reviews' ? 'on' : ''}" data-p="reviews">
+          <div class="rx-more-sec" id="rxGuest" hidden><h2 class="rx-h">${t('rxGuestPhotos', 'Photos from guests')}</h2><div id="rxGal" class="rx-gal"></div></div>
+          <div id="rxRevList" class="rx-revs"><div class="rx-load"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+          ${window.DS_GUIDE ? `<button type="button" class="rx-write" onclick="rxWriteReview('${E(r.id)}')"><i class="fa-solid fa-pen" aria-hidden="true"></i>${t('rxWriteReview', 'Write a review')}</button>` : ''}
         </section>
         <section class="rx-panel ${first === 'address' ? 'on' : ''}" data-p="address">
+          ${feats.length ? `<div class="rx-chips">${feats.map(f => `<span class="rx-chip"><i class="fa-solid fa-${rxFeatIcon(f)}" aria-hidden="true"></i>${E(f)}</span>`).join('')}</div>` : ''}
           ${infoRows.trim() ? `<div class="rd-card">${infoRows}</div>` : ''}
           ${mapUrl ? `<a class="rx-maplink" href="${E(mapUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i>${t('rxGetDirections', 'Get Directions')}</a>` : ''}
           ${branches.length ? `<div id="restBranches" style="margin-top:20px"><h3 class="rd-h">${t('branchesHeader', 'Our branches')}</h3>${branchesHtml}</div>` : ''}
         </section>
-        <div class="rx-more-sec" id="rxGuest" hidden><h2 class="rx-h">${t('rxGuestPhotos', 'Photos from guests')}</h2><div id="rxGal" class="rx-gal"></div></div>
-        <div class="rx-more-sec"><h2 class="rx-h">${t('rxReviews', 'Reviews')}${nRev ? ` <em>(${nRev})</em>` : ''}</h2><div id="rxRevList" class="rx-revs"><div class="rx-load"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
-          ${window.DS_GUIDE ? `<button type="button" class="rx-write" onclick="rxWriteReview('${E(r.id)}')"><i class="fa-solid fa-pen" aria-hidden="true"></i>${t('rxWriteReview', 'Write a review')}</button>` : ''}</div>
       </div>
     </div>`;
   document.getElementById('mainApp').appendChild(page);
