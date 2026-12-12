@@ -1,0 +1,200 @@
+    <div id="homePage" class="page">
+      <section class="wh-hero dark-scene" id="whHero">
+        <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=90" class="hero-bg-img" id="heroBgImage" onerror="this.style.display='none'" alt="" />
+        <div class="wh-shade"></div>
+        <div class="wh-in">
+          <div class="wh-copy">
+            <div class="ww-hero"><h1 class="ww-h1"><span data-i18n="wwHeroA">Discover</span> <b data-i18n="wwHeroB">Sharm</b></h1><p class="ww-tag" data-i18n="wwHeroTag">Your Dream Destination in the Red Sea</p></div>
+            <div class="dh-cta"><button type="button" class="dh-btn-dark" onclick="document.getElementById('searchCard')?.scrollIntoView({behavior:'smooth',block:'center'})"><span data-i18n="wwExplore">Explore Sharm</span><i class="fa-solid fa-arrow-right rtl-flip" aria-hidden="true"></i></button></div>
+          </div>
+          <div class="wx" id="wxCard" aria-live="polite">
+              <span class="wx-place"><span class="wx-live" aria-hidden="true"></span><span data-i18n="wxLocation">Sharm El Sheikh</span></span>
+              <div id="wxMain"><div class="sk wx-sk-pill"></div></div>
+              <div class="wx-stats" id="wxStats"><div class="sk wx-sk-line"></div></div>
+            </div>
+          <!-- ============ SEARCH CARD (hotels / excursions / transfers — tabs follow the enabled sections) ============ -->
+          <div class="ds-search" id="searchCard">
+            <div class="ds-search-tabs" id="searchTabsContainer" role="tablist">
+              <button type="button" role="tab" id="searchTabHotels" class="ds-search-tab ds-hotels-ui" onclick="search.switchTab('hotels')"><i class="fa-solid fa-hotel" aria-hidden="true"></i><span data-i18n="navHotels">Hotels</span></button>
+              <button type="button" role="tab" id="searchTabExcursions" class="ds-search-tab" onclick="search.switchTab('excursions')"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i><span data-i18n="navExcursions">Excursions</span></button>
+              <button type="button" role="tab" id="searchTabTransfers" class="ds-search-tab" onclick="search.switchTab('transfers')"><i class="fa-solid fa-shuttle-van" aria-hidden="true"></i><span data-i18n="navTransfers">Transfers</span></button>
+            </div>
+
+            <div class="ds-search-card">
+              <!-- Hotels: dates + guests -->
+              <div id="hotelSearchForm" class="ds-form ds-hotels-ui" style="display:none">
+                <div class="ds-cells">
+                  <button type="button" class="ds-cell" data-date-field="searchCheckIn"><span class="ds-label" data-i18n="checkinLabelCaps">CHECK-IN</span><span class="ds-value" id="checkinDisplay">Select date</span></button>
+                  <button type="button" class="ds-cell" data-date-field="searchCheckOut"><span class="ds-label" data-i18n="checkoutLabelCaps">CHECK-OUT</span><span class="ds-value" id="checkoutDisplay">Select date</span></button>
+                  <button type="button" class="ds-cell ds-cell-wide" onclick="openGuestsModal()"><span class="ds-label" data-i18n="guestsLabelCaps">GUESTS</span><span class="ds-value" id="guestsDisplay">2 Adults, 1 Room</span></button>
+                </div>
+                <button type="button" class="ds-submit" onclick="search.performSearch()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span data-i18n="checkAvailabilityBtn">Check Availability</span></button>
+              </div>
+
+              <!-- Excursions: date + category -->
+              <div id="excursionSearchForm" class="ds-form" style="display:none">
+                <div class="ds-cells">
+                  <button type="button" class="ds-cell" data-date-field="excursionDate"><span class="ds-label" data-i18n="excursionDateLabelCaps">EXCURSION DATE</span><span class="ds-value" id="excursionDateDisplay">Select date</span></button>
+                  <div class="ds-cell-wrap">
+                    <button type="button" class="ds-cell" onclick="search.openCategoryDropdown()" aria-haspopup="dialog"><span class="ds-label" data-i18n="categoryLabelCaps">CATEGORY</span><span class="ds-value" id="excursionCategoryDisplay">All Categories</span></button>
+                    <div id="searchCategoryDropdown" class="ds-sheet" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dsSheetTitle" onclick="if(event.target===this)search.closeCategoryDropdown()">
+                      <div class="ds-sheet-panel">
+                        <div class="ds-sheet-head"><b id="dsSheetTitle" data-i18n="categoryLabelCaps">CATEGORY</b><button type="button" class="ds-sheet-x" onclick="search.closeCategoryDropdown()" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+                        <button type="button" class="ds-category-btn active" data-category="all" onclick="search.setCategory('all'); search.closeCategoryDropdown()" data-i18n="allCategories">All Categories</button>
+                        <button type="button" class="ds-category-btn" data-category="Diving" onclick="search.setCategory('Diving'); search.closeCategoryDropdown()" data-i18n="divingSnorkeling">Diving &amp; Snorkeling</button>
+                        <button type="button" class="ds-category-btn" data-category="Desert Safari" onclick="search.setCategory('Desert Safari'); search.closeCategoryDropdown()" data-i18n="desertSafari">Desert Safari</button>
+                        <button type="button" class="ds-category-btn" data-category="City Tour" onclick="search.setCategory('City Tour'); search.closeCategoryDropdown()" data-i18n="cityTour">City Tour</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ds-cell ds-cell-pax"><span class="ds-label" data-i18n="peopleLabelCaps">PEOPLE</span><span class="ds-pax"><button type="button" onclick="search.adjustPax(-1)" aria-label="−">−</button><b id="excPaxDisplay">2</b><button type="button" onclick="search.adjustPax(1)" aria-label="+">+</button></span></div>
+                </div>
+                <button type="button" class="ds-submit" onclick="search.performSearch()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span data-i18n="searchExcursions">Search Excursions</span></button>
+              </div>
+
+              <!-- Transfers: free-text route / hotel / area -->
+              <div id="transferSearchForm" class="ds-form" style="display:none">
+                <div class="ds-cells">
+                  <label class="ds-cell ds-cell-wide ds-cell-input"><span class="ds-label" data-i18n="pickupDropoffLabel">Pickup/Drop-off</span><input type="text" id="homeTransferQuery" class="ds-value ds-input" data-i18n-placeholder="searchTransfersPlaceholder" placeholder="Search transfers..." autocomplete="off" onkeydown="if(event.key==='Enter'){search.performSearch()}" /></label>
+                  <button type="button" class="ds-cell" data-date-field="excursionDate"><span class="ds-label" data-i18n="dateLabelCaps">DATE</span><span class="ds-value" id="transferDateDisplay">Select date</span></button>
+                  <div class="ds-cell ds-cell-pax"><span class="ds-label" data-i18n="peopleLabelCaps">PEOPLE</span><span class="ds-pax"><button type="button" onclick="search.adjustPax(-1)" aria-label="−">−</button><b id="trPaxDisplay">2</b><button type="button" onclick="search.adjustPax(1)" aria-label="+">+</button></span></div>
+                </div>
+                <button type="button" class="ds-submit" onclick="search.performSearch()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span data-i18n="searchTransfers">Find My Ride</span></button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="dh-cards" id="dhCards" style="display:none"><a class="dh-card dh-feat sk" id="dhFeat"></a><div class="dh-card dh-stats sk" id="dhStats"></div><a class="dh-card dh-story sk" id="dhStory"></a></div>
+        </div>
+      </section>
+
+      <div class="wh-main relative z-20">
+        <!-- Explore tiles -->
+        <div class="wh-tiles" id="whTiles">
+          <button onclick="nav.go('excursions')" class="wh-tile"><span class="wh-ti"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i></span><span data-i18n="navExcursions">Excursions</span></button>
+          <button onclick="nav.go('hotels')" id="categoryTileHotels" class="wh-tile hidden ds-hotels-ui"><span class="wh-ti"><i class="fa-solid fa-hotel" aria-hidden="true"></i></span><span data-i18n="navHotels">Hotels</span></button>
+          <button onclick="nav.go('transfers')" class="wh-tile"><span class="wh-ti"><i class="fa-solid fa-shuttle-van" aria-hidden="true"></i></span><span data-i18n="navTransfers">Transfers</span></button>
+          <button onclick="nav.go('restaurants')" id="categoryTileRestaurants" class="wh-tile"><span class="wh-ti"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span><span data-i18n="navRestaurants">Restaurants</span></button>
+          <button onclick="nav.go('nightlife')" class="wh-tile"><span class="wh-ti"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i></span><span data-i18n="navNightlife">Nightlife</span></button>
+        </div>
+
+        <!-- Top experiences -->
+        <div class="wh-sec">
+          <div class="wh-title"><span></span><h3 class="section-title" data-i18n="wwTopExp">Top Experiences in Sharm</h3><span></span></div>
+          <div id="featuredExcursions" class="results-scroll-snap wh-grid"><div class="sk sk-hero-card"></div><div class="sk sk-hero-card"></div></div>
+        </div>
+   <!-- Destinations Row -->
+        <div class="mb-8">
+          <div class="px-5 flex items-center justify-between mb-4">
+            <div><p class="section-subtitle" data-i18n="exploreEyebrow">— EXPLORE</p><h3 class="section-title" data-i18n="destinationsTitle">Popular Destinations</h3></div>
+          </div>
+          <div id="destinationsRow" class="horizontal-scroll px-5"><div class="sk sk-dest"></div><div class="sk sk-dest"></div><div class="sk sk-dest"></div><div class="sk sk-dest"></div><div class="sk sk-dest"></div></div>
+        </div>
+
+        
+
+        <!-- Featured Hotels -->
+        <div class="px-5 mb-8 ds-hotels-ui">
+          <div class="flex items-center justify-between mb-4">
+            <div><p class="section-subtitle" data-i18n="stayEyebrow">— WHERE TO STAY</p><h3 class="section-title" data-i18n="featuredHotelsTitle">Featured Hotels</h3></div>
+            <button onclick="nav.go('hotels')" class="text-violet-500 text-sm font-medium flex items-center gap-1" data-i18n="viewAll">View All <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i></button>
+          </div>
+          <div id="featuredHotels"><div class="sk-grid"><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div></div></div>
+        </div>
+
+
+        <!-- Guests + promo -->
+        <div class="wh-duo">
+          <div class="wh-rev">
+            <div class="wh-rev-h"><h3 class="section-title" data-i18n="whatGuestsSay">What Our Guests Say</h3><button onclick="nav.go('reviews')" class="rvp-seeall" data-i18n="rvSeeAll">See all</button></div>
+            <div class="horizontal-scroll" id="reviewsRow"><div class="sk sk-review"></div><div class="sk sk-review"></div></div>
+          </div>
+        <!-- Transfer promo banner -->
+        <div class="px-5 mb-8">
+          <div id="transferPromoBanner" class="banner-creative tpb rounded-[26px] relative overflow-hidden cursor-pointer" onclick="nav.go('transfers')">
+            <img class="tpb-img" src="/img/transfer-banner-960.webp" srcset="/img/transfer-banner-960.webp 960w, /img/transfer-banner-1935.webp 1935w" sizes="(min-width:1024px) 1200px, 92vw" width="1935" height="944" alt="" loading="lazy" decoding="async" draggable="false" />
+            <div class="tpb-body">
+              <p class="tpb-title" data-i18n="transferPromoTitle">To &amp; From the Airport</p>
+              <p class="tpb-sub" data-i18n="transferPromoSubtitle">Book in advance and your driver will be waiting for you</p>
+              <button type="button" onclick="event.stopPropagation(); nav.go('transfers')" class="tpb-btn ripple" data-i18n="bookTransfer">Book a Transfer</button>
+            </div>
+          </div>
+        </div>
+
+
+        </div>
+        <!-- Restaurants Row -->
+        <div class="mb-8">
+          <div class="px-5 flex items-center justify-between mb-4">
+            <div><p class="section-subtitle" data-i18n="diningEyebrow">— EAT & DRINK</p><h3 class="section-title" data-i18n="restaurantsTitle">Restaurants & Cafes</h3></div>
+            <button onclick="nav.go('restaurants')" class="text-violet-500 text-sm font-medium flex items-center gap-1" data-i18n="viewAll">View All <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i></button>
+          </div>
+          <div id="restaurantsRow" class="horizontal-scroll"><div class="sk sk-rest"></div><div class="sk sk-rest"></div><div class="sk sk-rest"></div></div>
+        </div>
+
+     
+
+
+        <!-- Featured Packages (hidden until the first package exists) -->
+        <div class="px-5 mb-8" id="homePackages" style="display:none">
+          <div class="flex items-center justify-between mb-4">
+            <div><p class="section-subtitle" data-i18n="pkgEyebrow">— CURATED TRIPS</p><h3 class="section-title" data-i18n="pkgHomeTitle">Honeymoon, Friends &amp; Family Packages</h3></div>
+            <button onclick="nav.go('packages')" class="text-violet-500 text-sm font-medium flex items-center gap-1" data-i18n="viewAll">View All <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i></button>
+          </div>
+          <div id="featuredPackages" class="results-scroll-snap"></div>
+        </div>
+
+
+        <!-- Articles -->
+        <div class="px-5 mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <div><p class="section-subtitle" data-i18n="journalEyebrow">— JOURNAL</p><h3 class="section-title" data-i18n="articlesTitle">Travel Guides & Tips</h3></div>
+            <button onclick="nav.go('journal')" class="text-violet-500 text-sm font-medium flex items-center gap-1" data-i18n="viewAll">View All <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i></button>
+          </div>
+          <div id="articlesRow" class="space-y-4"><div class="article-card"><div class="sk article-card-img"></div><div class="article-card-body sk-article-lines"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:70%"></div></div></div><div class="article-card"><div class="sk article-card-img"></div><div class="article-card-body sk-article-lines"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:70%"></div></div></div><div class="article-card"><div class="sk article-card-img"></div><div class="article-card-body sk-article-lines"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:70%"></div></div></div></div>
+          <div id="articlesMore" class="hidden mt-4 text-center"><button type="button" onclick="articlesUi.more()" class="px-6 py-3 rounded-2xl text-sm font-bold" style="border:1.5px solid var(--border-field);color:var(--text-primary)" data-i18n="showMore">Show more</button></div>
+        </div>
+
+
+        <!-- Important & emergency numbers -->
+        <div class="px-5 mb-8" id="emergencySection">
+          <div class="mb-4"><p class="section-subtitle" data-i18n="emEyebrow">— STAY SAFE</p><h3 class="section-title" data-i18n="emTitle">Emergency & Important Numbers</h3></div>
+          <div class="em-grid">
+            <a href="tel:123" class="em-card" style="--em:#dc2626"><span class="em-ico"><i class="fa-solid fa-truck-medical" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emAmbulance">Ambulance</span><span class="em-num" dir="ltr">123</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
+            <a href="tel:122" class="em-card" style="--em:#2563eb"><span class="em-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emPolice">Police</span><span class="em-num" dir="ltr">122</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
+            <a href="tel:180" class="em-card" style="--em:#ea580c"><span class="em-ico"><i class="fa-solid fa-fire-extinguisher" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emFire">Fire department</span><span class="em-num" dir="ltr">180</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
+            <a href="tel:126" class="em-card" style="--em:#0d9488"><span class="em-ico"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emTourist">Tourist police</span><span class="em-num" dir="ltr">126</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
+          </div>
+          <p class="em-note" data-i18n="emNote">Free calls from any phone in Egypt. Tap a card to call.</p>
+        </div>
+
+
+        <!-- Footer (www): one brand bar, like the design -->
+        <footer id="siteFooter" class="wf">
+          <div class="wf-bar">
+            <img src="/img/logo-wide.a2af1a24.webp" onerror="this.onerror=null;this.src=FALLBACK_LOGO;" class="wf-logo" alt="Discover Sharm" />
+            <nav class="wf-links" aria-label="Footer">
+              <a onclick="nav.go('about')" data-i18n="footerAbout">About Us</a><span>|</span>
+              <a onclick="nav.go('contact')" data-i18n="footerContact">Contact</a><span>|</span>
+              <a onclick="nav.go('partner')" data-i18n="footerPartner">Become a Partner</a><span>|</span>
+              <a onclick="nav.go('affiliate')" data-i18n="footerAffiliate">Become a Seller</a><span>|</span>
+              <a onclick="nav.go('terms')" data-i18n="footerTerms">Terms of Service</a><span>|</span>
+              <a onclick="nav.go('privacy')" data-i18n="footerPrivacy">Privacy Policy</a>
+            </nav>
+            <div class="footer-social wf-social">
+              <a href="#" class="footer-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="#" class="footer-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+              <a href="#" class="footer-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+              <a href="#" class="footer-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></a>
+            </div>
+            <span class="wf-script" data-i18n="wwFooterScript">Sharm El Sheikh · Egypt</span>
+          </div>
+          <div class="wf-bottom">
+            <p data-i18n="footerCopyright">© 2026 Discover Sharm. All rights reserved.</p>
+            <div class="wf-pay"><span class="pm-visa">VISA</span><span class="pm-mc"><b></b><b></b></span><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+            <p class="wf-note" data-i18n="paymentSecureNote">All payments are processed securely in Egyptian Pounds (EGP). Pay by card or InstaPay/e-wallet.</p>
+          </div>
+        </footer>
+      </div>
+    </div>
