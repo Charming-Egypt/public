@@ -5990,16 +5990,17 @@ html[data-theme="dark"] .rx{--rx-navy:#e8ecff;--rx-bg:var(--bg-card)}
 /* banner: short (148px), edge to edge, wavy bottom edge */
 .dh.rx-hero{height:auto}
 [data-site="app"] .dh.rx-hero{padding-inline:0}
-.dh.rx-hero .dh-track{height:148px;border-radius:0;
-  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 13px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 13' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V3C350 13 300 11 245 5S110 -1 55 7 15 9 0 5Z'/%3E%3C/svg%3E") bottom/100% 13px no-repeat;
-          mask:linear-gradient(#000,#000) top/100% calc(100% - 13px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 13' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V3C350 13 300 11 245 5S110 -1 55 7 15 9 0 5Z'/%3E%3C/svg%3E") bottom/100% 13px no-repeat}
+.dh.rx-hero .dh-track{height:148px;border-radius:0}
+.dh.rx-hero{--rxw:var(--bg-card)}
+html[data-theme="light"] .dh.rx-hero{--rxw:#fff3e6}
+.dh.rx-hero::after{content:"";position:absolute;z-index:6;left:0;right:0;bottom:-1px;height:14px;background:var(--rxw);pointer-events:none;clip-path:polygon(0 45%,8% 58%,20% 72%,36% 55%,52% 28%,68% 14%,84% 32%,100% 62%,100% 100%,0 100%)}
 .dh.rx-hero .dh-shade{display:none}
 .rx-sheet{position:relative;max-width:980px;margin:0 auto;padding:0 12px 24px}
 .rx-palm{position:absolute;z-index:1;pointer-events:none;display:block}
 .rx-palm svg{width:100%;height:100%;display:block;overflow:visible}
 .rx-palm-l{left:-4px;top:-34px;width:40px;height:58px;transform:rotate(-8deg)}
 .rx-palm-r{right:-4px;top:-8px;width:36px;height:48px;transform:scaleX(-1) rotate(-14deg)}
-.rx-palm-l2{left:-6px;top:78px;width:26px;height:50px;transform:rotate(18deg)}
+.rx-palm-l2{left:-6px;top:62px;width:20px;height:40px;transform:rotate(18deg);z-index:0}
 .rx-head{display:grid;grid-template-columns:83px minmax(0,1fr) 73px;grid-template-areas:"logo id hours" "desc desc go";column-gap:12px;row-gap:5px;margin-top:-8px;position:relative;z-index:3;align-items:start}
 .rx-logo{grid-area:logo;width:83px;height:83px;border-radius:50%;padding:2px;box-sizing:border-box;background:var(--bg-card);border:3px solid var(--rd-accent);box-shadow:0 0 0 3px var(--bg-card),0 6px 16px rgba(0,0,0,.22);display:grid;place-items:center;overflow:hidden;color:var(--rd-accent);font-size:26px}
 .rx-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
