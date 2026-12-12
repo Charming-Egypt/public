@@ -979,5 +979,6 @@
   "rvThanksPending": "Teşekkürler! Yorumunuz ekibimiz kontrol ettikten sonra yayınlanacak.",
   "rvErrBad": "Lütfen saygılı yazın; bağlantı veya telefon numarası eklemeyin.",
   "rvErrMany": "Bugün çok sayıda yorum yazdınız. Lütfen yarın tekrar deneyin.",
-  "search": "Ara"
+  "search": "Ara",
+  "rvReadMore": "Devamını oku"
 }

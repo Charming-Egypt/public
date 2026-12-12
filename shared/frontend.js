@@ -2024,17 +2024,43 @@ const reviewsHomeUi = {
     this.loadGuide();
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
     const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(CATALOG_RAW.reviews || []);
-    row.innerHTML = all.slice(0, 5).map((rv, i) => { rv = { ...rv, images: (rv.images && rv.images.length) ? rv.images : (rv.image ? [rv.image] : []) }; return `
-      <div class="review-slide-card">
+    this.list = all.slice(0, 5).map(rv => ({ ...rv, images: (rv.images && rv.images.length) ? rv.images : (rv.image ? [rv.image] : []) }));
+    window.__reviewPhotoSets = window.__reviewPhotoSets || {};
+    row.innerHTML = this.list.map((rv, i) => {
+      const pair = reviewTextPair(rv.text, rv.nationality || rv.country, lg), more = (pair.orig || '').length > 90;
+      window.__reviewPhotoSets['home_' + i] = rv.images;
+      return `
+      <div class="review-slide-card" onclick="reviewsHomeUi.open(${i})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')reviewsHomeUi.open(${i})">
         <div class="flex items-center gap-3 mb-3">
           ${this.avatar(rv, 'review-avatar-badge')}
-          <div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate">${esc(rv.name || '')}</p>
+          <div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate"><bdi>${esc(rv.name || '')}</bdi></p>
             <div class="flex items-center gap-2 min-w-0"><div class="flex">${utils.renderStars(rv.rating)}</div>${this.country(rv)}</div></div>
         </div>
-        ${reviewTextHtml('home_' + i, reviewTextPair(rv.text, rv.nationality || rv.country, lg), 'text-xs leading-relaxed mb-3 rv-q')}
-        ${(rv.images || []).length ? (window.__reviewPhotoSets = window.__reviewPhotoSets || {}, window.__reviewPhotoSets['home_' + i] = rv.images, `<div class="rvp-photos n${Math.min(rv.images.length, 3)}">${rv.images.slice(0, 3).map((src, j) => `<button type="button" onclick="openLightboxSet('home_${i}', ${j})" aria-label="Open photo"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">${j === 2 && rv.images.length > 3 ? `<span>+${rv.images.length - 3}</span>` : ''}</button>`).join('')}</div>`) : ''}
+        <p class="rv-home-txt" dir="auto">${esc(pair.orig)}</p>
+        ${more ? `<span class="rv-home-more">${esc(t('rvReadMore', 'Read more'))}</span>` : ''}
+        ${rv.images.length ? `<div class="rvp-photos n${Math.min(rv.images.length, 3)}">${rv.images.slice(0, 3).map((src, j) => `<button type="button" onclick="event.stopPropagation();openLightboxSet('home_${i}', ${j})" aria-label="Open photo"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">${j === 2 && rv.images.length > 3 ? `<span>+${rv.images.length - 3}</span>` : ''}</button>`).join('')}</div>` : ''}
         <p class="text-[10px] font-semibold text-violet-500 truncate">${esc(localizeValue(rv.itemName, lg) || '')}</p>
       </div>`; }).join('');
+  },
+  // a review opens as a bottom sheet: full text (with Translate), every photo, who wrote it and what it is about
+  open(i) {
+    const rv = (this.list || [])[i]; if (!rv || document.getElementById('dsPick')) return;
+    const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en', pair = reviewTextPair(rv.text, rv.nationality || rv.country, lg);
+    window.__reviewPhotoSets['home_' + i] = rv.images;
+    const bg = document.createElement('div'); bg.id = 'dsPickBg'; bg.className = 'ds-pick-bg';
+    const sh = document.createElement('div'); sh.id = 'dsPick'; sh.className = 'ds-pick rvs'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+    const dt = rv.createdAt || rv.date; let when = ''; try { if (dt) when = new Date(dt).toLocaleDateString(lg, { year: 'numeric', month: 'short', day: 'numeric' }); } catch {}
+    sh.innerHTML = `<div class="ds-pick-grab"></div><div class="ds-pick-l rvs-body">
+      <div class="rvs-head">${this.avatar(rv, 'review-avatar-badge')}<div class="min-w-0"><p class="rvs-nm"><bdi>${esc(rv.name || '')}</bdi></p><div class="flex items-center gap-2 flex-wrap"><div class="flex">${utils.renderStars(rv.rating)}</div>${this.country(rv)}${when ? `<span class="rvs-dt">${esc(when)}</span>` : ''}</div></div></div>
+      ${reviewTextHtml('homesheet_' + i, pair, 'rvs-text')}
+      ${rv.images.length ? `<div class="rvs-photos">${rv.images.map((src, j) => `<button type="button" onclick="openLightboxSet('home_${i}', ${j})" aria-label="Open photo"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')}</div>` : ''}
+      ${rv.itemName ? `<div class="rvs-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${esc(localizeValue(rv.itemName, lg) || '')}</span></div>` : ''}
+    </div>`;
+    document.body.append(bg, sh);
+    const close = () => { bg.classList.remove('on'); sh.classList.remove('on'); setTimeout(() => { bg.remove(); sh.remove(); }, 260); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key); bg.onclick = close;
+    requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); });
   }
 };
 

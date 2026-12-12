@@ -83,6 +83,7 @@
   const run = async (p) => { const { data, error } = await p; if (error) throw explain(error); return data; };
   const rpc = (name, args) => run(sb.rpc(name, args || {}));
 
+  const absImg = (u) => /^\/img\//.test(u || '') ? String(cfg.mediaBase || cfg.contentBase || '').replace(/\/+$/, '') + u : (u || '');   // the built-in testimonials point to /img/... on the public site
   const nameOf = (v) => (v && typeof v === 'object') ? (v.en || v.ar || Object.values(v)[0] || '') : (v || '');
   const itemName = (b) => nameOf(b.hotelName || b.title || b.vehicleType);
   const iso = (v) => v || null;
@@ -153,7 +154,7 @@
     }
     let defaults = [];
     if (scope === 'admin') {   // the built-in testimonials shown on the home page (site_content) — managed here as well
-      try { defaults = (await run(sb.from('site_content').select('id, data, published').eq('kind', 'testimonial').order('sort_order').limit(500))).map(r => { const d = r.data || {}; return { id: r.id, type: 'default:' + (d.section || 'other'), itemId: d.itemId || r.id, itemName: nameOf(d.itemName) || 'Discover Sharm', rating: d.rating || 5, name: d.name || '', comment: typeof d.text === 'string' ? d.text : nameOf(d.text), photoURL: d.avatar || '', images: d.image ? [d.image] : [], createdAt: d.date || '', isDefault: true }; }); } catch (e) { console.warn('default reviews', e && e.message); }
+      try { defaults = (await run(sb.from('site_content').select('id, data, published').eq('kind', 'testimonial').order('sort_order').limit(500))).map(r => { const d = r.data || {}; return { id: r.id, type: 'default:' + (d.section || 'other'), itemId: d.itemId || r.id, itemName: nameOf(d.itemName) || 'Discover Sharm', rating: d.rating || 5, name: d.name || '', comment: typeof d.text === 'string' ? d.text : nameOf(d.text), photoURL: absImg(d.avatar), images: (Array.isArray(d.images) && d.images.length ? d.images : (d.image ? [d.image] : [])).map(absImg), createdAt: d.date || '', isDefault: true }; }); } catch (e) { console.warn('default reviews', e && e.message); }
     }
     return guide.concat(defaults).concat(rows.filter(r => scope === 'admin' || r.status === 'published').map(r => ({
       status: r.status, id: r.id, type: (r.properties || {}).kind || 'other', itemId: r.property_id, itemName: (r.properties || {}).name || '—', rating: r.rating, name: r.name, comment: r.comment,

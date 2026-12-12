@@ -979,5 +979,6 @@
   "rvThanksPending": "Thanks! Your review will appear once our team has checked it.",
   "rvErrBad": "Please keep your review respectful and free of links or phone numbers.",
   "rvErrMany": "You have posted many reviews today. Please try again tomorrow.",
-  "search": "Search"
+  "search": "Search",
+  "rvReadMore": "Read more"
 }
