@@ -501,3 +501,7 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
 .lv-r i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent-soft);z-index:0;border-radius:10px}.lv-r span,.lv-r b{position:relative;z-index:1}.lv-r code{font-size:12.5px;direction:ltr;unicode-bidi:isolate}
 .lv-tw{overflow-x:auto}.lv-t{width:100%;border-collapse:collapse;font-size:13.5px}.lv-t th{text-align:start;font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--glass-b)}.lv-t td{padding:9px 10px;border-bottom:1px solid var(--glass-b);white-space:nowrap}.lv-t code{direction:ltr;unicode-bidi:isolate;font-size:12.5px}
 .lv + .lv,.lv>.card{margin-top:16px}.lv-g{margin-top:16px}.lv-g + .card{margin-top:16px}
+
+.rv-ph.n1{grid-template-columns:1fr}.rv-ph.n1>div{aspect-ratio:16/9}
+.rv-ph.n2{grid-template-columns:1fr 1fr}
+.rv-ph.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}.rv-ph.n3>div{aspect-ratio:auto;min-height:0}.rv-ph.n3>div:first-child{grid-row:1 / 3}
