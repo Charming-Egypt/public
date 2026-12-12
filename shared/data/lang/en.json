@@ -980,5 +980,17 @@
   "rvErrBad": "Please keep your review respectful and free of links or phone numbers.",
   "rvErrMany": "You have posted many reviews today. Please try again tomorrow.",
   "search": "Search",
-  "rvReadMore": "Read more"
+  "rvReadMore": "Read more",
+  "rxMenu": "Menu",
+  "rxReviews": "Reviews",
+  "rxGallery": "Gallery",
+  "rxAbout": "About",
+  "rxOurMenu": "Our Menu",
+  "rxMenuSub": "Explore our delicious dishes made with love and the freshest ingredients.",
+  "rxAll": "All",
+  "rxGetDirections": "Get Directions",
+  "rxReviewsWord": "Reviews",
+  "rxNoPhotos": "No photos yet.",
+  "rxWriteReview": "Write a review",
+  "rxCuisine": "Cuisine"
 }

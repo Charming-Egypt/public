@@ -1982,6 +1982,16 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 // Layout: gallery hero -> title card (name, cuisine, price, rating) -> quick actions (call / directions / share)
 //         -> sticky section tabs (About / Menu / Branches / Info) -> menu grouped by category with jump chips.
 // On desktop the photo mosaic replaces the hero and the Info card moves to the sticky sidebar.
+// Restaurant / café page: banner + logo header, Menu | Reviews | Gallery | About tabs (one panel at a time)
+const RX_ICONS = ['utensils', 'fish', 'pizza-slice', 'burger', 'bowl-food', 'drumstick-bite', 'bread-slice', 'leaf', 'ice-cream', 'cake-candles', 'mug-hot', 'wine-glass', 'martini-glass-citrus', 'bottle-water', 'whiskey-glass'];
+function rxIcon(sec) {
+  if (sec && sec.icon && RX_ICONS.includes(sec.icon)) return sec.icon;
+  const n = String((sec && sec.category) || '').toLowerCase();
+  const map = [[/sea|fish|سمك|بحر|مأكولات/, 'fish'], [/pizza|بيتزا/, 'pizza-slice'], [/burger|برجر/, 'burger'], [/salad|سلط|veg/, 'leaf'], [/drink|beverage|juice|مشروب|عصير|cocktail|soft/, 'wine-glass'], [/coffee|tea|قهو|شاي|hot/, 'mug-hot'],
+    [/dessert|sweet|cake|حلو|حلويات/, 'cake-candles'], [/ice|آيس|ايس/, 'ice-cream'], [/grill|meat|chicken|مشوي|لحم|دجاج|فراخ/, 'drumstick-bite'], [/breakfast|bread|فطار|عيش|مخبوز/, 'bread-slice'], [/pasta|rice|soup|باستا|أرز|شورب/, 'bowl-food']];
+  for (const [re, ic] of map) if (re.test(n)) return ic;
+  return 'utensils';
+}
 function showRestaurantPage(id, opts = {}) {
   const r = CATALOG.restaurants.find(x => x.id === id);
   if (!r) return;
@@ -1994,56 +2004,26 @@ function showRestaurantPage(id, opts = {}) {
   const E = (v) => esc(String(v == null ? '' : v));
   const L = (v) => (v && typeof v === 'object') ? (v[I18N.get()] || v.en || v.ar || '') : (v || '');
   const imgs = (r.images && r.images.length ? r.images : [r.image]).filter(Boolean);
-  const gallery = imgs.length ? imgs : [PLACEHOLDER_IMG];
+  const banner = r.banner || imgs[0] || '';
   const isCafe = r.category === 'cafe' || r.venueType === 'cafe';
-  const pl = Math.min(4, Math.max(1, Number(r.priceLevel) || 2));
-  const priceHtml = `<span class="rd-price" aria-label="${'$'.repeat(pl)}"><b>${'$'.repeat(pl)}</b>${'$'.repeat(4 - pl)}</span>`;
   const phone = r.phone ? String(r.phone).trim() : '';
   const tel = phone.replace(/[^\d+]/g, '');
   const coords = r.coordinates && r.coordinates.lat && r.coordinates.lng ? r.coordinates : null;
   const mapUrl = r.google_maps_url || (coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : '');
   const address = r.address_full || r.location || '';
   const desc = r.fullDescription || r.description || '';
+  const short = r.description || '';
   const menu = (r.menu || []).filter(sec => sec && (sec.items || []).length);
   const branches = r.branches || [];
-  const itemsCount = menu.reduce((n, sec) => n + sec.items.length, 0);
-
-  const action = (href, icon, label, main, extra = '') => `<a class="rd-act ${main ? 'rd-act-main' : ''}" ${extra} href="${href}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="rd-sr">${label}</span></a>`;
-  const btn = (fn, icon, label) => `<button type="button" class="rd-act" onclick="${fn}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span class="rd-sr">${label}</span></button>`;
-  const actions = [
-    phone ? action(`tel:${E(tel)}`, 'fa-phone', t('branchCall', 'Call'), true, `onclick="dsTrack('${E(r.id)}','call')"`) : '',
-    mapUrl ? action(E(mapUrl), 'fa-location-arrow', t('branchDirections', 'Directions'), !phone, `target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"`) : '',
-    menu.length ? btn("rdGo('rd-menu')", 'fa-utensils', t('theMenu', 'The Menu')) : '',
-    btn('dhShare()', 'fa-share-nodes', t('rdShare', 'Share'))
-  ].join('');
+  const feats = (Array.isArray(r.features) ? r.features : []).filter(Boolean);
   const os = openState(r.openHours);
-  const openChip = os ? `<span class="rd-open ${os.open ? 'on' : 'off'}"><i></i>${os.open ? t('rdOpenNow', 'Open now') : t('rdClosedNow', 'Closed now')}</span>` : '';
+  const pl = Math.min(4, Math.max(1, Number(r.priceLevel) || 0));
 
   const infoRows = `
     ${r.openHours ? `<div class="rd-row"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><small>${t('rdHours', 'Opening hours')}</small><p>${E(r.openHours)}</p></div></div>` : ''}
     ${address ? `<div class="rd-row"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><div><small>${t('rdAddress', 'Address')}</small><p>${E(address)}</p></div></div>` : ''}
-    ${phone ? `<div class="rd-row"><i class="fa-solid fa-phone" aria-hidden="true"></i><div><small>${t('phPhoneNumber', 'Phone number')}</small><p dir="ltr" style="text-align:start"><a href="tel:${E(tel)}">${E(phone)}</a></p></div></div>` : ''}`;
-
-  const tabs = [
-    desc ? ['rd-about', t('aboutPlace', 'About')] : null,
-    infoRows.trim() ? ['rd-info', t('rdAddress', 'Info'), 'rd-tab-info'] : null,
-    branches.length ? ['rd-branches', t('branchesHeader', 'Our branches')] : null,
-    ['rd-menu', t('theMenu', 'The Menu')]
-  ].filter(Boolean);
-
-  const menuHtml = menu.length ? `
-      ${menu.length > 1 ? `<div class="rd-chips" role="tablist">${menu.map((sec, i) => `<button type="button" class="rd-chip" onclick="rdGo('rd-cat-${i}', true)">${E(sec.category)}<em>${sec.items.length}</em></button>`).join('')}</div>` : ''}
-      ${menu.map((sec, i) => `
-        <div class="rd-cat" id="rd-cat-${i}">
-          <h4 class="rd-cat-title"><span>${E(sec.category)}</span><em>${sec.items.length}</em></h4>
-          <div class="rd-items">
-            ${sec.items.map(it => `
-              <div class="rd-item">
-                <div class="rd-item-main"><p class="rd-item-name">${E(it.name)}</p>${it.description ? `<p class="rd-item-desc">${E(it.description)}</p>` : ''}</div>
-                ${Number(it.price) > 0 ? `<span class="rd-item-price">${utils.formatPriceAlways(it.price)}</span>` : ''}
-              </div>`).join('')}
-          </div>
-        </div>`).join('')}` : `<div class="rd-empty"><i class="fa-solid fa-utensils" aria-hidden="true"></i><p>${t('rdMenuSoon', 'The menu will be available soon.')}</p></div>`;
+    ${phone ? `<div class="rd-row"><i class="fa-solid fa-phone" aria-hidden="true"></i><div><small>${t('phPhoneNumber', 'Phone number')}</small><p dir="ltr" style="text-align:start"><a href="tel:${E(tel)}">${E(phone)}</a></p></div></div>` : ''}
+    ${r.cuisine ? `<div class="rd-row"><i class="fa-solid fa-utensils" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><p>${E(r.cuisine)}${pl ? ` · <span class="rx-money"><b>${'$'.repeat(pl)}</b>${'$'.repeat(4 - pl)}</span>` : ''}</p></div></div>` : ''}`;
 
   const branchesHtml = branches.length ? `
       <div class="space-y-3">${branches.map(b => {
@@ -2054,37 +2034,61 @@ function showRestaurantPage(id, opts = {}) {
           ${L(b.address) ? `<p class="rd-branch-line"><i class="fa-solid fa-location-dot"></i>${E(L(b.address))}</p>` : ''}${L(b.openHours) ? `<p class="rd-branch-line"><i class="fa-regular fa-clock"></i>${E(L(b.openHours))}</p>` : ''}
         </div>`; }).join('')}</div>` : '';
 
-  page.innerHTML = `
-    <div class="min-h-screen pb-28 restaurant-lux rd" style="background:var(--bg-card)">
-      ${detailHero({ favId: r.id, images: imgs, icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rd-hero' })}
-      ${renderPhotoGrid(gallery)}
-      <div class="detail-layout">
-        <div class="detail-main relative -mt-6 rounded-t-[28px] p-5 rd-main" style="background:var(--bg-card)">
-          <header class="rd-head">
-            <div class="rd-badges">
-              <span class="rd-badge">${isCafe ? '<i class="fa-solid fa-mug-hot"></i>' : '<i class="fa-solid fa-utensils"></i>'}${E(r.cuisine || t(isCafe ? 'cafeCategoryLabel' : 'restaurantCategoryLabel', ''))}</span>
-              ${priceHtml}${openChip}
-            </div>
-            <h1 class="rd-title">${E(r.name)}</h1>
-            ${hasRating(r) ? `<div class="rd-rating">${utils.renderStars(r.rating)}<b>${ratingNum(r)}</b>${reviewsN(r) ? `<span>(${reviewsN(r)})</span>` : ''}</div>` : ''}
-            ${r.location ? `<p class="rd-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${E(r.location)}</p>` : ''}
-          </header>
-          <div class="rd-actions">${actions}</div>
-          <nav class="rd-tabs" id="rdTabs" aria-label="Sections">${tabs.map((tb, i) => `<button type="button" class="rd-tab ${tb[2] || ''} ${i === 0 ? 'on' : ''}" data-t="${tb[0]}" onclick="rdGo('${tb[0]}')">${tb[1]}</button>`).join('')}</nav>
-          ${desc ? `<section class="rd-sec" id="rd-about"><h3 class="rd-h">${t('aboutPlace', 'About')}</h3><p class="rd-about">${E(desc)}</p></section>` : ''}
-          ${infoRows.trim() ? `<section class="rd-sec rd-info-m" id="rd-info"><h3 class="rd-h">${t('rdAddress', 'Info')}</h3><div class="rd-card">${infoRows}</div></section>` : ''}
-          ${branches.length ? `<section class="rd-sec" id="rd-branches"><div id="restBranches"><h3 class="rd-h">${t('branchesHeader', 'Our branches')}</h3>${branchesHtml}</div></section>` : ''}
-          <section class="rd-sec" id="rd-menu"><h3 class="rd-h">${t('theMenu', 'The Menu')}${itemsCount ? `<em>${itemsCount}</em>` : ''}</h3>${menuHtml}</section>
-        </div>
-        <aside class="detail-sidebar">
-          <div class="detail-sidebar-card rd-side">
-            <p class="rd-side-title">${E(r.name)}</p>
-            <div class="rd-badges" style="margin-bottom:14px"><span class="rd-badge">${E(r.cuisine || '')}</span>${priceHtml}</div>
-            ${hasRating(r) ? `<div class="rd-rating" style="margin-bottom:16px">${utils.renderStars(r.rating)}<b>${ratingNum(r)}</b>${reviewsN(r) ? `<span>(${reviewsN(r)})</span>` : ''}</div>` : ''}
-            ${infoRows}
-            <div class="rd-actions rd-actions-side">${actions}</div>
+  const menuHtml = menu.length ? `
+      <div class="rx-menu-head"><h3 class="rx-menu-title"><span class="rx-ln"></span><i class="fa-solid fa-utensils" aria-hidden="true"></i>${t('rxOurMenu', 'Our Menu')}<span class="rx-ln"></span></h3><p>${t('rxMenuSub', 'Explore our delicious dishes made with love and the freshest ingredients.')}</p></div>
+      <div class="rx-cats" role="tablist">
+        <button type="button" class="rx-cat on" data-c="-1" onclick="rxCat(-1)"><span class="rx-cat-i"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span><b>${t('rxAll', 'All')}</b></button>
+        ${menu.map((sec, i) => `<button type="button" class="rx-cat" data-c="${i}" onclick="rxCat(${i})"><span class="rx-cat-i"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></span><b>${E(sec.category)}</b></button>`).join('')}
+      </div>
+      ${menu.map((sec, i) => `
+        <div class="rx-sec" data-c="${i}">
+          <h4 class="rx-sec-title"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i>${E(sec.category)}</h4>
+          <div class="rx-items">
+            ${sec.items.map(it => `
+              <div class="rx-item">
+                <div class="rx-item-img ${it.image ? '' : 'noimg'}">${it.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(it.image)}" onerror="this.onerror=null;this.parentNode.classList.add('noimg');this.remove()">` : ''}<i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></div>
+                <div class="rx-item-main"><p class="rx-item-name">${E(it.name)}</p>${it.description ? `<p class="rx-item-desc">${E(it.description)}</p>` : ''}
+                  ${Number(it.price) > 0 ? `<span class="rx-item-price">${utils.formatPriceAlways(it.price)}</span>` : ''}</div>
+              </div>`).join('')}
           </div>
-        </aside>
+        </div>`).join('')}` : `<div class="rd-empty"><i class="fa-solid fa-utensils" aria-hidden="true"></i><p>${t('rdMenuSoon', 'The menu will be available soon.')}</p></div>`;
+
+  const tabs = [['menu', t('rxMenu', 'Menu')], ['reviews', t('rxReviews', 'Reviews')], ['gallery', t('rxGallery', 'Gallery')], ['about', t('rxAbout', 'About')]];
+  const first = menu.length ? 'menu' : 'about';
+  const nRev = reviewsN(r);
+
+  page.innerHTML = `
+    <div class="min-h-screen pb-28 restaurant-lux rd rx" style="background:var(--bg-card)">
+      ${detailHero({ favId: r.id, images: banner ? [banner] : [], icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rx-hero' })}
+      <div class="rx-sheet">
+        <div class="rx-top">
+          <div class="rx-logo">${r.logo ? `<img alt="" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
+          <div class="rx-id">
+            <h1 class="rx-title">${E(r.name)}</h1>
+            ${hasRating(r) ? `<div class="rx-rate">${utils.renderStars(r.rating)}<b>${ratingNum(r)}</b>${nRev ? `<span>(${nRev} ${t('rxReviewsWord', 'Reviews')})</span>` : ''}</div>` : ''}
+            ${r.location ? `<p class="rx-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${E(r.location)}</p>` : ''}
+          </div>
+        </div>
+        ${feats.length ? `<div class="rx-chips">${feats.map(f => `<span class="rx-chip">${E(f)}</span>`).join('')}</div>` : ''}
+        <div class="rx-info">
+          ${short || desc ? `<p class="rx-desc">${E(short || desc)}</p>` : ''}
+          ${(os || r.openHours) ? `<div class="rx-hours">${os ? `<span class="rx-open ${os.open ? 'on' : 'off'}"><i></i>${os.open ? t('rdOpenNow', 'Open now') : t('rdClosedNow', 'Closed now')}</span>` : ''}${r.openHours ? `<span class="rx-hrs">${E(r.openHours)}</span>` : ''}</div>` : ''}
+        </div>
+        <div class="rx-btns">
+          ${mapUrl ? `<a class="rx-go" href="${E(mapUrl)}" target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i>${t('rxGetDirections', 'Get Directions')}</a>` : ''}
+          ${phone ? `<a class="rx-call" href="tel:${E(tel)}" onclick="dsTrack('${E(r.id)}','call')" aria-label="${t('branchCall', 'Call')}"><i class="fa-solid fa-phone" aria-hidden="true"></i></a>` : ''}
+        </div>
+        <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')">${tb[1]}${tb[0] === 'reviews' && nRev ? `<em>${nRev}</em>` : ''}</button>`).join('')}</nav>
+        <section class="rx-panel ${first === 'menu' ? 'on' : ''}" data-p="menu">${menuHtml}</section>
+        <section class="rx-panel" data-p="reviews"><div id="rxRevList" class="rx-revs"><div class="rx-load"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+          ${window.DS_GUIDE ? `<button type="button" class="rx-write" onclick="rxWriteReview('${E(r.id)}')"><i class="fa-solid fa-pen" aria-hidden="true"></i>${t('rxWriteReview', 'Write a review')}</button>` : ''}</section>
+        <section class="rx-panel" data-p="gallery"><div id="rxGal" class="rx-gal">${imgs.map((u, i) => `<button type="button" class="rx-gi" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()"></button>`).join('')}</div>
+          <p class="rx-gal-empty" id="rxGalEmpty" ${imgs.length ? 'hidden' : ''}>${t('rxNoPhotos', 'No photos yet.')}</p></section>
+        <section class="rx-panel" data-p="about">
+          ${desc ? `<p class="rd-about">${E(desc)}</p>` : ''}
+          ${infoRows.trim() ? `<div class="rd-card" style="margin-top:16px">${infoRows}</div>` : ''}
+          ${branches.length ? `<div id="restBranches" style="margin-top:22px"><h3 class="rd-h">${t('branchesHeader', 'Our branches')}</h3>${branchesHtml}</div>` : ''}
+        </section>
       </div>
     </div>`;
   document.getElementById('mainApp').appendChild(page);
@@ -2093,10 +2097,55 @@ function showRestaurantPage(id, opts = {}) {
   window.scrollTo(0, 0);
   routeToDetail('restaurants', r.id, r.name, opts);
   I18N.set(I18N.get());
-  rdSpy(page);
+  window.__reviewPhotoSets = window.__reviewPhotoSets || {};
+  window.__reviewPhotoSets['rx_' + r.id] = imgs.slice();
+  rxLoadReviews(r, imgs);
   const wanted = new URLSearchParams(location.search).get('branch');   // QR codes of a branch open the page scrolled to that branch
-  if (wanted) setTimeout(() => { const el = document.getElementById('branch-' + wanted); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 0 2px #ff6b35'; } }, 400);
+  if (wanted) { rxTab('about'); setTimeout(() => { const el = document.getElementById('branch-' + wanted); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 0 2px #ff6b35'; } }, 400); }
 }
+function rxTab(name) {
+  const page = document.getElementById('restaurantDetailPage'); if (!page) return;
+  page.querySelectorAll('.rx-tab').forEach(b => b.classList.toggle('on', b.dataset.t === name));
+  page.querySelectorAll('.rx-panel').forEach(p => p.classList.toggle('on', p.dataset.p === name));
+}
+function rxCat(c) {
+  const page = document.getElementById('restaurantDetailPage'); if (!page) return;
+  page.querySelectorAll('.rx-cat').forEach(b => b.classList.toggle('on', +b.dataset.c === c));
+  page.querySelectorAll('.rx-sec').forEach(s => { s.hidden = c !== -1 && +s.dataset.c !== c; });
+}
+function rxWriteReview(id) { reviews.openModal('restaurant', id); }
+// reviews of this place + a Gallery that also shows every photo guests attached to their reviews, each credited to the guest who posted it
+async function rxLoadReviews(r, ownImgs) {
+  const box = document.getElementById('rxRevList'); if (!box) return;
+  let list = [];
+  try { list = (await apiFetch(`/api/reviews?type=restaurant&id=${r.id}`, {}, true)).reviews || []; } catch (e) { console.warn('restaurant reviews', e); }
+  try { list = list.concat(await defaultReviewsFor('restaurant', r.id)); } catch (e) {}
+  if (!document.getElementById('rxRevList')) return;
+  const E = (v) => esc(String(v == null ? '' : v));
+  window.__reviewPhotoSets = window.__reviewPhotoSets || {};
+  box.innerHTML = list.length ? list.map((rv, ri) => {
+    const photos = rv.images && rv.images.length ? rv.images : (rv.image ? [rv.image] : []);
+    const key = `rxrv_${r.id}_${ri}`; window.__reviewPhotoSets[key] = photos;
+    const initial = (rv.name || 'G').trim().charAt(0).toUpperCase();
+    const dateStr = rv.createdAt ? new Date(rv.createdAt).toLocaleDateString() : '';
+    return `<div class="rx-rv">
+      <div class="rx-rv-head"><div class="rx-rv-av">${rv.photoURL ? `<img src="${E(rv.photoURL)}" alt="">` : initial}</div><div><p class="rx-rv-name">${E(rv.name || t('guest'))}${reviewFlag(rv.nationality)}</p><small>${dateStr}</small></div><span class="rx-rv-stars">${utils.renderStars(rv.rating)}</span></div>
+      ${reviewTextHtml(key, reviewTextPair(rv.comment, rv.nationality, I18N.get()), 'review-card-comment')}
+      ${photos.length ? `<div class="rx-rv-ph">${photos.slice(0, 4).map((u, i) => `<button type="button" onclick="openLightboxSet('${key}', ${i})"><img alt="" loading="lazy" src="${E(u)}"></button>`).join('')}</div>` : ''}
+      ${rv.reply && rv.reply.text ? `<div class="review-reply"><div class="review-reply-head"><i class="fa-solid fa-reply"></i> ${E(rv.reply.byName || 'Host')}</div><p>${E(rv.reply.text)}</p></div>` : ''}
+    </div>`;
+  }).join('') : `<div class="rd-empty"><i class="fa-regular fa-comments" aria-hidden="true"></i><p>${t('noReviewsYet')}</p></div>`;
+  // gallery: owner photos first, then guests' review photos with the guest's name
+  const all = ownImgs.map(u => ({ u, by: '' }));
+  list.forEach(rv => { const ph = rv.images && rv.images.length ? rv.images : (rv.image ? [rv.image] : []); ph.forEach(u => all.push({ u, by: rv.name || t('guest') })); });
+  if (all.length > ownImgs.length) {
+    window.__reviewPhotoSets['rx_' + r.id] = all.map(x => x.u);
+    const gal = document.getElementById('rxGal');
+    if (gal) gal.innerHTML = all.map((x, i) => `<button type="button" class="rx-gi" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(x.u)}" onerror="this.onerror=null;this.parentNode.remove()">${x.by ? `<span class="rx-by"><i class="fa-regular fa-user" aria-hidden="true"></i>${E(x.by)}</span>` : ''}</button>`).join('');
+    const em = document.getElementById('rxGalEmpty'); if (em) em.hidden = true;
+  }
+}
+window.rxTab = rxTab; window.rxCat = rxCat; window.rxWriteReview = rxWriteReview;
 
 // highlight the tab of the section being read
 function rdSpy(page) {

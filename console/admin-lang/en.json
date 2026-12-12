@@ -2368,5 +2368,20 @@
  "مخفي": "Hidden",
  "موافقة ونشر": "Approve & publish",
  "إخفاء": "Hide",
- "من ملف الموقع": "From site file"
+ "من ملف الموقع": "From site file",
+ "الشعار والبانر": "Logo & banner",
+ "الشعار دايرة صغيرة فوق البانر، والبانر هو الصورة العريضة أعلى صفحة المطعم": "The logo is the small circle over the banner; the banner is the wide photo at the top of the restaurant page",
+ "شعار المطعم (Logo)": "Restaurant logo",
+ "البانر (الصورة العريضة)": "Banner (wide photo)",
+ "الأفضل صورة مربعة بخلفية واضحة": "Best as a square image with a clear background",
+ "الأفضل صورة أفقية 16:9 — لو تركتها فاضية هنستخدم أول صورة من صور المطعم": "Best as a 16:9 landscape photo — if left empty the first restaurant photo is used",
+ "المميزات (تظهر كشارات تحت الاسم)": "Features (shown as chips under the name)",
+ "صور المطعم": "Restaurant photos",
+ "المكان، الأكل، الجلسات — بتظهر في تبويب Gallery مع صور الزوار": "The place, the food, the seating — shown in the Gallery tab together with guests' photos",
+ "الأقسام (بأيقونة) والأصناف (بصورة اختيارية) والأسعار — تظهر": "Sections (with an icon), items (optional photo) and prices — shown",
+ "أيقونة القسم": "Section icon",
+ "صورة الصنف (اختياري)": "Item photo (optional)",
+ "إضافة صورة": "Add photo",
+ "حذف الصورة": "Remove photo",
+ "تم رفع الصورة ✓": "Photo uploaded ✓"
 }

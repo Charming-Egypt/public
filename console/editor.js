@@ -18,11 +18,13 @@ const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setP(o, p, v) { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k, i) => { if (a[k] == null) a[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
 
 // ---------- presets ----------
+const MENU_ICONS = ['utensils', 'fish', 'pizza-slice', 'burger', 'bowl-food', 'drumstick-bite', 'bread-slice', 'leaf', 'ice-cream', 'cake-candles', 'mug-hot', 'wine-glass', 'martini-glass-citrus', 'bottle-water', 'whiskey-glass'];
 const PRE = {
   includes: [P('Hotel pickup & drop-off', 'التوصيل من وإلى الفندق'), P('Lunch', 'وجبة غداء'), P('Soft drinks & water', 'مشروبات ومياه'), P('Snorkeling equipment', 'معدات سنوركلينج'), P('Professional guide', 'مرشد محترف'), P('Entrance fees', 'رسوم الدخول'), P('Insurance', 'تأمين'), P('Towels', 'فوط')],
   excludes: [P('Tips', 'البقشيش'), P('Personal expenses', 'مصاريف شخصية'), P('Alcoholic drinks', 'المشروبات الكحولية'), P('Photos & videos', 'التصوير الفوتوغرافي والفيديو'), P('Extra activities', 'الأنشطة الإضافية')],
   whatToBring: [P('Swimwear', 'ملابس سباحة'), P('Sunscreen', 'واقي شمس'), P('Towel', 'فوطة'), P('Sunglasses & hat', 'نظارة وقبعة'), P('Camera', 'كاميرا'), P('Cash', 'نقود'), P('Comfortable shoes', 'حذاء مريح'), P('Light jacket', 'جاكيت خفيف')],
   amenities: [P('Free WiFi', 'واي فاي مجاني'), P('Swimming pool', 'حمام سباحة'), P('Private beach', 'شاطئ خاص'), P('Spa & wellness', 'سبا ومركز صحي'), P('Gym', 'جيم'), P('Restaurants', 'مطاعم'), P('Kids club', 'نادي أطفال'), P('Air conditioning', 'تكييف'), P('Airport shuttle', 'توصيل من المطار'), P('Parking', 'موقف سيارات'), P('Bar', 'بار'), P('Water sports', 'رياضات مائية'), P('Diving center', 'مركز غوص'), P('Room service', 'خدمة الغرف'), P('Breakfast included', 'الإفطار مشمول'), P('All inclusive', 'شامل كل شيء')],
+  restFeatures: [P('Seafood','مأكولات بحرية'), P('Free WiFi','واي فاي مجاني'), P('Air Conditioned','تكييف'), P('Sea view','إطلالة على البحر'), P('Outdoor seating','جلسات خارجية'), P('Live music','موسيقى حية'), P('Family friendly','مناسب للعائلات'), P('Kids menu','منيو للأطفال'), P('Parking','موقف سيارات'), P('Delivery','توصيل'), P('Takeaway','تيك أواي'), P('Vegetarian options','خيارات نباتية'), P('Halal','حلال'), P('Shisha','شيشة'), P('Reservations','حجز مسبق'), P('Wheelchair accessible','مناسب لذوي الاحتياجات')],
   features: [P('Air conditioning', 'تكييف'), P('WiFi on board', 'واي فاي'), P('Child seat', 'كرسي أطفال'), P('Free water', 'مياه مجانية'), P('Meet & greet', 'استقبال باللافتة'), P('Large luggage space', 'مساحة أمتعة كبيرة'), P('Professional driver', 'سائق محترف'), P('Free waiting time', 'انتظار مجاني'), P('Flight tracking', 'متابعة الرحلة')],
 };
 const CATS = {
@@ -85,6 +87,9 @@ const SPEC = {
   restaurant: {
     title: 'مطعم / كافيه', nameKey: 'name', icon: '🍽️', imageReq: true,
     sections: [
+      { id: 'brand', t: 'الشعار والبانر', s: 'الشعار دايرة صغيرة فوق البانر، والبانر هو الصورة العريضة أعلى صفحة المطعم', f: [
+        { k: 'logo', l: 'شعار المطعم (Logo)', kind: 'image', w: 'half', help: 'الأفضل صورة مربعة بخلفية واضحة' },
+        { k: 'banner', l: 'البانر (الصورة العريضة)', kind: 'image', w: 'half', wide: 1, help: 'الأفضل صورة أفقية 16:9 — لو تركتها فاضية هنستخدم أول صورة من صور المطعم' } ] },
       { id: 'basic', t: 'المعلومات الأساسية', s: 'الاسم والنوع والمطبخ', f: [
         { k: 'name', l: 'الاسم', kind: 'i18n', req: 1, max: 80, ph: 'Example: Seafood restaurant on the sea' },
         { k: 'venueType', l: 'النوع', kind: 'chips', req: 1, opts: [['restaurant', 'مطعم', '🍽️'], ['cafe', 'كافيه', '☕']] },
@@ -92,9 +97,10 @@ const SPEC = {
         { k: 'priceLevel', l: 'مستوى الأسعار', kind: 'chips', w: 'half', num: 1, opts: [[1, '$ اقتصادي', ''], [2, '$$ متوسط', ''], [3, '$$$ مرتفع', ''], [4, '$$$$ فاخر', '']] } ] },
       { id: 'desc', t: 'الوصف', s: 'عرّف العملاء بالمكان', f: [
         { k: 'description', l: 'نبذة قصيرة', kind: 'i18n', long: 1, rows: 3, max: 180, req: 1 },
-        { k: 'fullDescription', l: 'الوصف الكامل', kind: 'i18n', long: 1, rows: 6, max: 2500 } ] },
-      { id: 'photos', t: 'الصور', s: 'أول صورة هي الغلاف — المكان، الأكل، الجلسات', f: [{ k: 'gallery', kind: 'gallery', max: 15, min: 3 }] },
-      { id: 'menu', t: 'المنيو', s: 'الأقسام والأصناف والأسعار — تظهر للعميل في صفحة المطعم وعند مسح رمز QR', f: [{ k: 'menu', kind: 'menu' }] },
+        { k: 'fullDescription', l: 'الوصف الكامل', kind: 'i18n', long: 1, rows: 6, max: 2500 },
+        { k: 'features', l: 'المميزات (تظهر كشارات تحت الاسم)', kind: 'tags', presets: 'restFeatures', ph: 'Add a feature and press Enter' } ] },
+      { id: 'photos', t: 'صور المطعم', s: 'المكان، الأكل، الجلسات — بتظهر في تبويب Gallery مع صور الزوار', f: [{ k: 'gallery', kind: 'gallery', max: 20, min: 3 }] },
+      { id: 'menu', t: 'المنيو', s: 'الأقسام (بأيقونة) والأصناف (بصورة اختيارية) والأسعار — تظهر للعميل في صفحة المطعم وعند مسح رمز QR', f: [{ k: 'menu', kind: 'menu' }] },
       { id: 'contact', t: 'الموقع والتواصل', s: 'العنوان ومواعيد العمل', f: [
         { k: 'location', l: 'المنطقة', kind: 'i18n', req: 1, max: 80, ph: 'Example: Naama Bay', w: 'half' },
         { k: 'openHours', l: 'مواعيد العمل', kind: 'i18n', max: 80, ph: 'Daily 10:00 AM – 2:00 AM', w: 'half' },
@@ -293,6 +299,11 @@ DS.itemEditor = (host, o) => {
           <div class="gt">${i ? `<button type="button" data-act="gcover" data-i="${i}" title="اجعلها الغلاف">★</button>` : ''}<button type="button" data-act="gdel" data-i="${i}" title="حذف">✕</button></div></div>`).join('')}</div>
         <div class="gurl"><input class="edi ur" dir="ltr" placeholder="أو الصق رابط صورة (https://…)"><button type="button" class="btn ghost sm" data-act="gadd">إضافة</button></div></div>`;
     },
+    image: f => {
+      const u = D[f.k], ok = u && DS.safeSrc(u);
+      return `<div class="edf-in simg ${f.wide ? 'wide' : ''}">${lab(f)}<div class="simg-box">${ok ? `<img src="${esc(DS.safeSrc(u))}" alt="">` : '<span>لا توجد صورة</span>'}</div>
+        <div class="simg-b"><button type="button" class="btn ghost sm" data-act="simg" data-k="${f.k}">${ok ? 'تغيير' : 'رفع صورة'}</button>${ok ? `<button type="button" class="btn ghost sm" data-act="simgdel" data-k="${f.k}">حذف</button>` : ''}<input type="file" accept="image/*" hidden data-simg="${f.k}"></div>${help(f)}</div>`;
+    },
     tags: f => {
       const list = ((D[f.k] || {})[cur]) || [], pre = PRE[f.presets] || [];
       const avail = pre.filter(p => !(((D[f.k] || {})[cur] || []).includes(p[cur === 'ar' ? 'ar' : 'en'])));
@@ -337,9 +348,9 @@ DS.itemEditor = (host, o) => {
     menu: f => {
       const M = D.menu;
       return `<div class="menu"><div class="mcsv"><div class="mt"><b>رفع المنيو من ملف CSV</b><small>أعمدة الملف: القسم، الصنف، السعر، الوصف (اختياري). الأقسام والأصناف بتتكوّن لوحدها والترجمة بتتم عند الحفظ.</small></div>
-        <div class="ba"><button type="button" class="btn sm" data-act="csvpick">📄 رفع ملف CSV</button><button type="button" class="btn ghost sm" data-act="csvtpl">⬇ نموذج جاهز</button><input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" data-csv hidden></div></div>${M.map((c, i) => `<div class="mcat"><div class="mch"><span class="rn">${i + 1}</span><div class="wrapi">${i18nInput(`menu.${i}.category`, { ph: 'Section name, e.g. Starters', max: 50 }, c.category)}</div>
+        <div class="ba"><button type="button" class="btn sm" data-act="csvpick">📄 رفع ملف CSV</button><button type="button" class="btn ghost sm" data-act="csvtpl">⬇ نموذج جاهز</button><input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" data-csv hidden><input type="file" accept="image/*" data-miimgf hidden></div></div>${M.map((c, i) => `<div class="mcat"><div class="mch"><span class="rn">${i + 1}</span><details class="mico"><summary title="أيقونة القسم"><i class="fa-solid fa-${c.icon || 'utensils'}"></i></summary><div class="mico-g">${MENU_ICONS.map(ic => `<button type="button" class="${(c.icon || 'utensils') === ic ? 'on' : ''}" data-act="mico" data-i="${i}" data-ic="${ic}"><i class="fa-solid fa-${ic}"></i></button>`).join('')}</div></details><div class="wrapi">${i18nInput(`menu.${i}.category`, { ph: 'Section name, e.g. Starters', max: 50 }, c.category)}</div>
         <div class="mv"><button type="button" data-act="mup" data-i="${i}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-act="mdn" data-i="${i}" ${i < M.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-act="mdel" data-i="${i}">حذف القسم</button></div></div>
-        ${(c.items || []).map((it, j) => `<div class="mit"><div class="wrapi">${i18nInput(`menu.${i}.items.${j}.name`, { ph: 'Item name', max: 70 }, it.name)}</div>
+        ${(c.items || []).map((it, j) => `<div class="mit"><div class="mimg" title="صورة الصنف (اختياري)">${it.image && DS.safeSrc(it.image) ? `<img src="${esc(DS.safeSrc(it.image))}" alt=""><button type="button" class="mimgx" data-act="miimgdel" data-i="${i}" data-j="${j}" aria-label="حذف الصورة">✕</button>` : `<button type="button" class="mimga" data-act="miimg" data-i="${i}" data-j="${j}" aria-label="إضافة صورة">＋<small>صورة</small></button>`}</div><div class="wrapi">${i18nInput(`menu.${i}.items.${j}.name`, { ph: 'Item name', max: 70 }, it.name)}</div>
           <div class="wrapi num"><input class="edi" type="number" min="0" step="any" data-path="menu.${i}.items.${j}.price" data-ty="num" value="${it.price ?? ''}" placeholder="السعر"><span class="fx">EGP</span></div>
           <button type="button" class="x2" data-act="midel" data-i="${i}" data-j="${j}" aria-label="حذف الصنف">✕</button>
           <div class="wrapi mdesc">${i18nInput(`menu.${i}.items.${j}.description`, { ph: 'Short description (optional): ingredients…', max: 140 }, it.description)}</div></div>`).join('')}
@@ -486,6 +497,8 @@ DS.itemEditor = (host, o) => {
   root.addEventListener('change', async e => {
     const t = e.target;
     if (t.matches('input[data-csv]')) { const f = t.files[0]; t.value = ''; if (f) importMenuCsv(f); return; }
+    if (t.matches('input[data-simg]')) { const k = t.dataset.simg, f = t.files[0]; t.value = ''; if (!f) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D[k] = url; markDirty(); redraw(k); DS.toast('تم رفع الصورة ✓'); } catch (er) { DS.toast(er.message, true); } return; }
+    if (t.matches('input[data-miimgf]')) { const [i, j] = (t.dataset.at || '').split('.').map(Number), f = t.files[0]; t.value = ''; if (!f || isNaN(i)) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D.menu[i].items[j].image = url; markDirty(); redraw('menu'); DS.toast('تم رفع الصورة ✓'); } catch (er) { DS.toast(er.message, true); } return; }
     if (t.matches('#gal input[type=file]')) { const fs = [...t.files]; t.value = ''; upload(fs); }
     if (t.matches('.rimg input[type=file]')) { const i = t.dataset.i, f = t.files[0]; t.value = ''; if (!f) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D.rooms[i].image = url; markDirty(); redraw('rooms'); } catch (er) { DS.toast(er.message, true); } }
     if (t.dataset.act === 'rmode') { rangeMode = t.checked; anchor = null; redraw('unavailableDates'); }
@@ -606,6 +619,11 @@ DS.itemEditor = (host, o) => {
     rdel: b => { if (!confirm('حذف نوع الغرفة هذا؟')) return; D.rooms.splice(+b.dataset.i, 1); open = new Set(); markDirty(); redraw('rooms'); refreshScore(); },
     rdup: b => { const c = clone(D.rooms[+b.dataset.i]); D.rooms.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('rooms'); },
     rtoggle: b => { const i = +b.dataset.i; open.has(i) ? open.delete(i) : open.add(i); b.closest('.room').classList.toggle('open', open.has(i)); },
+    simg: b => { const inp = $(`input[data-simg="${b.dataset.k}"]`, b.parentNode); if (inp) inp.click(); },
+    simgdel: b => { delete D[b.dataset.k]; markDirty(); redraw(b.dataset.k); },
+    mico: b => { D.menu[+b.dataset.i].icon = b.dataset.ic; markDirty(); redraw('menu'); },
+    miimg: b => { const inp = $('input[data-miimgf]', root); if (!inp) return; inp.dataset.at = b.dataset.i + '.' + b.dataset.j; inp.click(); },
+    miimgdel: b => { delete D.menu[+b.dataset.i].items[+b.dataset.j].image; markDirty(); redraw('menu'); },
     rimg: b => { const inp = $('input[type=file]', b.parentNode); inp.dataset.i = b.dataset.i; inp.click(); },
     rimgdel: b => { D.rooms[+b.dataset.i].image = ''; markDirty(); redraw('rooms'); },
     tieradd: b => { (D.rooms[+b.dataset.i].childPricingTiers ||= []).push({ minAge: '', maxAge: '', fee: '' }); markDirty(); redraw('rooms'); },

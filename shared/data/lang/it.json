@@ -980,5 +980,17 @@
   "rvErrBad": "Scrivi in modo rispettoso e senza link o numeri di telefono.",
   "rvErrMany": "Hai pubblicato molte recensioni oggi. Riprova domani.",
   "search": "Cerca",
-  "rvReadMore": "Leggi tutto"
+  "rvReadMore": "Leggi tutto",
+  "rxMenu": "Menù",
+  "rxReviews": "Recensioni",
+  "rxGallery": "Galleria",
+  "rxAbout": "Info",
+  "rxOurMenu": "Il nostro menù",
+  "rxMenuSub": "Scopri i nostri piatti deliziosi, preparati con amore e ingredienti freschissimi.",
+  "rxAll": "Tutti",
+  "rxGetDirections": "Indicazioni",
+  "rxReviewsWord": "recensioni",
+  "rxNoPhotos": "Ancora nessuna foto.",
+  "rxWriteReview": "Scrivi una recensione",
+  "rxCuisine": "Cucina"
 }

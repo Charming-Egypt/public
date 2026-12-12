@@ -980,5 +980,17 @@
   "rvErrBad": "Lütfen saygılı yazın; bağlantı veya telefon numarası eklemeyin.",
   "rvErrMany": "Bugün çok sayıda yorum yazdınız. Lütfen yarın tekrar deneyin.",
   "search": "Ara",
-  "rvReadMore": "Devamını oku"
+  "rvReadMore": "Devamını oku",
+  "rxMenu": "Menü",
+  "rxReviews": "Yorumlar",
+  "rxGallery": "Galeri",
+  "rxAbout": "Hakkında",
+  "rxOurMenu": "Menümüz",
+  "rxMenuSub": "Sevgiyle ve en taze malzemelerle hazırlanan lezzetli yemeklerimizi keşfedin.",
+  "rxAll": "Tümü",
+  "rxGetDirections": "Yol tarifi al",
+  "rxReviewsWord": "yorum",
+  "rxNoPhotos": "Henüz fotoğraf yok.",
+  "rxWriteReview": "Yorum yaz",
+  "rxCuisine": "Mutfak"
 }

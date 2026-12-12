@@ -980,5 +980,17 @@
   "rvErrBad": "Bitte bleiben Sie respektvoll und verzichten Sie auf Links oder Telefonnummern.",
   "rvErrMany": "Sie haben heute viele Bewertungen verfasst. Bitte versuchen Sie es morgen erneut.",
   "search": "Suchen",
-  "rvReadMore": "Mehr lesen"
+  "rvReadMore": "Mehr lesen",
+  "rxMenu": "Speisekarte",
+  "rxReviews": "Bewertungen",
+  "rxGallery": "Galerie",
+  "rxAbout": "Über uns",
+  "rxOurMenu": "Unsere Speisekarte",
+  "rxMenuSub": "Entdecken Sie unsere köstlichen Gerichte, mit Liebe und frischesten Zutaten zubereitet.",
+  "rxAll": "Alle",
+  "rxGetDirections": "Route anzeigen",
+  "rxReviewsWord": "Bewertungen",
+  "rxNoPhotos": "Noch keine Fotos.",
+  "rxWriteReview": "Bewertung schreiben",
+  "rxCuisine": "Küche"
 }
