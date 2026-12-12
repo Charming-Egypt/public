@@ -992,5 +992,14 @@
   "rxReviewsWord": "recensioni",
   "rxNoPhotos": "Ancora nessuna foto.",
   "rxWriteReview": "Scrivi una recensione",
-  "rxCuisine": "Cucina"
+  "rxCuisine": "Cucina",
+  "rxDaily": "Ogni giorno",
+  "rxSearchMenu": "Cerca nel menù…",
+  "rxAskPrice": "Chiedi il prezzo al ristorante",
+  "rxSort": "Ordina",
+  "rxSortDefault": "Ordine del menù",
+  "rxSortLow": "Prezzo: crescente",
+  "rxSortHigh": "Prezzo: decrescente",
+  "rxNoResults": "Nessun piatto trovato.",
+  "rxGuestPhotos": "Foto degli ospiti"
 }

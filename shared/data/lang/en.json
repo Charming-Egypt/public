@@ -992,5 +992,14 @@
   "rxReviewsWord": "Reviews",
   "rxNoPhotos": "No photos yet.",
   "rxWriteReview": "Write a review",
-  "rxCuisine": "Cuisine"
+  "rxCuisine": "Cuisine",
+  "rxDaily": "Daily",
+  "rxSearchMenu": "Search in menu…",
+  "rxAskPrice": "Ask restaurant for price",
+  "rxSort": "Sort",
+  "rxSortDefault": "Menu order",
+  "rxSortLow": "Price: low to high",
+  "rxSortHigh": "Price: high to low",
+  "rxNoResults": "No dishes found.",
+  "rxGuestPhotos": "Photos from guests"
 }

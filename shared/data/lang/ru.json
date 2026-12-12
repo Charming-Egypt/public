@@ -992,5 +992,14 @@
   "rxReviewsWord": "отзывов",
   "rxNoPhotos": "Пока нет фото.",
   "rxWriteReview": "Написать отзыв",
-  "rxCuisine": "Кухня"
+  "rxCuisine": "Кухня",
+  "rxDaily": "Ежедневно",
+  "rxSearchMenu": "Поиск по меню…",
+  "rxAskPrice": "Уточните цену в ресторане",
+  "rxSort": "Сортировка",
+  "rxSortDefault": "Как в меню",
+  "rxSortLow": "Цена: по возрастанию",
+  "rxSortHigh": "Цена: по убыванию",
+  "rxNoResults": "Блюда не найдены.",
+  "rxGuestPhotos": "Фото гостей"
 }

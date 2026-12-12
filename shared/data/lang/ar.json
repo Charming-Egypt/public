@@ -992,5 +992,14 @@
   "rxReviewsWord": "تقييم",
   "rxNoPhotos": "لا توجد صور بعد.",
   "rxWriteReview": "اكتب تقييمك",
-  "rxCuisine": "المطبخ"
+  "rxCuisine": "المطبخ",
+  "rxDaily": "يوميًا",
+  "rxSearchMenu": "ابحث في المنيو…",
+  "rxAskPrice": "اسأل المطعم عن السعر",
+  "rxSort": "ترتيب",
+  "rxSortDefault": "ترتيب المنيو",
+  "rxSortLow": "السعر: الأقل أولًا",
+  "rxSortHigh": "السعر: الأعلى أولًا",
+  "rxNoResults": "لا توجد أطباق مطابقة.",
+  "rxGuestPhotos": "صور الزوار"
 }

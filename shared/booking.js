@@ -1982,16 +1982,35 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 // Layout: gallery hero -> title card (name, cuisine, price, rating) -> quick actions (call / directions / share)
 //         -> sticky section tabs (About / Menu / Branches / Info) -> menu grouped by category with jump chips.
 // On desktop the photo mosaic replaces the hero and the Info card moves to the sticky sidebar.
-// Restaurant / café page: banner + logo header, Menu | Reviews | Gallery | About tabs (one panel at a time)
-const RX_FROND = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 98C10 50 40 16 96 8" fill="none" stroke="#2d5a1e" stroke-width="2.2" stroke-linecap="round"/><path fill="#5f9b32" d="M5.9 86.8Q3.0 77.9 -3.5 68.1Q-1.6 81.2 5.9 86.8z"/><path fill="#3f7d2a" d="M5.9 86.8Q15.0 84.8 22.2 73.6Q12.2 79.9 5.9 86.8z"/><path fill="#3f7d2a" d="M8.5 77.0Q5.6 64.6 -2.1 50.5Q-1.0 68.6 8.5 77.0z"/><path fill="#5f9b32" d="M8.5 77.0Q21.0 75.4 32.1 61.1Q17.8 68.4 8.5 77.0z"/><path fill="#5f9b32" d="M11.8 67.7Q9.8 52.6 2.1 34.9Q1.4 56.6 11.8 67.7z"/><path fill="#3f7d2a" d="M11.8 67.7Q27.0 67.2 41.8 51.3Q23.9 58.5 11.8 67.7z"/><path fill="#3f7d2a" d="M15.9 58.9Q15.3 41.9 8.7 21.2Q5.5 45.4 15.9 58.9z"/><path fill="#5f9b32" d="M15.9 58.9Q32.9 60.1 51.3 44.0Q30.4 50.0 15.9 58.9z"/><path fill="#5f9b32" d="M20.9 50.7Q22.1 32.5 17.3 9.7Q11.2 35.2 20.9 50.7z"/><path fill="#3f7d2a" d="M20.9 50.7Q38.9 53.8 60.2 38.7Q37.3 42.8 20.9 50.7z"/><path fill="#3f7d2a" d="M26.6 43.1Q29.8 24.6 27.4 0.7Q18.4 26.1 26.6 43.1z"/><path fill="#5f9b32" d="M26.6 43.1Q44.7 48.3 68.2 35.0Q44.3 36.8 26.6 43.1z"/><path fill="#5f9b32" d="M33.1 36.2Q38.3 18.1 38.5 -5.8Q26.8 18.5 33.1 36.2z"/><path fill="#3f7d2a" d="M33.1 36.2Q50.5 43.2 75.3 32.6Q51.4 31.8 33.1 36.2z"/><path fill="#3f7d2a" d="M40.4 29.9Q47.2 13.1 49.9 -9.7Q36.3 12.3 40.4 29.9z"/><path fill="#5f9b32" d="M40.4 29.9Q56.4 38.4 81.1 30.8Q58.4 27.5 40.4 29.9z"/><path fill="#5f9b32" d="M48.6 24.2Q56.5 9.5 61.1 -11.3Q46.4 7.6 48.6 24.2z"/><path fill="#3f7d2a" d="M48.6 24.2Q62.5 33.6 86.0 29.0Q65.3 23.8 48.6 24.2z"/><path fill="#3f7d2a" d="M57.6 19.3Q65.8 7.1 71.6 -10.7Q57.1 4.6 57.6 19.3z"/><path fill="#5f9b32" d="M57.6 19.3Q68.9 28.7 89.9 26.8Q72.2 20.4 57.6 19.3z"/><path fill="#5f9b32" d="M67.3 15.1Q75.0 5.8 81.2 -8.2Q68.1 3.1 67.3 15.1z"/><path fill="#3f7d2a" d="M67.3 15.1Q75.8 23.7 93.1 23.7Q79.2 17.2 67.3 15.1z"/><path fill="#3f7d2a" d="M78.0 11.7Q83.9 5.6 89.2 -3.9Q79.3 3.3 78.0 11.7z"/><path fill="#5f9b32" d="M78.0 11.7Q83.4 18.3 95.5 19.4Q86.2 13.9 78.0 11.7z"/><path fill="#5f9b32" d="M89.4 9.1Q91.8 7.0 94.0 3.7Q90.1 6.0 89.4 9.1z"/><path fill="#3f7d2a" d="M89.4 9.1Q91.2 11.7 95.6 12.5Q92.4 10.1 89.4 9.1z"/></svg>';
-const RX_ICONS = ['utensils', 'fish', 'pizza-slice', 'burger', 'bowl-food', 'drumstick-bite', 'bread-slice', 'leaf', 'ice-cream', 'cake-candles', 'mug-hot', 'wine-glass', 'martini-glass-citrus', 'bottle-water', 'whiskey-glass'];
+// Restaurant / café page: banner, rounded-square logo, quick actions, info cards, photo strip, About | Address | The Menu panels
+const RX_ICONS = ['utensils', 'fish', 'star', 'bowl-food', 'bell-concierge', 'drumstick-bite', 'martini-glass-citrus', 'cake-candles', 'pizza-slice', 'burger', 'bread-slice', 'leaf', 'ice-cream', 'mug-hot', 'wine-glass', 'bottle-water', 'whiskey-glass'];
 function rxIcon(sec) {
   if (sec && sec.icon && RX_ICONS.includes(sec.icon)) return sec.icon;
   const n = String((sec && sec.category) || '').toLowerCase();
-  const map = [[/sea|fish|سمك|بحر|مأكولات/, 'fish'], [/pizza|بيتزا/, 'pizza-slice'], [/burger|برجر/, 'burger'], [/salad|سلط|veg/, 'leaf'], [/drink|beverage|juice|مشروب|عصير|cocktail|soft/, 'wine-glass'], [/coffee|tea|قهو|شاي|hot/, 'mug-hot'],
-    [/dessert|sweet|cake|حلو|حلويات/, 'cake-candles'], [/ice|آيس|ايس/, 'ice-cream'], [/grill|meat|chicken|مشوي|لحم|دجاج|فراخ/, 'drumstick-bite'], [/breakfast|bread|فطار|عيش|مخبوز/, 'bread-slice'], [/pasta|rice|soup|باستا|أرز|شورب/, 'bowl-food']];
+  const map = [[/sea|fish|سمك|بحر|مأكولات/, 'fish'], [/starter|appet|مقبل/, 'star'], [/soup|شورب/, 'bowl-food'], [/main|رئيس/, 'bell-concierge'], [/pizza|بيتزا/, 'pizza-slice'], [/burger|برجر/, 'burger'], [/salad|سلط|veg/, 'leaf'], [/drink|beverage|juice|مشروب|عصير|cocktail|soft/, 'martini-glass-citrus'], [/coffee|tea|قهو|شاي|hot/, 'mug-hot'],
+    [/dessert|sweet|cake|حلو|حلويات/, 'cake-candles'], [/ice|آيس|ايس/, 'ice-cream'], [/grill|meat|chicken|مشوي|لحم|دجاج|فراخ/, 'drumstick-bite'], [/breakfast|bread|فطار|عيش|مخبوز/, 'bread-slice'], [/pasta|rice|باستا|أرز/, 'bowl-food']];
   for (const [re, ic] of map) if (re.test(n)) return ic;
   return 'utensils';
+}
+function rxFeatIcon(f) {
+  const n = String(f || '').toLowerCase();
+  if (/wi-?fi|واي/.test(n)) return 'wifi';
+  if (/air|cond|a\/c|تكييف/.test(n)) return 'snowflake';
+  if (/sea|fish|بحر|سمك/.test(n)) return 'utensils';
+  if (/view|إطلال|اطلال/.test(n)) return 'umbrella-beach';
+  if (/music|موسيق/.test(n)) return 'music';
+  return 'circle-check';
+}
+function rxFavKey(rid, it) { return rid + '|' + String((it.name && typeof it.name === 'object') ? (it.name.en || it.name.ar) : it.name); }
+function rxFavHas(rid, it) { try { return (JSON.parse(localStorage.getItem('ds_menu_fav') || '[]')).includes(rxFavKey(rid, it)); } catch (e) { return false; } }
+const RX_HEART = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-8-4.900-8-10.700A4.800 4.800 0 0 1 12 6.700a4.800 4.800 0 0 1 8 3.100c0 5.800-8 10.700-8 10.700z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+function rxFav(btn, rid, ci, ii) {
+  const r = CATALOG.restaurants.find(x => x.id === rid); const it = r && r.menu.filter(s => (s.items || []).length)[ci].items[ii]; if (!it) return;
+  let l = []; try { l = JSON.parse(localStorage.getItem('ds_menu_fav') || '[]'); } catch (e) {}
+  const k = rxFavKey(rid, it), on = !l.includes(k);
+  l = on ? l.concat(k) : l.filter(x => x !== k);
+  try { localStorage.setItem('ds_menu_fav', JSON.stringify(l)); } catch (e) {}
+  document.querySelectorAll(`.rx-item[data-c="${ci}"][data-i="${ii}"] .rx-heart`).forEach(b => { b.classList.toggle('on', on); b.innerHTML = RX_HEART(on); });
 }
 function showRestaurantPage(id, opts = {}) {
   const r = CATALOG.restaurants.find(x => x.id === id);
@@ -2013,20 +2032,20 @@ function showRestaurantPage(id, opts = {}) {
   const mapUrl = r.google_maps_url || (coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : '');
   const address = r.address_full || r.location || '';
   const desc = r.fullDescription || r.description || '';
-  const short = r.description || '';
   const menu = (r.menu || []).filter(sec => sec && (sec.items || []).length);
   const branches = r.branches || [];
-  const itemsCount = menu.reduce((n, sec) => n + sec.items.length, 0);
   const feats = (Array.isArray(r.features) ? r.features : []).filter(Boolean);
-  const os = openState(r.openHours);
+  const nRev = reviewsN(r);
+  let hours = String(r.openHours || '').trim(), hoursSub = '';
+  const dm = hours.match(/^(.*?)[\s,·-]*\b(daily|every day|يوميًا|يوميا|كل يوم)\s*$/i);
+  if (dm && dm[1]) { hours = dm[1].trim(); hoursSub = t('rxDaily', 'Daily'); }
   const pl = Math.min(4, Math.max(1, Number(r.priceLevel) || 0));
 
-  const infoRows = `
-    ${r.openHours ? `<div class="rd-row"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><small>${t('rdHours', 'Opening hours')}</small><p>${E(r.openHours)}</p></div></div>` : ''}
-    ${address ? `<div class="rd-row"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><div><small>${t('rdAddress', 'Address')}</small><p>${E(address)}</p></div></div>` : ''}
-    ${phone ? `<div class="rd-row"><i class="fa-solid fa-phone" aria-hidden="true"></i><div><small>${t('phPhoneNumber', 'Phone number')}</small><p dir="ltr" style="text-align:start"><a href="tel:${E(tel)}">${E(phone)}</a></p></div></div>` : ''}
-    ${r.cuisine ? `<div class="rd-row"><i class="fa-solid fa-utensils" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><p>${E(r.cuisine)}${pl ? ` · <span class="rx-money"><b>${'$'.repeat(pl)}</b>${'$'.repeat(4 - pl)}</span>` : ''}</p></div></div>` : ''}`;
+  const act = (cls, icon, label, attrs) => `<${attrs.href ? 'a' : 'button type="button"'} class="rx-act ${cls}" ${attrs.href ? `href="${E(attrs.href)}"` : ''} ${attrs.target ? 'target="_blank" rel="noopener"' : ''} onclick="${attrs.on || ''}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i><span>${label}</span></${attrs.href ? 'a' : 'button'}>`;
 
+  const infoRows = `
+    ${address ? `<div class="rd-row"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><div><small>${t('rdAddress', 'Address')}</small><p>${E(address)}</p></div></div>` : ''}
+    ${phone ? `<div class="rd-row"><i class="fa-solid fa-phone" aria-hidden="true"></i><div><small>${t('phPhoneNumber', 'Phone number')}</small><p dir="ltr" style="text-align:start"><a href="tel:${E(tel)}">${E(phone)}</a></p></div></div>` : ''}`;
   const branchesHtml = branches.length ? `
       <div class="space-y-3">${branches.map(b => {
         const map = b.google_maps_url || (b.lat && b.lng ? `https://www.google.com/maps?q=${b.lat},${b.lng}` : '');
@@ -2037,77 +2056,72 @@ function showRestaurantPage(id, opts = {}) {
         </div>`; }).join('')}</div>` : '';
 
   const menuHtml = menu.length ? `
-      <div class="rx-menu-head"><p class="rx-menu-kicker">${t('rxCuisine', 'A taste of Sharm')}</p><h3 class="rx-menu-title"><span class="rx-ln"></span><i class="fa-solid fa-utensils" aria-hidden="true"></i>${t('rxOurMenu', 'Our Menu')}<span class="rx-ln"></span></h3><p>${t('rxMenuSub', 'Explore our delicious dishes made with love and the freshest ingredients.')}</p><span class="rx-menu-count">${itemsCount} ${t('rxMenuItems', 'dishes & drinks')}</span></div>
+      <div class="rx-menu-head"><span class="rx-ln"></span><h3 class="rx-menu-title"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i>${t('rxOurMenu', 'Our Menu')}</h3><span class="rx-ln r"></span></div>
       <div class="rx-cats" role="tablist">
-        <button type="button" class="rx-cat on" data-c="-1" onclick="rxCat(-1)"><span class="rx-cat-i"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i></span><b>${t('rxAll', 'All')}</b></button>
-        ${menu.map((sec, i) => `<button type="button" class="rx-cat" data-c="${i}" onclick="rxCat(${i})"><span class="rx-cat-i"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></span><b>${E(sec.category)}</b></button>`).join('')}
+        ${menu.map((sec, i) => `<button type="button" class="rx-cat ${i ? '' : 'on'}" data-c="${i}" onclick="rxCat(${i})"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i><b>${E(sec.category)}</b></button>`).join('')}
       </div>
-      <label class="rx-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="${E(t('rxSearchMenu', 'Search dishes and drinks...'))}" oninput="rxSearch(this.value)" aria-label="${E(t('rxSearchMenu', 'Search dishes and drinks...'))}"><span class="rx-search-hint"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span></label>
-      ${menu.map((sec, i) => `
-        <div class="rx-sec" data-c="${i}">
-          <h4 class="rx-sec-title"><i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i>${E(sec.category)}</h4>
-          <div class="rx-items">
-            ${sec.items.map(it => `
-              <div class="rx-item">
-                <div class="rx-item-img ${it.image ? '' : 'noimg'}">${it.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(it.image)}" onerror="this.onerror=null;this.parentNode.classList.add('noimg');this.remove()">` : ''}<i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i></div>
-                <div class="rx-item-main">
-                  <div class="rx-item-top"><p class="rx-item-name">${E(it.name)}</p><button type="button" class="rx-heart ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${sec.items.indexOf(it)})" aria-label="Favorite"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.500s-8-4.900-8-10.700A4.800 4.800 0 0 1 12 6.700a4.800 4.800 0 0 1 8 3.100c0 5.800-8 10.700-8 10.700z" fill="${rxFavHas(r.id, it) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
-                  ${it.description ? `<p class="rx-item-desc">${E(it.description)}</p>` : ''}
-                  <div class="rx-item-foot">${Number(it.rating) > 0 ? `<span class="rx-item-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b>${Number(it.rating).toFixed(1)}</b>${Number(it.reviews) > 0 ? `<em>(${Number(it.reviews)})</em>` : ''}</span>` : '<span></span>'}${Number(it.price) > 0 ? `<span class="rx-item-price">${utils.formatPriceAlways(it.price)}</span>` : ''}</div>
-                </div>
-              </div>`).join('')}
-          </div>
-        </div>`).join('')}` : `<div class="rd-empty"><i class="fa-solid fa-utensils" aria-hidden="true"></i><p>${t('rdMenuSoon', 'The menu will be available soon.')}</p></div>`;
+      <div class="rx-searchrow">
+        <label class="rx-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="rxQ" autocomplete="off" placeholder="${t('rxSearchMenu', 'Search in menu…')}" oninput="rxFilter()"></label>
+        <button type="button" class="rx-sortb" onclick="rxSortSheet()" aria-label="${t('rxSort', 'Sort')}"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+      </div>
+      <div class="rx-items" id="rxItems">
+        ${menu.map((sec, i) => sec.items.map((it, j) => `
+          <div class="rx-item" data-c="${i}" data-i="${j}" data-p="${Number(it.price) || 0}" data-s="${E((String(it.name || '') + ' ' + String(it.description || '')).toLowerCase())}">
+            <div class="rx-item-img ${it.image ? '' : 'noimg'}">${it.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(it.image)}" onerror="this.onerror=null;this.parentNode.classList.add('noimg');this.remove()">` : ''}<i class="fa-solid fa-${rxIcon(sec)}" aria-hidden="true"></i>
+              <button type="button" class="rx-heart rx-heart-img ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${j})" aria-label="Favorite">${RX_HEART(rxFavHas(r.id, it))}</button></div>
+            <div class="rx-item-main">
+              <div class="rx-item-top"><p class="rx-item-name">${E(it.name)}</p><button type="button" class="rx-heart ${rxFavHas(r.id, it) ? 'on' : ''}" onclick="rxFav(this,'${E(r.id)}',${i},${j})" aria-label="Favorite">${RX_HEART(rxFavHas(r.id, it))}</button></div>
+              ${it.description ? `<p class="rx-item-desc">${E(it.description)}</p>` : ''}
+              ${Number(it.price) > 0 ? `<span class="rx-item-price">${utils.formatPriceAlways(it.price)}</span>` : `<span class="rx-item-price ask"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>${t('rxAskPrice', 'Ask restaurant for price')}</span>`}
+            </div>
+          </div>`).join('')).join('')}
+        <p class="rx-nores" id="rxNoRes" hidden>${t('rxNoResults', 'No dishes found.')}</p>
+      </div>` : `<div class="rd-empty"><i class="fa-solid fa-utensils" aria-hidden="true"></i><p>${t('rdMenuSoon', 'The menu will be available soon.')}</p></div>`;
 
-  const tabs = [['menu', t('rxMenu', 'Menu'), 'bell-concierge'], ['reviews', t('rxReviews', 'Reviews'), 'star'], ['gallery', t('rxGallery', 'Gallery'), 'image'], ['about', t('rxAbout', 'About'), 'circle-info']];
+  const tabs = [['about', t('aboutPlace', 'About')], ['address', t('rdAddress', 'Address')], ['menu', t('theMenu', 'The Menu')]];
   const first = menu.length ? 'menu' : 'about';
-  const nRev = reviewsN(r);
+  const shown = imgs.slice(0, 3);
 
   page.innerHTML = `
-    <div class="min-h-screen pb-28 restaurant-lux rd rx" >
+    <div class="min-h-screen pb-28 restaurant-lux rd rx">
       ${detailHero({ favId: r.id, images: banner ? [banner] : [], icon: isCafe ? 'fa-mug-hot' : 'fa-utensils', back: 'closeRestaurantPage()', cls: 'detail-gallery rx-hero' })}
       <div class="rx-sheet">
-        <span class="rx-palm rx-palm-l" aria-hidden="true">${RX_FROND}</span><span class="rx-palm rx-palm-r" aria-hidden="true">${RX_FROND}</span><span class="rx-palm rx-palm-l2" aria-hidden="true">${RX_FROND}</span>
         <div class="rx-head">
-          <div class="rx-logo">${r.logo ? `<img alt="${E(r.name)}" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
+          <div class="rx-logo">${r.logo ? `<img alt="" referrerpolicy="no-referrer" src="${getImageUrl(r.logo)}" onerror="this.onerror=null;this.remove()">` : `<i class="fa-solid ${isCafe ? 'fa-mug-hot' : 'fa-utensils'}" aria-hidden="true"></i>`}</div>
           <div class="rx-id">
             <h1 class="rx-title">${E(r.name)}</h1>
-            ${hasRating(r) ? `<div class="rx-rate"><span class="rx-stars" aria-label="${ratingNum(r)}"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span><b>${ratingNum(r)}</b>${nRev ? `<span>(${nRev} ${t('rxReviewsWord', 'Reviews')})</span>` : ''}</div>` : ''}
+            ${hasRating(r) ? `<div class="rx-rate"><span class="rx-stars">${utils.renderStars(r.rating)}</span><b>${ratingNum(r)}</b>${nRev ? `<span class="rx-cnt">(${nRev})</span>` : ''}</div>` : ''}
             ${r.location ? `<p class="rx-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${E(r.location)}</p>` : ''}
           </div>
-          <div class="rx-desc-row">
-            ${short || desc ? `<p class="rx-desc">${E(short || desc)}</p>` : ''}
-            ${mapUrl ? `<a class="rx-go" href="${E(mapUrl)}" target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i>${t('rxGetDirections', 'Get Directions')}</a>` : ''}
-          </div>
         </div>
-        <div class="rx-facts-strip">
-          <div class="rx-fact rx-fact-hours">
-            <span class="rx-fact-icon"><i class="fa-regular fa-clock"></i></span>
-            <span class="rx-fact-copy">${os ? `<b class="rx-open ${os.open ? 'on' : 'off'}"><i></i>${os.open ? t('rdOpenNow', 'Open now') : t('rdClosedNow', 'Closed now')}</b>` : `<b>${t('rdHours', 'Opening Hours')}</b>`}<small>${E(r.openHours || '—')}</small></span>
-          </div>
-          <div class="rx-fact">
-            <span class="rx-fact-icon"><i class="fa-solid fa-utensils"></i></span>
-            <span class="rx-fact-copy"><b>${t('rxCuisine', 'Cuisine')}</b><small>${E(r.cuisine || (isCafe ? 'Cafe' : (r.category || 'Restaurant')))}</small></span>
-          </div>
-          ${feats.slice(0,2).map(f => `<div class="rx-fact rx-fact-feature"><span class="rx-fact-icon"><i class="fa-solid fa-${rxFeatIcon(f)}"></i></span><span class="rx-fact-copy"><b>${E(f)}</b><small>${t('rxAvailable', 'Available')}</small></span></div>`).join('')}
+        <div class="rx-acts">
+          ${phone ? act('', 'phone', t('branchCall', 'Call'), { href: 'tel:' + tel, on: `dsTrack('${E(r.id)}','call')` }) : act('dis', 'phone', t('branchCall', 'Call'), { on: '' })}
+          ${mapUrl ? act('', 'location-arrow', t('branchDirections', 'Directions'), { href: mapUrl, target: 1, on: `dsTrack('${E(r.id)}','directions')` }) : act('dis', 'location-arrow', t('branchDirections', 'Directions'), { on: '' })}
+          ${act('on', 'utensils', t('rxMenu', 'Menu'), { on: `rxTab('menu');document.getElementById('rxTabs').scrollIntoView({behavior:'smooth',block:'start'})` })}
+          ${act('', 'share-nodes', t('rdShare', 'Share'), { on: 'dhShare()' })}
         </div>
-        <div class="rx-action-row">
-          ${phone ? `<a class="rx-action" href="tel:${E(tel)}" onclick="dsTrack('${E(r.id)}','call')"><i class="fa-solid fa-phone"></i><span>${t('branchCall', 'Call')}</span></a>` : ''}
-          ${mapUrl ? `<a class="rx-action" href="${E(mapUrl)}" target="_blank" rel="noopener" onclick="dsTrack('${E(r.id)}','directions')"><i class="fa-solid fa-location-arrow"></i><span>${t('branchDirections', 'Directions')}</span></a>` : ''}
-          ${menu.length ? `<button type="button" class="rx-action rx-action-primary" onclick="rxTab('menu');document.getElementById('rxTabs')?.scrollIntoView({behavior:'smooth',block:'start'})"><i class="fa-solid fa-utensils"></i><span>${t('rxMenu', 'Menu')}</span></button>` : ''}
-          <button type="button" class="rx-action" onclick="dhShare()"><i class="fa-solid fa-share-nodes"></i><span>${t('rdShare', 'Share')}</span></button>
-        </div>
-        <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')"><i class="fa-solid fa-${tb[2]}" aria-hidden="true"></i>${tb[1]}</button>`).join('')}</nav>
+        ${hours || r.cuisine ? `<div class="rx-cards">
+          ${hours ? `<div class="rx-card"><i class="fa-regular fa-clock" aria-hidden="true"></i><div><small>${t('rdHours', 'Opening hours')}</small><b>${E(hours)}</b>${hoursSub ? `<em>${E(hoursSub)}</em>` : ''}</div></div>` : ''}
+          ${r.cuisine ? `<div class="rx-card"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><b>${E(r.cuisine)}</b></div></div>` : ''}
+        </div>` : ''}
+        ${desc ? `<h2 class="rx-h">${t('aboutPlace', 'About')}</h2><p class="rx-about">${E(desc)}</p>` : ''}
+        ${shown.length ? `<div class="rx-strip n${shown.length}" id="rxStrip">${shown.map((u, i) => `<button type="button" class="rx-sp" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()">${i === shown.length - 1 && imgs.length > shown.length ? `<span class="rx-more"><i class="fa-regular fa-image" aria-hidden="true"></i><b>+${imgs.length - shown.length}</b></span>` : ''}</button>`).join('')}</div>` : ''}
+        <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')">${tb[1]}</button>`).join('')}</nav>
         <section class="rx-panel ${first === 'menu' ? 'on' : ''}" data-p="menu">${menuHtml}</section>
-        <section class="rx-panel" data-p="reviews"><div id="rxRevList" class="rx-revs"><div class="rx-load"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
-          ${window.DS_GUIDE ? `<button type="button" class="rx-write" onclick="rxWriteReview('${E(r.id)}')"><i class="fa-solid fa-pen" aria-hidden="true"></i>${t('rxWriteReview', 'Write a review')}</button>` : ''}</section>
-        <section class="rx-panel" data-p="gallery"><div id="rxGal" class="rx-gal">${imgs.map((u, i) => `<button type="button" class="rx-gi" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()"></button>`).join('')}</div>
-          <p class="rx-gal-empty" id="rxGalEmpty" ${imgs.length ? 'hidden' : ''}>${t('rxNoPhotos', 'No photos yet.')}</p></section>
-        <section class="rx-panel" data-p="about">
+        <section class="rx-panel ${first === 'about' ? 'on' : ''}" data-p="about">
+          ${feats.length ? `<div class="rx-chips">${feats.map(f => `<span class="rx-chip"><i class="fa-solid fa-${rxFeatIcon(f)}" aria-hidden="true"></i>${E(f)}</span>`).join('')}</div>` : ''}
           ${desc ? `<p class="rd-about">${E(desc)}</p>` : ''}
-          ${infoRows.trim() ? `<div class="rd-card" style="margin-top:16px">${infoRows}</div>` : ''}
-          ${branches.length ? `<div id="restBranches" style="margin-top:22px"><h3 class="rd-h">${t('branchesHeader', 'Our branches')}</h3>${branchesHtml}</div>` : ''}
+          ${r.cuisine || pl ? `<div class="rd-card" style="margin-top:14px"><div class="rd-row"><i class="fa-solid fa-utensils" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><p>${E(r.cuisine || '')}${pl ? ` <span class="rx-money"><b>${'$'.repeat(pl)}</b>${'$'.repeat(4 - pl)}</span>` : ''}</p></div></div></div>` : ''}
+          ${!feats.length && !desc && !r.cuisine && !pl ? `<div class="rd-empty"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></div>` : ''}
         </section>
+        <section class="rx-panel ${first === 'address' ? 'on' : ''}" data-p="address">
+          ${infoRows.trim() ? `<div class="rd-card">${infoRows}</div>` : ''}
+          ${mapUrl ? `<a class="rx-maplink" href="${E(mapUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i>${t('rxGetDirections', 'Get Directions')}</a>` : ''}
+          ${branches.length ? `<div id="restBranches" style="margin-top:20px"><h3 class="rd-h">${t('branchesHeader', 'Our branches')}</h3>${branchesHtml}</div>` : ''}
+        </section>
+        <div class="rx-more-sec" id="rxGuest" hidden><h2 class="rx-h">${t('rxGuestPhotos', 'Photos from guests')}</h2><div id="rxGal" class="rx-gal"></div></div>
+        <div class="rx-more-sec"><h2 class="rx-h">${t('rxReviews', 'Reviews')}${nRev ? ` <em>(${nRev})</em>` : ''}</h2><div id="rxRevList" class="rx-revs"><div class="rx-load"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+          ${window.DS_GUIDE ? `<button type="button" class="rx-write" onclick="rxWriteReview('${E(r.id)}')"><i class="fa-solid fa-pen" aria-hidden="true"></i>${t('rxWriteReview', 'Write a review')}</button>` : ''}</div>
       </div>
     </div>`;
   document.getElementById('mainApp').appendChild(page);
@@ -2118,30 +2132,12 @@ function showRestaurantPage(id, opts = {}) {
   I18N.set(I18N.get());
   window.__reviewPhotoSets = window.__reviewPhotoSets || {};
   window.__reviewPhotoSets['rx_' + r.id] = imgs.slice();
+  window.__rxSort = 0;
+  rxCat(0);
   rxLoadReviews(r, imgs);
   const wanted = new URLSearchParams(location.search).get('branch');   // QR codes of a branch open the page scrolled to that branch
-  if (wanted) { rxTab('about'); setTimeout(() => { const el = document.getElementById('branch-' + wanted); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 0 2px #ff6b35'; } }, 400); }
+  if (wanted) { rxTab('address'); setTimeout(() => { const el = document.getElementById('branch-' + wanted); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 0 2px #ff6b35'; } }, 400); }
 }
-function rxFeatIcon(f) {
-  const n = String(f || '').toLowerCase();
-  if (/wi-?fi|واي/.test(n)) return 'wifi';
-  if (/air|cond|a\/c|تكييف/.test(n)) return 'snowflake';
-  if (/sea|fish|بحر|سمك/.test(n)) return 'utensils';
-  if (/view|إطلال|اطلال/.test(n)) return 'umbrella-beach';
-  if (/music|موسيق/.test(n)) return 'music';
-  return 'circle-check';
-}
-function rxFavKey(rid, it) { return rid + '|' + String((it.name && typeof it.name === 'object') ? (it.name.en || it.name.ar) : it.name); }
-function rxFavHas(rid, it) { try { return (JSON.parse(localStorage.getItem('ds_menu_fav') || '[]')).includes(rxFavKey(rid, it)); } catch (e) { return false; } }
-function rxFav(btn, rid, ci, ii) {
-  const r = CATALOG.restaurants.find(x => x.id === rid); const it = r && r.menu.filter(s => (s.items || []).length)[ci].items[ii]; if (!it) return;
-  let l = []; try { l = JSON.parse(localStorage.getItem('ds_menu_fav') || '[]'); } catch (e) {}
-  const k = rxFavKey(rid, it), on = !l.includes(k);
-  l = on ? l.concat(k) : l.filter(x => x !== k);
-  try { localStorage.setItem('ds_menu_fav', JSON.stringify(l)); } catch (e) {}
-  btn.classList.toggle('on', on); btn.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.500s-8-4.900-8-10.700A4.800 4.800 0 0 1 12 6.700a4.800 4.800 0 0 1 8 3.100c0 5.800-8 10.700-8 10.700z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-}
-window.rxFav = rxFav;
 function rxTab(name) {
   const page = document.getElementById('restaurantDetailPage'); if (!page) return;
   page.querySelectorAll('.rx-tab').forEach(b => b.classList.toggle('on', b.dataset.t === name));
@@ -2149,25 +2145,37 @@ function rxTab(name) {
 }
 function rxCat(c) {
   const page = document.getElementById('restaurantDetailPage'); if (!page) return;
+  page.dataset.rxc = c;
   page.querySelectorAll('.rx-cat').forEach(b => b.classList.toggle('on', +b.dataset.c === c));
-  page.querySelectorAll('.rx-sec').forEach(s => { s.hidden = c !== -1 && +s.dataset.c !== c; });
+  const q = page.querySelector('#rxQ'); if (q) q.value = '';
+  rxFilter();
 }
-function rxSearch(query) {
+// shows the chosen category (or, while searching, every dish that matches), in the chosen order
+function rxFilter() {
   const page = document.getElementById('restaurantDetailPage'); if (!page) return;
-  const q = String(query || '').trim().toLocaleLowerCase();
-  page.querySelectorAll('.rx-sec').forEach(sec => {
-    let visible = false;
-    sec.querySelectorAll('.rx-item').forEach(item => {
-      const match = !q || item.textContent.toLocaleLowerCase().includes(q);
-      item.hidden = !match; if (match) visible = true;
-    });
-    sec.hidden = !visible;
-  });
-  if (q) page.querySelectorAll('.rx-cat').forEach(b => b.classList.toggle('on', b.dataset.c === '-1'));
-  else rxCat(-1);
+  const box = page.querySelector('#rxItems'); if (!box) return;
+  const c = +(page.dataset.rxc || 0), q = ((page.querySelector('#rxQ') || {}).value || '').trim().toLowerCase();
+  const items = [...box.querySelectorAll('.rx-item')];
+  let n = 0;
+  items.forEach(el => { const ok = q ? el.dataset.s.includes(q) : +el.dataset.c === c; el.hidden = !ok; if (ok) n++; });
+  const mode = window.__rxSort || 0;
+  if (mode) { const shown = items.filter(el => !el.hidden).sort((a, b) => mode === 1 ? a.dataset.p - b.dataset.p : b.dataset.p - a.dataset.p); const anchor = box.querySelector('#rxNoRes'); shown.forEach(el => box.insertBefore(el, anchor)); }
+  const nr = box.querySelector('#rxNoRes'); if (nr) nr.hidden = n > 0;
+}
+function rxSortSheet() {
+  if (document.getElementById('dsPick')) return;
+  const cur = window.__rxSort || 0, opts = [[0, t('rxSortDefault', 'Menu order')], [1, t('rxSortLow', 'Price: low to high')], [2, t('rxSortHigh', 'Price: high to low')]];
+  const bg = document.createElement('div'); bg.id = 'dsPickBg'; bg.className = 'ds-pick-bg';
+  const sh = document.createElement('div'); sh.id = 'dsPick'; sh.className = 'ds-pick'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+  sh.innerHTML = `<div class="ds-pick-grab"></div><h3 class="ds-pick-t">${t('rxSort', 'Sort')}</h3><div class="ds-pick-l">${opts.map(o => `<button type="button" class="ds-pick-o ${o[0] === cur ? 'on' : ''}" data-v="${o[0]}"><span>${esc(o[1])}</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>`).join('')}</div>`;
+  document.body.append(bg, sh);
+  const close = () => { bg.classList.remove('on'); sh.classList.remove('on'); setTimeout(() => { bg.remove(); sh.remove(); }, 260); };
+  bg.onclick = close;
+  sh.onclick = e => { const b = e.target.closest('.ds-pick-o'); if (!b) return; window.__rxSort = +b.dataset.v; close(); rxFilter(); };
+  requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); });
 }
 function rxWriteReview(id) { reviews.openModal('restaurant', id); }
-// reviews of this place + a Gallery that also shows every photo guests attached to their reviews, each credited to the guest who posted it
+// reviews of this place + every photo guests attached to their reviews, each credited to the guest who posted it
 async function rxLoadReviews(r, ownImgs) {
   const box = document.getElementById('rxRevList'); if (!box) return;
   let list = [];
@@ -2188,17 +2196,22 @@ async function rxLoadReviews(r, ownImgs) {
       ${rv.reply && rv.reply.text ? `<div class="review-reply"><div class="review-reply-head"><i class="fa-solid fa-reply"></i> ${E(rv.reply.byName || 'Host')}</div><p>${E(rv.reply.text)}</p></div>` : ''}
     </div>`;
   }).join('') : `<div class="rd-empty"><i class="fa-regular fa-comments" aria-hidden="true"></i><p>${t('noReviewsYet')}</p></div>`;
-  // gallery: owner photos first, then guests' review photos with the guest's name
-  const all = ownImgs.map(u => ({ u, by: '' }));
-  list.forEach(rv => { const ph = rv.images && rv.images.length ? rv.images : (rv.image ? [rv.image] : []); ph.forEach(u => all.push({ u, by: rv.name || t('guest') })); });
-  if (all.length > ownImgs.length) {
-    window.__reviewPhotoSets['rx_' + r.id] = all.map(x => x.u);
-    const gal = document.getElementById('rxGal');
-    if (gal) gal.innerHTML = all.map((x, i) => `<button type="button" class="rx-gi" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(x.u)}" onerror="this.onerror=null;this.parentNode.remove()">${x.by ? `<span class="rx-by"><i class="fa-regular fa-user" aria-hidden="true"></i>${E(x.by)}</span>` : ''}</button>`).join('');
-    const em = document.getElementById('rxGalEmpty'); if (em) em.hidden = true;
+  // owner photos first, then the guests' review photos (credited by name); the photo strip's "+N" and its lightbox include them all
+  const guests = [];
+  list.forEach(rv => { const ph = rv.images && rv.images.length ? rv.images : (rv.image ? [rv.image] : []); ph.forEach(u => guests.push({ u, by: rv.name || t('guest') })); });
+  if (guests.length) {
+    const all = ownImgs.concat(guests.map(g => g.u));
+    window.__reviewPhotoSets['rx_' + r.id] = all;
+    const gal = document.getElementById('rxGal'), sec = document.getElementById('rxGuest');
+    if (gal && sec) { gal.innerHTML = guests.map((g, i) => `<button type="button" class="rx-gi" onclick="openLightboxSet('rx_${E(r.id)}', ${ownImgs.length + i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(g.u)}" onerror="this.onerror=null;this.parentNode.remove()"><span class="rx-by"><i class="fa-regular fa-user" aria-hidden="true"></i>${E(g.by)}</span></button>`).join(''); sec.hidden = false; }
+    const strip = document.getElementById('rxStrip');
+    if (strip) {
+      const last = strip.lastElementChild;
+      if (all.length > 3) { let m = last.querySelector('.rx-more'); if (!m) { m = document.createElement('span'); m.className = 'rx-more'; last.appendChild(m); } m.innerHTML = `<i class="fa-regular fa-image" aria-hidden="true"></i><b>+${all.length - Math.min(3, ownImgs.length || 3)}</b>`; }
+    }
   }
 }
-window.rxTab = rxTab; window.rxCat = rxCat; window.rxSearch = rxSearch; window.rxWriteReview = rxWriteReview;
+window.rxTab = rxTab; window.rxCat = rxCat; window.rxFilter = rxFilter; window.rxSortSheet = rxSortSheet; window.rxWriteReview = rxWriteReview; window.rxFav = rxFav;
 
 // highlight the tab of the section being read
 function rdSpy(page) {

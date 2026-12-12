@@ -18,7 +18,7 @@ const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setP(o, p, v) { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k, i) => { if (a[k] == null) a[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
 
 // ---------- presets ----------
-const MENU_ICONS = ['utensils', 'fish', 'pizza-slice', 'burger', 'bowl-food', 'drumstick-bite', 'bread-slice', 'leaf', 'ice-cream', 'cake-candles', 'mug-hot', 'wine-glass', 'martini-glass-citrus', 'bottle-water', 'whiskey-glass'];
+const MENU_ICONS = ['utensils', 'fish', 'star', 'bowl-food', 'bell-concierge', 'drumstick-bite', 'martini-glass-citrus', 'cake-candles', 'pizza-slice', 'burger', 'bread-slice', 'leaf', 'ice-cream', 'mug-hot', 'wine-glass', 'bottle-water', 'whiskey-glass'];
 const PRE = {
   includes: [P('Hotel pickup & drop-off', 'التوصيل من وإلى الفندق'), P('Lunch', 'وجبة غداء'), P('Soft drinks & water', 'مشروبات ومياه'), P('Snorkeling equipment', 'معدات سنوركلينج'), P('Professional guide', 'مرشد محترف'), P('Entrance fees', 'رسوم الدخول'), P('Insurance', 'تأمين'), P('Towels', 'فوط')],
   excludes: [P('Tips', 'البقشيش'), P('Personal expenses', 'مصاريف شخصية'), P('Alcoholic drinks', 'المشروبات الكحولية'), P('Photos & videos', 'التصوير الفوتوغرافي والفيديو'), P('Extra activities', 'الأنشطة الإضافية')],

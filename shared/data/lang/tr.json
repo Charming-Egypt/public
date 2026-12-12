@@ -992,5 +992,14 @@
   "rxReviewsWord": "yorum",
   "rxNoPhotos": "Henüz fotoğraf yok.",
   "rxWriteReview": "Yorum yaz",
-  "rxCuisine": "Mutfak"
+  "rxCuisine": "Mutfak",
+  "rxDaily": "Her gün",
+  "rxSearchMenu": "Menüde ara…",
+  "rxAskPrice": "Fiyat için restorana sorun",
+  "rxSort": "Sırala",
+  "rxSortDefault": "Menü sırası",
+  "rxSortLow": "Fiyat: düşükten yükseğe",
+  "rxSortHigh": "Fiyat: yüksekten düşüğe",
+  "rxNoResults": "Yemek bulunamadı.",
+  "rxGuestPhotos": "Misafir fotoğrafları"
 }
