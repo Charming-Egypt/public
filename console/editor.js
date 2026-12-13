@@ -321,7 +321,7 @@ DS.itemEditor = (host, o) => {
     chips: f => `<div class="edf-in">${lab(f)}<div class="cchips">${f.opts.map(([v, l, ic]) => `<button type="button" class="cc ${D[f.k] === v ? 'on' : ''}" data-act="cat" data-k="${f.k}" data-v="${esc(String(v))}"><span>${ic || ''}</span>${esc(l)}</button>`).join('')}</div></div>`,
     gallery: f => {
       const g = D.gallery;
-      return `<div class="gal" id="gal"><div class="drop" data-act="pick"><b>اسحب الصور هنا أو اضغط للاختيار</b><span>JPG / PNG / WebP — تُضغط تلقائياً · حد أقصى ${f.max} صورة${f.min ? ` · الأفضل ${f.min}+` : ''}</span><input type="file" accept="image/*" multiple hidden></div>
+      return `<div class="gal" id="gal"><div class="drop" data-act="gpick"><b>اسحب الصور هنا أو اضغط للاختيار</b><span>JPG / PNG / WebP — تُضغط تلقائياً · حد أقصى ${f.max} صورة${f.min ? ` · الأفضل ${f.min}+` : ''}</span><input type="file" accept="image/*" multiple hidden></div>
         <div class="gg">${g.map((u, i) => `<div class="gi ${i === 0 ? 'cover' : ''}" draggable="true" data-i="${i}">${DS.safeSrc(u) ? `<img src="${esc(DS.safeSrc(u))}" alt="" loading="lazy">` : ''}${i === 0 ? '<em>الغلاف</em>' : ''}
           <div class="gt">${i ? `<button type="button" data-act="gcover" data-i="${i}" title="اجعلها الغلاف">★</button>` : ''}<button type="button" data-act="gdel" data-i="${i}" title="حذف">✕</button></div></div>`).join('')}</div>
         <div class="gurl"><input class="edi ur" dir="ltr" placeholder="أو الصق رابط صورة (https://…)"><button type="button" class="btn ghost sm" data-act="gadd">إضافة</button></div></div>`;
@@ -620,7 +620,7 @@ DS.itemEditor = (host, o) => {
     back: () => { if (dirty && !confirm('توجد تعديلات غير محفوظة. هل تريد المغادرة دون حفظ؟')) return; window.onbeforeunload = null; o.onBack(); },
     cat: b => { const fl = spec.sections.flatMap(x => x.f).find(x => x.k === b.dataset.k); D[b.dataset.k] = fl && fl.num ? Number(b.dataset.v) : b.dataset.v; markDirty(); redraw(b.dataset.k); refreshScore(); },
     step: b => { const k = b.dataset.k; D[k] = Math.max(1, (Number(D[k]) || 0) + Number(b.dataset.d)); markDirty(); redraw(k); refreshScore(); },
-    pick: b => $('input[type=file]', b).click(),
+    gpick: b => $('input[type=file]', b).click(),
     gdel: b => { D.gallery.splice(+b.dataset.i, 1); markDirty(); redraw('gallery'); refreshScore(); },
     gcover: b => { D.gallery.unshift(D.gallery.splice(+b.dataset.i, 1)[0]); markDirty(); redraw('gallery'); },
     gadd: () => { const i = $('.ur', root), u = i.value.trim(); if (!/^https?:\/\//i.test(u)) return DS.toast('يجب أن يبدأ الرابط بـ https://', true); D.gallery.push(u); markDirty(); redraw('gallery'); refreshScore(); },
