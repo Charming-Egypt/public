@@ -5988,8 +5988,8 @@ html[data-mode="guide"] #searchTabTransfers,html[data-mode="guide"] #transferSea
 html[data-theme="light"] .rx{background:linear-gradient(180deg,#fff3e6 0%,#fffaf5 22%,#fff 55%)}
 html[data-theme="dark"] .rx{--rx-navy:#e8ecff;--rx-card:var(--bg-field)}
 /* banner: edge to edge, static waves over its top and bottom edges (no animation, colours follow the theme) */
-.rx{--rxwt:#fff3e6;--rxw1:#fff3e6;--rxw2:rgba(176,216,236,.62);--rxw3:rgba(255,150,70,.55)}
-html[data-theme="dark"] .rx{--rxwt:#0d0d0f;--rxw1:var(--bg-card);--rxw2:rgba(60,105,145,.5);--rxw3:rgba(249,115,22,.5)}
+.rx{--rxwt4:rgba(255,255,255,.85);--rxb2:#fffdfa;--rxb3:#ff9a4a;--rxwt:#fff3e6;--rxw1:#fff3e6;--rxw2:rgba(176,216,236,.62);--rxw3:rgba(255,150,70,.55)}
+html[data-theme="dark"] .rx{--rxwt4:rgba(255,255,255,.1);--rxb2:var(--bg-card);--rxb3:rgba(249,115,22,.7);--rxwt:#0d0d0f;--rxw1:var(--bg-card);--rxw2:rgba(60,105,145,.5);--rxw3:rgba(249,115,22,.5)}
 .dh.rx-hero{height:auto;position:relative}
 [data-site="app"] .dh.rx-hero{padding:env(safe-area-inset-top,0px) 0 0}
 .dh.rx-hero > .ds-waves--hero{display:none}
@@ -5997,11 +5997,14 @@ html[data-theme="dark"] .rx{--rxwt:#0d0d0f;--rxw1:var(--bg-card);--rxw2:rgba(60,
 .dh.rx-hero .dh-shade{display:none}
 .rx-wb{position:absolute;left:0;right:0;z-index:5;pointer-events:none;bottom:-1px;height:72px}
 .rx-wb svg{width:100%;height:72px;display:block}
-/* top waves: fixed to the screen, content scrolls underneath */
-.rx-wt{position:fixed;top:0;left:0;right:0;height:30px;z-index:9;pointer-events:none}
-.rx-wt svg{position:absolute;left:0;top:0;width:100%;height:30px;display:block}
-.rx-wt .w1{fill:var(--rxwt)}.rx-wb .w1{fill:var(--rxw1)}
-.rx-wt .w2,.rx-wb .w2{fill:var(--rxw2)}.rx-wt .w3,.rx-wb .w3{fill:var(--rxw3)}
+/* top waves: fixed to the screen (content scrolls underneath), gently moving; colours follow the theme */
+.rx-wt{position:fixed;top:0;left:0;right:0;height:30px;z-index:9;pointer-events:none;overflow:hidden}
+.rx-wt svg{position:absolute;left:0;top:0;width:200%;height:30px;display:block;will-change:transform;animation:rxwave 22s linear infinite}
+.rx-wt .l3{animation-duration:30s;animation-direction:reverse}.rx-wt .l2{animation-duration:24s}.rx-wt .l4{animation-duration:19s;animation-direction:reverse}.rx-wt .l1{animation-duration:26s}
+@keyframes rxwave{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.rx-wt svg{animation:none}}
+.rx-wt .w1{fill:var(--rxwt)}.rx-wt .w4{fill:var(--rxwt4)}.rx-wb .w1{fill:var(--rxw1)}
+.rx-wt .w2{fill:var(--rxw2)}.rx-wt .w3{fill:var(--rxw3)}.rx-wb .w2{fill:var(--rxb2)}.rx-wb .w3{fill:var(--rxb3)}
 [data-site="app"] .dh.rx-hero .dh-btn.ds-detail-back{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 3px)!important;width:33px;height:33px;font-size:14px;z-index:12}
 [data-site="app"] .dh.rx-hero .dh-back{inset-inline-start:16px}
 [data-site="app"] .dh.rx-hero .dh-share{inset-inline-end:15px}
