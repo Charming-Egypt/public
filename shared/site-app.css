@@ -347,9 +347,9 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 :root[data-site="app"].ds-scrolled::after { opacity: 1; }
 
 /* ---------- header band: 24px taller on home + detail pages so the waves show under the buttons; logo always dead-centre ---------- */
-[data-site="app"] #heroSection { --hdr: calc(86px + env(safe-area-inset-top, 0px)); }
-[data-site="app"] .dh { --dh-bar: calc(86px + env(safe-area-inset-top, 0px)); }
-[data-site="app"] .dh .dh-btn.ds-detail-back { top: calc(env(safe-area-inset-top, 0px) + 21px) !important; }
+[data-site="app"] #heroSection { --hdr: calc(66px + env(safe-area-inset-top, 0px)); }   /* slim waves: the hero card rises to just under the logo row */
+[data-site="app"] .dh { --dh-bar: calc(34px + env(safe-area-inset-top, 0px)); }   /* slim waves: the photo starts right under them */
+[data-site="app"] .dh .dh-btn.ds-detail-back { top: calc(env(safe-area-inset-top, 0px) + 8px) !important; }
 [data-site="app"] #heroSection .header-floating { position: relative; }
 [data-site="app"] #heroSection .site-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; max-width: 46%; pointer-events: none; }
 
