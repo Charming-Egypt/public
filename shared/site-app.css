@@ -92,9 +92,9 @@
 [data-site="app"] #heroSection { --hdr: calc(62px + env(safe-area-inset-top, 0px)); --hero-h: 312px; height: auto; min-height: 0; background: transparent; overflow: visible; padding-bottom: 0; }
 [data-site="app"] #heroSection .stars-container { display: none; }
 /* fallback colour if the photo is slow or fails: the card stays a deep sea-blue panel instead of a grey patch */
-[data-site="app"] #heroSection::before { content: ""; position: absolute; inset: var(--hdr) 12px auto 12px; height: var(--hero-h); border-radius: 28px; background: linear-gradient(160deg, #0f3b5c, #071a2a); }
+[data-site="app"] #heroSection::before { content: ""; position: absolute; inset: var(--hy, var(--hdr)) 12px auto 12px; height: var(--hero-h); border-radius: 28px; background: linear-gradient(160deg, #0f3b5c, #071a2a); }
 /* header sits on the page body (same colour as the status bar in light + dark); the hero is a rounded slider-style card under it */
-[data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .hero-overlay { inset: var(--hdr) 12px auto 12px; width: calc(100% - 24px); height: var(--hero-h); border-radius: 28px; }
+[data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .hero-overlay { inset: var(--hy, var(--hdr)) 12px auto 12px; width: calc(100% - 24px); height: var(--hero-h); border-radius: 28px; }
 [data-site="app"] #heroSection .hero-overlay { background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.05) 38%, rgba(0,0,0,.74) 100%) !important; }
 [data-site="app"] #heroSection .hero-content { padding: 0 !important; color: #fff; }
 [data-site="app"] #heroSection .hero-content > div:first-child { height: var(--hdr); padding: env(safe-area-inset-top, 0px) 16px 0 !important; display: flex; align-items: center; color: var(--text-primary); }
@@ -306,26 +306,26 @@ html.is-pwa #pwaInstallRow { display: none !important; }
 [data-site="app"] .ds-waves--hero { --hd: var(--st); --wa: 30px; --wb: 26px; --wc: 20px; }
 #mainApp:has(#homePage.active) > .ds-waves { --hd: var(--st); --wa: 30px; --wb: 26px; --wc: 20px; }   /* separate rule: an engine without :has() must still read the line above */
 #mainApp:has(.page.active .dh) > .ds-waves { display: none; }
-[data-site="app"] .dh { isolation: isolate; }
-[data-site="app"] .dh > .ds-waves--hero { z-index: -1; }
+[data-site="app"] .dh { isolation: auto; }
+[data-site="app"] .dh > .ds-waves--hero { z-index: 28; }
 [data-site="app"] .ds-waves > i { position: absolute; top: 0; left: 0; width: 200%; display: block; will-change: transform; backface-visibility: hidden; }
 [data-site="app"] .ds-waves > i:nth-child(1) {
   height: calc(var(--hd) + var(--wa)); opacity: .96;
   background: linear-gradient(180deg, var(--bg-body) 0, var(--bg-body) calc(var(--st) + 18px), var(--wa-1) calc(var(--hd) * .8), var(--wa-2) calc(var(--hd) + 40px), var(--wa-3) 100%);
-  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 35px) no-repeat, var(--wm-a) bottom / 50% 36px repeat-x;
-          mask: linear-gradient(#000,#000) top / 100% calc(100% - 35px) no-repeat, var(--wm-a) bottom / 50% 36px repeat-x;
+  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 13px) no-repeat, var(--wm-a) bottom / 50% 14px repeat-x;
+          mask: linear-gradient(#000,#000) top / 100% calc(100% - 13px) no-repeat, var(--wm-a) bottom / 50% 14px repeat-x;
   animation: dsWaveL 46s linear infinite;
 }
 [data-site="app"] .ds-waves > i:nth-child(2) {
   height: calc(var(--hd) + var(--wb)); background: var(--wv-b); opacity: .92;
-  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 35px) no-repeat, var(--wm-b) bottom / 25% 36px repeat-x;
-          mask: linear-gradient(#000,#000) top / 100% calc(100% - 35px) no-repeat, var(--wm-b) bottom / 25% 36px repeat-x;
+  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 13px) no-repeat, var(--wm-b) bottom / 25% 14px repeat-x;
+          mask: linear-gradient(#000,#000) top / 100% calc(100% - 13px) no-repeat, var(--wm-b) bottom / 25% 14px repeat-x;
   animation: dsWaveR 34s linear infinite;
 }
 [data-site="app"] .ds-waves > i:nth-child(3) {
   height: calc(var(--hd) + var(--wc)); background: var(--wv-c); opacity: .9;
-  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 35px) no-repeat, var(--wm-c) bottom / 50% 36px repeat-x;
-          mask: linear-gradient(#000,#000) top / 100% calc(100% - 35px) no-repeat, var(--wm-c) bottom / 50% 36px repeat-x;
+  -webkit-mask: linear-gradient(#000,#000) top / 100% calc(100% - 13px) no-repeat, var(--wm-c) bottom / 50% 14px repeat-x;
+          mask: linear-gradient(#000,#000) top / 100% calc(100% - 13px) no-repeat, var(--wm-c) bottom / 50% 14px repeat-x;
   animation: dsWaveL 26s linear infinite;
 }
 @keyframes dsWaveL { to { transform: translate3d(-50%, 0, 0); } }
@@ -347,7 +347,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 :root[data-site="app"].ds-scrolled::after { opacity: 1; }
 
 /* ---------- header band: 24px taller on home + detail pages so the waves show under the buttons; logo always dead-centre ---------- */
-[data-site="app"] #heroSection { --hdr: calc(66px + env(safe-area-inset-top, 0px)); }   /* slim waves: the hero card rises to just under the logo row */
+[data-site="app"] #heroSection { --hdr: calc(66px + env(safe-area-inset-top, 0px)); --hy: calc(34px + env(safe-area-inset-top, 0px)); }   /* slim waves: the hero card rises to just under the logo row */
 [data-site="app"] .dh { --dh-bar: calc(34px + env(safe-area-inset-top, 0px)); }   /* slim waves: the photo starts right under them */
 [data-site="app"] .dh .dh-btn.ds-detail-back { top: calc(env(safe-area-inset-top, 0px) + 8px) !important; }
 [data-site="app"] #heroSection .header-floating { position: relative; }
@@ -392,9 +392,9 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 :root[data-site="app"]::after { display: none; }
 
 /* detail pages: waves no longer in an isolated stack, so they can move in front of the sheet when the page scrolls */
-[data-site="app"] .dh { isolation: isolate; }
+[data-site="app"] .dh { isolation: auto; }
 :root[data-site="app"].ds-scrolled .dh { isolation: auto; }
-[data-site="app"] .dh > .ds-waves--hero { z-index: -1; }
+[data-site="app"] .dh > .ds-waves--hero { z-index: 28; }
 :root[data-site="app"].ds-scrolled .dh > .ds-waves--hero { z-index: 28; --wa: 30px; }
 :root[data-site="app"].ds-scrolled .dh > .ds-waves--hero > i:nth-child(1) { opacity: 1; }
 /* back / share / heart stay on screen */
@@ -421,10 +421,10 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 #mainApp:has(#homePage.active) > .ds-waves { display: none; }
 [data-site="app"] #heroSection { isolation: isolate; }
 :root[data-site="app"].ds-scrolled #heroSection { isolation: auto; }
-[data-site="app"] #heroSection > .ds-waves--hero { z-index: -1; }
+[data-site="app"] #heroSection > .ds-waves--hero { z-index: 28; }
 :root[data-site="app"].ds-scrolled #heroSection > .ds-waves--hero { z-index: 28; --wa: 30px; }
 :root[data-site="app"].ds-scrolled #heroSection > .ds-waves--hero > i:nth-child(1) { opacity: 1; }
-[data-site="app"] #heroSection .hero-content { z-index: auto; padding: var(--hdr) 0 0 !important; }
+[data-site="app"] #heroSection .hero-content { z-index: auto; padding: var(--hy, var(--hdr)) 0 0 !important; }
 [data-site="app"] #heroSection .hero-content > div:first-child {
   position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: var(--hdr); pointer-events: none;
 }
@@ -469,7 +469,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 /* 1 — stacking */
 [data-site="app"] .page { z-index: auto; }
 [data-site="app"] .page.active { animation: pageEnter .45s cubic-bezier(.16, 1, .3, 1); }
-[data-site="app"] #mainApp > .ds-waves { z-index: -1; }
+[data-site="app"] #mainApp > .ds-waves { z-index: 28; }
 :root[data-site="app"].ds-scrolled #mainApp > .ds-waves { z-index: 28; --wa: 30px; }
 :root[data-site="app"].ds-scrolled #mainApp > .ds-waves > i:nth-child(1) { opacity: 1; }
 [data-site="app"] #guestsModal { z-index: 99998; }   /* opened from inside the Filters sheet (z 9000) */
@@ -514,7 +514,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 :root[data-site="app"]:not(.ds-scrolled) #heroSection > .ds-waves--hero > i:nth-child(1) { opacity: 0; }
 [data-site="app"] .ds-waves--hero > i:nth-child(1) { transition: opacity .25s ease; }
 :root[data-site="app"]:not(.ds-scrolled) .dh > .ds-waves--hero,
-:root[data-site="app"]:not(.ds-scrolled) #heroSection > .ds-waves--hero { z-index: 1; }
+:root[data-site="app"]:not(.ds-scrolled) #heroSection > .ds-waves--hero { z-index: 28; }
 
 @keyframes dsPhotoWave {
   from { -webkit-mask-position: 0 0, 0 35px;                 mask-position: 0 0, 0 35px; }
@@ -545,7 +545,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 [data-site="app"] #heroSection::before,
 [data-site="app"] #heroSection .hero-bg-img,
 [data-site="app"] #heroSection .hero-overlay {
-  top: calc(var(--hdr) - var(--tuck)); left: 0; right: 0; width: 100%; height: calc(var(--hero-h) + var(--tuck)); border-radius: 0 0 28px 28px;
+  top: calc(var(--hy, var(--hdr)) - var(--tuck)); left: 0; right: 0; width: 100%; height: calc(var(--hero-h) + var(--tuck)); border-radius: 0 0 28px 28px;
 }
 
 /* header avatar (home): no white circle around it — just the avatar sitting on the waves */
