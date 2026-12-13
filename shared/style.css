@@ -5998,8 +5998,8 @@ html[data-theme="dark"] .rx{--rxpA:#7a3d12;--rxpB:#53290f;--rxpC:#33200f;--rxwt4
 .rx-wb{position:absolute;left:0;right:0;z-index:5;pointer-events:none;bottom:-13px;height:84px}
 .rx-wb svg{width:100%;height:84px;display:block}
 /* top waves: fixed to the screen (content scrolls underneath), gently moving; colours follow the theme */
-.rx-wt{position:fixed;top:0;left:0;right:0;height:30px;z-index:9;pointer-events:none;overflow:hidden}
-.rx-wt svg{position:absolute;left:0;top:0;width:200%;height:30px;display:block;will-change:transform;animation:rxwave 22s linear infinite}
+.rx-wt{position:fixed;top:0;left:0;right:0;height:42px;z-index:9;pointer-events:none;overflow:hidden}
+.rx-wt svg{position:absolute;left:0;top:0;width:200%;height:42px;display:block;will-change:transform;animation:rxwave 22s linear infinite}
 .rx-wt .l3{animation-duration:30s;animation-direction:reverse}.rx-wt .l2{animation-duration:24s}.rx-wt .l4{animation-duration:19s;animation-direction:reverse}.rx-wt .l1{animation-duration:26s}
 @keyframes rxwave{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.rx-wt svg{animation:none}}
