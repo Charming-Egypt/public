@@ -185,7 +185,7 @@ function dsRefCode() {
   };
 
   // ---- catalog ---------------------------------------------------------------------
-  const PROPERTY_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant', 'nightlife.json': 'nightlife' };
+  const PROPERTY_FILES = { 'hotels.json': 'hotel', 'excursions.json': 'excursion', 'packages.json': 'package', 'transfers.json': 'transfer', 'restaurants.json': 'restaurant', 'nightlife.json': 'nightlife', 'photographers.json': 'photographer' };
   // the built-in testimonials live in the database (site_content, kind 'testimonial') so the super admin controls them; the static file is only the safety net
   async function defaultReviewsDb() {
     const rows = await run(sb.from('site_content').select('id, data').eq('kind', 'testimonial').eq('published', true).order('sort_order').limit(500));

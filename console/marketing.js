@@ -234,7 +234,7 @@ DS.staffPanel = () => DS.start({ key: 'staff', title: 'بوابة الموظفي
   // ===== tracking links =====
   if (can('marketing.links')) views.push({ label: 'الروابط', icon: 'code', render: async (m) => {
     const cs = await camps(), www = ((window.DS_SITES || {}).www || location.origin).replace(/\/$/, '').replace(/^(?!https?:)/, 'https://');
-    const PAGES = [['/', 'الصفحة الرئيسية'], ['/excursions/', 'الرحلات'], ['/hotels/', 'الفنادق'], ['/restaurants/', 'المطاعم'], ['/nightlife/', 'الحياة الليلية'], ['/packages/', 'الباكدجات'], ['/transfers/', 'الترانسفير']];
+    const PAGES = [['/', 'الصفحة الرئيسية'], ['/excursions/', 'الرحلات'], ['/hotels/', 'الفنادق'], ['/restaurants/', 'المطاعم'], ['/nightlife/', 'الحياة الليلية'], ['/photographers/', 'المصورون'], ['/packages/', 'الباكدجات'], ['/transfers/', 'الترانسفير']];
     const LF = [{ k: 'campaign', l: 'الحملة', t: 'select', opts: cs.map((c) => [c.utm_campaign, c.name]) }, { k: 'source', l: 'المصدر (المنصة)', t: 'select', opts: sel(PLATFORMS) }, { k: 'medium', l: 'نوع الإعلان', t: 'select', opts: [['social', 'منشور عادي'], ['paid', 'إعلان مدفوع'], ['story', 'ستوري'], ['bio', 'لينك البايو'], ['influencer', 'مؤثر']] }, { k: 'page', l: 'الصفحة المستهدفة', t: 'select', opts: PAGES }, { k: 'custom', l: 'أو رابط صفحة محددة (اختياري)' }];
     m.innerHTML = DS.hero('روابط التتبع', 'تُنسب الحجوزات القادمة من الرابط إلى الحملة المحددة', '') + (cs.length ? `<div id="lf"></div><div class="card" id="lout" style="margin-top:14px"><span class="ct">الرابط</span><p id="lurl" dir="ltr" style="word-break:break-all;text-align:start;margin:10px 0 16px"></p><button class="btn" id="lcopy">نسخ الرابط</button></div>` : '<div class="card muted">أنشئ حملة أولاً لإنشاء الروابط.</div>');
     if (!cs.length) return;

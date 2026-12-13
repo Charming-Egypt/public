@@ -357,7 +357,7 @@ DS.toggleTheme = () => {
 const AP_CSS = `.apform{display:flex;flex-direction:column;gap:14px}.apsec{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.apsec h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin:0 0 14px}.apsec h3 i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;display:grid;place-items:center;font:800 14px/1 inherit;font-style:normal}.apform em{color:var(--accent);font-style:normal}.aprow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.aprow{grid-template-columns:1fr;gap:0}}.aptiles{display:flex;flex-direction:column;gap:10px}.aptile{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--in);cursor:pointer;transition:.15s}.aptile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}.aptile i{font-style:normal;font-size:24px;flex:none}.aptile span{flex:1;min-width:0}.aptile b{display:block;font-size:14px}.aptile small{display:block;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aptile u{text-decoration:none;font-weight:700;font-size:12.5px;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px;flex:none}.aptile.ok{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.08)}.aptile.ok u{background:#22c55e;color:#fff}.aptile.ok u::after{content:' ✓'}.apdl{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;margin-bottom:12px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none}.apsubmit{width:100%;padding:15px;font-size:16px}`;   // inlined so the form is styled even if a cached stylesheet is served
 DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', render: async m => {
   if (!document.getElementById('apstyle')) { const st = document.createElement('style'); st.id = 'apstyle'; st.textContent = AP_CSS; document.head.appendChild(st); }
-  const kind = ME.kind, sel = kind === 'seller', free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', package: 'باكدجات', seller: 'سيلر' }[kind] || '';
+  const kind = ME.kind, sel = kind === 'seller', free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', photographer: 'مصور', package: 'باكدجات', seller: 'سيلر' }[kind] || '';
   const SLOTS = sel ? [['idFront', 'بطاقة الرقم القومي أو صفحة جواز السفر', 1]] : free ? [] : [['commercialRegistration', 'السجل التجاري', 1], ['taxCard', 'البطاقة الضريبية', 1], ['ownerId', 'بطاقة المالك / المدير', 1], ['license', 'الترخيص', 1]];
   const site = (window.DS_SITES && DS_SITES.app) || 'https://app.discover-sharm.com', contract = site + (sel ? '/contracts/affiliate-ar.pdf' : '/contracts/partner-ar.pdf');
   let app = null; try { app = (await DS.api('/application')).application; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
@@ -542,8 +542,8 @@ const FL = { id: 'رقم الحجز', name: 'الاسم', email: 'الإيميل
 const bItem = b => tr(b.hotelName || b.title || b.vehicleType) || '—';
 const bWhen = b => b.checkin ? `${b.checkin} ← ${b.checkout || ''}` : `${b.date || ''} ${b.time || ''}`;
 const bQty = b => b.type === 'hotel' ? `${b.adults || 0} + ${b.children || 0}` : (b.participants || b.passengers || '');
-const TYPE_L = { hotel: 'فندق', excursion: 'رحلة', package: 'باكدج', nightlife: 'حفلة', transfer: 'ترانسفير' };
-const DONE_L = { hotel: 'النزيل وصل وسكن ✔', excursion: 'الرحلة تمت ✔', package: 'الباكدج تم ✔', nightlife: 'الحفلة تمت ✔', transfer: 'التوصيل تم ✔' };
+const TYPE_L = { hotel: 'فندق', excursion: 'رحلة', package: 'باكدج', nightlife: 'حفلة', photographer: 'جلسة تصوير', transfer: 'ترانسفير' };
+const DONE_L = { hotel: 'النزيل وصل وسكن ✔', excursion: 'الرحلة تمت ✔', package: 'الباكدج تم ✔', nightlife: 'الحفلة تمت ✔', photographer: 'الجلسة تمت ✔', transfer: 'التوصيل تم ✔' };
 const ownOpts = b => Object.entries(OWN).map(([k, v]) => `<option value="${k}" ${k === (b.ownerStatus || 'new') ? 'selected' : ''}>${k === 'done' ? DONE_L[b.type] : v[0]}</option>`).join('');
 DS.bookingsView = (o = {}) => async (m) => {
   const admin = !!o.admin, pre = admin ? '/bookings' : '/bookings';
@@ -650,8 +650,8 @@ DS.reviewsView = (o = {}) => async (m) => {
   draw();
 };
 // ---------- owner finance view ----------
-const FIN_DONE = { hotel: 'وصول النزيل', excursion: 'تنفيذ الرحلة', package: 'تنفيذ الباكدج', transfer: 'تنفيذ التوصيل', nightlife: 'حضور الحفلة', restaurant: 'زيارة المطعم' };
-const FIN_PLACE = { hotel: 'في الفندق', excursion: 'يوم الرحلة', package: 'يوم الباكدج', transfer: 'عند التوصيل', nightlife: 'عند دخول المكان', restaurant: 'في المطعم' };
+const FIN_DONE = { hotel: 'وصول النزيل', excursion: 'تنفيذ الرحلة', package: 'تنفيذ الباكدج', transfer: 'تنفيذ التوصيل', nightlife: 'حضور الحفلة', photographer: 'تنفيذ جلسة التصوير', restaurant: 'زيارة المطعم' };
+const FIN_PLACE = { hotel: 'في الفندق', excursion: 'يوم الرحلة', package: 'يوم الباكدج', transfer: 'عند التوصيل', nightlife: 'عند دخول المكان', photographer: 'يوم الجلسة', restaurant: 'في المطعم' };
 DS.financeView = (kind) => async (m) => {
   const d = await DS.api('/finance'), S = d.summary, open = d.payouts.find(p => p.status === 'requested'), sel = !!d.seller;
   const PS = { requested: ['قيد المراجعة', 'amber'], paid: ['اتحوّل', 'green'], rejected: ['مرفوض', 'red'], cancelled: ['ملغي', 'gray'] };
@@ -708,7 +708,7 @@ DS.ownerPanel = (c) => {
     { label: c.itemsLabel, icon: 'box', render: async m => {
       const list = await items(), full = me.maxItems && list.length >= me.maxItems;
       m.innerHTML = `<h2 class="pt">${c.itemsLabel} <span class="row"><span class="muted">${me.maxItems ? `الحد الأقصى ${me.maxItems}` : ''}</span><button class="btn" id="add" ${full ? 'disabled' : ''}>+ ${c.addLabel}</button></span></h2>` +
-        DS.itemCards(list, { title: i => esc(tr(c.title_of(i))), sub: i => i.status && i.status !== 'published' ? `<span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : '', price: c.type === 'nightlife' ? null : (i => DS.money(i.price) + ' EGP'), empty: `لم تتم إضافة ${c.itemsLabel} بعد` }) + (full ? `<div class="card muted limitnote">بلغت الحد الأقصى (${me.maxItems}). لإضافة مكان آخر تواصل مع الإدارة لزيادة العدد المسموح لحسابك.</div>` : '');
+        DS.itemCards(list, { title: i => esc(tr(c.title_of(i))), sub: i => i.status && i.status !== 'published' ? `<span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : '', price: c.type === 'nightlife' || c.type === 'photographer' ? null : (i => DS.money(i.price) + ' EGP'), empty: `لم تتم إضافة ${c.itemsLabel} بعد` }) + (full ? `<div class="card muted limitnote">بلغت الحد الأقصى (${me.maxItems}). لإضافة مكان آخر تواصل مع الإدارة لزيادة العدد المسموح لحسابك.</div>` : '');
       const TYPE = c.type || { trips: 'excursion', packages: 'package', hotels: 'hotel', transfers: 'transfer' }[c.key];
       const edit = (it) => {   // full-page editor (editor.js) — replaces the old pop-up form
         DS.itemEditor(m, { type: TYPE, item: it || {}, onBack: () => DS.reload(),

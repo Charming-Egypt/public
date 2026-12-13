@@ -48,6 +48,7 @@ const CATS = {
   transfer:   { dir: 'transfers' },
   restaurant: { dir: 'restaurants' },
   nightlife:  { dir: 'nightlife' },
+  photographer: { dir: 'photographers' },
   // Site content that lives ONLY in the GitHub data repo: no database row at all, super admin only, saved as api/<dir>/{id}.json (+ the published index)
   journal:     { dir: 'journal', githubOnly: true },
   destination: { dir: 'destinations', githubOnly: true },
@@ -399,9 +400,9 @@ const edge = () => (typeof caches !== 'undefined' && caches.default) || null;
 // ---- static media hosting (R2) ----------------------------------------------------------------------------------------------
 const MIME_BY_EXT = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const IMG_CACHE = 'public, max-age=31536000, immutable';
-const IMG_DIRS = ['hotels', 'excursions', 'packages', 'nightlife', 'transfers', 'restaurants', 'journal', 'destinations'];
+const IMG_DIRS = ['hotels', 'excursions', 'packages', 'nightlife', 'photographers', 'transfers', 'restaurants', 'journal', 'destinations'];
 const IMG_NAME_RE = /^[a-f0-9]{16}\.(?:jpg|png|webp)$/;
-const MEDIA_URL_RE = /https?:\/\/[^"\\\s]*?\/img\/((?:hotels|excursions|packages|nightlife|transfers|restaurants|journal|destinations)\/[a-f0-9]{16}\.(?:jpg|png|webp))/g;
+const MEDIA_URL_RE = /https?:\/\/[^"\\\s]*?\/img\/((?:hotels|excursions|packages|nightlife|photographers|transfers|restaurants|journal|destinations)\/[a-f0-9]{16}\.(?:jpg|png|webp))/g;
 const mediaBase = (env) => String(env.MEDIA_BASE || '').trim().replace(/\/+$/, '');
 const hasMedia = (env) => !!(env.MEDIA && mediaBase(env));
 // photos saved by the console carry this Worker's address; the published catalog points at the static host instead
@@ -479,8 +480,8 @@ const BUNDLE_FRESH_S = 120, BUNDLE_KEEP_S = 6 * 3600, BUNDLE_BROWSER_S = 60, REV
 // everything the pages read on load, in the exact shapes the front end keeps in CATALOG_RAW (null = "use the bundled static file")
 async function buildBundle(env) {
   const db = supabase(env);
-  const [hotels, excursions, packages, nightlife, transfers, restaurants, destinations, journal, meta, branchRows, reviewRows] = await Promise.all([
-    loadCatalog(env, 'hotel'), loadCatalog(env, 'excursion'), loadCatalog(env, 'package'), loadCatalog(env, 'nightlife'), loadCatalog(env, 'transfer'), loadCatalog(env, 'restaurant'),
+  const [hotels, excursions, packages, nightlife, photographers, transfers, restaurants, destinations, journal, meta, branchRows, reviewRows] = await Promise.all([
+    loadCatalog(env, 'hotel'), loadCatalog(env, 'excursion'), loadCatalog(env, 'package'), loadCatalog(env, 'nightlife'), loadCatalog(env, 'photographer'), loadCatalog(env, 'transfer'), loadCatalog(env, 'restaurant'),
     loadCatalog(env, 'destination'), loadCatalog(env, 'journal'),
     // live star averages (only items that have reviews)
     db.rest('GET', 'properties?status=eq.published&rating_count=gt.0&select=id,rating_avg,rating_count&limit=5000').catch(() => []),
@@ -503,7 +504,7 @@ async function buildBundle(env) {
   const own = (cat) => (cat.fallback && !(cat.items || []).length) ? null : (cat.items || []);
   return {
     v: 1, builtAt: now(),
-    hotels: withLive(hotels), excursions: withLive(excursions), packages: withLive(packages), nightlife: withLive(nightlife), transfers: withLive(transfers), restaurants: withLive(restaurants, true),
+    hotels: withLive(hotels), excursions: withLive(excursions), packages: withLive(packages), nightlife: withLive(nightlife), photographers: withLive(photographers), transfers: withLive(transfers), restaurants: withLive(restaurants, true),
     destinations: own(destinations), articles: own(journal), reviews: real.length ? real : null,
   };
 }

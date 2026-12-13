@@ -158,7 +158,7 @@ function buildPublic(site) {
 
   // ---- assets (hashed for cache busting) -----------------------------------------------------------------------------
   const siteCss = `site-${site}.css`;
-  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'booking.js', 'frontend.js', 'nightlife.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
+  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'booking.js', 'frontend.js', 'nightlife.js', 'photographers.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
   const V = {};
   if (site === 'app') assetList.push('pwa.js');
   for (const f of assetList) {
@@ -235,7 +235,7 @@ function buildPublic(site) {
     })();
     window.DS_CONFIG = ${JSON.stringify({
       SHOW_HOTELS: sectionEnabled('hotels'), SHOW_EXCURSIONS: sectionEnabled('excursions'),
-      SHOW_TRANSFERS: sectionEnabled('transfers'), SHOW_PACKAGES: sectionEnabled('packages'), SHOW_RESTAURANTS: sectionEnabled('restaurants'), SHOW_NIGHTLIFE: sectionEnabled('nightlife'),
+      SHOW_TRANSFERS: sectionEnabled('transfers'), SHOW_PACKAGES: sectionEnabled('packages'), SHOW_RESTAURANTS: sectionEnabled('restaurants'), SHOW_NIGHTLIFE: sectionEnabled('nightlife'), SHOW_PHOTOGRAPHERS: sectionEnabled('photographers'),
       SHOW_DESTINATIONS: sectionEnabled('destinations'), SHOW_JOURNAL: sectionEnabled('journal'),
       AUTO_BALANCE: env('DS_AUTO_BALANCE') === 'on', CONTACT: contact, VAPID: site === 'app' ? env('DS_VAPID_PUBLIC_KEY') : '',
     })};
@@ -260,6 +260,7 @@ function buildPublic(site) {
   <script src="/booking.js?v=${V['booking.js']}"></script>
   <script src="/frontend.js?v=${V['frontend.js']}"></script>
   <script src="/nightlife.js?v=${V['nightlife.js']}"></script>
+  <script src="/photographers.js?v=${V['photographers.js']}"></script>
   <script src="/reviews-page.js?v=${V['reviews-page.js']}"></script>
   <script src="/router.js?v=${V['router.js']}"></script>${site === 'app' ? `
   <script src="/pwa.js?v=${V['pwa.js']}"></script>` : ''}
@@ -437,7 +438,7 @@ function buildStaff(site) {
   const isOwner = site === 'owner', isSeller = site === 'seller', isAdmin = site === 'admin', isStaff = site === 'staff', out = mk(site), domain = SITES[site];
   fs.rmSync(outRoot(site), { recursive: true, force: true });
 
-  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'accounts.js', 'world-geo.js', 'visitors.js', 'schemas.js', 'supabase-console.js'];
+  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'photographers.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'accounts.js', 'world-geo.js', 'visitors.js', 'schemas.js', 'supabase-console.js'];
   const V = {};
   for (const f of files) { const b = fs.readFileSync(path.join(ROOT, 'console', f)); out.write(`console/${f}`, b); V[f] = sha(b); }
   if (isAdmin) { const adminJs = fs.readFileSync(path.join(ROOT, 'admin-src', 'admin.js')); out.write('admin.js', adminJs); V['admin.js'] = sha(adminJs); }
@@ -488,7 +489,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
       .replace('src="../console/supabase-console.js"', `src="/console/supabase-console.js?v=${V['supabase-console.js']}"`)
       .replace('src="../console/console.js"', `src="/console/console.js?v=${V['console.js']}"`)
       // schemas + the console modules (editor, QR, restaurants, settings) load right after console.js, before any inline script
-      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'settings', 'seller-desk', 'marketing', 'admin-modules', 'accounts', 'world-geo', 'visitors'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
+      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'photographers', 'settings', 'seller-desk', 'marketing', 'admin-modules', 'accounts', 'world-geo', 'visitors'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
       .replace('src="admin.js"', `src="/admin.js?v=${V['admin.js']}"`)
       .replace(/(<link rel="stylesheet" href="\/console\/console\.css\?v=[^"]+">)/, `$1\n<link rel="stylesheet" href="/console/console-app.css?v=${V['console-app.css']}">`);
     h = pwaHead(h);

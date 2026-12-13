@@ -1,0 +1,127 @@
+[
+  {
+    "id": "ph1",
+    "category": "photographer",
+    "name": {
+      "en": "Ahmed Photography",
+      "ar": "أحمد فوتوغرافي",
+      "ru": "Ahmed Photography",
+      "de": "Ahmed Photography",
+      "it": "Ahmed Photography",
+      "tr": "Ahmed Photography"
+    },
+    "tagline": {
+      "en": "Capture the Beauty of Sharm Forever",
+      "ar": "التقط جمال شرم للأبد",
+      "ru": "Capture the Beauty of Sharm Forever",
+      "de": "Capture the Beauty of Sharm Forever",
+      "it": "Capture the Beauty of Sharm Forever",
+      "tr": "Capture the Beauty of Sharm Forever"
+    },
+    "image": "",
+    "banner": "",
+    "images": [],
+    "description": {
+      "en": "Professional photographer in Sharm El Sheikh with 8+ years of experience, capturing holidays, underwater moments and desert adventures.",
+      "ar": "مصور محترف في شرم الشيخ بخبرة تزيد عن 8 سنوات، أوثّق الإجازات واللحظات تحت الماء ومغامرات الصحراء.",
+      "ru": "Professional photographer in Sharm El Sheikh with 8+ years of experience, capturing holidays, underwater moments and desert adventures.",
+      "de": "Professional photographer in Sharm El Sheikh with 8+ years of experience, capturing holidays, underwater moments and desert adventures.",
+      "it": "Professional photographer in Sharm El Sheikh with 8+ years of experience, capturing holidays, underwater moments and desert adventures.",
+      "tr": "Professional photographer in Sharm El Sheikh with 8+ years of experience, capturing holidays, underwater moments and desert adventures."
+    },
+    "fullDescription": {
+      "en": "I'm Ahmed, a professional photographer based in Sharm El Sheikh. For more than 8 years I have been capturing the best moments of holidays, couples, families and adventures — on the beach, under the sea and in the desert. Every session comes with carefully edited photos delivered fast, so you can keep your memories forever.",
+      "ar": "أنا أحمد، مصور محترف في شرم الشيخ. منذ أكثر من 8 سنوات أوثّق أجمل لحظات الإجازات والأزواج والعائلات والمغامرات — على الشاطئ وتحت الماء وفي الصحراء. كل جلسة تشمل صورًا معدّلة بعناية وتُسلَّم بسرعة لتحتفظ بذكرياتك للأبد.",
+      "ru": "I'm Ahmed, a professional photographer based in Sharm El Sheikh. For more than 8 years I have been capturing the best moments of holidays, couples, families and adventures — on the beach, under the sea and in the desert. Every session comes with carefully edited photos delivered fast, so you can keep your memories forever.",
+      "de": "I'm Ahmed, a professional photographer based in Sharm El Sheikh. For more than 8 years I have been capturing the best moments of holidays, couples, families and adventures — on the beach, under the sea and in the desert. Every session comes with carefully edited photos delivered fast, so you can keep your memories forever.",
+      "it": "I'm Ahmed, a professional photographer based in Sharm El Sheikh. For more than 8 years I have been capturing the best moments of holidays, couples, families and adventures — on the beach, under the sea and in the desert. Every session comes with carefully edited photos delivered fast, so you can keep your memories forever.",
+      "tr": "I'm Ahmed, a professional photographer based in Sharm El Sheikh. For more than 8 years I have been capturing the best moments of holidays, couples, families and adventures — on the beach, under the sea and in the desert. Every session comes with carefully edited photos delivered fast, so you can keep your memories forever."
+    },
+    "location": {
+      "en": "Sharm El Sheikh, Egypt",
+      "ar": "شرم الشيخ، مصر",
+      "ru": "Sharm El Sheikh, Egypt",
+      "de": "Sharm El Sheikh, Egypt",
+      "it": "Sharm El Sheikh, Egypt",
+      "tr": "Sharm El Sheikh, Egypt"
+    },
+    "phone": "",
+    "whatsapp": "",
+    "rating": 5.0,
+    "reviews": 243,
+    "verified": true,
+    "online": true,
+    "experienceYears": 8,
+    "packages": [
+      {
+        "id": "p1",
+        "name": {
+          "en": "Holiday Package",
+          "ar": "باقة الإجازة",
+          "ru": "Holiday Package",
+          "de": "Holiday Package",
+          "it": "Holiday Package",
+          "tr": "Holiday Package"
+        },
+        "hours": 1,
+        "photos": 30,
+        "price": 49,
+        "image": "",
+        "perks": {
+          "en": "",
+          "ar": "",
+          "ru": "",
+          "de": "",
+          "it": "",
+          "tr": ""
+        }
+      },
+      {
+        "id": "p2",
+        "name": {
+          "en": "Underwater Package",
+          "ar": "باقة تحت الماء",
+          "ru": "Underwater Package",
+          "de": "Underwater Package",
+          "it": "Underwater Package",
+          "tr": "Underwater Package"
+        },
+        "hours": 1,
+        "photos": 30,
+        "price": 79,
+        "image": "",
+        "perks": {
+          "en": "",
+          "ar": "",
+          "ru": "",
+          "de": "",
+          "it": "",
+          "tr": ""
+        }
+      },
+      {
+        "id": "p3",
+        "name": {
+          "en": "Desert Adventure",
+          "ar": "مغامرة الصحراء",
+          "ru": "Desert Adventure",
+          "de": "Desert Adventure",
+          "it": "Desert Adventure",
+          "tr": "Desert Adventure"
+        },
+        "hours": 1,
+        "photos": 30,
+        "price": 99,
+        "image": "",
+        "perks": {
+          "en": "",
+          "ar": "",
+          "ru": "",
+          "de": "",
+          "it": "",
+          "tr": ""
+        }
+      }
+    ]
+  }
+]

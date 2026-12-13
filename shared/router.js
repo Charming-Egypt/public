@@ -13,6 +13,7 @@
     showRestaurantPage:  ['restaurants',  'closeRestaurantPage'],
     showHotelPage:       ['hotels',       'closeHotelPage'],
     showNightlifePage:   ['nightlife',    'closeNightlifePage'],
+    showPhotographerPage: ['photographers', 'closePhotographerPage'],
     showDestinationPage: ['destinations', 'closeDestinationPage'],
     showArticlePage:     ['articles',     'closeArticlePage'],
   };

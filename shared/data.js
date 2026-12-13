@@ -65,8 +65,8 @@ const state = {
   userStats: { completedBookings: 0, totalSpent: 0 },
 };
 
-const CATALOG = { hotels: [], excursions: [], packages: [], nightlife: [], transfers: [], destinations: [], restaurants: [], reviews: [], articles: [] };
-const CATALOG_RAW = { hotels: [], excursions: [], packages: [], nightlife: [], transfers: [], destinations: [], restaurants: [], reviews: [], articles: [] };
+const CATALOG = { hotels: [], excursions: [], packages: [], nightlife: [], photographers: [], transfers: [], destinations: [], restaurants: [], reviews: [], articles: [] };
+const CATALOG_RAW = { hotels: [], excursions: [], packages: [], nightlife: [], photographers: [], transfers: [], destinations: [], restaurants: [], reviews: [], articles: [] };
 
 // ==================== MULTILANG FIELDS ====================
 const MULTILANG_FIELDS = [
@@ -536,6 +536,11 @@ function localizeCatalog(lang) {
     }));
     return v;
   });
+  CATALOG.photographers = (CATALOG_RAW.photographers || []).map(item => {   // a photographer: its packages are translated too
+    const v = localizeItem(item, lang);
+    v.packages = (Array.isArray(item.packages) ? item.packages : []).map(p => ({ ...p, name: localizeValue(p.name, lang), perks: localizeValue(p.perks, lang) }));
+    return v;
+  });
   CATALOG.destinations = CATALOG_RAW.destinations.map(item => localizeItem(item, lang));
   CATALOG.restaurants = CATALOG_RAW.restaurants.map(item => localizeItem(item, lang));
   CATALOG.reviews = CATALOG_RAW.reviews.map(item => localizeItem(item, lang));
@@ -548,7 +553,7 @@ function localizeCatalog(lang) {
 //   2. The last good copy lives in localStorage with a timestamp. Younger than FRESH (20 s / 3 min) → shown, NO request at all.
 //      Older → shown instantly, refreshed once in the background. Nothing cached → one blocking request.
 //   3. Only the few files the bundle marks "null" (destinations / journal / testimonials not exported yet) fall back to the static /data/*.json.
-const CATALOG_FILES = ['hotels', 'excursions', 'packages', 'nightlife', 'transfers', 'destinations', 'restaurants', 'reviews', 'articles'];
+const CATALOG_FILES = ['hotels', 'excursions', 'packages', 'nightlife', 'photographers', 'transfers', 'destinations', 'restaurants', 'reviews', 'articles'];
 const CATALOG_KEY = 'ds_catalog_v6';
 // false until the catalog (cached copy or fresh answer) is in: the list renderers wait for it and the pages show skeleton placeholders meanwhile (see frontend.js "SKELETON GUARD")
 window.__catalogReady = false;
@@ -630,6 +635,8 @@ function refreshCatalogUI() {
   if (document.getElementById('excursionsList')) excursionsUi.render();
   if (document.getElementById('packagesList')) packagesUi.render();
   if (document.getElementById('nightlifeList') && window.nightlifeUi) nightlifeUi.render();
+  if (document.getElementById('photographersList') && window.photographersUi) photographersUi.render();
+  if (document.getElementById('photographerDetailPage') && window.photographersUi) photographersUi.rerender();
   if (document.getElementById('featuredPackages')) packagesUi.renderFeatured();
   if (document.getElementById('transfersList')) transfersUi.render();
   if (document.getElementById('restaurantsFullList')) restaurantsUi.renderFull();
@@ -1429,7 +1436,7 @@ const favorites = {
     const fav = state.favorites || [], empty = document.getElementById('emptyFavorites');
     const C = CATALOG, pick = (arr, fn) => (arr || []).filter(x => fav.includes(x.id)).map(fn).join('');
     const html = (SHOW_HOTELS ? pick(C.hotels, h => ui.renderHotelCard(h)) : '') + pick(C.excursions, x => excursionsUi.renderCard(x)) + pick(C.packages, x => packagesUi.renderCard(x))
-      + pick(C.transfers, v => transfersUi.renderCard(v)) + pick(C.restaurants, r => restaurantsUi.renderCard(r)) + pick(C.nightlife, v => (window.nightlifeUi ? nightlifeUi.card(v) : ''));
+      + pick(C.transfers, v => transfersUi.renderCard(v)) + pick(C.restaurants, r => restaurantsUi.renderCard(r)) + pick(C.nightlife, v => (window.nightlifeUi ? nightlifeUi.card(v) : '')) + pick(C.photographers, v => (window.photographersUi ? photographersUi.card(v) : ''));
     list.innerHTML = html;
     if (empty) empty.classList.toggle('hidden', !!html.trim());
     this.paint();
@@ -1474,8 +1481,9 @@ const bookings = {
         <img alt="" src="${getImageUrl(b.image)}" class="w-20 h-20 rounded-lg object-cover" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
         <div class="flex-1">
           ${b.type === 'nightlife' ? `<span class="pkg-pill"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i>${t('nlNightlife', 'Nightlife')}</span>` : ''}
+          ${b.type === 'photographer' ? `<span class="pkg-pill"><i class="fa-solid fa-camera" aria-hidden="true"></i>${t('phgPhotographer', 'Photographer')}</span>` : ''}
           ${b.type === 'package' ? `<span class="pkg-pill"><i class="fa-solid fa-gift" aria-hidden="true"></i>${t('pkgPackage', 'Package')}</span>` : ''}
-          <h3 class="font-display font-bold text-sm">${b.type === 'hotel' ? b.hotelName : (b.type === 'excursion' || b.type === 'package' || b.type === 'nightlife') ? b.title : b.vehicleType + ' Transfer'}</h3>
+          <h3 class="font-display font-bold text-sm">${b.type === 'hotel' ? b.hotelName : (b.type === 'excursion' || b.type === 'package' || b.type === 'nightlife' || b.type === 'photographer') ? b.title : b.vehicleType + ' Transfer'}</h3>
           <p class="text-[10px]">${utils.formatDate(b.checkin || b.date)}</p>
           <p class="font-bold text-violet-500 text-sm">${b.priceFormatted || utils.formatPrice(b.total)}</p>
           ${this.balanceStatusBlock(b)}

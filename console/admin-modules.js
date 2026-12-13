@@ -3,15 +3,15 @@
  * The database / content Worker re-check every permission; `opt.staff` only hides what staff can never do. */
 (function () {
 const { esc, tr, money, dt, badge, PAY, table, modal, form, collect, api, toast, thumb } = DS;
-const ROLE_L = { super_admin: 'سوبر أدمن', trips_owner: 'مكتب رحلات', hotels_owner: 'مالك فنادق', restaurants_owner: 'مالك مطعم / كافيه', transfers_owner: 'ترانسفير', packages_owner: 'مكتب باكدجات', nightlife_owner: 'دسكو / حياة ليلية', seller: 'سيلر' };
+const ROLE_L = { super_admin: 'سوبر أدمن', trips_owner: 'مكتب رحلات', hotels_owner: 'مالك فنادق', restaurants_owner: 'مالك مطعم / كافيه', transfers_owner: 'ترانسفير', packages_owner: 'مكتب باكدجات', nightlife_owner: 'دسكو / حياة ليلية', photographers_owner: 'مصور', seller: 'سيلر' };
 const ROLE_OPTS = Object.entries(ROLE_L).filter(([k]) => k !== 'super_admin');
 const STATIC_TYPES = ['article', 'review', 'promoSlide'];   // now plain JSON in the repo (shared/data/*.json), no longer managed here
-const TYPES = { hotel: 'الفنادق', excursion: 'الرحلات', package: 'الباكدجات', nightlife: 'الحياة الليلية', transfer: 'الترانسفير', destination: 'الوجهات', restaurant: 'المطاعم', article: 'المقالات', review: 'تقييمات الموقع', promoSlide: 'شرائح الصفحة الرئيسية', journal: 'التدوينات' };
+const TYPES = { hotel: 'الفنادق', excursion: 'الرحلات', package: 'الباكدجات', nightlife: 'الحياة الليلية', photographer: 'المصورون', transfer: 'الترانسفير', destination: 'الوجهات', restaurant: 'المطاعم', article: 'المقالات', review: 'تقييمات الموقع', promoSlide: 'شرائح الصفحة الرئيسية', journal: 'التدوينات' };
 const GH_ONLY = ['journal', 'destination'];   // stored only in the GitHub data repo: no owner, just draft / published
 const STL_GH = { draft: 'مسودة', published: 'منشور' };
-const OWNER_ROLE = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', nightlife: 'nightlife_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
+const OWNER_ROLE = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', nightlife: 'nightlife_owner', photographer: 'photographers_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
 const STL = { draft: 'مسودة', pending_review: 'بانتظار المراجعة', published: 'منشور', archived: 'مؤرشف' };
-const PROP_TYPES = ['hotel', 'excursion', 'package', 'nightlife', 'transfer', 'restaurant', 'journal', 'destination'];   // items stored as JSON files in the private GitHub data repo (via the content Worker)
+const PROP_TYPES = ['hotel', 'excursion', 'package', 'nightlife', 'photographer', 'transfer', 'restaurant', 'journal', 'destination'];   // items stored as JSON files in the private GitHub data repo (via the content Worker)
 const nameOf = i => tr(i.name || i.title || i.vehicleType || i.itemName) || i.id;
 const rname = (roles, id) => { const r = roles.find(x => x.uid === id); return r ? esc(r.name || r.email) : (id ? '<span class="muted">' + esc(id.slice(0, 8)) + '…</span>' : '<span class="muted">—</span>'); };
 const roles = async () => (await api('/roles')).roles;
@@ -78,7 +78,7 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
         (list.length ? `<div class="igrid">${list.map(i => { const cv = DS.safeSrc(i.image || (i.images || [])[0]); return `<div class="ic"><div class="cv">${cv ? `<img src="${esc(cv)}" loading="lazy" alt="">` : DS.ic('layers')}${owned ? `<span class="badge ${i.owner ? 'b-blue' : 'b-gray'}">${i.owner ? rname(rs, i.owner) : 'بدون مالك'}</span>` : ''}${i.status && i.status !== 'published' ? `<span class="badge b-amber" style="inset-inline-end:8px;inset-inline-start:auto">${STL[i.status] || esc(i.status)}</span>` : ''}${i.pendingEdit ? `<span class="badge b-amber" style="inset-inline-end:8px;inset-inline-start:auto;top:34px">تعديل بانتظار الموافقة</span>` : ''}</div>
           <div class="bd"><b>${esc(nameOf(i))}</b><span class="muted">${esc(i.id)}${i.price != null ? ' · ' + money(i.price) + ' EGP' : ''}${i.rating ? ' · ★ ' + Number(i.rating).toFixed(1) : ''}</span></div>
           <div class="ft">${PROP_TYPES.includes(type) && (i.status !== 'published' || i.pendingEdit) ? `<button class="btn sm" data-pub="${esc(i.id)}">${i.pendingEdit ? 'اعتماد التعديل' : 'نشر'}</button>` : ''}<button class="btn ghost sm" data-e="${esc(i.id)}">تعديل</button><button class="btn ghost sm" data-d="${esc(i.id)}">حذف</button></div></div>`; }).join('')}</div>` : '<div class="empty">لا توجد عناصر</div>');
-      const EDITOR = ['excursion', 'package', 'nightlife', 'hotel', 'transfer', 'restaurant', 'journal', 'destination'], STS = GH_ONLY.includes(type) ? STL_GH : STL;
+      const EDITOR = ['excursion', 'package', 'nightlife', 'photographer', 'hotel', 'transfer', 'restaurant', 'journal', 'destination'], STS = GH_ONLY.includes(type) ? STL_GH : STL;
       const edit = (it) => {
         const ownList = rs.filter(r => r.role === OWNER_ROLE[type]);
         if (EDITOR.includes(type)) {   // full-page editor with the admin-only controls in the side column

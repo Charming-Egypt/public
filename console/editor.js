@@ -217,6 +217,32 @@ SPEC.nightlife = {
     ['التليفون', d => !!String(d.phone || '').trim()], ['الإحداثيات (للخريطة)', d => d.coordinates && d.coordinates.lat && d.coordinates.lng],
   ],
 };
+// Photographer: profile + portfolio + photo-session packages (a booking picks one package; the price is per session).
+SPEC.photographer = {
+  title: 'مصور', nameKey: 'name', icon: '📸', imageReq: false,
+  sections: [
+    { id: 'basic', t: 'المعلومات الأساسية', s: 'الاسم والشعار والموقع وسنين الخبرة', f: [
+      { k: 'name', l: 'اسم المصور / الاستوديو', kind: 'i18n', req: 1, max: 80, ph: 'Example: Ahmed Photography' },
+      { k: 'tagline', l: 'الشعار (جملة قصيرة)', kind: 'i18n', max: 90, ph: 'Example: Capture the Beauty of Sharm Forever' },
+      { k: 'location', l: 'المنطقة', kind: 'i18n', req: 1, max: 80, ph: 'Example: Sharm El Sheikh, Egypt', w: 'half' },
+      { k: 'experienceYears', l: 'سنوات الخبرة', kind: 'num', ph: '8', w: 'half' } ] },
+    { id: 'desc', t: 'عن المصور', s: 'نبذة قصيرة + وصف كامل يظهر في صفحتك', f: [
+      { k: 'description', l: 'نبذة قصيرة', kind: 'i18n', long: 1, rows: 3, max: 180, req: 1 },
+      { k: 'fullDescription', l: 'الوصف الكامل (About)', kind: 'i18n', long: 1, rows: 6, max: 2500 } ] },
+    { id: 'look', t: 'الصورة الشخصية والغلاف', s: 'الصورة الشخصية بتظهر مربعة مدورة فوق الغلاف', f: [
+      { k: 'image', l: 'الصورة الشخصية', kind: 'image' }, { k: 'banner', l: 'صورة الغلاف (عريضة)', kind: 'image', wide: 1 } ] },
+    { id: 'photos', t: 'معرض الأعمال (Portfolio)', s: 'أحلى صورك — بتظهر في Portfolio Gallery', f: [{ k: 'gallery', kind: 'gallery', max: 24, min: 4 }] },
+    { id: 'packages', t: 'باقات التصوير', s: 'كل باقة بسعر ثابت للجلسة — السياح بيحجزوا منها مباشرة', f: [{ k: 'packages', kind: 'phpkgs' }] },
+    { id: 'contact', t: 'التواصل', s: 'زرّا Call و Chat في صفحتك', f: [
+      { k: 'phone', l: 'التليفون', kind: 'text', dir: 'ltr', ph: '+20 10 0000 0000', w: 'half' },
+      { k: 'whatsapp', l: 'واتساب (لو مختلف)', kind: 'text', dir: 'ltr', ph: '+20 10 0000 0000', w: 'half' } ] },
+  ],
+  checks: [
+    ['الاسم', d => hasText(d.name)], ['المنطقة', d => hasText(d.location)], ['نبذة قصيرة', d => hasText(d.description)], ['الصورة الشخصية', d => !!d.image], ['صورة الغلاف', d => !!d.banner],
+    ['4 صور في المعرض', d => (d.gallery || []).length >= 4], ['باقة واحدة على الأقل بسعر', d => (d.packages || []).some(p => Number(p.price) > 0)], ['التليفون', d => !!String(d.phone || '').trim()],
+  ],
+};
+const PKG_NEW = () => ({ id: uid('p'), name: {}, hours: 1, photos: 30, price: '', image: '', perks: {} });
 const uid = (p) => p + Math.random().toString(36).slice(2, 8);
 const DAYS_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], WD_OPTS = DAYS_AR.map((n, k) => [k, 'كل يوم ' + n]);
 const esc2 = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -264,6 +290,7 @@ DS.itemEditor = (host, o) => {
   if (o.type === 'package') { D.packageType = D.packageType || 'honeymoon'; D.category = D.category || 'Package'; D.priceMode = D.priceMode || 'person'; D.groupSize = D.groupSize || 2; }
   if (o.type === 'restaurant') D.menu = D.menu || [];
   if (o.type === 'nightlife') { D.events = D.events || []; D.events.forEach(ev => { ev.id = ev.id || uid('e'); ev.tickets = ev.tickets || []; ev.tickets.forEach(tk => { tk.id = tk.id || uid('t'); }); }); D.venueType = D.venueType || 'disco'; D.category = D.category || 'Nightlife'; }
+  if (o.type === 'photographer') { D.gallery = (Array.isArray(item.images) ? item.images : []).slice(); D.packages = D.packages || []; D.packages.forEach(pk => { pk.id = pk.id || uid('p'); }); D.category = D.category || 'photographer'; }
   const hasAr = String(tr((item[spec.nameKey] || {}).ar) || '').trim(), hasEn = String(((item[spec.nameKey] || {}).en) || '').trim();
   const cur = 'en'; let dirty = false, open = new Set([0]), mon = new Date(), anchor = null, rangeMode = false;
   const isNew = !o.item || !o.item.id;
@@ -336,6 +363,17 @@ DS.itemEditor = (host, o) => {
               <div class="tk-1" style="text-align:end"><button type="button" class="btn ghost sm" data-act="tkdel" data-i="${i}" data-j="${j}">حذف هذا النوع</button></div></div>`).join('')}
             <button type="button" class="btn ghost sm" data-act="tkadd" data-i="${i}">+ إضافة تذكرة أو طاولة</button></div>
         </div></div></div>`).join('')}<button type="button" class="btn ghost" data-act="evadd">+ إضافة حفلة</button></div>`;
+    },
+    phpkgs: f => {
+      const PK = D.packages, num = (path, l, ph, sfx) => `<div class="edf-in"><label class="edl">${l}</label><div class="wrapi num"><input class="edi" type="number" min="0" step="any" data-path="${path}" data-ty="num" value="${getP(D, path) ?? ''}" placeholder="${ph || ''}">${sfx ? `<span class="fx">${sfx}</span>` : ''}</div></div>`;
+      return `<div class="rooms">${PK.map((pk, i) => `<div class="room ${open.has(i) ? 'open' : ''}"><div class="rh" data-act="rtoggle" data-i="${i}"><span class="rn">${i + 1}</span><div><b>${esc(tr(pk.name) || 'باقة جديدة')}</b><small>${pk.price ? Number(pk.price).toLocaleString('en') + ' EGP' : 'لم يُحدد السعر'}${pk.hours ? ` · ${pk.hours} ساعة` : ''}${pk.photos ? ` · ${pk.photos} صورة` : ''}</small></div>
+        <span class="rb2"><button type="button" data-act="pkdup" data-i="${i}" title="نسخ">⧉</button><button type="button" data-act="pkdel" data-i="${i}" title="حذف">🗑</button><i class="ch">⌄</i></span></div>
+        <div class="rbody"><div class="g6">
+          <div class="edf-in c6"><label class="edl">اسم الباقة<i class="rq">*</i></label><div class="wrapi">${i18nInput(`packages.${i}.name`, { ph: 'Example: Holiday Package / Underwater / Desert Adventure', max: 60 }, pk.name)}</div></div>
+          <div class="c2">${num(`packages.${i}.hours`, 'مدة التصوير (ساعة)', '1')}</div><div class="c2">${num(`packages.${i}.photos`, 'عدد الصور المعدّلة', '30')}</div><div class="c2">${num(`packages.${i}.price`, 'السعر للجلسة', '', 'EGP')}</div>
+          <div class="edf-in c6"><label class="edl">مميزات إضافية (كل سطر ميزة — اختياري)</label><div class="wrapi">${i18nInput(`packages.${i}.perks`, { long: 1, rows: 2, ph: 'Example: Photo book; Drone shots', max: 160 }, pk.perks)}</div></div>
+          <div class="edf-in c6"><label class="edl">صورة الباقة</label><div class="rimg pkimg">${pk.image && DS.safeSrc(pk.image) ? `<img src="${esc(DS.safeSrc(pk.image))}" alt="">` : '<span>لا توجد صورة</span>'}<div><button type="button" class="btn ghost sm" data-act="pkimg" data-i="${i}">رفع صورة</button>${pk.image ? `<button type="button" class="btn ghost sm" data-act="pkimgdel" data-i="${i}">إزالة</button>` : ''}<input type="file" accept="image/*" hidden></div></div></div>
+        </div></div></div>`).join('')}<button type="button" class="btn ghost" data-act="pkadd">+ إضافة باقة</button></div>`;
     },
     itinerary: f => {
       const L = D.itinerary;
@@ -500,7 +538,8 @@ DS.itemEditor = (host, o) => {
     if (t.matches('input[data-simg]')) { const k = t.dataset.simg, f = t.files[0]; t.value = ''; if (!f) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D[k] = url; markDirty(); redraw(k); DS.toast('تم رفع الصورة ✓'); } catch (er) { DS.toast(er.message, true); } return; }
     if (t.matches('input[data-miimgf]')) { const [i, j] = (t.dataset.at || '').split('.').map(Number), f = t.files[0]; t.value = ''; if (!f || isNaN(i)) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D.menu[i].items[j].image = url; markDirty(); redraw('menu'); DS.toast('تم رفع الصورة ✓'); } catch (er) { DS.toast(er.message, true); } return; }
     if (t.matches('#gal input[type=file]')) { const fs = [...t.files]; t.value = ''; upload(fs); }
-    if (t.matches('.rimg input[type=file]')) { const i = t.dataset.i, f = t.files[0]; t.value = ''; if (!f) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D.rooms[i].image = url; markDirty(); redraw('rooms'); } catch (er) { DS.toast(er.message, true); } }
+    if (t.matches('.pkimg input[type=file]')) { const i = t.dataset.i, f = t.files[0]; t.value = ''; if (!f) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D.packages[i].image = url; markDirty(); redraw('packages'); } catch (er) { DS.toast(er.message, true); } return; }
+    if (t.matches('.rimg:not(.pkimg) input[type=file]')) { const i = t.dataset.i, f = t.files[0]; t.value = ''; if (!f) return; try { DS.toast('جاري رفع الصورة…'); const { url } = await DS.api('/upload', { method: 'POST', body: { image: await DS.compressImage(f) } }); D.rooms[i].image = url; markDirty(); redraw('rooms'); } catch (er) { DS.toast(er.message, true); } }
     if (t.dataset.act === 'rmode') { rangeMode = t.checked; anchor = null; redraw('unavailableDates'); }
   });
   // drag & drop: files onto the gallery, reorder thumbnails
@@ -515,13 +554,14 @@ DS.itemEditor = (host, o) => {
   });
   // ---------- auto-translation: every translatable value -> all site languages ----------
   const filled = v => Array.isArray(v) ? v.some(x => String(x || '').trim()) : !!String(v || '').trim();
-  const NAME_TYPES = new Set(['hotel', 'restaurant', 'nightlife']);   // proper names: same name, other letters — never translated by meaning
+  const NAME_TYPES = new Set(['hotel', 'restaurant', 'nightlife', 'photographer']);   // proper names: same name, other letters — never translated by meaning
   function holders(out) {
     const hs = [];
     for (const f of spec.sections.flatMap(x => x.f)) if (f.kind === 'i18n' || f.kind === 'tags') hs.push({ o: out, k: f.k, path: f.k, list: f.kind === 'tags', name: f.k === 'name' && f.kind === 'i18n' && NAME_TYPES.has(o.type) });
     (out.itinerary || []).forEach((r, i) => ['title', 'description'].forEach(k => hs.push({ o: r, k, path: `itinerary.${i}.${k}`, list: false })));
     (out.menu || []).forEach((c, i) => { hs.push({ o: c, k: 'category', path: `menu.${i}.category`, list: false }); (c.items || []).forEach((it, j) => ['name', 'description'].forEach(k => hs.push({ o: it, k, path: `menu.${i}.items.${j}.${k}`, list: false }))); });
     (out.events || []).forEach((ev, i) => { ['title', 'lineup', 'description', 'dressCode'].forEach(k => hs.push({ o: ev, k, path: `events.${i}.${k}`, list: false })); (ev.tickets || []).forEach((tk, j) => ['name', 'perks'].forEach(k => hs.push({ o: tk, k, path: `events.${i}.tickets.${j}.${k}`, list: false }))); });
+    (out.packages || []).forEach((pk, i) => ['name', 'perks'].forEach(k => hs.push({ o: pk, k, path: `packages.${i}.${k}`, list: false })));
     (out.rooms || []).forEach((r, i) => ['type', 'beds', 'description'].forEach(k => hs.push({ o: r, k, path: `rooms.${i}.${k}`, list: false })));
     return hs.filter(h => h.o[h.k] && typeof h.o[h.k] === 'object' && Object.values(h.o[h.k]).some(filled));
   }
@@ -615,6 +655,11 @@ DS.itemEditor = (host, o) => {
     evdup: b => { const c = clone(D.events[+b.dataset.i]); c.id = uid('e'); (c.tickets || []).forEach(t => { t.id = uid('t'); }); c.date = ''; D.events.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('events'); },
     tkadd: b => { D.events[+b.dataset.i].tickets.push({ id: uid('t'), type: 'ticket', name: {}, price: '', capacity: '', perks: {} }); markDirty(); redraw('events'); refreshScore(); },
     tkdel: b => { D.events[+b.dataset.i].tickets.splice(+b.dataset.j, 1); markDirty(); redraw('events'); refreshScore(); },
+    pkadd: () => { D.packages.push(PKG_NEW()); open = new Set([D.packages.length - 1]); markDirty(); redraw('packages'); refreshScore(); },
+    pkdel: b => { if (!confirm('حذف هذه الباقة؟ ستبقى الحجوزات السابقة محفوظة.')) return; D.packages.splice(+b.dataset.i, 1); open = new Set(); markDirty(); redraw('packages'); refreshScore(); },
+    pkdup: b => { const c = clone(D.packages[+b.dataset.i]); c.id = uid('p'); D.packages.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('packages'); },
+    pkimg: b => { const inp = $('input[type=file]', b.parentNode); inp.dataset.i = b.dataset.i; inp.click(); },
+    pkimgdel: b => { D.packages[+b.dataset.i].image = ''; markDirty(); redraw('packages'); },
     radd: () => { D.rooms.push(ROOM_NEW()); open = new Set([D.rooms.length - 1]); markDirty(); redraw('rooms'); refreshScore(); },
     rdel: b => { if (!confirm('حذف نوع الغرفة هذا؟')) return; D.rooms.splice(+b.dataset.i, 1); open = new Set(); markDirty(); redraw('rooms'); refreshScore(); },
     rdup: b => { const c = clone(D.rooms[+b.dataset.i]); D.rooms.splice(+b.dataset.i + 1, 0, c); open = new Set([+b.dataset.i + 1]); markDirty(); redraw('rooms'); },
@@ -640,6 +685,7 @@ DS.itemEditor = (host, o) => {
     save: async b => {
       const out = clone(item); Object.assign(out, D); delete out.gallery;
       out.image = D.gallery[0] || ''; out.images = D.gallery.slice();
+      if (o.type === 'photographer') { out.image = D.image || ''; out.banner = D.banner || ''; out.packages = (D.packages || []).filter(pk => pk.price !== '' || hasText(pk.name)); out.packages.forEach(pk => { pk.name = pk.name || {}; pk.perks = pk.perks || {}; for (const k of ['name', 'perks']) for (const l of Object.keys(pk[k])) if (!String(pk[k][l]).trim()) delete pk[k][l]; }); }
       for (const [k, v] of Object.entries(out)) if (v && typeof v === 'object' && !Array.isArray(v)) { for (const l of Object.keys(v)) if (Array.isArray(v[l]) ? !v[l].length : !String(v[l] ?? '').trim()) delete v[l]; }
       if (out.rooms) out.rooms.forEach(r => { for (const k of ['type', 'beds', 'description']) { r[k] = r[k] || {}; for (const l of Object.keys(r[k])) if (!String(r[k][l]).trim()) delete r[k][l]; } });
       if (out.events) out.events.forEach(ev => { for (const k of ['title', 'lineup', 'description', 'dressCode']) { ev[k] = ev[k] || {}; for (const l of Object.keys(ev[k])) if (!String(ev[k][l]).trim()) delete ev[k][l]; } (ev.tickets || []).forEach(tk => { for (const k of ['name', 'perks']) { tk[k] = tk[k] || {}; for (const l of Object.keys(tk[k])) if (!String(tk[k][l]).trim()) delete tk[k][l]; } if (tk.type !== 'table') delete tk.seats; if (!(Number(tk.capacity) > 0)) delete tk.capacity; }); });
@@ -653,6 +699,7 @@ DS.itemEditor = (host, o) => {
       (spec.need || []).forEach(([l, fn, sec]) => { if (!fn(out)) miss.push([l, sec]); });
       if (o.type === 'hotel' && !hasText(out.location)) miss.push(['الموقع', 'basic']);
       if (o.type === 'nightlife' && (out.events || []).some(ev => !hasEnText(ev.title) || !(ev.repeat === 'weekly' ? (Number(ev.weekday) >= 0 && Number(ev.weekday) <= 6 && ev.weekday !== '') : /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) || !(ev.tickets || []).length || (ev.tickets || []).some(tk => !hasEnText(tk.name) || !(Number(tk.price) > 0)))) miss.push(['اسم وتاريخ كل حفلة + اسم وسعر كل تذكرة', 'events']);
+      if (o.type === 'photographer' && (!out.image || !(out.packages || []).length || out.packages.some(pk => !hasEnText(pk.name) || !(Number(pk.price) > 0)))) miss.push(['الصورة الشخصية + باقة واحدة على الأقل باسم وسعر', 'packages']);
       if (o.type === 'transfer' && !(out.capacity > 0)) miss.push(['عدد الركاب', 'basic']);
       if (o.type === 'hotel' && (out.rooms || []).some(r => !hasText(r.type) || !(r.price > 0))) miss.push(['اسم وسعر كل غرفة', 'rooms']);
       if (miss.length) { DS.toast('ناقص: ' + miss.map(x => x[0]).join('، '), true); const t = miss.find(x => x[1]); (t ? $('#sec-' + t[1], host) : $('#edside', host))?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }

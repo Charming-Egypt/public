@@ -3,7 +3,7 @@
 (function () {
 const { esc, api, toast } = DS;
 const TYPES = { guest: ['ضيف', 'blue'], partner: ['شريك', 'orange'], seller: ['سيلر', 'green'], staff: ['موظف', 'amber'], admin: ['مسؤول', 'ink'] };
-const KINDS = { hotel: 'فنادق', excursion: 'رحلات', package: 'باقات', transfer: 'ترانسفير', restaurant: 'مطاعم وكافيهات', nightlife: 'ديسكو' };
+const KINDS = { hotel: 'فنادق', excursion: 'رحلات', package: 'باقات', transfer: 'ترانسفير', restaurant: 'مطاعم وكافيهات', nightlife: 'ديسكو', photographer: 'مصورين' };
 const dt = v => v ? new Date(v).toLocaleDateString(window.DS_ALANG === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 const dtm = v => v ? new Date(v).toLocaleString(window.DS_ALANG === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'لم يسجّل الدخول بعد';
 const init = a => ((a.name || a.email || '?').trim()[0] || '?').toUpperCase();

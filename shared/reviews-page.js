@@ -20,9 +20,9 @@ const reviewsPg = (() => {
   const client = () => (window.SB && window.SB.client) || null;
   const signedIn = () => !!(typeof auth !== 'undefined' && auth.isLoggedIn());
   const lang = () => (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
-  const KIND_ICON = { excursion: 'fa-umbrella-beach', transfer: 'fa-shuttle-van', restaurant: 'fa-utensils', hotel: 'fa-hotel', nightlife: 'fa-champagne-glasses', package: 'fa-box-open', platform: 'fa-circle-info' };
-  const KIND_KEY = { excursion: 'rvKindExcursion', transfer: 'rvKindTransfer', restaurant: 'rvKindRestaurant', hotel: 'rvKindHotel', nightlife: 'rvKindNightlife', package: 'rvKindPackage', platform: 'rvKindPlatform' };
-  const KIND_DEF = { excursion: 'Excursions', transfer: 'Transfers', restaurant: 'Restaurants', hotel: 'Hotels', nightlife: 'Nightlife', package: 'Packages', platform: 'Discover Sharm' };
+  const KIND_ICON = { excursion: 'fa-umbrella-beach', transfer: 'fa-shuttle-van', restaurant: 'fa-utensils', hotel: 'fa-hotel', nightlife: 'fa-champagne-glasses', photographer: 'fa-camera', package: 'fa-box-open', platform: 'fa-circle-info' };
+  const KIND_KEY = { excursion: 'rvKindExcursion', transfer: 'rvKindTransfer', restaurant: 'rvKindRestaurant', hotel: 'rvKindHotel', nightlife: 'rvKindNightlife', photographer: 'rvKindPhotographer', package: 'rvKindPackage', platform: 'rvKindPlatform' };
+  const KIND_DEF = { excursion: 'Excursions', transfer: 'Transfers', restaurant: 'Restaurants', hotel: 'Hotels', nightlife: 'Nightlife', photographer: 'Photographers', package: 'Packages', platform: 'Discover Sharm' };
   const stars = (n, cls = '') => `<span class="rvp-stars ${cls}" aria-label="${n} / 5">${[1, 2, 3, 4, 5].map(i => `<i class="fa-solid fa-star${i <= Math.round(n) ? ' on' : ''}" aria-hidden="true"></i>`).join('')}</span>`;
   const fmtDate = (d) => { try { return new Date(d).toLocaleDateString(lang(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; } };
   // "Sophia Marie Lopez" -> "Sophia L."  (public pages never show a full name)
@@ -51,10 +51,10 @@ const reviewsPg = (() => {
   const gRow = (r) => ({ id: r.id, name: r.name, nationality: r.nationality, rating: r.rating, comment: r.comment, photo_url: r.photo_url, images: r.images || [], owner_reply: null, created_at: r.created_at,
     _guide: true, properties: { id: r.item_id, name: r.item_kind === 'platform' ? tt('rvAboutPlatform', 'Discover Sharm') : (r.item_name || ''), kind: r.item_kind } });
   const itemName = (x) => { const n = x && (x.name || x.title); return typeof n === 'string' ? n : (n && typeof localizeValue === 'function' ? localizeValue(n, lang()) : ''); };
-  const SUBJ = { excursion: 'excursions', hotel: 'hotels', transfer: 'transfers', restaurant: 'restaurants', nightlife: 'nightlife', package: 'packages' };
+  const SUBJ = { excursion: 'excursions', hotel: 'hotels', transfer: 'transfers', restaurant: 'restaurants', nightlife: 'nightlife', package: 'packages', photographer: 'photographers' };
   function subjOptions() {
     const sel = S.gsub || { kind: 'platform', id: '' };
-    const order = ['excursion', 'hotel', 'restaurant', 'nightlife', 'package'].filter(k => k !== 'hotel' || (typeof SHOW_HOTELS !== 'undefined' && SHOW_HOTELS));
+    const order = ['excursion', 'hotel', 'restaurant', 'nightlife', 'photographer', 'package'].filter(k => k !== 'hotel' || (typeof SHOW_HOTELS !== 'undefined' && SHOW_HOTELS));
     const groups = order.map(k => {
       const list = (typeof CATALOG !== 'undefined' && CATALOG[SUBJ[k]]) || [];
       if (!list.length) return '';

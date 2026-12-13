@@ -34,7 +34,8 @@
     "restaurants": true,
     "destinations": true,
     "packages": true,
-    "nightlife": true
+    "nightlife": true,
+    "photographers": true
   },
   "pages": {
     "home": {
@@ -179,6 +180,12 @@
       "description": "Your latest updates.",
       "nav": "notifications",
       "noindex": true
+    },
+    "photographers": {
+      "path": "/photographers/",
+      "title": "Photographers in Sharm El-Sheikh — Discover Sharm",
+      "description": "Book a professional photographer in Sharm El-Sheikh: holiday, underwater and desert photo sessions at fixed prices.",
+      "nav": "photographers"
     }
   },
   "details": {
@@ -223,6 +230,12 @@
       "title": "Nightlife — Discover Sharm",
       "nav": "nightlife",
       "list": "nightlife"
+    },
+    "photographers": {
+      "path": "/photographers/view/",
+      "title": "Photographer — Discover Sharm",
+      "nav": "photographers",
+      "list": "photographers"
     }
   }
 }
