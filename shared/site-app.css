@@ -407,7 +407,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 }
 /* the photo counter / dots / badge are part of the photo, they keep scrolling with it (override .dh-btn only matches buttons) */
 /* sticky section tabs (restaurant / trip) park under the header band instead of sliding under the fixed waves + buttons */
-[data-site="app"] .rd-tabs { top: calc(40px + env(safe-area-inset-top, 0px)); padding-top: 16px; background: var(--bg-body); }   /* starts right under the waves (no gap for content to show through); the pills sit just below the round buttons */
+[data-site="app"] .rd-tabs { top: calc(24px + env(safe-area-inset-top, 0px)); padding-top: 32px; background: var(--bg-body); }   /* starts right under the waves (no gap for content to show through); the pills sit just below the round buttons */
 [data-site="app"] .rd-sec { scroll-margin-top: calc(120px + env(safe-area-inset-top, 0px)); }
 
 
