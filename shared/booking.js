@@ -1587,7 +1587,7 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 function showRestaurantPage(id, opts = {}) {
   const r = CATALOG.restaurants.find(x => x.id === id);
   if (!r) return;
-  dsTrack(r.id, new URLSearchParams(location.search).get('src') === 'qr' ? 'scan' : 'view');
+  if (!opts.relang) dsTrack(r.id, new URLSearchParams(location.search).get('src') === 'qr' ? 'scan' : 'view');
   const old = document.getElementById('restaurantDetailPage'); if (old) old.remove();
   const page = document.createElement('div');
   page.id = 'restaurantDetailPage';
@@ -1985,7 +1985,7 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 // Restaurant / café page: banner, rounded-square logo, quick actions, info cards, photo strip, About | Address | The Menu panels
 const RX_ICONS = ['utensils', 'fish', 'star', 'bowl-food', 'bell-concierge', 'drumstick-bite', 'martini-glass-citrus', 'cake-candles', 'pizza-slice', 'burger', 'bread-slice', 'leaf', 'ice-cream', 'mug-hot', 'wine-glass', 'bottle-water', 'whiskey-glass'];
 // static (not animated) waves over the top and bottom of the banner; colours come from CSS variables so they follow the theme
-const RX_WAVES = '<div class="rx-wt" aria-hidden="true"><svg class="l3" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w3" d="M0 16 Q90 4 180 16 T360 16 T540 16 T720 16 V0H0Z"/></svg><svg class="l2" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w2" d="M0 13 Q90 25 180 13 T360 13 T540 13 T720 13 V0H0Z"/></svg><svg class="l4" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w4" d="M0 11 Q90 -1 180 11 T360 11 T540 11 T720 11 V0H0Z"/></svg><svg class="l1" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w1" d="M0 8 Q90 20 180 8 T360 8 T540 8 T720 8 V0H0Z"/></svg></div><div class="rx-wb" aria-hidden="true"><svg viewBox="0 0 360 72" preserveAspectRatio="none"><path class="w2" d="M0 19C8 20 33 21 50 22C67 23 83 24 100 25C117 26 133 29 150 30C167 31 186 31 200 31C214 31 222 30 233 31C244 32 256 37 267 39C278 41 289 41 300 42C311 43 323 45 333 47C343 49 356 54 360 55V72H0Z"/><path class="w3" d="M0 22C8 22 33 24 50 25C67 26 83 27 100 28C117 29 133 32 150 33C167 34 186 34 200 34C214 34 222 33 233 34C244 35 256 40 267 42C278 44 289 44 300 45C311 46 323 48 333 50C343 52 356 57 360 58V72H0Z"/><path class="w1" d="M0 24C8 24 33 26 50 27C67 28 83 29 100 30C117 32 133 35 150 36C167 37 186 37 200 38C214 38 222 36 233 38C244 40 256 44 267 46C278 48 289 48 300 50C311 52 323 53 333 56C343 58 356 63 360 64V72H0Z"/><path class="w5" d="M0 26C8 27 33 29 50 30C67 31 83 32 100 34C117 35 133 38 150 39C167 40 186 40 200 40C214 41 222 40 233 41C244 42 256 48 267 50C278 52 289 52 300 53C311 54 323 56 333 58C343 61 356 66 360 67V72H0Z"/><path class="w1" d="M0 28C8 28 33 30 50 31C67 32 83 33 100 35C117 37 133 40 150 41C167 42 186 42 200 43C214 43 222 42 233 44C244 45 256 51 267 53C278 55 289 55 300 57C311 58 323 60 333 62C343 65 356 70 360 71V72H0Z"/></svg></div>';
+const RX_WAVES = '<div class="rx-wt" aria-hidden="true"><svg class="l3" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w3" d="M0 16 Q90 4 180 16 T360 16 T540 16 T720 16 V0H0Z"/></svg><svg class="l2" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w2" d="M0 13 Q90 25 180 13 T360 13 T540 13 T720 13 V0H0Z"/></svg><svg class="l4" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w4" d="M0 11 Q90 -1 180 11 T360 11 T540 11 T720 11 V0H0Z"/></svg><svg class="l1" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w1" d="M0 8 Q90 20 180 8 T360 8 T540 8 T720 8 V0H0Z"/></svg></div><div class="rx-wb" aria-hidden="true"><svg viewBox="0 0 360 84" preserveAspectRatio="none"><defs><linearGradient id="rxgA" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--rxpA);stop-opacity:.95"/><stop offset=".07" style="stop-color:var(--rxpA);stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--rxpA);stop-opacity:.3"/><stop offset=".62" style="stop-color:var(--rxpA);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--rxpA);stop-opacity:1"/></linearGradient><linearGradient id="rxgB" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--rxpB);stop-opacity:.95"/><stop offset=".07" style="stop-color:var(--rxpB);stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--rxpB);stop-opacity:.3"/><stop offset=".62" style="stop-color:var(--rxpB);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--rxpB);stop-opacity:1"/></linearGradient><linearGradient id="rxgC" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--rxpC);stop-opacity:.95"/><stop offset=".07" style="stop-color:var(--rxpC);stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--rxpC);stop-opacity:.3"/><stop offset=".62" style="stop-color:var(--rxpC);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--rxpC);stop-opacity:1"/></linearGradient></defs><path style="fill:url(#rxgA)" d="M0 19.0C8.3 19.2 33.7 20.0 50.0 20.5C66.3 21.0 83.0 20.6 98.0 22.0C113.0 23.4 125.2 27.0 140.0 29.0C154.8 31.0 172.0 33.1 187.0 34.0C202.0 34.9 216.2 34.3 230.0 34.5C243.8 34.7 260.5 33.6 270.0 35.0C279.5 36.4 278.7 40.2 287.0 43.0C295.3 45.8 311.7 50.7 320.0 52.0C328.3 53.3 330.3 53.0 337.0 51.0C343.7 49.0 356.2 41.8 360.0 40.0V84H0Z"/><path style="fill:url(#rxgB)" d="M0 22.1C8.3 22.0 33.7 21.8 50.0 21.9C66.3 22.0 83.0 21.4 98.0 22.7C113.0 24.0 125.2 27.7 140.0 29.7C154.8 31.7 172.0 33.7 187.0 34.7C202.0 35.7 216.2 35.2 230.0 35.5C243.8 35.9 260.5 35.1 270.0 36.7C279.5 38.3 278.7 42.0 287.0 45.4C295.3 48.8 311.7 55.0 320.0 57.1C328.3 59.2 330.3 58.8 337.0 57.8C343.7 56.8 356.2 52.3 360.0 51.2V84H0Z"/><path style="fill:url(#rxgC)" d="M0 25.0C8.3 24.7 33.7 23.5 50.0 23.2C66.3 22.9 83.0 22.1 98.0 23.3C113.0 24.5 125.2 28.3 140.0 30.3C154.8 32.3 172.0 34.3 187.0 35.3C202.0 36.4 216.2 36.0 230.0 36.5C243.8 37.0 260.5 36.5 270.0 38.4C279.5 40.2 278.7 43.7 287.0 47.7C295.3 51.6 311.7 59.3 320.0 62.0C328.3 64.8 330.3 64.4 337.0 64.4C343.7 64.4 356.2 62.5 360.0 62.1V84H0Z"/><path class="w1" d="M0 28.0C8.3 27.4 33.7 25.2 50.0 24.5C66.3 23.8 83.0 22.9 98.0 24.0C113.0 25.1 125.2 29.0 140.0 31.0C154.8 33.0 172.0 34.9 187.0 36.0C202.0 37.1 216.2 36.8 230.0 37.5C243.8 38.2 260.5 37.9 270.0 40.0C279.5 42.1 278.7 45.5 287.0 50.0C295.3 54.5 311.7 63.5 320.0 67.0C328.3 70.5 330.3 70.0 337.0 71.0C343.7 72.0 356.2 72.7 360.0 73.0V84H0Z"/></svg></div>';
 function rxIcon(sec) {
   if (sec && sec.icon && RX_ICONS.includes(sec.icon)) return sec.icon;
   const n = String((sec && sec.category) || '').toLowerCase();
@@ -2022,6 +2022,7 @@ function showRestaurantPage(id, opts = {}) {
   const page = document.createElement('div');
   page.id = 'restaurantDetailPage';
   page.className = 'page';
+  page.dataset.rid = r.id; page.dataset.lang = I18N.get();
 
   const E = (v) => esc(String(v == null ? '' : v));
   const L = (v) => (v && typeof v === 'object') ? (v[I18N.get()] || v.en || v.ar || '') : (v || '');
@@ -2226,7 +2227,20 @@ async function rxLoadReviews(r, ownImgs) {
   }
 }
 function rxAboutToggle() { const a = document.getElementById('rxAbout'), b = document.getElementById('rxAboutMore'); if (!a || !b) return; const open = a.classList.toggle('open'); b.textContent = open ? b.dataset.less : b.dataset.more; }
-window.rxAboutToggle = rxAboutToggle; window.rxTab = rxTab; window.rxCat = rxCat; window.rxFilter = rxFilter; window.rxSortSheet = rxSortSheet; window.rxWriteReview = rxWriteReview; window.rxFav = rxFav;
+// language switched while the page is open: rebuild it in the new language, keeping the tab, category, search and scroll position
+function rxRerender() {
+  const page = document.getElementById('restaurantDetailPage');
+  if (!page || !page.dataset.rid || page.dataset.lang === I18N.get()) return;
+  const tab = (page.querySelector('.rx-tab.on') || {}).dataset; const c = +page.dataset.rxc || 0;
+  const q = (page.querySelector('#rxQ') || {}).value || ''; const y = window.scrollY;
+  const more = !!(page.querySelector('#rxAbout') || {}).classList && page.querySelector('#rxAbout').classList.contains('open');
+  showRestaurantPage(page.dataset.rid, { relang: true });
+  if (tab && tab.t) rxTab(tab.t);
+  rxCat(c); const qi = document.getElementById('rxQ'); if (qi && q) { qi.value = q; rxFilter(); }
+  if (more) { const a = document.getElementById('rxAbout'); if (a) { a.classList.add('open'); const b = document.getElementById('rxAboutMore'); if (b) { b.hidden = false; b.textContent = b.dataset.less; } } }
+  window.scrollTo(0, y);
+}
+window.rxRerender = rxRerender; window.rxAboutToggle = rxAboutToggle; window.rxTab = rxTab; window.rxCat = rxCat; window.rxFilter = rxFilter; window.rxSortSheet = rxSortSheet; window.rxWriteReview = rxWriteReview; window.rxFav = rxFav;
 
 // highlight the tab of the section being read
 function rdSpy(page) {

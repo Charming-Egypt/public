@@ -640,6 +640,7 @@ function refreshCatalogUI() {
   if (document.getElementById('reviewsRow')) reviewsHomeUi.render();
   if (document.getElementById('articlesRow')) articlesUi.render();
   if (document.getElementById('reviewsPage') && typeof reviewsPg !== 'undefined') reviewsPg.rerender();
+  if (document.getElementById('restaurantDetailPage') && window.rxRerender) window.rxRerender();
 }
 
 // ==================== AUTH ====================
