@@ -298,13 +298,13 @@ html.is-pwa #pwaInstallRow { display: none !important; }
   --wm-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V19C345 31 285 31 200 19S55 7 0 19Z'/%3E%3C/svg%3E");
 }
 [data-site="app"] .ds-waves {
-  --st: env(safe-area-inset-top, 0px); --hd: calc(var(--st) + 62px);     /* status bar + header row */
-  --wa: 230px; --wb: 46px; --wc: 22px;                                    /* how far each layer reaches below the header (list pages) */
+  --st: env(safe-area-inset-top, 0px); --hd: var(--st);     /* status bar only: the waves are a slim band, same size as the restaurant page's */
+  --wa: 30px; --wb: 26px; --wc: 20px;                                    /* how far each layer reaches below the header (list pages) */
   position: absolute; top: 0; left: 0; right: 0; height: calc(var(--hd) + var(--wa)); z-index: 0; pointer-events: none; overflow: hidden;
 }
 /* home + detail pages: the hero card follows right under the header, so the crests live inside the header row */
-[data-site="app"] .ds-waves--hero { --hd: calc(var(--st) + 86px); --wa: 300px; --wb: 8px; --wc: -14px; }
-#mainApp:has(#homePage.active) > .ds-waves { --hd: calc(var(--st) + 86px); --wa: 300px; --wb: 8px; --wc: -14px; }   /* separate rule: an engine without :has() must still read the line above */
+[data-site="app"] .ds-waves--hero { --hd: var(--st); --wa: 30px; --wb: 26px; --wc: 20px; }
+#mainApp:has(#homePage.active) > .ds-waves { --hd: var(--st); --wa: 30px; --wb: 26px; --wc: 20px; }   /* separate rule: an engine without :has() must still read the line above */
 #mainApp:has(.page.active .dh) > .ds-waves { display: none; }
 [data-site="app"] .dh { isolation: isolate; }
 [data-site="app"] .dh > .ds-waves--hero { z-index: -1; }
@@ -363,7 +363,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
       - detail pages: the waves AND the back / share / heart buttons are fixed; once the page scrolls the waves come to the front and shrink to a slim header band
         (--wa is a registered length, so it eases), and the sticky tabs park right under that band.
    ========================================================================== */
-@property --wa { syntax: '<length>'; inherits: true; initial-value: 230px; }
+@property --wa { syntax: '<length>'; inherits: true; initial-value: 30px; }
 
 /* 1 + 2 ---------------------------------------------------------------- */
 [data-site="app"] .detail-mobile-bar { z-index: 9980 !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid var(--ap-line); }
@@ -395,7 +395,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 [data-site="app"] .dh { isolation: isolate; }
 :root[data-site="app"].ds-scrolled .dh { isolation: auto; }
 [data-site="app"] .dh > .ds-waves--hero { z-index: -1; }
-:root[data-site="app"].ds-scrolled .dh > .ds-waves--hero { z-index: 28; --wa: 14px; }
+:root[data-site="app"].ds-scrolled .dh > .ds-waves--hero { z-index: 28; --wa: 30px; }
 :root[data-site="app"].ds-scrolled .dh > .ds-waves--hero > i:nth-child(1) { opacity: 1; }
 /* back / share / heart stay on screen */
 [data-site="app"] .dh .dh-btn { position: fixed; z-index: 40; }
@@ -422,7 +422,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 [data-site="app"] #heroSection { isolation: isolate; }
 :root[data-site="app"].ds-scrolled #heroSection { isolation: auto; }
 [data-site="app"] #heroSection > .ds-waves--hero { z-index: -1; }
-:root[data-site="app"].ds-scrolled #heroSection > .ds-waves--hero { z-index: 28; --wa: 14px; }
+:root[data-site="app"].ds-scrolled #heroSection > .ds-waves--hero { z-index: 28; --wa: 30px; }
 :root[data-site="app"].ds-scrolled #heroSection > .ds-waves--hero > i:nth-child(1) { opacity: 1; }
 [data-site="app"] #heroSection .hero-content { z-index: auto; padding: var(--hdr) 0 0 !important; }
 [data-site="app"] #heroSection .hero-content > div:first-child {
@@ -470,7 +470,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 [data-site="app"] .page { z-index: auto; }
 [data-site="app"] .page.active { animation: pageEnter .45s cubic-bezier(.16, 1, .3, 1); }
 [data-site="app"] #mainApp > .ds-waves { z-index: -1; }
-:root[data-site="app"].ds-scrolled #mainApp > .ds-waves { z-index: 28; --wa: 14px; }
+:root[data-site="app"].ds-scrolled #mainApp > .ds-waves { z-index: 28; --wa: 30px; }
 :root[data-site="app"].ds-scrolled #mainApp > .ds-waves > i:nth-child(1) { opacity: 1; }
 [data-site="app"] #guestsModal { z-index: 99998; }   /* opened from inside the Filters sheet (z 9000) */
 
