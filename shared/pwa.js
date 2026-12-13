@@ -24,7 +24,8 @@
   function syncThemeColor() {
     tcQueued = false;
     var light = doc.dataset.theme === 'light';
-    if (meta) meta.setAttribute('content', light ? '#f6f5f3' : '#0d0d0f');
+    var rx = document.getElementById('restaurantDetailPage'); // restaurant page: status bar takes the colour of its top waves
+    if (meta) meta.setAttribute('content', rx ? (light ? '#fff3e6' : '#0d0d0f') : (light ? '#f6f5f3' : '#0d0d0f'));
   }
   function queueTheme() { if (!tcQueued) { tcQueued = true; requestAnimationFrame(syncThemeColor); } }
   syncThemeColor();
