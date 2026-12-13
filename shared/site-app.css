@@ -419,7 +419,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
    • The floating "sticky pill" header is not used in the app any more (it would duplicate the fixed row).
    ========================================================================== */
 #mainApp:has(#homePage.active) > .ds-waves { display: none; }
-[data-site="app"] #heroSection { isolation: isolate; }
+[data-site="app"] #heroSection { isolation: auto; }
 :root[data-site="app"].ds-scrolled #heroSection { isolation: auto; }
 [data-site="app"] #heroSection > .ds-waves--hero { z-index: 28; }
 :root[data-site="app"].ds-scrolled #heroSection > .ds-waves--hero { z-index: 28; --wa: 30px; }
@@ -511,7 +511,7 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }   /* scrolled well p
 [data-site="app"] { --tuck: 54px; --pw: 380px; --pt: 22s;
   --wm-photo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36H400V19C340 3 270 3 200 19S60 35 0 19Z'/%3E%3C/svg%3E"); }
 :root[data-site="app"]:not(.ds-scrolled) .dh > .ds-waves--hero > i:nth-child(1),
-:root[data-site="app"]:not(.ds-scrolled) #heroSection > .ds-waves--hero > i:nth-child(1) { opacity: 0; }
+:root[data-site="app"]:not(.ds-scrolled) #heroSection > .ds-waves--hero > i:nth-child(1) { opacity: 1; }   /* same solid crest whether or not the page has been scrolled */
 [data-site="app"] .ds-waves--hero > i:nth-child(1) { transition: opacity .25s ease; }
 :root[data-site="app"]:not(.ds-scrolled) .dh > .ds-waves--hero,
 :root[data-site="app"]:not(.ds-scrolled) #heroSection > .ds-waves--hero { z-index: 28; }
