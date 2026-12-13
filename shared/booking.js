@@ -2106,7 +2106,7 @@ function showRestaurantPage(id, opts = {}) {
           ${r.cuisine ? `<div class="rx-card"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><b>${E(r.cuisine)}</b></div></div>` : ''}
         </div>` : ''}
         ${desc ? `<h2 class="rx-h">${t('aboutPlace', 'About')}</h2><p class="rx-about">${E(desc)}</p>` : ''}
-        ${shown.length ? `<div class="rx-strip n${shown.length}" id="rxStrip">${shown.map((u, i) => `<button type="button" class="rx-sp" onclick="openLightboxSet('rx_${E(r.id)}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()">${i === shown.length - 1 && imgs.length > shown.length ? `<span class="rx-more"><i class="fa-regular fa-image" aria-hidden="true"></i><b>+${imgs.length - shown.length}</b></span>` : ''}</button>`).join('')}</div>` : ''}
+        <div class="rx-strip" id="rxStrip">${rxMosaic('rx_' + r.id, imgs, null, true)}</div>
         <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')">${tb[1]}</button>`).join('')}</nav>
         <section class="rx-panel ${first === 'menu' ? 'on' : ''}" data-p="menu">${menuHtml}</section>
         <section class="rx-panel ${first === 'reviews' ? 'on' : ''}" data-p="reviews">
@@ -2173,6 +2173,13 @@ function rxSortSheet() {
   requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); });
 }
 function rxWriteReview(id) { reviews.openModal('restaurant', id); }
+// one big tile + two smaller ones stacked beside it; the last tile carries "+N" for the photos that don't fit
+function rxMosaic(key, urls, by, row) {
+  const n = urls.length; if (!n) return '';
+  const e = (v) => esc(String(v == null ? '' : v));
+  const show = urls.slice(0, 3), more = n - show.length;
+  return `<div class="rx-mos n${show.length}${row ? ' row' : ''}">${show.map((u, i) => `<button type="button" class="rx-sp" onclick="openLightboxSet('${key}', ${i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(u)}" onerror="this.onerror=null;this.parentNode.remove()">${by && by[i] ? `<span class="rx-by"><i class="fa-regular fa-user" aria-hidden="true"></i><span>${e(by[i])}</span></span>` : ''}${i === show.length - 1 && more > 0 ? `<span class="rx-more"><i class="fa-regular fa-image" aria-hidden="true"></i><b>+${more}</b></span>` : ''}</button>`).join('')}</div>`;
+}
 // reviews of this place + every photo guests attached to their reviews, each credited to the guest who posted it
 async function rxLoadReviews(r, ownImgs) {
   const box = document.getElementById('rxRevList'); if (!box) return;
@@ -2201,11 +2208,19 @@ async function rxLoadReviews(r, ownImgs) {
     const all = ownImgs.concat(guests.map(g => g.u));
     window.__reviewPhotoSets['rx_' + r.id] = all;
     const gal = document.getElementById('rxGal'), sec = document.getElementById('rxGuest');
-    if (gal && sec) { gal.innerHTML = guests.map((g, i) => `<button type="button" class="rx-gi" onclick="openLightboxSet('rx_${E(r.id)}', ${ownImgs.length + i})"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(g.u)}" onerror="this.onerror=null;this.parentNode.remove()"><span class="rx-by"><i class="fa-regular fa-user" aria-hidden="true"></i>${E(g.by)}</span></button>`).join(''); sec.hidden = false; }
+    if (gal && sec) { window.__reviewPhotoSets['rxg_' + r.id] = guests.map(g => g.u); gal.innerHTML = rxMosaic('rxg_' + r.id, guests.map(g => g.u), guests.map(g => g.by)); sec.hidden = false; }
     const strip = document.getElementById('rxStrip');
-    if (strip) {
-      const last = strip.lastElementChild;
-      if (all.length > 3) { let m = last.querySelector('.rx-more'); if (!m) { m = document.createElement('span'); m.className = 'rx-more'; last.appendChild(m); } m.innerHTML = `<i class="fa-regular fa-image" aria-hidden="true"></i><b>+${all.length - Math.min(3, ownImgs.length || 3)}</b>`; }
+    if (strip) strip.innerHTML = rxMosaic('rx_' + r.id, all, null, true);
+  }
+  // rating under the name: from the place's own rating, or worked out from the guests' reviews when it has none yet
+  const idBox = document.querySelector('#restaurantDetailPage .rx-id');
+  if (idBox && !idBox.querySelector('.rx-rate') && list.length) {
+    const rated = list.filter(x => Number(x.rating) > 0);
+    if (rated.length) {
+      const avg = rated.reduce((a2, x) => a2 + Number(x.rating), 0) / rated.length;
+      const row = document.createElement('div'); row.className = 'rx-rate';
+      row.innerHTML = `<span class="rx-stars">${utils.renderStars(avg)}</span><b>${avg.toFixed(1)}</b><span class="rx-cnt">(${rated.length})</span>`;
+      const title = idBox.querySelector('.rx-title'); title.insertAdjacentElement('afterend', row);
     }
   }
 }
