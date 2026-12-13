@@ -1985,7 +1985,7 @@ async function payAndConfirmTransferBooking(subtotal, taxes, total) {
 // Restaurant / café page: banner, rounded-square logo, quick actions, info cards, photo strip, About | Address | The Menu panels
 const RX_ICONS = ['utensils', 'fish', 'star', 'bowl-food', 'bell-concierge', 'drumstick-bite', 'martini-glass-citrus', 'cake-candles', 'pizza-slice', 'burger', 'bread-slice', 'leaf', 'ice-cream', 'mug-hot', 'wine-glass', 'bottle-water', 'whiskey-glass'];
 // static (not animated) waves over the top and bottom of the banner; colours come from CSS variables so they follow the theme
-const RX_WAVES = '<div class="rx-wt" aria-hidden="true"><svg class="l3" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w3" d="M0 19 Q90 25 180 19 T360 19 T540 19 T720 19 V0H0Z"/></svg><svg class="l2" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w2" d="M0 14 Q90 8 180 14 T360 14 T540 14 T720 14 V0H0Z"/></svg><svg class="l4" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w4" d="M0 11 Q90 16 180 11 T360 11 T540 11 T720 11 V0H0Z"/></svg><svg class="l1" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w1" d="M0 8 Q90 3 180 8 T360 8 T540 8 T720 8 V0H0Z"/></svg></div><div class="rx-wb" aria-hidden="true"><svg viewBox="0 0 360 72" preserveAspectRatio="none"><path class="w2" d="M0 19C8 20 33 21 50 22C67 23 83 24 100 25C117 26 133 29 150 30C167 31 186 31 200 31C214 31 222 30 233 31C244 32 256 37 267 39C278 41 289 41 300 42C311 43 323 45 333 47C343 49 356 54 360 55V72H0Z"/><path class="w3" d="M0 23C8 24 33 25 50 26C67 27 83 28 100 29C117 30 133 33 150 34C167 35 186 35 200 35C214 35 222 34 233 35C244 36 256 41 267 43C278 45 289 45 300 46C311 47 323 49 333 51C343 53 356 58 360 59V72H0Z"/><path class="w1" d="M0 25C8 26 33 27 50 28C67 30 83 30 100 32C117 34 133 37 150 38C167 39 186 40 200 40C214 40 222 39 233 41C244 43 256 48 267 50C278 52 289 52 300 54C311 56 323 58 333 60C343 62 356 68 360 69V72H0Z"/></svg></div>';
+const RX_WAVES = '<div class="rx-wt" aria-hidden="true"><svg class="l3" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w3" d="M0 16 Q90 4 180 16 T360 16 T540 16 T720 16 V0H0Z"/></svg><svg class="l2" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w2" d="M0 13 Q90 25 180 13 T360 13 T540 13 T720 13 V0H0Z"/></svg><svg class="l4" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w4" d="M0 11 Q90 -1 180 11 T360 11 T540 11 T720 11 V0H0Z"/></svg><svg class="l1" viewBox="0 0 720 30" preserveAspectRatio="none"><path class="w1" d="M0 8 Q90 20 180 8 T360 8 T540 8 T720 8 V0H0Z"/></svg></div><div class="rx-wb" aria-hidden="true"><svg viewBox="0 0 360 72" preserveAspectRatio="none"><path class="w2" d="M0 19C8 20 33 21 50 22C67 23 83 24 100 25C117 26 133 29 150 30C167 31 186 31 200 31C214 31 222 30 233 31C244 32 256 37 267 39C278 41 289 41 300 42C311 43 323 45 333 47C343 49 356 54 360 55V72H0Z"/><path class="w3" d="M0 22C8 22 33 24 50 25C67 26 83 27 100 28C117 29 133 32 150 33C167 34 186 34 200 34C214 34 222 33 233 34C244 35 256 40 267 42C278 44 289 44 300 45C311 46 323 48 333 50C343 52 356 57 360 58V72H0Z"/><path class="w1" d="M0 24C8 24 33 26 50 27C67 28 83 29 100 30C117 32 133 35 150 36C167 37 186 37 200 38C214 38 222 36 233 38C244 40 256 44 267 46C278 48 289 48 300 50C311 52 323 53 333 56C343 58 356 63 360 64V72H0Z"/><path class="w5" d="M0 26C8 27 33 29 50 30C67 31 83 32 100 34C117 35 133 38 150 39C167 40 186 40 200 40C214 41 222 40 233 41C244 42 256 48 267 50C278 52 289 52 300 53C311 54 323 56 333 58C343 61 356 66 360 67V72H0Z"/><path class="w1" d="M0 28C8 28 33 30 50 31C67 32 83 33 100 35C117 37 133 40 150 41C167 42 186 42 200 43C214 43 222 42 233 44C244 45 256 51 267 53C278 55 289 55 300 57C311 58 323 60 333 62C343 65 356 70 360 71V72H0Z"/></svg></div>';
 function rxIcon(sec) {
   if (sec && sec.icon && RX_ICONS.includes(sec.icon)) return sec.icon;
   const n = String((sec && sec.category) || '').toLowerCase();
@@ -2105,7 +2105,7 @@ function showRestaurantPage(id, opts = {}) {
           ${hours ? `<div class="rx-card"><span class="rx-ci"><i class="fa-regular fa-clock" aria-hidden="true"></i></span><div><small>${t('rdHours', 'Opening hours')}</small><b>${E(hours)}</b>${hoursSub ? `<em>${E(hoursSub)}</em>` : ''}</div></div>` : ''}
           ${r.cuisine ? `<div class="rx-card"><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><div><small>${t('rxCuisine', 'Cuisine')}</small><b>${E(r.cuisine)}</b></div></div>` : ''}
         </div>` : ''}
-        ${desc ? `<h2 class="rx-h">${t('aboutPlace', 'About')}</h2><p class="rx-about">${E(desc)}</p>` : ''}
+        ${desc ? `<h2 class="rx-h">${t('aboutPlace', 'About')}</h2><p class="rx-about" id="rxAbout">${E(desc)}</p><button type="button" class="rx-aboutmore" id="rxAboutMore" hidden onclick="rxAboutToggle()" data-more="${E(t('showMore', 'Show more'))}" data-less="${E(t('rxLess', 'Show less'))}">${t('showMore', 'Show more')}</button>` : ''}
         <div class="rx-strip" id="rxStrip">${rxMosaic('rx_' + r.id, imgs, null, true)}</div>
         <nav class="rx-tabs" id="rxTabs" role="tablist">${tabs.map(tb => `<button type="button" role="tab" class="rx-tab ${tb[0] === first ? 'on' : ''}" data-t="${tb[0]}" onclick="rxTab('${tb[0]}')">${tb[1]}</button>`).join('')}</nav>
         <section class="rx-panel ${first === 'menu' ? 'on' : ''}" data-p="menu">${menuHtml}</section>
@@ -2132,6 +2132,7 @@ function showRestaurantPage(id, opts = {}) {
   window.__reviewPhotoSets['rx_' + r.id] = imgs.slice();
   window.__rxSort = 0;
   rxCat(0);
+  requestAnimationFrame(() => { const a = document.getElementById('rxAbout'), b = document.getElementById('rxAboutMore'); if (a && b && a.scrollHeight > a.clientHeight + 2) b.hidden = false; });
   rxLoadReviews(r, imgs);
   const wanted = new URLSearchParams(location.search).get('branch');   // QR codes of a branch open the page scrolled to that branch
   if (wanted) { rxTab('address'); setTimeout(() => { const el = document.getElementById('branch-' + wanted); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 0 2px #ff6b35'; } }, 400); }
@@ -2224,7 +2225,8 @@ async function rxLoadReviews(r, ownImgs) {
     }
   }
 }
-window.rxTab = rxTab; window.rxCat = rxCat; window.rxFilter = rxFilter; window.rxSortSheet = rxSortSheet; window.rxWriteReview = rxWriteReview; window.rxFav = rxFav;
+function rxAboutToggle() { const a = document.getElementById('rxAbout'), b = document.getElementById('rxAboutMore'); if (!a || !b) return; const open = a.classList.toggle('open'); b.textContent = open ? b.dataset.less : b.dataset.more; }
+window.rxAboutToggle = rxAboutToggle; window.rxTab = rxTab; window.rxCat = rxCat; window.rxFilter = rxFilter; window.rxSortSheet = rxSortSheet; window.rxWriteReview = rxWriteReview; window.rxFav = rxFav;
 
 // highlight the tab of the section being read
 function rdSpy(page) {

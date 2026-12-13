@@ -1001,5 +1001,6 @@
   "rxSortLow": "Price: low to high",
   "rxSortHigh": "Price: high to low",
   "rxNoResults": "No dishes found.",
-  "rxGuestPhotos": "Photos from guests"
+  "rxGuestPhotos": "Photos from guests",
+  "rxLess": "Show less"
 }

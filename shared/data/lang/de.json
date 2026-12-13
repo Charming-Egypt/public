@@ -1001,5 +1001,6 @@
   "rxSortLow": "Preis: aufsteigend",
   "rxSortHigh": "Preis: absteigend",
   "rxNoResults": "Keine Gerichte gefunden.",
-  "rxGuestPhotos": "Fotos von Gästen"
+  "rxGuestPhotos": "Fotos von Gästen",
+  "rxLess": "Weniger anzeigen"
 }

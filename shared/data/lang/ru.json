@@ -1001,5 +1001,6 @@
   "rxSortLow": "Цена: по возрастанию",
   "rxSortHigh": "Цена: по убыванию",
   "rxNoResults": "Блюда не найдены.",
-  "rxGuestPhotos": "Фото гостей"
+  "rxGuestPhotos": "Фото гостей",
+  "rxLess": "Свернуть"
 }

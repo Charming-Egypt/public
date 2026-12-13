@@ -1001,5 +1001,6 @@
   "rxSortLow": "Fiyat: düşükten yükseğe",
   "rxSortHigh": "Fiyat: yüksekten düşüğe",
   "rxNoResults": "Yemek bulunamadı.",
-  "rxGuestPhotos": "Misafir fotoğrafları"
+  "rxGuestPhotos": "Misafir fotoğrafları",
+  "rxLess": "Daha az göster"
 }

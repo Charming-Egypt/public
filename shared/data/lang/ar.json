@@ -1001,5 +1001,6 @@
   "rxSortLow": "السعر: الأقل أولًا",
   "rxSortHigh": "السعر: الأعلى أولًا",
   "rxNoResults": "لا توجد أطباق مطابقة.",
-  "rxGuestPhotos": "صور الزوار"
+  "rxGuestPhotos": "صور الزوار",
+  "rxLess": "عرض أقل"
 }
