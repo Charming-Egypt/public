@@ -23,12 +23,58 @@
         meta: [L(v.tagline) ? ['fa-solid fa-camera', E(L(v.tagline))] : null, Number(v.experienceYears) ? ['fa-regular fa-clock', E(t('phgYearsShort', '{n}+ years experience').replace('{n}', v.experienceYears))] : null],
         from: from ? t('fromLabel', 'From') : '', price: from ? utils.formatPrice(from) : '', cta: t('phgView', 'View profile') });
     },
+    fromPrice: minPrice,
+    filteredSorted() {
+      const q = (state.phgSearchQuery || '').trim().toLowerCase(), by = state.phgSortBy;
+      const list = (CATALOG.photographers || []).filter(v => {
+        if (q && !([L(v.name), L(v.tagline), L(v.location), L(v.description), ...pkgs(v).map(p => L(p.name))].join(' ').toLowerCase().includes(q))) return false;
+        const f = minPrice(v);
+        if (state.phgMinPrice != null && (!f || f < state.phgMinPrice)) return false;
+        if (state.phgMaxPrice != null && (!f || f > state.phgMaxPrice)) return false;
+        if (state.phgMinRating && Number(v.rating || 0) < state.phgMinRating) return false;
+        return true;
+      });
+      const pr = (v) => minPrice(v) || Infinity;
+      if (by === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      else if (by === 'priceLow') list.sort((a, b) => pr(a) - pr(b));
+      else if (by === 'priceHigh') list.sort((a, b) => (minPrice(b) || 0) - (minPrice(a) || 0));
+      else if (by === 'experience') list.sort((a, b) => (Number(b.experienceYears) || 0) - (Number(a.experienceYears) || 0));
+      else list.sort((a, b) => (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
+      return list;
+    },
     render() {
       const list = document.getElementById('photographersList'); if (!list) return;
-      const rows = (CATALOG.photographers || []).slice().sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      const rows = this.filteredSorted();
       const c = document.getElementById('photographersCount'); if (c) c.textContent = rows.length;
+      const inp = document.getElementById('photographerSearchInput');
+      if (inp && inp.value.trim().toLowerCase() !== (state.phgSearchQuery || '').trim().toLowerCase()) inp.value = state.phgSearchQuery;
       list.innerHTML = rows.length ? `<div class="lc-grid">${rows.map(v => this.card(v)).join('')}</div>`
-        : `<div class="rd-empty"><i class="fa-solid fa-camera" aria-hidden="true"></i><p>${t('phgEmpty', 'No photographers yet — check back soon.')}</p></div>`;
+        : `<div class="text-center py-16"><p class="mb-2">${t('phgNoneFound', 'No photographers match your search.')}</p><p class="text-xs" style="color:var(--text-secondary)">${t('noResultsFilterHint')}</p></div>`;
+    },
+    onSearchInput(q) { state.phgSearchQuery = q; clearTimeout(this._tm); this._tm = setTimeout(() => this.render(), 250); },
+    onSortChange(v) { state.phgSortBy = v; this.render(); },
+    onPriceChange(min, max) { state.phgMinPrice = min === '' || min == null ? null : Number(min); state.phgMaxPrice = max === '' || max == null ? null : Number(max); this.render(); },
+    onMinRatingChange(v) { state.phgMinRating = Number(v) || 0; this.render(); },
+    clearFilters() { Object.assign(state, { phgSearchQuery: '', phgSortBy: 'popular', phgMinPrice: null, phgMaxPrice: null, phgMinRating: 0 }); this.render(); },
+    // home page: one big profile card at a time (swipe), same look as the photographer's profile header
+    homeCard(v) {
+      const ps = pkgs(v).map(p => Number(p.price)), lo = ps.length ? Math.min(...ps) : 0, hi = ps.length ? Math.max(...ps) : 0, n = reviewsN(v);
+      const rng = lo ? (lo === hi ? utils.formatPrice(lo) : `${utils.formatPrice(lo)} – ${utils.formatPrice(hi)}`) : '';
+      return `<article class="phh-card" onclick="showPhotographerPage('${E(v.id)}')" role="link" tabindex="0" onkeydown="if(event.key==='Enter')showPhotographerPage('${E(v.id)}')">
+        <div class="phh-banner">${v.banner || (v.images || [])[0] ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(v.banner || v.images[0])}" onerror="this.onerror=null;this.remove()">` : ''}
+          <svg class="phh-wave" viewBox="0 0 841 60" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="M0 24C140 4 300 46 480 30S760 -2 841 10V60H0Z"/><path class="w" d="M0 40C140 20 300 62 480 46S760 14 841 26V60H0Z"/></svg></div>
+        <div class="phh-body">
+          <div class="phh-av">${v.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(v.image)}" onerror="this.onerror=null;this.remove()">` : '<i class="fa-solid fa-camera" aria-hidden="true"></i>'}${v.verified ? '<i class="fa-solid fa-circle-check phh-vb" aria-hidden="true"></i>' : ''}</div>
+          <div class="phh-id"><h3>${E(L(v.name))}${v.verified ? '<i class="fa-solid fa-circle-check phh-v" aria-hidden="true"></i>' : ''}</h3><p><i class="fa-solid fa-camera" aria-hidden="true"></i>${E(t('phgProRole', 'Professional Photographer'))}</p></div>
+          ${favBtn(v.id, 'phh-fav')}
+          <div class="phh-pill">${rng ? `<span><i class="fa-solid fa-tags" aria-hidden="true"></i><b>${rng}</b></span>` : ''}${rng && hasRating(v) ? '<em></em>' : ''}${hasRating(v) ? `<span><i class="fa-solid fa-star" aria-hidden="true"></i><b>${ratingNum(v)}</b>${n ? `<small>(${n} ${E(t('phgReviewsWord', 'Reviews'))})</small>` : ''}</span>` : ''}</div>
+        </div></article>`;
+    },
+    renderHomeRow() {
+      const row = document.getElementById('photographersRow'); if (!row) return;
+      const rows = (CATALOG.photographers || []).slice().sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      const sec = row.closest('.mb-8'); if (sec) sec.style.display = rows.length ? '' : 'none';
+      row.innerHTML = rows.map(v => this.homeCard(v)).join('');
     },
     rerender() { const p = document.getElementById('photographerDetailPage'); if (p && p.dataset.pid) window.showPhotographerPage(p.dataset.pid, { render: true, relang: true }); },
   };

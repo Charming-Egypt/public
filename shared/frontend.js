@@ -1670,6 +1670,15 @@ const LF = {
         options: [{ v: 0, label: t('anyRatingLabel') }, ...[2, 4, 7, 10].map(n => ({ v: n, label: n + '+', icon: 'fa-user-group' }))] },
     ],
   },
+  photographers: {
+    page: 'photographersToolbar', input: 'photographerSearchInput', ph: 'phgSearchPh', ui: () => window.photographersUi,
+    q: () => state.phgSearchQuery, setQ: (v) => photographersUi.onSearchInput(v),
+    sections: () => [
+      lfSort([['popular', 'sortPopular'], ['rating', 'sortTopRated'], ['priceLow', 'sortPriceLowHigh'], ['priceHigh', 'sortPriceHighLow'], ['experience', 'phgSortExperience']], () => state.phgSortBy, (v) => photographersUi.onSortChange(v)),
+      lfPrice(() => [state.phgMinPrice, state.phgMaxPrice], (a, b) => photographersUi.onPriceChange(a, b), () => (CATALOG.photographers || []).map(x => photographersUi.fromPrice(x)).filter(Boolean)),
+      lfRating(() => state.phgMinRating, (v) => photographersUi.onMinRatingChange(v)),
+    ],
+  },
   restaurants: {
     page: 'restaurantsToolbar', input: 'restaurantSearchInput', ph: 'searchRestaurants', ui: () => restaurantsUi,
     q: () => state.restaurantSearchQuery, setQ: (v) => restaurantsUi.onSearchInput(v),
@@ -1726,7 +1735,7 @@ const lf = {
   // "what you searched for" strip: dates / guests (hotels) or date / people (excursions, transfers). Everything priced on the page follows it.
   // HTML of the date / guests (hotels) or date / people (excursions, transfers) controls. Used by the strip under the search box (www) and by the Filters sheet (app).
   ctxHtml(kind) {
-    if (kind === 'restaurants') return '';
+    if (kind === 'restaurants' || kind === 'photographers') return '';
     const st = search.stay(), fmt = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString(I18N.get() || 'en', { day: 'numeric', month: 'short' });
     const btn = (icon, text, click, aria) => `<button type="button" class="lf-ctx-btn" onclick="${click}" aria-label="${aria}"><i class="${icon}" aria-hidden="true"></i><span>${text}</span></button>`;
     if (kind === 'hotels') {
@@ -1744,7 +1753,7 @@ const lf = {
   // dates / guests / people changed: redraw the strip and re-price + re-filter every list on the page
   ctxChanged() {
     Object.keys(LF).forEach(kind => {
-      if (kind === 'restaurants' || !document.getElementById(LF[kind].page)) return;
+      if (kind === 'restaurants' || kind === 'photographers' || !document.getElementById(LF[kind].page)) return;
       this.drawCtx(kind);
       if (this.cur === kind) this.drawSheet();   // the Filters sheet carries the same date / people controls
       const o = LF[kind].ui(); if (o && o.render) o.render();
@@ -1907,7 +1916,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lf.cur) 
 
 // refresh the toolbar (badge / chips / count) every time a list re-renders
 (function () {
-  const pairs = [['hotels', () => hotels], ['excursions', () => excursionsUi], ['transfers', () => transfersUi], ['restaurants', () => restaurantsUi]];
+  const pairs = [['hotels', () => hotels], ['excursions', () => excursionsUi], ['transfers', () => transfersUi], ['restaurants', () => restaurantsUi], ['photographers', () => window.photographersUi]];
   const wrapAll = () => pairs.forEach(([kind, get]) => {
     const o = get(); const name = kind === 'restaurants' ? 'renderFull' : 'render';
     if (!o || o['__lf_' + name]) return;
