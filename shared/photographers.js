@@ -3,6 +3,7 @@
  * rating, reviews, verified, online, experienceYears, packages[] { id, name, hours, photos, price, image, perks } }].
  * A booking goes through the normal booking system (type 'photographer'); the database recomputes the price from the package. */
 (function () {
+  const money = (n) => String(utils.formatPriceAlways(Number(n))).replace(/^ج\.م\s*/, 'EGP ');   // photographer prices always show (also in guide-only mode), as EGP
   const E = (v) => esc(String(v == null ? '' : v));
   const L = (v) => (v && typeof v === 'object') ? (v[I18N.get()] || v.en || v.ar || '') : (v || '');
   const pkgs = (v) => (v.packages || []).filter(p => p && Number(p.price) > 0);
@@ -21,7 +22,7 @@
       return lcCard({ click: `showPhotographerPage('${E(v.id)}')`, img: getImageUrl(v.banner || v.image || (v.images || [])[0]), badge: v.verified ? t('phgVerified', 'Verified') : '', loc: E(L(v.location)), title: E(L(v.name)),
         rating: hasRating(v) ? ratingNum(v) : '', reviews: n || '',
         meta: [L(v.tagline) ? ['fa-solid fa-camera', E(L(v.tagline))] : null, Number(v.experienceYears) ? ['fa-regular fa-clock', E(t('phgYearsShort', '{n}+ years experience').replace('{n}', v.experienceYears))] : null],
-        from: from ? t('fromLabel', 'From') : '', price: from ? utils.formatPrice(from) : '', cta: t('phgView', 'View profile') });
+        from: from ? t('fromLabel', 'From') : '', price: from ? money(from) : '', cta: t('phgView', 'View profile') });
     },
     fromPrice: minPrice,
     filteredSorted() {
@@ -59,7 +60,7 @@
     // home page: one big profile card at a time (swipe), same look as the photographer's profile header
     homeCard(v) {
       const ps = pkgs(v).map(p => Number(p.price)), lo = ps.length ? Math.min(...ps) : 0, hi = ps.length ? Math.max(...ps) : 0, n = reviewsN(v);
-      const rng = lo ? (lo === hi ? utils.formatPrice(lo) : `${utils.formatPrice(lo)} – ${utils.formatPrice(hi)}`) : '';
+      const rng = lo ? (lo === hi ? money(lo) : `${money(lo)} – ${money(hi).replace(/^\D*\s*/, '')}`) : '';
       return `<article class="phh-card" onclick="showPhotographerPage('${E(v.id)}')" role="link" tabindex="0" onkeydown="if(event.key==='Enter')showPhotographerPage('${E(v.id)}')">
         <div class="phh-banner">${v.banner || (v.images || [])[0] ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(v.banner || v.images[0])}" onerror="this.onerror=null;this.remove()">` : ''}
           <svg class="phh-wave" viewBox="0 0 841 60" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="M0 24C140 4 300 46 480 30S760 -2 841 10V60H0Z"/><path class="w" d="M0 40C140 20 300 62 480 46S760 14 841 26V60H0Z"/></svg></div>
@@ -122,7 +123,7 @@
                 <div class="ph-card-img">${p.image ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${getImageUrl(p.image)}" onerror="this.onerror=null;this.remove()">` : '<i class="fa-solid fa-camera" aria-hidden="true"></i>'}</div>
                 <h3>${E(L(p.name))}</h3>
                 <ul>${pkgFeats(p).slice(0, 3).map(f => `<li><i class="fa-solid fa-check" aria-hidden="true"></i>${E(f)}</li>`).join('')}</ul>
-                <b class="ph-price">${utils.formatPrice(Number(p.price))}</b>
+                <b class="ph-price">${money(Number(p.price))}</b>
                 <button type="button" class="ph-pbook" onclick="startPhotographerBooking('${E(v.id)}','${E(p.id)}')">${t('phgBookNow', 'Book Now')}</button></article>`).join('')}</div>`
               : `<div class="rd-empty"><i class="fa-solid fa-camera" aria-hidden="true"></i><p>${t('phgNoPackages', 'Packages will be available soon.')}</p></div>`}</section>
           <section class="ph-sec ph-why"><h2 class="rx-h">${E(t('phgWhy', 'Why Choose {name}?').replace('{name}', first))}</h2>
@@ -177,20 +178,20 @@
     const page = document.createElement('div'); page.id = 'photographerBookingFlowPage'; page.className = 'page bk-flow';
     const pkName = L(c.pk.name);
     const summary = bkSummary({ img: c.pk.image || c.v.image || c.v.banner, title: E(L(c.v.name)), sub: `${E(pkName)} · ${E(utils.formatDate(d.date))}`, total,
-      rows: [[E(pkName), utils.formatPrice(subtotal)], [t('taxesFeesLabel'), `<span data-bk-tax>${utils.formatPrice(taxes)}</span>`]] });
+      rows: [[E(pkName), money(subtotal)], [t('taxesFeesLabel'), `<span data-bk-tax>${money(taxes)}</span>`]] });
     let main = '';
     if (step === 2) {
       main = `${bkGuestCard()}
         <form id="bkForm" onsubmit="event.preventDefault();phSaveDraft();renderPhotographerBookingStep(3)">
           ${bkCard('fa-camera', t('phgYourSession', 'Your photo session'), `
-            <div class="nl-pick"><b>${E(pkName)}</b><small>${E(pkgFeats(c.pk).join(' · '))}</small><small>${utils.formatPrice(subtotal)}</small></div>
+            <div class="nl-pick"><b>${E(pkName)}</b><small>${E(pkgFeats(c.pk).join(' · '))}</small><small>${money(subtotal)}</small></div>
             ${bkDateField('phDate', t('dateLabel'), d.date)}
             <label class="bk-lbl" for="phTime">${t('phgTime', 'Preferred start time')}</label><input id="phTime" type="time" class="bk-input" value="${E(d.time)}" required>
             ${bkCounter('fa-user-group', t('phgPeople', 'People in the photos'), 'phPeople', String(d.participants), 'phPeopleStep(-1)', 'phPeopleStep(1)')}
             <label class="bk-lbl" for="phPlace">${t('phgPlace', 'Meeting point / hotel')}</label><input id="phPlace" type="text" class="bk-input" maxlength="160" value="${E(d.place)}" placeholder="${E(t('phgPlacePh', 'Hotel name or beach'))}">`)}
           ${bkCard('fa-pen', t('specialRequestsLabel', 'Special requests'), `<textarea id="bkRequests" class="bk-input" rows="3" maxlength="500" placeholder="${E(t('phgRequestsPh', 'Outfits, locations, ideas… (optional)'))}">${E(d.requests || '')}</textarea>`)}
         </form>
-        <div class="bk-bar"><div class="bk-bar-total"><small>${t('totalLabel')}</small><b>${utils.formatPrice(total)}</b></div>
+        <div class="bk-bar"><div class="bk-bar-total"><small>${t('totalLabel')}</small><b>${money(total)}</b></div>
           <button type="submit" form="bkForm" class="btn-violet bk-cta">${t('continueBtn')}<i class="fa-solid fa-arrow-right rtl-flip" aria-hidden="true"></i></button></div>`;
     } else {
       main = `${bkCard('fa-coins', t('choosePaymentOptionLabel'), paymentPlanSelector(subtotal, 'photographer'))}
@@ -215,7 +216,7 @@
     try {
       const bookingData = { id: orderId, type: 'photographer', photographerId: c.v.id, packageId: c.pk.id, quantity: 1,
         title: `${L(c.v.name)} — ${L(c.pk.name)}`, category: L(c.pk.name), image: getImageUrl(c.v.image || c.v.banner), name: d.name, email: d.email, phone: d.phone, date: d.date, time: d.time, place: d.place || '', requests: d.requests || '',
-        participants: d.participants, payment: d.payment, total, paymentPlan: planOf('photographer'), currency: 'EGP', priceFormatted: utils.formatPrice(total), status: 'pending_payment', reviewed: false, createdAt: new Date().toISOString() };
+        participants: d.participants, payment: d.payment, total, paymentPlan: planOf('photographer'), currency: 'EGP', priceFormatted: money(total), status: 'pending_payment', reviewed: false, createdAt: new Date().toISOString() };
       await apiFetch('/api/user/bookings', { method: 'POST', body: JSON.stringify({ booking: bookingData }) });
       const ok = await processKashierPayment(orderId, amountDueNow('photographer', subtotal), 'EGP', btn);
       if (!ok) { btn.disabled = false; btn.innerHTML = payBtnLabel('photographer', subtotal); return; }

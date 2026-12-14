@@ -6239,3 +6239,19 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
 .phh-vb{--ico-a:#2f80ed;--ico-b:#2f80ed;background:#fff;box-shadow:0 0 0 2px #fff}
 .phh-id{padding-top:12px}.phh-fav{margin-top:12px}
 .phh-id h3{display:block}.phh-v{display:inline-block;margin-inline-start:5px;vertical-align:-1px}
+/* photographer home card — spacing tuned to the reference */
+.phh-wave{inset-inline-start:-1px;width:calc(100% + 2px)}
+.phh-body{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;padding:0 14px 14px}
+.phh-av{width:100px;height:100px;margin-top:-58px;grid-row:1/3}
+.phh-id{padding-top:10px;align-self:start}
+.phh-id h3{font-size:17px;line-height:22px}
+.phh-id p{margin-top:4px;white-space:nowrap;font-size:11.5px;gap:5px}
+.phh-id p i[class^="fa-"]{font-size:12px;flex:none}
+.phh-fav{width:38px;height:38px;margin-top:10px;align-self:start}
+.phh-pill{margin-top:4px;padding:11px 12px;font-size:13.5px}
+.phh-av{width:92px;height:92px;margin-top:-54px}
+.phh-id h3{font-size:16px;line-height:20px}
+.phh-fav{width:36px;height:36px}
+.phh-pill{flex-wrap:nowrap;gap:10px;padding:11px 8px;font-size:12.5px;white-space:nowrap}
+.phh-pill small{font-size:10.5px}
+.phh-pill i[class^="fa-"]{font-size:13px}
