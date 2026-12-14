@@ -1040,5 +1040,9 @@
   "phgPlacePh": "Hotel name or beach",
   "phgRequestsPh": "Outfits, locations, ideas… (optional)",
   "rvKindPhotographer": "Photographers",
-  "partnerTypePhotographer": "Photographer"
+  "partnerTypePhotographer": "Photographer",
+  "phgSearchPh": "Search photographers",
+  "phgSortExperience": "Most experienced",
+  "phgNoneFound": "No photographers match your search.",
+  "phgProRole": "Professional Photographer"
 }

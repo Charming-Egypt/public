@@ -1040,5 +1040,9 @@
   "phgPlacePh": "اسم الفندق أو الشاطئ",
   "phgRequestsPh": "ملابس، أماكن، أفكار… (اختياري)",
   "rvKindPhotographer": "المصورون",
-  "partnerTypePhotographer": "مصور"
+  "partnerTypePhotographer": "مصور",
+  "phgSearchPh": "ابحث عن مصور",
+  "phgSortExperience": "الأكثر خبرة",
+  "phgNoneFound": "لا يوجد مصورون مطابقون لبحثك.",
+  "phgProRole": "مصور محترف"
 }

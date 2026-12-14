@@ -1040,5 +1040,9 @@
   "phgPlacePh": "Nome dell'hotel o spiaggia",
   "phgRequestsPh": "Outfit, luoghi, idee… (facoltativo)",
   "rvKindPhotographer": "Fotografi",
-  "partnerTypePhotographer": "Fotografo"
+  "partnerTypePhotographer": "Fotografo",
+  "phgSearchPh": "Cerca fotografi",
+  "phgSortExperience": "Più esperienza",
+  "phgNoneFound": "Nessun fotografo trovato.",
+  "phgProRole": "Fotografo professionista"
 }

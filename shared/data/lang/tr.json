@@ -1040,5 +1040,9 @@
   "phgPlacePh": "Otel adı veya plaj",
   "phgRequestsPh": "Kıyafet, mekân, fikir… (isteğe bağlı)",
   "rvKindPhotographer": "Fotoğrafçılar",
-  "partnerTypePhotographer": "Fotoğrafçı"
+  "partnerTypePhotographer": "Fotoğrafçı",
+  "phgSearchPh": "Fotoğrafçı ara",
+  "phgSortExperience": "En deneyimli",
+  "phgNoneFound": "Eşleşen fotoğrafçı yok.",
+  "phgProRole": "Profesyonel Fotoğrafçı"
 }

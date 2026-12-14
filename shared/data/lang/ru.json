@@ -1040,5 +1040,9 @@
   "phgPlacePh": "Название отеля или пляжа",
   "phgRequestsPh": "Образы, места, идеи… (необязательно)",
   "rvKindPhotographer": "Фотографы",
-  "partnerTypePhotographer": "Фотограф"
+  "partnerTypePhotographer": "Фотограф",
+  "phgSearchPh": "Поиск фотографов",
+  "phgSortExperience": "Больше опыта",
+  "phgNoneFound": "Фотографы не найдены.",
+  "phgProRole": "Профессиональный фотограф"
 }

@@ -40,6 +40,11 @@ const state = {
   transferMinPrice: null,
   transferMaxPrice: null,
   transferMinCapacity: 0,
+  phgSearchQuery: '',
+  phgSortBy: 'popular',
+  phgMinPrice: null,
+  phgMaxPrice: null,
+  phgMinRating: 0,
   restaurantSearchQuery: '',
   restaurantSortBy: 'popular',
   restaurantType: 'all',
@@ -636,6 +641,7 @@ function refreshCatalogUI() {
   if (document.getElementById('packagesList')) packagesUi.render();
   if (document.getElementById('nightlifeList') && window.nightlifeUi) nightlifeUi.render();
   if (document.getElementById('photographersList') && window.photographersUi) photographersUi.render();
+  if (document.getElementById('photographersRow') && window.photographersUi) photographersUi.renderHomeRow();
   if (document.getElementById('photographerDetailPage') && window.photographersUi) photographersUi.rerender();
   if (document.getElementById('featuredPackages')) packagesUi.renderFeatured();
   if (document.getElementById('transfersList')) transfersUi.render();
