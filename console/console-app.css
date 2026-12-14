@@ -11,12 +11,13 @@ html[data-theme=app]{
   --sh:0 18px 40px -28px rgba(20,20,30,.35);--glass:#fff;--glass-b:#ebe7e1;
   --green:#12875d;--red:#d9363e;--amber:#b7791f;--blue:#2f5fd0;--purple:#7a4fe0;
   --gbg:rgba(18,135,93,.12);--rbg:rgba(217,54,62,.11);--abg:rgba(232,163,61,.18);--bbg:rgba(47,95,208,.11);--pbg:rgba(122,79,224,.12);
-  --navy:#16171b;--r:26px;--tb-h:110px;color-scheme:light}
+  --navy:#16171b;--r:26px;--tb-h:110px;color-scheme:light;
+  --w1:#f3f1ec;--w2:#ebe7e1;--wb:#d9d4cb;--fld:#fff;--fld2:#fff;--fld3:#fff;--md:#fff;--edbg:rgba(255,255,255,.94)}
 @media(prefers-color-scheme:dark){
 html[data-theme=app]{
   --bg:#0d0d0f;--card:#171719;--ink:#f5f5f6;--muted:#a9abb3;--line:#26262b;--soft:#1e1e22;--in:#212125;--glass:#171719;--glass-b:#26262b;--sh:0 18px 40px -26px rgba(0,0,0,.9);
   --green:#34d399;--red:#ff7b80;--amber:#f5b04c;--blue:#8aaeff;--purple:#bba2ff;--navy:#f5f5f6;
-  --gbg:rgba(52,211,153,.14);--rbg:rgba(255,123,128,.14);--abg:rgba(245,176,76,.16);--bbg:rgba(138,174,255,.14);--pbg:rgba(187,162,255,.14);color-scheme:dark}}
+  --gbg:rgba(52,211,153,.14);--rbg:rgba(255,123,128,.14);--abg:rgba(245,176,76,.16);--bbg:rgba(138,174,255,.14);--pbg:rgba(187,162,255,.14);color-scheme:dark;--w1:rgba(255,255,255,.06);--w2:rgba(255,255,255,.1);--wb:rgba(255,255,255,.22);--fld:#1c1c20;--fld2:#222227;--fld3:#222227;--md:#171719;--edbg:rgba(23,23,25,.94)}}
 
 html[data-theme=app] body{background:var(--bg);color:var(--ink);font-family:'Cairo','Inter',system-ui,sans-serif}
 /* the sunrise wave behind the header, like the app's home */
@@ -190,3 +191,8 @@ html[data-theme=app] .dslang button.on{background:var(--accent)}
 #swz .wza{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:6px}#swz .wza .btn{width:100%;padding:13px}#swz .wza .btn:only-child{grid-column:1/-1}
 #swz textarea{width:100%;font:600 15px 'Cairo','Inter',system-ui,sans-serif;color:var(--ink);background:var(--in,var(--soft));border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;outline:none;resize:vertical}
 #swz .chips{display:flex;flex-wrap:wrap;gap:8px}
+
+html[data-theme=app] .edbar{background:var(--edbg);color:var(--ink)}
+html[data-theme=app] .edbar h2{color:var(--ink)}
+html[data-theme=app] .edbar .ib{background:var(--soft);color:var(--ink)}
+html[data-theme=app] .tbanner{background:var(--card);border-color:var(--line)}
