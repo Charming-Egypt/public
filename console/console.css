@@ -523,3 +523,15 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
 .mit{grid-template-columns:64px minmax(0,1fr) 150px 44px}
 .mit .mdesc{grid-column:1/-1}
 @media(max-width:700px){.mit{grid-template-columns:64px minmax(0,1fr) 48px;grid-template-areas:"img name name" "price price del" "desc desc desc"}.mit .mimg{grid-area:img}.mit>.mimg+.wrapi{grid-area:name}.mit>.wrapi.num{grid-area:price}.mit .x2{grid-area:del}.mit .mdesc{grid-area:desc}}
+/* settings page polish */
+.smopt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--soft);cursor:pointer;margin:0 0 10px}
+.smopt input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
+.smopt span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.smopt small{line-height:1.6}
+.smopt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--soft))}
+.sw{padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);margin-bottom:8px}
+.sw:has(input:checked){border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.sw input{flex:none}
+.li:has(>.sw:only-child){border:0;background:none;padding:0;margin:0}
+.li.swc{border:0;background:none;padding:0;margin:0}
+.grid2:has(.swc){gap:8px}.grid2 .swc .sw{margin:0}

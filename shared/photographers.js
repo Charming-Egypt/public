@@ -74,7 +74,7 @@
     renderHomeRow() {
       const row = document.getElementById('photographersRow'); if (!row) return;
       const rows = (CATALOG.photographers || []).slice().sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
-      const sec = row.closest('.mb-8'); if (sec) sec.style.display = rows.length ? '' : 'none';
+      const sec = row.closest('.mb-8'); if (sec) sec.toggleAttribute('data-empty', !rows.length);
       row.innerHTML = rows.map(v => this.homeCard(v)).join('');
     },
     rerender() { const p = document.getElementById('photographerDetailPage'); if (p && p.dataset.pid) window.showPhotographerPage(p.dataset.pid, { render: true, relang: true }); },

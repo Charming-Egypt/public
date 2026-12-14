@@ -22,7 +22,9 @@ function accountModal(pre) {
 }
 
 const M = DS.adminModules({});
-DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'سوبر أدمن', api: '/api/admin', views: [
+// phones show the first four sections in the bottom bar: Home, Content, Bookings, Messages (the rest stay in the side menu / all-sections sheet, in their usual order)
+const firstViews = (labels, list) => [...labels.map(l => list.find(v => v.label === l)).filter(Boolean), ...list.filter(v => !labels.includes(v.label))];
+DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'سوبر أدمن', api: '/api/admin', views: firstViews(['الرئيسية', 'المحتوى', 'الحجوزات', 'الرسائل'], [
   // ================= dashboard =================
   { label: 'الرئيسية', icon: 'home', render: async m => {
     const [s, bk] = await Promise.all([api('/stats'), api('/bookings')]), rs = await roles();
@@ -156,5 +158,5 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
   { label: 'فروع المطاعم', icon: 'pin', render: DS.branchesView({ admin: true }) },
   { label: 'QR Code', icon: 'qr', render: DS.qrView({ admin: true }) },
   { label: 'إعدادات الموقع', icon: 'cog', render: DS.settingsView() },
-] });
+]) });
 })();

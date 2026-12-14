@@ -6255,3 +6255,5 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
 .phh-pill{flex-wrap:nowrap;gap:10px;padding:11px 8px;font-size:12.5px;white-space:nowrap}
 .phh-pill small{font-size:10.5px}
 .phh-pill i[class^="fa-"]{font-size:13px}
+
+#photographersHome[data-empty]{display:none}

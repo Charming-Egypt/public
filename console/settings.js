@@ -13,7 +13,7 @@ const TILES = [
   ['home-categories', 'شبكة التصنيفات كلها', 'الصفحة الرئيسية — البلوكات'], ['home-cat-excursions', 'بلاطة الرحلات', 'الصفحة الرئيسية — البلوكات'], ['home-cat-transfers', 'بلاطة الترانسفير', 'الصفحة الرئيسية — البلوكات'],
   ['home-cat-restaurants', 'بلاطة المطاعم', 'الصفحة الرئيسية — البلوكات'], ['home-cat-hotels', 'بلاطة الفنادق', 'الصفحة الرئيسية — البلوكات'],
   ['home-destinations', 'بلوك الوجهات', 'الصفحة الرئيسية — البلوكات'], ['home-excursions', 'بلوك الرحلات المميزة', 'الصفحة الرئيسية — البلوكات'], ['home-packages', 'بلوك الباكدجات', 'الصفحة الرئيسية — البلوكات'],
-  ['home-hotels', 'بلوك الفنادق', 'الصفحة الرئيسية — البلوكات'], ['home-transfer-promo', 'بانر الترانسفير', 'الصفحة الرئيسية — البلوكات'], ['home-restaurants', 'بلوك المطاعم', 'الصفحة الرئيسية — البلوكات'],
+  ['home-hotels', 'بلوك الفنادق', 'الصفحة الرئيسية — البلوكات'], ['home-transfer-promo', 'بانر الترانسفير', 'الصفحة الرئيسية — البلوكات'], ['home-restaurants', 'بلوك المطاعم', 'الصفحة الرئيسية — البلوكات'], ['home-photographers', 'بلوك المصورين', 'الصفحة الرئيسية — البلوكات'],
   ['home-emergency', 'أرقام الطوارئ والأرقام المهمة', 'الصفحة الرئيسية — البلوكات'], ['home-reviews', 'بلوك التقييمات', 'الصفحة الرئيسية — البلوكات'], ['home-articles', 'بلوك المقالات', 'الصفحة الرئيسية — البلوكات'],
   ['menu-bookings', 'حجوزاتي (في كل القوائم)', 'القوائم والهيدر'], ['menu-reviews', 'التقييمات (في القوائم)', 'القوائم والهيدر'], ['menu-notifications', 'الإشعارات', 'القوائم والهيدر'],
   ['menu-settings', 'الإعدادات (في القوائم)', 'القوائم والهيدر'], ['menu-theme', 'مفتاح الوضع الليلي', 'القوائم والهيدر'], ['menu-language', 'اختيار اللغة', 'القوائم والهيدر'], ['header-book-cta', 'زر "احجز رحلتك" في الهيدر', 'القوائم والهيدر'],
@@ -59,18 +59,18 @@ DS.settingsView = () => async (m) => {
     m.innerHTML = `<h2 class="pt">إعدادات الموقع <span class="muted">تظهر التغييرات على www و app مباشرة</span></h2>
       <div class="card"><span class="ct">نمط الموقع</span><p class="muted" style="margin-bottom:12px">اختر شكل الموقع للزوار. التغيير يظهر على www و app فوراً دون حذف أي بيانات.</p>
         <div class="grid2">
-          <label class="li" style="margin:0;padding:14px;cursor:pointer;display:block"><input type="radio" name="sm" value="full" ${S.mode !== 'guide' ? 'checked' : ''}> <b>الموقع الكامل</b><br><small class="muted">دليل سياحي + حجوزات وأسعار وإشعارات.</small></label>
-          <label class="li" style="margin:0;padding:14px;cursor:pointer;display:block"><input type="radio" name="sm" value="guide" ${S.mode === 'guide' ? 'checked' : ''}> <b>دليل سياحي فقط</b><br><small class="muted">العناصر تظهر كما هي، لكن تختفي الأسعار ونظام الحجز بالكامل. وتظهر في القائمة السفلية أزرار اللغة والثيم بدل الحجوزات والإشعارات.</small></label>
+          <label class="smopt"><input type="radio" name="sm" value="full" ${S.mode !== 'guide' ? 'checked' : ''}><span><b>الموقع الكامل</b><small class="muted">دليل سياحي + حجوزات وأسعار وإشعارات.</small></span></label>
+          <label class="smopt"><input type="radio" name="sm" value="guide" ${S.mode === 'guide' ? 'checked' : ''}><span><b>دليل سياحي فقط</b><small class="muted">العناصر تظهر كما هي، لكن تختفي الأسعار ونظام الحجز بالكامل. وتظهر في القائمة السفلية أزرار اللغة والثيم بدل الحجوزات والإشعارات.</small></span></label>
         </div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_mode">حفظ النمط</button></div></div>
 
       <div class="card"><span class="ct">الأقسام</span><p class="muted" style="margin-bottom:12px">عند إغلاق قسم يختفي من القوائم والصفحة الرئيسية والبحث، ويبقى المحتوى محفوظاً.</p>
-        <div class="grid2">${SECTIONS.map(([k, l, ic]) => `<div class="li" style="margin:0;padding:12px 14px">${sw('sec_' + k, k === 'hotels' ? S.sections[k] === true : S.sections[k] !== false, `<span style="font-size:18px">${ic}</span> ${l}`)}</div>`).join('')}</div>
+        <div class="grid2">${SECTIONS.map(([k, l, ic]) => `<div class="li swc">${sw('sec_' + k, k === 'hotels' ? S.sections[k] === true : S.sections[k] !== false, `<span style="font-size:18px">${ic}</span> ${l}`)}</div>`).join('')}</div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_sec">حفظ الأقسام</button></div></div>
 
 
       <div class="card"><span class="ct">البلاطات والعناصر</span><p class="muted" style="margin-bottom:12px">تحكّم في كل عنصر وقسم ورابط في الموقع على حدة. يختفي العنصر المغلق فوراً دون حذف أي بيانات. وعند إغلاق قسم كامل يختفي كل ما يتبعه تلقائياً.</p>
-        ${[...new Set(TILES.map(t => t[2]))].map(g => `<h4 style="margin:14px 0 8px">${g}</h4><div class="grid2">${TILES.filter(t => t[2] === g).map(([k, l]) => `<div class="li" style="margin:0;padding:10px 14px">${sw('tile_' + k, (S.tiles || {})[k] !== false, l)}</div>`).join('')}</div>`).join('')}
+        ${[...new Set(TILES.map(t => t[2]))].map(g => `<h4 style="margin:14px 0 8px">${g}</h4><div class="grid2">${TILES.filter(t => t[2] === g).map(([k, l]) => `<div class="li swc">${sw('tile_' + k, (S.tiles || {})[k] !== false, l)}</div>`).join('')}</div>`).join('')}
         <div class="row" style="margin-top:14px"><button class="btn" id="s_tiles">حفظ البلاطات</button> <button class="btn ghost" id="s_tiles_all">إظهار الكل</button></div></div>
 
       <div class="card"><span class="ct">اللغات</span><p class="muted" style="margin-bottom:12px">فعّل لغات الموقع أو عطّلها واختر اللغة الافتراضية للزائر الجديد. تُترجم واجهة أي لغة تضيفها تلقائياً، ويُترجم المحتوى الجديد (رحلات/فنادق/مطاعم) إليها عند الحفظ.</p>

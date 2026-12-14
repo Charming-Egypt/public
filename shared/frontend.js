@@ -2202,6 +2202,7 @@ const DS_TILES = {
   'home-hotels':         { q: '#featuredHotels', up: '.px-5.mb-8' },
   'home-transfer-promo': { q: '#transferPromoBanner', up: '.px-5.mb-8' },
   'home-restaurants':    { q: '#restaurantsRow', up: '.mb-8' },
+  'home-photographers':  { q: '#photographersRow', up: '.mb-8' },
   'home-emergency':      { q: '#emergencySection' },
   'home-reviews':        { q: '#reviewsRow', up: '.mb-8' },
   'home-articles':       { q: '#articlesRow', up: '.px-5.mb-8' },
@@ -2252,7 +2253,7 @@ function applySectionVisibility() {
   }
   // whole home blocks / tiles that belong to a section (selector | ancestor to hide instead)
   const blocks = {
-    excursions: ['#featuredExcursions|.px-5.mb-8'], transfers: ['#transferPromoBanner|.px-5.mb-8'], restaurants: ['#restaurantsRow|.mb-8', '#categoryTileRestaurants'],
+    excursions: ['#featuredExcursions|.px-5.mb-8'], transfers: ['#transferPromoBanner|.px-5.mb-8'], restaurants: ['#restaurantsRow|.mb-8', '#categoryTileRestaurants'], photographers: ['#photographersHome'],
     destinations: ['#destinationsRow|.mb-8', '.dh-btn-ghost[onclick*="destinationsRow"]'], journal: ['#articlesRow|.px-5.mb-8', '#dhStory'], packages: ['#homePackages'],
   };
   for (const [k, list] of Object.entries(blocks)) for (const spec of list) {
