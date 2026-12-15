@@ -798,3 +798,8 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
 .mir-profile .mi-logo{border-radius:1.6rem}
 .mir-profile .mi-wave{z-index:2}
 .mi-banner .simg-b{z-index:4}
+/* the wave must be a SOLID colour equal to the card behind it (on desktop --card is translucent, which hid it) */
+[data-theme=dark] .mir{--mirbg:#1c1713}[data-theme=light] .mir{--mirbg:#fff}html[data-theme=app] .mir{--mirbg:var(--card,#fff)}
+.mir{background:var(--mirbg,var(--card,#fff))}
+.mir .mi-wave{fill:var(--mirbg,#fff);height:clamp(2.2rem,5vw,3.4rem);bottom:-1px;z-index:2}
+.mir-profile .mi-logo{border-color:var(--mirbg,#fff)}
