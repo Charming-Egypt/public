@@ -13,7 +13,7 @@ DS.dt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateS
 // ---------- icons ----------
 const LOGO = '/icons/logo-square.c15cc06d.webp', LOGO_WIDE = '/icons/logo-wide.a2af1a24.webp';   // the official Discover Sharm logo (same files as the main site)
 const logoMark = () => `<span class="lg"><img src="${LOGO}" alt="Discover Sharm"></span>`;
-const IC = { userplus: 'M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M22 11h-6', idcard: 'M3 6h18v12H3zM9 11.5a1.8 1.8 0 1 0 0-.01M6 16c.5-1.3 1.7-2 3-2s2.5.7 3 2M14.5 10h4M14.5 14h3', badge: 'M12 3l2.4 1.8 3 .1.9 2.9 2.4 1.8-.9 2.8.9 2.9-2.4 1.8-.9 2.9-3 .1L12 21l-2.4-1.8-3-.1-.9-2.9-2.4-1.8.9-2.8-.9-2.9 2.4-1.8.9-2.9 3-.1zM9 12l2 2 4-4', pen: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4', pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1', cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3', refresh: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5', chevl: 'M15 18l-6-6 6-6', chevr: 'M9 18l6-6-6-6', home: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6', cal: 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', wallet: 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01',
+const IC = { bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', userplus: 'M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M22 11h-6', idcard: 'M3 6h18v12H3zM9 11.5a1.8 1.8 0 1 0 0-.01M6 16c.5-1.3 1.7-2 3-2s2.5.7 3 2M14.5 10h4M14.5 14h3', badge: 'M12 3l2.4 1.8 3 .1.9 2.9 2.4 1.8-.9 2.8.9 2.9-2.4 1.8-.9 2.9-3 .1L12 21l-2.4-1.8-3-.1-.9-2.9-2.4-1.8.9-2.8-.9-2.9 2.4-1.8.9-2.9 3-.1zM9 12l2 2 4-4', pen: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4', pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1', cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3', refresh: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5', chevl: 'M15 18l-6-6 6-6', chevr: 'M9 18l6-6-6-6', home: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6', cal: 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', wallet: 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01',
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', box: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', star: 'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', layers: 'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5', code: 'M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16', mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6',
   brief: 'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3', list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', menu: 'M4 6h16M4 12h16M4 18h16', sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
@@ -267,8 +267,10 @@ async function enter() {
   $('#greet').innerHTML = `<span class="ghi">${new Date().getHours() < 12 ? 'صباح الخير،' : 'مساء الخير،'}</span> <span class="gname"><span class="gfirst">${esc(first)}</span>${rest ? `<span class="grest"> ${esc(rest)}</span>` : ''} 👋</span>`;
   try { const x = (await DS.api('/langs')).languages || []; x.forEach(l => { if (!DS.LANGS.includes(l.code)) DS.LANGS.push(l.code); DS.LN[l.code] = l.nativeName; }); } catch { /* built-in languages only */ }
   VIEWS = ME.applicant ? [DS.applicantView()] : (typeof CFG.views === 'function' ? CFG.views(ME) : CFG.views);
+  if (!ME.applicant && !['admin', 'staff', 'seller'].includes(CFG.key) && !VIEWS.some(v => v.notif)) VIEWS = [...VIEWS, { label: 'الإشعارات', icon: 'bell', notif: true, render: DS.notificationsView }];
   $('#nav').innerHTML = VIEWS.map((v, i) => `<button data-i="${i}" data-tip="${esc(v.label)}" aria-label="${esc(v.label)}">${DS.ic(v.icon || 'home')}<span>${v.label}</span></button>`).join('');
   buildTabbar(nm);
+  DS.badgesStart();
   if (CFG.noSide || ME.applicant) { $('#app').classList.add('noright'); const rp = $('#rightp'); if (rp) rp.remove(); } else DS.side();
   show(0);
 }
@@ -311,6 +313,68 @@ async function show(i) {
   const m = $('#main'); m.onclick = null; m.innerHTML = '<div class="stats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel" style="height:260px"></div>';
   try { await VIEWS[i].render(m); } catch (e) { m.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
+// ---- notifications (owners): real rows from public.notifications (new paid booking, cancellation …) + live badges ----
+const NT_AR = { 'New booking': 'حجز جديد', 'Booking cancelled': 'تم إلغاء حجز', 'Booking cancelled by customer': 'العميل ألغى حجزاً', 'Booking confirmed': 'تم تأكيد الحجز', 'Partner account approved': 'تمت الموافقة على حسابك كشريك' };
+const AR = () => window.DS_ALANG === 'ar';
+const ntTitle = n => AR() ? (NT_AR[n.title] || n.title) : n.title;
+const ntMsg = n => { const m = String(n.msg || ''); if (!AR()) return esc(m);   // English UI: the stored English text as it is
+  let x = m.match(/^New booking (\S+) on one of your listings\.?$/); if (x) return `<span>وصلك حجز جديد رقم</span> <bdi class="ntid">${esc(x[1])}</bdi> <span>على أحد عناصرك</span>`;
+  x = m.match(/^(?:Your b|B)ooking (\S+) was cancelled\.?$/); if (x) return `<span>تم إلغاء الحجز رقم</span> <bdi class="ntid">${esc(x[1])}</bdi>`;
+  return esc(m); };
+const ntIcon = n => /xmark|cancel/.test(n.icon) ? 'alert' : /check/.test(n.icon) ? 'check' : /calendar/.test(n.icon) ? 'cal' : /handshake|user/.test(n.icon) ? 'users' : 'bell';
+const ntAgo = t => { const d = (Date.now() - new Date(t).getTime()) / 1000, a = AR(), f = (n, ar, en) => a ? 'منذ ' + n + ' ' + ar : n + ' ' + en + ' ago'; if (d < 60) return a ? 'الآن' : 'Just now'; if (d < 3600) return f(Math.floor(d / 60), 'دقيقة', 'min'); if (d < 86400) return f(Math.floor(d / 3600), 'ساعة', 'h'); return DS.dt ? DS.dt(t) : new Date(t).toLocaleDateString(); };
+DS.notificationsView = async (m) => {
+  const draw = async () => {
+    const r = await DS.api('/notifications'), L = r.notifications || [];
+    DS.badges.notif = L.filter(x => !x.read).length; DS.paintBadges();
+    const day = t => { const d = new Date(t), n = new Date(); const k = x => x.toDateString(); const y = new Date(n - 864e5); return k(d) === k(n) ? 'اليوم' : k(d) === k(y) ? 'أمس' : 'أقدم'; };
+    const groups = {}; L.forEach(x => (groups[day(x.createdAt)] = groups[day(x.createdAt)] || []).push(x));
+    m.innerHTML = `<h2 class="pt">الإشعارات <span class="row">${L.some(x => !x.read) ? '<button class="btn ghost sm" id="ntall">تعليم الكل كمقروء</button>' : ''}</span></h2>` +
+      (L.length ? ['اليوم', 'أمس', 'أقدم'].filter(g => groups[g]).map(g => `<div class="ntg"><h3>${g}</h3>${groups[g].map(x => `<article class="nt ${x.read ? '' : 'un'}" data-id="${esc(x.id)}">
+        <span class="nti">${DS.ic(ntIcon(x))}</span>
+        <div class="ntb"><b>${esc(ntTitle(x))}</b><p>${ntMsg(x)}</p><small>${esc(ntAgo(x.createdAt))}</small></div>
+        <div class="nta">${/booking|حجز/i.test(x.title) ? '<button class="btn sm" data-bk="1">عرض الحجوزات</button>' : ''}<button class="ib sm" data-del="${esc(x.id)}" aria-label="حذف" title="حذف">×</button></div></article>`).join('')}</div>`).join('')
+        : `<div class="ntempty"><span>${DS.ic('bell')}</span><b>لا توجد إشعارات</b><p>هتوصلك هنا إشعارات الحجوزات الجديدة والإلغاءات فور حدوثها.</p></div>`);
+    const all = $('#ntall'); if (all) all.onclick = async () => { await DS.api('/notifications/read', { method: 'POST', body: {} }); draw(); };
+    m.onclick = async e => {
+      const d = e.target.closest('[data-del]'); if (d) { await DS.api('/notifications/' + encodeURIComponent(d.dataset.del), { method: 'DELETE' }); return draw(); }
+      const c = e.target.closest('.nt'); if (!c) return;
+      if (c.classList.contains('un')) { await DS.api('/notifications/read', { method: 'POST', body: { ids: [c.dataset.id] } }); c.classList.remove('un'); DS.badges.notif = Math.max(0, DS.badges.notif - 1); DS.paintBadges(); }
+      if (e.target.closest('[data-bk]') || (matchMedia('(max-width:560px)').matches && /booking|حجز/i.test(c.querySelector('b').textContent) && !e.target.closest('[data-del]'))) DS.go('الحجوزات');
+    };
+  };
+  await draw();
+};
+DS.badges = { notif: 0, book: 0 };
+DS.viewsList = () => VIEWS;   // read-only access for tests
+DS.paintBadges = () => {
+  const set = (el, n) => { if (!el) return; let b = el.querySelector(':scope > .nb'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('em'); b.className = 'nb'; el.appendChild(b); } b.textContent = n > 99 ? '99+' : String(n); };
+  const cnt = v => v.notif ? DS.badges.notif : v.icon === 'cal' ? DS.badges.book : 0;
+  VIEWS.forEach((v, i) => { const n = cnt(v); document.querySelectorAll(`#nav [data-i="${i}"], #tabbar .tb[data-i="${i}"], #sheet .sg [data-i="${i}"]`).forEach(el => set(el, n)); });
+  const bell = $('#bell'); if (bell) { bell.classList.toggle('hide', !VIEWS.some(v => v.notif)); set(bell, DS.badges.notif); }
+  const base = (CFG && CFG.title) || document.title.replace(/^\(\d+\)\s*/, ''); document.title = (DS.badges.notif ? `(${DS.badges.notif}) ` : '') + base;
+};
+let POLL = null;
+DS.badgesStart = () => {
+  const hasN = VIEWS.some(v => v.notif), hasB = VIEWS.some(v => v.icon === 'cal'); if (POLL || (!hasN && !hasB) || (ME && ME.applicant)) return;
+  const bell = $('#bell'); if (bell) bell.onclick = () => DS.go('الإشعارات');
+  let seen = null, lastUnread = -1;
+  const tick = async () => {
+    if (!TOKEN || document.hidden) return;
+    try {
+      if (hasN) {
+        const L = ((await DS.api('/notifications')).notifications || []), un = L.filter(x => !x.read);
+        DS.badges.notif = un.length;
+        if (seen) un.filter(x => !seen.has(x.id)).slice(0, 3).forEach(x => DS.toast('🔔 ' + ntTitle(x) + ' — ' + String(x.msg || '').replace(/^New booking (\S+) on one of your listings\.?$/, AR() ? 'حجز جديد رقم $1' : 'New booking $1')));
+        seen = new Set(L.map(x => x.id));
+        if (un.length !== lastUnread) { lastUnread = un.length; if (hasB) await bk(); }
+      } else if (hasB) await bk();
+      DS.paintBadges();
+    } catch { /* the badges just keep their last value */ }
+  };
+  const bk = async () => { const b = ((await DS.api('/bookings')).bookings || []); DS.badges.book = b.filter(x => x.status === 'completed' && (!x.ownerStatus || x.ownerStatus === 'new')).length; };
+  tick(); POLL = setInterval(tick, 40000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+};
 // ---- right panel: profile, month calendar (days with bookings are dotted), next bookings ----
 DS.side = async () => {
   const box = $('#rightp'); if (!box) return;
@@ -427,7 +491,7 @@ DS.start = (cfg) => {
     <div class="sfoot"><button id="themeBtn" class="themebtn" type="button" title="${savedTheme() === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}">${DS.ic(savedTheme() === 'light' ? 'moon' : 'sun')}</button><button id="out" title="خروج">${DS.ic('out')}</button></div></aside>
     <div class="content"><header class="top"><button class="hav" id="hav" type="button" aria-label="القائمة"></button><div class="greet"><h1 id="greet"></h1><p id="ptitle"></p></div>
       <label class="sbox">${DS.ic('search')}<input id="gs" type="search" placeholder="ابحث في الصفحة..." autocomplete="off"></label>
-      <button class="ib" id="rf" title="تحديث">${DS.ic('refresh')}</button><button class="ib mob" id="out2" title="خروج">${DS.ic('out')}</button></header><main id="main"></main></div>
+      <button class="ib hide" id="bell" type="button" title="الإشعارات" aria-label="الإشعارات">${DS.ic('bell')}</button><button class="ib" id="rf" title="تحديث">${DS.ic('refresh')}</button><button class="ib mob" id="out2" title="خروج">${DS.ic('out')}</button></header><main id="main"></main></div>
     <aside class="rightp" id="rightp"></aside></div><div id="scrim"></div><div id="toast"></div><nav id="tabbar" aria-label="القائمة"></nav><div id="sheetbg"></div><div id="sheet" role="dialog" aria-label="كل الأقسام"></div>`;
   $('#themeBtn').onclick = DS.toggleTheme;
   $('#rf').onclick = () => { DS.reload(); DS.side(); };

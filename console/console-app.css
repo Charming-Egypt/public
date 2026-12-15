@@ -204,3 +204,6 @@ html[data-theme=app] .edc>header h3{font-size:1.02rem}
 html[data-theme=app] .edc>header p{font-size:.76rem}
 html[data-theme=app] .mir .mi-name .edi,html[data-theme=app] .mir .edi[data-path=name],html[data-theme=app] .mir .edi[data-path=title]{font-size:1.2rem;min-height:3.2rem}
 html[data-theme=app] .btn{font-size:.85rem}
+html[data-theme=app] .hero .btn:not(.ghost){color:#c2410c}
+html[data-theme=app] .nb{box-shadow:0 0 0 2px var(--card,#fff),0 .3rem .6rem -.2rem rgba(225,29,72,.7)}
+html[data-theme=app] #tabbar .tb .nb{top:.1rem;inset-inline-end:calc(50% - 1.5rem)}

@@ -232,6 +232,18 @@
       if (b === 'book' && method === 'POST') return await rpc('create_booking', { p: body });
     }
 
+    // ===== notifications (owner consoles): the signed-in user's own rows; RLS + column grant allow read_at only =====
+    if (a === 'notifications') {
+      if (b === 'read' && method === 'POST') {
+        let q = sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
+        if (body && Array.isArray(body.ids) && body.ids.length) q = q.in('id', body.ids);
+        await run(q); return { success: true };
+      }
+      if (b && method === 'DELETE') { await run(sb.from('notifications').delete().eq('id', b)); return { success: true }; }
+      const rows = await run(sb.from('notifications').select('id, icon, title, msg, read_at, created_at').order('created_at', { ascending: false }).limit(100));
+      return { notifications: rows.map(n => ({ id: n.id, icon: n.icon, title: n.title, msg: n.msg, read: !!n.read_at, createdAt: n.created_at })) };
+    }
+
     // ===== bookings (owner + admin) =====
     if (a === 'bookings' && scope === 'seller') {
       if (!who.is_seller) throw fail('غير مسموح', 403);
