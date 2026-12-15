@@ -739,3 +739,7 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
   .edbar .ett h2{font-size:clamp(.95rem,4.4vw,1.15rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .edbar .ett .edh{display:none}
 }
+/* icons sitting on an orange surface are white */
+.mico summary,.mico-g button.on,.edhero,.si,.dot b,.room .rn,.evd,.btn:not(.ghost):not(.red),.edfoot .btn:not(.ghost),.ednav button.on,.cc.on,.edwel{--ico-a:#fff;--ico-b:#fff;color:#fff}
+.mico-g button:not(.on){--ico-a:var(--ta,#f97316);--ico-b:var(--ta,#f97316)}
+.mico summary i,.mico-g button i{font-size:1.1rem}
