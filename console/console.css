@@ -788,3 +788,13 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
 @media(max-width:560px){.nt{padding:.75rem}.nta{padding-inline-end:.6rem}.nta .btn{display:none}}
 .hero .btn:not(.ghost):not(.red){background:#fff;color:#c2410c;text-shadow:none}
 .ntid{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--ink);background:var(--soft);padding:.05rem .4rem;border-radius:.4rem;direction:ltr;unicode-bidi:isolate}
+/* banner / logo images fill their frame exactly (the base .simg-box has a 16:9 ratio and a max width that broke this) */
+.mir .simg-box{max-width:none!important;aspect-ratio:auto!important;border-radius:0}
+.mi-banner,.mi-logo{overflow:hidden;position:relative}
+.mi-banner .simg,.mi-logo .simg{position:absolute;inset:0;height:100%;width:100%}
+.mi-banner .simg-box,.mi-logo .simg-box{position:absolute;inset:0;width:100%;height:100%}
+.mi-banner .simg-box img,.mi-logo .simg-box img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.mir-profile .mi-banner{border-radius:0}
+.mir-profile .mi-logo{border-radius:1.6rem}
+.mir-profile .mi-wave{z-index:2}
+.mi-banner .simg-b{z-index:4}
