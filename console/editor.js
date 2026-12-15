@@ -280,8 +280,23 @@ const pkgSpec = () => {
     checks: ex.checks.map(c => c[0] === 'نوع الرحلة' ? ['نوع الباكدج', d => !!d.packageType] : c[0] === 'اسم الرحلة' ? ['اسم الباكدج', c[1]] : c) };
 };
 
+
+// ---- per-form identity: hue, headline and section icons (each publish form gets its own look) ----
+const THEME = {
+  excursion:    { hue: '#f97316', hue2: '#fb923c', hero: 'رحلة تستحق الحجز', tip: 'صور قوية وبرنامج واضح وسعر مفهوم = حجوزات أكتر', ico: { basic: '🧭', desc: '✍️', photos: '🖼️', inc: '✅', iti: '🗓️' } },
+  package:      { hue: '#f97316', hue2: '#fb923c', hero: 'باكدج متكامل', tip: 'اشرح كل يوم في الباكدج وما يشمله السعر', ico: { basic: '🎁', desc: '✍️', photos: '🖼️', inc: '✅', iti: '🗓️' } },
+  hotel:        { hue: '#f97316', hue2: '#fb923c', hero: 'صفحة فندق احترافية', tip: 'ضيف الغرف بأسعارها وسياسة الأطفال وصور حقيقية', ico: { basic: '🏨', desc: '✍️', photos: '🖼️', amen: '✨', rooms: '🛏️', avail: '📅' } },
+  restaurant:   { hue: '#f97316', hue2: '#fb923c', hero: 'منيو ومكان يفتح الشهية', tip: 'ارفع الشعار والبانر وصور الأكل وضيف المنيو بالأسعار', ico: { brand: '🎨', basic: '🍽️', desc: '✍️', photos: '🖼️', menu: '📖', contact: '📍' } },
+  branch:       { hue: '#f97316', hue2: '#fb923c', hero: 'فرع جديد', tip: 'العنوان والخريطة بيسهّلوا وصول العميل', ico: { basic: '🏢', contact: '🗺️', photos: '🖼️' } },
+  transfer:     { hue: '#f97316', hue2: '#fb923c', hero: 'خدمة نقل مريحة', tip: 'حدّد نوع السيارة والسعة والمميزات', ico: { basic: '🚐', desc: '✍️', photos: '🖼️', feat: '⭐' } },
+  journal:      { hue: '#f97316', hue2: '#fb923c', hero: 'مقال جديد', tip: 'عنوان جذاب وصور قوية ونص مرتب', ico: { basic: '📰', photos: '🖼️', body: '🧾' } },
+  destination:  { hue: '#f97316', hue2: '#fb923c', hero: 'وجهة سياحية', tip: 'عرّف السياح بالمكان بصور وموقع على الخريطة', ico: { basic: '📍', desc: '✍️', photos: '🖼️', contact: '🗺️' } },
+  nightlife:    { hue: '#f97316', hue2: '#fb923c', hero: 'ليلة لا تُنسى', tip: 'ضيف الحفلات وأنواع التذاكر وصور الأجواء', ico: { basic: '🪩', desc: '✍️', photos: '🖼️', events: '🎟️', contact: '📞' } },
+  photographer: { hue: '#f97316', hue2: '#fb923c', hero: 'ملف مصور محترف', tip: 'ارفع صورتك وأحلى أعمالك وحدّد باقاتك بأسعار ثابتة', ico: { basic: '📸', desc: '✍️', look: '👤', photos: '🎞️', packages: '📦', contact: '☎️' } }
+};
 DS.itemEditor = (host, o) => {
   const spec = o.type === 'package' ? pkgSpec() : SPEC[o.type], item = clone(o.item);
+  const TH = THEME[o.type] || { hue: '#f97316', hue2: '#fb923c', hero: '', tip: '', ico: {} };
   const ORIG = clone(o.item || {});                            // untouched copy: D is edited live, so change detection must compare against this
   const D = item;                                             // working copy
   D.gallery = (Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : [])).slice();
@@ -341,7 +356,7 @@ DS.itemEditor = (host, o) => {
     events: f => {
       const EV = D.events, num = (path, l, ph, sfx) => `<div class="edf-in"><label class="edl">${l}</label><div class="wrapi num"><input class="edi" type="number" min="0" step="any" data-path="${path}" data-ty="num" value="${getP(D, path) ?? ''}" placeholder="${ph || ''}">${sfx ? `<span class="fx">${sfx}</span>` : ''}</div></div>`;
       const txt = (path, l, type, w) => `<div class="edf-in ${w || ''}"><label class="edl">${l}</label><div class="wrapi"><input class="edi" type="${type}" dir="ltr" data-path="${path}" data-ty="text" value="${esc(getP(D, path) ?? '')}"></div></div>`;
-      return `<div class="rooms">${EV.map((ev, i) => `<div class="room ${open.has(i) ? 'open' : ''}"><div class="rh" data-act="rtoggle" data-i="${i}"><span class="rn">${i + 1}</span><div><b>${esc(tr(ev.title) || 'حفلة جديدة')}</b><small>${esc(ev.repeat === 'weekly' ? 'كل يوم ' + DAYS_AR[+ev.weekday] : (ev.date || 'بدون تاريخ'))}${ev.startTime ? ' · ' + esc(ev.startTime) : ''} · ${(ev.tickets || []).length} نوع تذكرة</small></div>
+      return `<div class="rooms">${EV.map((ev, i) => `<div class="room ${open.has(i) ? 'open' : ''}"><div class="rh" data-act="rtoggle" data-i="${i}">${(() => { const d = ev.repeat !== 'weekly' && /^\d{4}-\d\d-\d\d$/.test(ev.date || '') ? new Date(ev.date + 'T12:00:00') : null; return d ? `<span class="evd"><b>${d.getDate()}</b><em>${d.toLocaleString('en', { month: 'short' })}</em></span>` : `<span class="evd wk"><b>↻</b><em>${ev.repeat === 'weekly' ? esc(String(DAYS_AR[+ev.weekday] || '')) : '—'}</em></span>`; })()}<div><b>${esc(tr(ev.title) || 'حفلة جديدة')}</b><small>${esc(ev.repeat === 'weekly' ? 'كل يوم ' + DAYS_AR[+ev.weekday] : (ev.date || 'بدون تاريخ'))}${ev.startTime ? ' · ' + esc(ev.startTime) : ''} · ${(ev.tickets || []).length} نوع تذكرة</small></div>
         <span class="rb2"><button type="button" data-act="evdup" data-i="${i}" title="نسخ">⧉</button><button type="button" data-act="evdel" data-i="${i}" title="حذف">🗑</button><i class="ch">⌄</i></span></div>
         <div class="rbody"><div class="g6">
           <div class="edf-in c6"><label class="edl">اسم الحفلة<i class="rq">*</i></label><div class="wrapi">${i18nInput(`events.${i}.title`, { ph: 'Example: Friday Night Live with DJ Karim', max: 80 }, ev.title)}</div></div>
@@ -353,7 +368,7 @@ DS.itemEditor = (host, o) => {
           <div class="edf-in c4"><label class="edl">قواعد اللبس</label><div class="wrapi">${i18nInput(`events.${i}.dressCode`, { ph: 'Example: Smart casual', max: 80 }, ev.dressCode)}</div></div>
           <div class="c2">${num(`events.${i}.minAge`, 'أقل سن', '18')}</div>
           <div class="edf-in c6"><label class="edl">التذاكر والطاولات<i class="rq">*</i></label>
-            ${(ev.tickets || []).map((tk, j) => `<div class="tkr" style="margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:16px">
+            ${(ev.tickets || []).map((tk, j) => `<div class="tkr ${tk.type === 'table' ? 'is-table' : ''}"><div class="tkh"><span>${tk.type === 'table' ? '🪑' : '🎟️'}</span><b>${esc(tr(tk.name) || (tk.type === 'table' ? 'طاولة' : 'تذكرة'))}</b>${Number(tk.price) > 0 ? `<em>${Number(tk.price).toLocaleString('en')} EGP</em>` : ''}</div>
               <div class="tk-1"><div class="wrapi">${i18nInput(`events.${i}.tickets.${j}.name`, { ph: 'Example: General entry (1 drink) / VIP table for 6', max: 60 }, tk.name)}</div></div>
               <div class="tk-1">${pickBtn(`events.${i}.tickets.${j}.type`, 'text', 'النوع', [['ticket', 'تذكرة (للفرد)'], ['table', 'طاولة']], tk.type === 'table' ? 'table' : 'ticket')}</div>
               <div class="tk-1">${num(`events.${i}.tickets.${j}.price`, tk.type === 'table' ? 'سعر الطاولة' : 'سعر التذكرة', '', 'EGP')}</div>
@@ -377,8 +392,8 @@ DS.itemEditor = (host, o) => {
     },
     itinerary: f => {
       const L = D.itinerary;
-      return `<div class="iti">${L.map((r, i) => `<div class="ir"><div class="dot"><b>${i + 1}</b></div><div class="irb">
-        <div class="irh"><input class="edi tm" type="time" data-path="itinerary.${i}.time" data-ty="text" value="${esc(r.time || '')}"><div class="mv"><button type="button" data-act="iup" data-i="${i}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-act="idn" data-i="${i}" ${i < L.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-act="idel" data-i="${i}">حذف</button></div></div>
+      return `<div class="iti">${L.map((r, i) => `<div class="ir"><div class="itm"><input class="edi tm" type="time" data-path="itinerary.${i}.time" data-ty="text" value="${esc(r.time || '')}" aria-label="الوقت"></div><div class="dot"><b>${i + 1}</b></div><div class="irb">
+        <div class="mv"><button type="button" data-act="iup" data-i="${i}" ${i ? '' : 'disabled'} aria-label="أعلى">↑</button><button type="button" data-act="idn" data-i="${i}" ${i < L.length - 1 ? '' : 'disabled'} aria-label="أسفل">↓</button><button type="button" data-act="idel" data-i="${i}" aria-label="حذف">🗑</button></div>
         <div class="wrapi">${i18nInput(`itinerary.${i}.title`, { ph: 'Step title, e.g. Sailing out to the reef' }, r.title)}</div>
         <div class="wrapi">${i18nInput(`itinerary.${i}.description`, { long: 1, rows: 2, ph: 'Step details (optional)' }, r.description)}</div></div></div>`).join('')}
         <button type="button" class="btn ghost" data-act="iadd">+ إضافة خطوة</button></div>`;
@@ -425,7 +440,23 @@ DS.itemEditor = (host, o) => {
     },
   };
   const field = f => `<div class="edf ${f.w || 'full'}" data-f="${f.k}">${K[f.kind](f)}</div>`;
-  const sections = () => spec.sections.map((s, i) => `<section class="edc" id="sec-${s.id}"><header><span class="si">${i + 1}</span><div><h3>${s.t}</h3><p>${s.s || ''}</p></div></header><div class="edg">${s.f.map(field).join('')}</div></section>`).join('');
+  // ---------- page-mirror: the top of every form is laid out like the public page of the same item ----------
+  const allF = spec.sections.flatMap(x => x.f), FD = k => allF.find(x => x.k === k);
+  const MIR = o.type === 'restaurant' ? { layout: 'profile', banner: 'banner', logo: 'logo', name: 'name', chips: ['venueType'], more: ['cuisine', 'priceLevel'], serif: 1 }
+    : o.type === 'photographer' ? { layout: 'profile', banner: 'banner', logo: 'image', name: 'name', chips: [], more: ['tagline', 'location', 'experienceYears'], serif: 1 }
+    : { layout: 'cover', name: spec.nameKey, chips: ['category', 'venueType', 'packageType', 'type', 'vehicleType'].filter(k => FD(k) && FD(k).kind === 'chips').slice(0, 1), more: ['location', 'area', 'author'].filter(k => FD(k)) };
+  const mirKeys = [MIR.banner, MIR.logo, MIR.name, ...MIR.chips, ...MIR.more].filter(k => k && FD(k));
+  const SECS = spec.sections.map(x => ({ ...x, f: x.f.filter(f => !mirKeys.includes(f.k)) })).filter(x => x.f.length);
+  const mf = k => FD(k) ? field({ ...FD(k), l: FD(k).kind === 'image' ? '' : FD(k).l }) : '';
+  const mirror = () => {
+    const nameF = FD(MIR.name), chips = MIR.chips.map(mf).join(''), more = MIR.more.map(mf).join('');
+    if (MIR.layout === 'profile') return `<div class="mir mir-profile"><div class="mi-banner">${mf(MIR.banner)}<svg class="mi-wave" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 22 C60 0 120 38 200 20 S340 2 400 24 V40 H0Z"/></svg></div>
+      <div class="mi-row"><div class="mi-logo">${mf(MIR.logo)}</div><div class="mi-id">${mf(MIR.name)}${chips}</div></div><div class="mi-more">${more}</div></div>`;
+    return `<div class="mir mir-cover"><div class="mi-hero" id="mircover"><span class="mi-ph">🖼️<b>الغلاف = أول صورة في المعرض</b></span><button type="button" class="mi-gb" data-act="jump" data-id="photos">إدارة الصور</button></div>
+      <div class="mi-body">${chips ? `<div class="mi-cat">${chips}</div>` : ''}<div class="mi-name">${nameF ? mf(MIR.name) : ''}</div><div class="mi-more">${more}</div></div></div>`;
+  };
+  const paintCover = () => { const el = $('#mircover', host); if (!el) return; const u = D.gallery && D.gallery[0], ok = u && DS.safeSrc(u); el.style.backgroundImage = ok ? `url("${DS.safeSrc(u)}")` : ''; el.classList.toggle('has', !!ok); };
+  const sections = () => mirror() + SECS.map((s, i) => `<section class="edc" id="sec-${s.id}"><header><span class="si" data-n="${i + 1}">${TH.ico[s.id] || (i + 1)}</span><div><h3>${s.t}</h3><p>${s.s || ''}</p></div></header><div class="edg">${s.f.map(field).join('')}</div></section>`).join('');
 
   // ---------- side column ----------
   const score = () => { const r = spec.checks.map(([l, fn]) => [l, !!fn(D)]); return { r, pct: Math.round(r.filter(x => x[1]).length / r.length * 100) }; };
@@ -436,23 +467,25 @@ DS.itemEditor = (host, o) => {
       <div id="sidex"></div>`;
   };
   const paintTop = (r, pct) => { const q = id => $(id, host); if (q('#pct2')) { q('#pct2').textContent = pct + '%'; q('#pbar2').style.width = pct + '%'; const n = r.find(x => !x[1]); q('#nextstep').textContent = n ? n[0] : 'كل البيانات جاهزة'; } };
-  const refreshScore = () => { const { r, pct } = score(); paintTop(r, pct); $('#pct', host).textContent = pct + '%'; $('#pbar', host).style.width = pct + '%'; $('#ck', host).innerHTML = r.map(([l, ok]) => `<li class="${ok ? 'ok' : ''}">${l}</li>`).join(''); };
+  const refreshScore = () => { const { r, pct } = score(); paintTop(r, pct); paintCover(); $('#pct', host).textContent = pct + '%'; $('#pbar', host).style.width = pct + '%'; $('#ck', host).innerHTML = r.map(([l, ok]) => `<li class="${ok ? 'ok' : ''}">${l}</li>`).join(''); };
 
   // ---------- page ----------
-  host.innerHTML = `<div class="ed"><div class="edbar"><button type="button" class="ib" data-act="back" aria-label="رجوع">→</button><div class="ett"><h2>${isNew ? 'إضافة ' + spec.title + (spec.fem ? ' جديدة' : ' جديد') : 'تعديل: ' + esc(tr(item[spec.nameKey]) || item.id)}</h2><span class="edh" id="dirty">${isNew ? 'لم يتم الحفظ بعد' : 'كل التعديلات محفوظة'}</span></div>
+  host.innerHTML = `<div class="ed" data-type="${o.type}" data-mir="${MIR.layout}" style="--ta:${TH.hue};--ta2:${TH.hue2}"><div class="edbar"><button type="button" class="ib" data-act="back" aria-label="رجوع">→</button><div class="ett"><h2>${isNew ? 'إضافة ' + spec.title + (spec.fem ? ' جديدة' : ' جديد') : 'تعديل: ' + esc(tr(item[spec.nameKey]) || item.id)}</h2><span class="edh" id="dirty">${isNew ? 'لم يتم الحفظ بعد' : 'كل التعديلات محفوظة'}</span></div>
     <button type="button" class="btn ghost" data-act="back">إلغاء</button><button type="button" class="btn" id="saveb" data-act="save">حفظ ${isNew ? 'ونشر' : 'التعديلات'}</button></div>
     <div class="edprog"><div class="epr1"><span>اكتمال الصفحة</span><b id="pct2"></b></div><div class="pbar"><i id="pbar2"></i></div></div>
-    <div class="edwel"><span class="ewi">✦</span><div><b>أكمل بيانات صفحتك لتظهر للعملاء</b><small>الخطوة التالية: <em id="nextstep"></em></small></div></div>
+    <div class="edhero"><span class="ehi">${spec.icon}</span><div><b>${TH.hero}</b><small>${TH.tip}</small><small class="nx">الخطوة التالية: <em id="nextstep"></em></small></div></div>
+    <nav class="ednav">${SECS.map((x, i) => `<button type="button" data-act="jump" data-id="${x.id}"><i>${TH.ico[x.id] || i + 1}</i>${x.t}</button>`).join('')}</nav>
     <div class="edgrid"><div class="edmain" id="edmain"><div class="edc tbanner"><div class="tbh"><span class="si">🌐</span><b>اكتب بالإنجليزي بس</b></div><p>أدخل كل البيانات بالإنجليزية. عند الحفظ بتتترجم تلقائيًا لباقي لغات الموقع:</p><div id="tl" class="tbl"></div>${{ hotel: 'اسم الفندق بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.', restaurant: 'اسم المطعم بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.', nightlife: 'اسم المكان بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.' }[o.type] ? `<div class="tbn">${{ hotel: 'اسم الفندق بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.', restaurant: 'اسم المطعم بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.', nightlife: 'اسم المكان بيتكتب بحروف كل لغة بنفس نطقه، من غير ترجمة المعنى.' }[o.type]}</div>` : ''}<label class="sw tbr"><input type="checkbox" id="retr"><span>أعد ترجمة كل النصوص (يكتب فوق الترجمات الحالية)</span></label></div>${sections()}</div><aside class="edside" id="edside">${sideHtml()}</aside></div><div class="edfoot"><button type="button" class="btn ghost" data-act="back">إلغاء</button><button type="button" class="btn" data-act="save">${isNew ? 'حفظ ونشر' : 'حفظ التعديلات'} ✓</button></div></div>`;
   const root = $('.ed', host), main = $('#edmain', host);
-  { const { r, pct } = score(); paintTop(r, pct); }
+  { const { r, pct } = score(); paintTop(r, pct); paintCover(); }
+  { const b = $('.tbanner', main), m = $('.mir', main); if (b && m) m.after(b); }
   const tlabel = () => { $('#tl', host).innerHTML = LANGS.filter(l => l !== cur).map(l => `<bdi dir="auto" class="tlc">${esc(LN[l])}</bdi>`).join(''); }; tlabel();   // chips: mixed Arabic/Latin names keep their own direction
   if (o.side) o.side($('#sidex', host), D);                                           // admin extras (owner, status…)
   if (o.extra) $('#sidex', host).insertAdjacentHTML('afterbegin', `<div class="edc side-c"><h4>إعدادات الإدارة</h4>${o.extra.map(x => x.kind === 'bool' ? `<label class="sw" style="margin-bottom:10px"><input type="checkbox" data-path="${x.k}" data-ty="bool" ${D[x.k] ? 'checked' : ''}><span>${esc(x.l)}</span></label>` : `<div class="edf-in" style="margin-bottom:10px"><label class="edl">${esc(x.l)}</label><div class="wrapi num"><input class="edi" type="number" step="any" min="0" data-path="${x.k}" data-ty="num" value="${D[x.k] ?? ''}"></div></div>`).join('')}</div>`);
 
   const markDirty = () => { if (!dirty) { dirty = true; $('#dirty', host).textContent = 'توجد تعديلات غير محفوظة'; $('#dirty', host).classList.add('warn'); } };
   const redraw = k => { const f = spec.sections.flatMap(s => s.f).find(x => x.k === k), el = $(`.edf[data-f="${k}"]`, main); if (el && f) el.innerHTML = K[f.kind](f); };
-  const redrawAll = () => { const y = window.scrollY; main.innerHTML = sections(); window.scrollTo(0, y); };
+  const redrawAll = () => { const y = window.scrollY; main.innerHTML = sections(); window.scrollTo(0, y); paintCover(); };
   const upload = async files => {
     const max = (spec.sections.flatMap(s => s.f).find(x => x.kind === 'gallery') || {}).max || 12; let n = 0;
     for (const f of files) {
@@ -621,6 +654,7 @@ DS.itemEditor = (host, o) => {
     }
   }
   const A = {
+    jump: b => { const t = $('#sec-' + b.dataset.id, host); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     back: () => { if (dirty && !confirm('توجد تعديلات غير محفوظة. هل تريد المغادرة دون حفظ؟')) return; window.onbeforeunload = null; o.onBack(); },
     cat: b => { const fl = spec.sections.flatMap(x => x.f).find(x => x.k === b.dataset.k); D[b.dataset.k] = fl && fl.num ? Number(b.dataset.v) : b.dataset.v; markDirty(); redraw(b.dataset.k); refreshScore(); },
     step: b => { const k = b.dataset.k; D[k] = Math.max(1, (Number(D[k]) || 0) + Number(b.dataset.d)); markDirty(); redraw(k); refreshScore(); },

@@ -552,10 +552,152 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
   .edbar{padding:10px 14px;border-radius:20px}
   .edprog{display:block;position:sticky;top:70px;z-index:29;margin:-6px 4px 14px;padding:10px 14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--glass-b);box-shadow:var(--sh)}
   .epr1{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;font-weight:700;color:var(--muted)}.epr1 b{color:var(--accent);font-size:15px;font-weight:800}
-  .edwel{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--accent),var(--accent2,#ff8a3d));box-shadow:0 14px 28px -16px var(--accent)}
-  .edwel .ewi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:20px;flex:none}
-  .edwel b{display:block;font-size:14.5px;font-weight:800}.edwel small{display:block;opacity:.92;font-size:12px;margin-top:2px}.edwel em{font-style:normal;font-weight:800}
   .edfoot{display:flex;gap:10px;position:fixed;inset-inline:0;bottom:0;z-index:95;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
   .edfoot .btn{min-height:50px;border-radius:16px;font-size:15px;font-weight:800;justify-content:center}.edfoot .btn.ghost{flex:1}.edfoot .btn:not(.ghost){flex:2.2}
   body:has(.ed) #tabbar,body:has(.ed) #fab{display:none!important}
 }
+/* ---- per-form identity (hue set inline by editor.js as --ta/--ta2) ---- */
+.ed{--ta:var(--accent);--ta2:var(--accent)}
+.edhero{display:flex!important;align-items:center;gap:16px;padding:20px 22px;margin-bottom:14px;border-radius:24px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(125deg,var(--ta),var(--ta2));box-shadow:0 18px 34px -20px var(--ta)}
+.edhero::after{content:"";position:absolute;inset-inline-end:-40px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.14)}
+.edhero::before{content:"";position:absolute;inset-inline-end:60px;bottom:-70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.09)}
+.edhero .ehi{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:29px;flex:none;position:relative;z-index:1;backdrop-filter:blur(4px)}
+.edhero div{position:relative;z-index:1}.edhero b{display:block;font-size:19px;font-weight:800;letter-spacing:-.2px}
+.edhero small{display:block;opacity:.93;font-size:12.5px;margin-top:3px;line-height:1.55}.edhero .nx{margin-top:7px;font-weight:700}.edhero em{font-style:normal;background:rgba(255,255,255,.22);padding:2px 9px;border-radius:99px}
+.ednav{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 6px;scrollbar-width:none;position:sticky;top:84px;z-index:28}
+.ednav::-webkit-scrollbar{display:none}
+.ednav button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--glass-b);background:var(--card,var(--fld));color:var(--ink);font:700 12.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ednav button i{font-style:normal;font-size:14px}
+.ednav button:hover{border-color:var(--ta);color:var(--ta)}
+.ed .si{background:linear-gradient(145deg,var(--ta),var(--ta2));box-shadow:0 8px 18px -8px var(--ta);font-size:19px;position:relative}
+.ed .si[data-n]::after{content:attr(data-n);position:absolute;inset-block-end:-5px;inset-inline-end:-5px;min-width:17px;height:17px;border-radius:99px;background:var(--card,var(--fld));color:var(--ta);font:800 10px/17px inherit;text-align:center;border:1.5px solid var(--ta)}
+.ed .edc:not(.side-c):not(.tbanner){border-top:3px solid var(--ta)}
+.ed .pbar i{background:linear-gradient(90deg,var(--ta),var(--ta2))}
+.ed .pc2,.ed .epr1 b{color:var(--ta)}
+.ed .edi:focus{border-color:var(--ta);box-shadow:0 0 0 3px color-mix(in srgb,var(--ta) 18%,transparent)}
+.ed .edbar .btn:not(.ghost),.ed .edfoot .btn:not(.ghost){background:linear-gradient(120deg,var(--ta),var(--ta2));box-shadow:0 12px 24px -12px var(--ta)}
+@media(max-width:1100px){.ednav{top:128px}}
+/* hero artwork: same brand orange, different motif per form */
+.ed[data-type=excursion] .edhero,.ed[data-type=package] .edhero,.ed[data-type=destination] .edhero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cpath d='M0 12q15-12 30 0t30 0 30 0 30 0' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='3'/%3E%3C/svg%3E"),linear-gradient(125deg,var(--ta),var(--ta2));background-repeat:repeat-x,no-repeat;background-position:bottom 14px left,0 0}
+.ed[data-type=hotel] .edhero,.ed[data-type=branch] .edhero{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 2px,transparent 2px 16px),linear-gradient(125deg,var(--ta),var(--ta2))}
+.ed[data-type=restaurant] .edhero,.ed[data-type=transfer] .edhero{background-image:radial-gradient(rgba(255,255,255,.18) 1.6px,transparent 1.8px),linear-gradient(125deg,var(--ta),var(--ta2));background-size:16px 16px,100% 100%}
+.ed[data-type=nightlife] .edhero,.ed[data-type=journal] .edhero{background-image:conic-gradient(from 200deg at 85% 20%,rgba(255,255,255,.16),transparent 25%,rgba(255,255,255,.1) 50%,transparent 75%),linear-gradient(125deg,var(--ta),var(--ta2))}
+.ed[data-type=photographer] .edhero{background-image:radial-gradient(circle at 88% 30%,transparent 26px,rgba(255,255,255,.2) 27px 29px,transparent 30px 44px,rgba(255,255,255,.12) 45px 47px,transparent 48px),linear-gradient(125deg,var(--ta),var(--ta2))}
+/* ===== page-mirror: form header laid out like the public page ===== */
+.mir{margin-bottom:16px;border-radius:26px;background:var(--card,var(--fld));border:1px solid var(--glass-b);box-shadow:var(--sh);overflow:hidden;position:relative}
+.mir .edf{margin:0;padding:0}
+.mir .edl{display:none}
+.mir .edf-in{margin:0}
+.mir .edh{font-size:11.5px}
+/* image zones */
+.mir .simg{position:relative;height:100%}
+.mir .simg-box{width:100%;height:100%;min-height:0;border-radius:0;border:0;background:repeating-linear-gradient(135deg,var(--soft) 0 10px,var(--w1,var(--soft)) 10px 20px);display:grid;place-items:center;overflow:hidden}
+.mir .simg-box img{width:100%;height:100%;object-fit:cover;display:block}
+.mir .simg-box>span{font-size:12px;font-weight:700;color:var(--muted)}
+.mir .simg .simg-b{position:absolute;inset-inline-end:10px;bottom:10px;display:flex;gap:6px;z-index:3}
+.mir .simg .simg-b .btn{background:rgba(255,255,255,.92);color:#222;border:0;min-height:32px;padding:0 12px;border-radius:99px;font-size:12px;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.mir .simg>.edh{display:none}
+/* profile layout (restaurant / photographer) */
+.mir-profile .mi-banner{height:168px;position:relative}.mir-profile .mi-banner .edf,.mir-profile .mi-banner .edf-in{height:100%}
+.mi-wave{position:absolute;inset-inline:0;bottom:-1px;width:100%;height:34px;pointer-events:none;fill:var(--card,#fff)}
+.mir-profile .mi-row{display:flex;gap:16px;align-items:flex-end;padding:0 20px;margin-top:-52px;position:relative;z-index:2}
+.mir-profile .mi-logo{width:104px;height:104px;flex:none;border-radius:26px;overflow:hidden;border:4px solid var(--card,#fff);box-shadow:0 14px 26px -12px rgba(0,0,0,.45);background:var(--soft)}
+.mir-profile .mi-logo .edf,.mir-profile .mi-logo .edf-in{height:100%}
+.mir-profile .mi-logo .simg-b{inset-inline:6px;bottom:6px;justify-content:center}.mir-profile .mi-logo .simg-b .btn{padding:0 9px;min-height:26px;font-size:11px}.mir-profile .mi-logo .simg-b .btn+.btn{display:none}
+.mir-profile .mi-id{flex:1;min-width:0;padding-bottom:4px}
+.mir-profile .mi-more{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 20px}
+.mir-profile .mi-more .edf.full,.mir-profile .mi-more .edf:first-child:nth-last-child(odd){grid-column:1/-1}
+/* cover layout (hotel, excursion, nightlife …) */
+.mir-cover .mi-hero{height:210px;position:relative;background:linear-gradient(135deg,var(--soft),var(--w2,var(--soft))) center/cover;display:grid;place-items:center;border-radius:0 0 30px 30px;overflow:hidden}
+.mir-cover .mi-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 40%,rgba(0,0,0,.35))}
+.mir-cover .mi-hero.has .mi-ph{display:none}
+.mi-ph{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:30px;position:relative;z-index:1}.mi-ph b{font-size:12px;color:var(--muted)}
+.mi-gb{position:absolute;inset-inline-end:12px;bottom:14px;z-index:2;border:0;border-radius:99px;padding:8px 14px;font:800 12px inherit;font-family:inherit;background:rgba(255,255,255,.94);color:#222;cursor:pointer;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.mir-cover .mi-body{padding:18px 20px 20px}
+.mir-cover .mi-cat .edf-in .cchips{gap:6px}
+.mir-cover .mi-name{margin-top:12px}
+.mir-cover .mi-more{margin-top:12px;display:grid;gap:12px}
+/* name input looks like the page title */
+.mir .mi-name .edi,.mir .mi-id .edf[data-f] .edi[data-path=name],.mir .edi[data-path=name],.mir .edi[data-path=title]{font-size:22px;font-weight:800;min-height:54px;border-radius:16px;letter-spacing:-.3px}
+.mir-profile .mi-id .cchips{margin-top:8px}
+/* public pages use serif headings on profile pages */
+.ed[data-mir=profile] .edc>header h3{font-family:Georgia,'Times New Roman',serif;font-size:19px}
+/* hotel/cover style: orange bar before section titles */
+.ed[data-mir=cover] .edc>header h3{border-inline-start:4px solid var(--ta);padding-inline-start:10px}
+.mir .edf{width:100%!important;max-width:none!important;flex:none!important;min-width:0}
+.mir .mi-banner .edf,.mir .mi-logo .edf{height:100%}
+.mir .cchips{display:flex;flex-wrap:wrap;gap:8px}
+.mir .mi-more{align-items:start}
+.mir-profile .mi-more .edf:has(.cchips){grid-column:1/-1}
+.mir-profile .mi-banner .simg-b .btn+.btn{display:inline-flex}
+.mir-profile .mi-banner .simg-b{top:12px;bottom:auto}
+.mir-profile .mi-logo .simg-box>span{font-size:0}.mir-profile .mi-logo .simg-box>span::before{content:"📷";font-size:28px}
+.mir .mi-more .edl{display:block;font-size:11.5px;margin-bottom:5px}
+/* ===== sections styled like the public blocks ===== */
+/* portfolio / gallery: rounded squares + dashed add tile (like the public Portfolio Gallery) */
+.gal{display:flex;flex-direction:column;gap:12px}
+.gal .gg{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:0;order:1}
+.gal .gi{aspect-ratio:1;border-radius:20px;border:0;box-shadow:0 10px 20px -14px rgba(0,0,0,.5)}
+.gal .gi.cover{box-shadow:0 0 0 3px var(--ta,var(--accent)),0 10px 20px -14px rgba(0,0,0,.5)}
+.gal .gi .gt{opacity:1;inset-block-start:auto;bottom:6px;inset-inline:6px;justify-content:center}
+.gal .drop{order:0;flex-direction:row;justify-content:center;gap:12px;padding:16px;border:2px dashed var(--ta,var(--accent));border-radius:20px;background:color-mix(in srgb,var(--ta,var(--accent)) 7%,var(--fld))}
+.gal .drop::before{content:"＋";font-size:26px;font-weight:300;color:var(--ta,var(--accent));line-height:1}
+.gal .drop b{color:var(--ta,var(--accent));font-size:13.5px}.gal .drop span{display:none}
+.gal .gurl{order:2}
+/* rooms / packages as product cards */
+.room{border-radius:22px;border:1px solid var(--glass-b);box-shadow:0 14px 26px -22px rgba(0,0,0,.45);background:var(--card,var(--fld))}
+.room .rn{background:linear-gradient(145deg,var(--ta,var(--accent)),var(--ta2,var(--accent)));color:#fff;border:0;box-shadow:0 8px 16px -8px var(--ta,var(--accent))}
+.room .rh b{font-size:15px}
+.room .rh small{display:inline-block;margin-top:4px;padding:3px 11px;border-radius:99px;background:color-mix(in srgb,var(--ta,var(--accent)) 12%,transparent);color:var(--ta,var(--accent));font-weight:800}
+.ed[data-mir=profile] .room .rh b{font-family:Georgia,'Times New Roman',serif}
+/* menu: category circle + item cards */
+.mcat{border-radius:22px;border:1px solid var(--glass-b);background:var(--card,var(--fld));padding:14px;margin-bottom:14px}
+.mico summary{background:linear-gradient(145deg,var(--ta,var(--accent)),var(--ta2,var(--accent)));color:#fff;box-shadow:0 8px 16px -8px var(--ta,var(--accent))}
+.mit{border-radius:18px;border:1px solid var(--glass-b);background:var(--card,var(--fld));box-shadow:0 10px 20px -18px rgba(0,0,0,.5)}
+.mit .mimg{border-radius:16px}
+.mit .wrapi.num{background:color-mix(in srgb,var(--ta,var(--accent)) 10%,transparent);border-radius:99px}
+/* add buttons become dashed brand tiles */
+.rooms>.btn.ghost,.menu>.btn.ghost,.mcat>.btn.ghost{border:2px dashed var(--ta,var(--accent));color:var(--ta,var(--accent));background:transparent;border-radius:18px;min-height:48px;font-weight:800}
+/* info-style inputs: icon-like tinted tiles for numeric/price fields */
+.ed .wrapi.num .fx{background:color-mix(in srgb,var(--ta,var(--accent)) 12%,transparent);color:var(--ta,var(--accent));font-weight:800}
+/* section header like public page titles */
+.ed .edc>header p{color:var(--muted)}
+.ed .edc{box-shadow:0 18px 34px -28px rgba(0,0,0,.5)}
+.rooms>.btn.ghost,.menu>.btn.ghost,.mcat>.btn.ghost{border:2px dashed var(--ta,var(--accent))!important;color:var(--ta,var(--accent))!important;background:color-mix(in srgb,var(--ta,var(--accent)) 6%,transparent)!important}
+.ed .si[data-n]::after{min-width:15px;height:15px;font-size:9px;line-height:14px;inset-block-end:-6px;inset-inline-end:-6px}
+/* ===== itinerary = the public timeline (time · numbered dot on a line · soft card) ===== */
+.iti{gap:0;position:relative}
+.iti .ir{display:grid;grid-template-columns:78px 34px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding-bottom:14px}
+.iti .ir::before{content:"";position:absolute;inset-inline-start:calc(78px + 10px + 16px);top:34px;bottom:-2px;width:2px;background:linear-gradient(var(--ta,var(--accent)),color-mix(in srgb,var(--ta,var(--accent)) 10%,transparent))}
+.iti .ir:last-of-type::before{display:none}
+.iti .itm{padding-top:2px}
+.iti .itm .tm{width:100%;min-height:36px;padding:0 6px;text-align:center;font-weight:800;font-size:13px;color:var(--ta,var(--accent));background:color-mix(in srgb,var(--ta,var(--accent)) 10%,transparent);border:0;border-radius:12px}
+.iti .dot{position:relative;z-index:1}
+.iti .dot b{width:34px;height:34px;background:linear-gradient(145deg,var(--ta,var(--accent)),var(--ta2,var(--accent)))!important;color:#fff!important;border:0!important;box-shadow:0 8px 16px -8px var(--ta,var(--accent))}
+.iti .irb{position:relative;border:0;background:var(--soft);border-radius:20px;padding:14px 14px 14px;gap:8px}
+.iti .irb .mv{position:absolute;inset-inline-end:8px;top:8px;display:flex;gap:2px;z-index:2}
+.iti .irb .mv button{width:28px;height:28px;padding:0;border-radius:9px;font-size:13px;border:0;background:transparent;color:var(--muted)}
+.iti .irb .mv button:hover:not(:disabled){background:color-mix(in srgb,var(--ta,var(--accent)) 14%,transparent);color:var(--ta,var(--accent))}
+.iti .irb .wrapi:first-of-type{padding-inline-end:92px}
+.iti .irb .wrapi:first-of-type .edi{font-weight:800;font-size:15px;background:transparent;border-color:transparent;padding-inline-start:2px}
+.iti .irb .wrapi:first-of-type .edi:focus{background:var(--fld);border-color:var(--ta,var(--accent))}
+.iti .irb .wrapi:nth-of-type(2) .edi{background:transparent;border-color:transparent;color:var(--muted);padding-inline-start:2px}
+.iti .irb .wrapi:nth-of-type(2) .edi:focus{background:var(--fld);border-color:var(--ta,var(--accent))}
+.iti>.btn.ghost{margin-top:4px;border:2px dashed var(--ta,var(--accent))!important;color:var(--ta,var(--accent))!important;border-radius:18px;min-height:48px;font-weight:800;background:color-mix(in srgb,var(--ta,var(--accent)) 6%,transparent)!important}
+/* ===== nightlife events = public event card: gradient date block + orange ticket rows ===== */
+.evd{flex:none;width:56px;height:64px;border-radius:14px;background:linear-gradient(160deg,var(--ta,var(--accent)),var(--ta2,var(--accent)));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;box-shadow:0 10px 18px -10px var(--ta,var(--accent))}
+.evd b{font-size:24px;font-weight:800}.evd em{font-style:normal;font-size:11.5px;text-transform:uppercase;font-weight:700;opacity:.92}.evd.wk b{font-size:22px}
+.tkr{margin-bottom:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ta,var(--accent)) 9%,transparent);border:1px solid color-mix(in srgb,var(--ta,var(--accent)) 22%,transparent)}
+.tkr .tkh{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.tkr .tkh span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--card,var(--fld));font-size:17px;flex:none}
+.tkr .tkh b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkr .tkh em{font-style:normal;font-weight:800;color:var(--ta,var(--accent));font-size:14px}
+.tkr .edi{background:var(--card,var(--fld))}
+.room .rh .evd+div b{font-size:15px}
+.iti .itm .tm::-webkit-calendar-picker-indicator{display:none}
+.iti .irb .mv{position:static;align-self:flex-end;margin:-6px -4px -4px}
+.iti .irb .wrapi:first-of-type{padding-inline-end:0}
+.room .rh small{display:block;width:fit-content;max-width:100%;border-radius:12px;line-height:1.5}
+.iti .itm .tm{font-size:12px;padding:0 4px;letter-spacing:-.3px}
+.iti .irb .wrapi:first-of-type .edi{font-size:14px;padding-inline-end:4px}
+@media(max-width:430px){.iti .ir{grid-template-columns:70px 32px minmax(0,1fr);gap:8px}.iti .ir::before{inset-inline-start:calc(70px + 8px + 15px)}}
