@@ -803,3 +803,21 @@ i.bd[class*="s-"]{color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,tra
 .mir{background:var(--mirbg,var(--card,#fff))}
 .mir .mi-wave{fill:var(--mirbg,#fff);height:clamp(2.2rem,5vw,3.4rem);bottom:-1px;z-index:2}
 .mir-profile .mi-logo{border-color:var(--mirbg,#fff)}
+
+/* ---- amenity picker: tap the standard services (each with its own icon) instead of typing ---- */
+.amsr{position:relative;margin-bottom:.75rem}
+.amsr>i{position:absolute;inset-inline-start:.9rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none}
+.amsr .amq{padding-inline-start:2.5rem;width:100%}
+.amg{margin:.9rem 0 0}.amg>h5{display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem;font-size:.8125rem;font-weight:800;color:var(--muted,#9a9aa5);letter-spacing:.02em}
+.amg>h5 i{font-size:1rem}
+.amgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}
+.amt{position:relative;display:flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:.55rem .75rem;border-radius:.9rem;border:1px solid var(--bd,rgba(127,127,127,.25));background:var(--fld,rgba(127,127,127,.08));color:inherit;font:inherit;font-size:.8125rem;font-weight:600;text-align:start;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.amt i{font-size:1.25rem;flex:none}.amt span{flex:1;min-width:0;line-height:1.25}
+.amt .ck{display:none;font-style:normal;font-size:.75rem;font-weight:900}
+.amt:active{transform:scale(.97)}
+.amt.on{background:linear-gradient(135deg,#f97316,#fb923c);border-color:transparent;color:#fff;box-shadow:0 .25rem .75rem rgba(249,115,22,.3);--ico-a:#fff;--ico-b:#fff}
+.amt.on .ck{display:inline}
+.amt[hidden],.amg[hidden],.amno[hidden]{display:none!important}
+.amcu .tagbox{margin-top:.1rem}
+@media(max-width:480px){.amgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.amn{position:absolute;inset-inline-end:.9rem;top:50%;transform:translateY(-50%);font-size:.75rem;font-weight:700;opacity:.8}.amn b{color:#f97316;font-size:.9rem}

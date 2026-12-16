@@ -961,24 +961,50 @@ function showHotelPage(hotelId, opts = {}) {
 function closeHotelPage() { const p = document.getElementById('hotelDetailPage'); if (p) p.remove(); nav.go('hotels'); }
 function onGalleryScroll(el) { const idx = Math.round(el.scrollLeft / el.clientWidth); document.querySelectorAll('#galleryDots .gallery-dot').forEach((d, i) => d.classList.toggle('active', i === idx)); }
 function amenityIcon(a) {
+  const cat = window.DS_AMEN && DS_AMEN.icon(a); if (cat) return cat;   // the standard amenity list (any language) has its own icon
   const n = String(a || '').toLowerCase();
   const map = [
-    [/wi-?fi|internet|واي|انترنت|إنترنت/, 'fa-wifi'], [/breakfast|فطار|إفطار|افطار/, 'fa-mug-saucer'], [/all[\s-]*inclusive|شامل/, 'fa-gem'],
-    [/pool|swim|حمام سباحة|سباحة|مسبح/, 'fa-water-ladder'], [/spa|sauna|jacuzzi|massage|hammam|سبا|ساونا|جاكوزي|مساج|حمام تركي/, 'fa-spa'],
-    [/gym|fitness|جيم|لياقة/, 'fa-dumbbell'], [/beach|شاطئ|شاطيء|بحر خاص/, 'fa-umbrella-beach'], [/park|جراج|موقف|ركن/, 'fa-square-parking'],
-    [/air.?cond|a\/c|\bac\b|تكييف/, 'fa-snowflake'], [/room service|خدمة الغرف|خدمة غرف/, 'fa-bell-concierge'], [/concierge|كونسيرج/, 'fa-bell-concierge'],
-    [/restaurant|dining|buffet|kitchen|مطعم|مطاعم|بوفيه|مطبخ/, 'fa-utensils'], [/\bbar\b|cocktail|lounge bar|بار|كوكتيل/, 'fa-martini-glass-citrus'], [/wine|نبيذ/, 'fa-wine-glass'],
-    [/cafe|coffee|كافيه|قهوة/, 'fa-mug-hot'], [/kid|child|children|family|أطفال|اطفال|عائل/, 'fa-people-group'], [/shuttle|airport|transfer|transport|مطار|توصيل|انتقالات/, 'fa-shuttle-van'],
-    [/diving|snorkel|غوص|غطس/, 'fa-fish'], [/water ?sport|boat|sail|yacht|رياضات مائية|قارب|مراكب|يخت/, 'fa-sailboat'], [/hik|safari|trek|desert|سفاري|هايكنج/, 'fa-person-hiking'],
-    [/reception|24|استقبال/, 'fa-clock'], [/laundry|iron|cleaning|مغسلة|كي|تنظيف/, 'fa-shirt'], [/safe|security|أمن|امن|خزنة/, 'fa-shield-halved'], [/lock|key|مفتاح/, 'fa-key'],
-    [/music|entertain|animation|show|disco|night|live|موسيق|ترفيه|عروض|أنيميشن|ديسكو/, 'fa-music'], [/business|office|عمل|مكتب/, 'fa-briefcase'], [/meeting|conference|اجتماع|مؤتمر/, 'fa-users-rectangle'],
-    [/wedding|event|party|banquet|حفل|فرح|مناسب/, 'fa-champagne-glasses'], [/garden|park view|nature|حديقة|حدائق/, 'fa-leaf'], [/view|balcon|terrace|إطلال|اطلال|بلكون|شرفة|تراس/, 'fa-mountain-sun'],
-    [/sun|solarium|شمس/, 'fa-sun'], [/shop|store|mall|boutique|متجر|محل|تسوق/, 'fa-tags'], [/exchange|atm|صرف|صراف/, 'fa-money-bill-transfer'], [/doctor|medical|clinic|nurse|طبيب|عيادة|طبي/, 'fa-truck-medical'],
-    [/bed|sleep|room|غرف|سرير/, 'fa-bed'], [/pet|حيوان/, 'fa-heart'], [/tv|تلفزيون|تلفاز|شاشة/, 'fa-image'], [/camera|photo|تصوير/, 'fa-camera'], [/phone|call|هاتف|تليفون/, 'fa-phone'],
-    [/heat|hot water|مياه ساخنة|تدفئة/, 'fa-temperature-half'], [/ice|آيس|ايس/, 'fa-ice-cream'], [/gift|هدية|هدايا/, 'fa-gift'], [/vip|luxury|premium|فاخر|مميز/, 'fa-crown']
+    [/wi-?fi|internet|واي|انترنت|إنترنت/, 'wifi'], [/breakfast|فطار|إفطار|افطار/, 'mug-saucer'], [/all[\s-]*inclusive|شامل/, 'gem'],
+    [/kids? pool|children.?s pool|حمام أطفال/, 'child'],
+    [/jacuzzi|hot ?tub|جاكوزي/, 'hot-tub-person'], [/pool|swim|حمام سباحة|سباحة|مسبح/, 'water-ladder'], [/sauna|steam|hammam|ساونا|بخار|حمام تركي|حمام مغربي/, 'fire'],
+    [/spa|massage|wellness|سبا|مساج|صحي/, 'spa'], [/gym|fitness|workout|جيم|لياقة/, 'dumbbell'], [/yoga|meditat|pray|يوجا|مصلى|صلاة/, 'person-praying'],
+    [/beach|shore|شاطئ|شاطيء/, 'umbrella-beach'], [/parking|garage|جراج|موقف|ركن/, 'square-parking'], [/valet|chauffeur|سائق/, 'car-side'],
+    [/air.?cond|a\/c|\bac\b|تكييف/, 'snowflake'], [/heat|تدفئة|مدفأة/, 'temperature-high'], [/fan|مروحة/, 'fan'],
+    [/room service|خدمة الغرف|خدمة غرف/, 'bell-concierge'], [/concierge|كونسيرج|خدمة العملاء|guest service/, 'concierge-bell'],
+    [/restaurant|dining|a la carte|مطعم|مطاعم|اى لا كارت|ألا كارت/, 'utensils'], [/buffet|بوفيه/, 'plate-wheat'], [/kitchen|kitchenette|مطبخ/, 'kitchen-set'],
+    [/barbecue|bbq|grill|شواء|مشاوي|باربكيو/, 'fire-burner'], [/pizza|بيتزا/, 'pizza-slice'], [/ice ?cream|آيس|ايس كريم|جيلاتي/, 'ice-cream'], [/bakery|pastry|مخبز|حلويات/, 'cookie'],
+    [/cocktail|كوكتيل|كوكتيلات/, 'martini-glass-citrus'], [/\bbar\b|pub|بار|مشروبات/, 'martini-glass'], [/wine|نبيذ/, 'wine-bottle'], [/beer|بيرة/, 'beer-mug-empty'],
+    [/cafe|café|coffee|tea|كافيه|قهوة|شاي/, 'mug-hot'], [/juice|عصير/, 'lemon'], [/seafood|fish|مأكولات بحرية|سمك/, 'fish-fins'],
+    [/kids?|child|children|club for|أطفال|اطفال|نادي أطفال/, 'children'], [/baby|crib|nanny|رضيع|بيبي|مهد/, 'baby-carriage'], [/playground|ملعب أطفال|ألعاب أطفال/, 'puzzle-piece'],
+    [/family|عائل/, 'people-roof'], [/shuttle|airport|transfer|مطار|توصيل|انتقالات/, 'van-shuttle'], [/taxi|تاكسي/, 'taxi'], [/bus|اتوبيس|أتوبيس/, 'bus'], [/car rental|rent a car|تأجير سيارات/, 'car'],
+    [/bike|bicycle|cycl|دراج|عجل/, 'bicycle'], [/diving|dive|scuba|snorkel|غوص|غطس|سنوركل/, 'fish'], [/water ?sport|boat|sail|yacht|kayak|رياضات مائية|قارب|مراكب|يخت|كاياك/, 'sailboat'],
+    [/cruise|ship|رحلات بحرية|سفينة/, 'ship'], [/marina|dock|port|مرسى|مارينا/, 'anchor'], [/jet.?ski|جيت سكي|banana|بنانا|parasail|باراسيل/, 'water'],
+    [/tennis|squash|تنس|اسكواش/, 'table-tennis-paddle-ball'], [/golf|جولف/, 'golf-ball-tee'], [/football|soccer|كرة قدم/, 'futbol'], [/volley|كرة طائرة/, 'volleyball'], [/basket|كرة سلة/, 'basketball'],
+    [/ski|تزلج/, 'person-skiing'], [/hik|trek|desert|safari|سفاري|هايكنج|جبل/, 'person-hiking'], [/camp|bedouin|خيمة|بدوي|تخييم/, 'campground'], [/horse|camel|خيل|جمل|جمال/, 'horse'],
+    [/reception|24|استقبال/, 'clock'], [/check.?in|check.?out|late|تسجيل/, 'calendar-check'], [/laundry|iron|dry clean|مغسلة|كي|غسيل/, 'shirt'], [/cleaning|housekeep|تنظيف|نظافة/, 'broom'], [/hygien|sanit|تعقيم/, 'hands-bubbles'],
+    [/safe|vault|خزنة|خزينة/, 'vault'], [/security|cctv|حراسة|أمن|امن|مراقبة/, 'shield-halved'], [/key ?card|keycard|key|مفتاح/, 'key'],
+    [/fire|smoke detector|extinguisher|حريق|طفاية/, 'fire-extinguisher'], [/first aid|medical|doctor|clinic|nurse|طبيب|عيادة|طبي|إسعاف/, 'kit-medical'], [/pharmacy|صيدلية/, 'pills'],
+    [/music|live|entertain|animation|show|disco|night ?club|موسيق|ترفيه|عروض|أنيميشن|ديسكو|نايت/, 'guitar'], [/karaoke|كاريوكي/, 'microphone'], [/theat|مسرح/, 'masks-theater'], [/cinema|movie|سينما|فيلم/, 'film'],
+    [/game|arcade|playstation|ألعاب|جيمز/, 'gamepad'], [/billiard|pool table|بلياردو|snooker/, 'dice'], [/chess|شطرنج/, 'chess'], [/library|book|مكتبة|كتب/, 'book-open'], [/casino|كازينو/, 'dice'],
+    [/business|office|work ?space|مكتب|مركز أعمال/, 'briefcase'], [/meeting|conference|اجتماع|مؤتمر|قاعة/, 'users-rectangle'], [/print|طباع/, 'print'], [/computer|pc|كمبيوتر/, 'computer'], [/fax|فاكس/, 'fax'],
+    [/wedding|event|party|banquet|حفل|فرح|مناسب|زفاف/, 'champagne-glasses'], [/garden|حديقة|حدائق|landscap/, 'seedling'], [/park|nature|green|طبيع|منتزه/, 'tree'],
+    [/terrace|balcon|روف|rooftop|بلكون|شرفة|تراس|سطح/, 'umbrella'], [/view|panoram|إطلال|اطلال|اطلالة|إطلالة/, 'mountain-sun'], [/sun ?bed|solarium|sun|شمس|تشميس/, 'sun'],
+    [/shop|store|mall|boutique|gift|متجر|محل|تسوق|هدايا/, 'bag-shopping'], [/supermarket|market|سوبر ماركت|ماركت/, 'cart-shopping'], [/exchange|currency|atm|صرف|صراف|عملات/, 'money-bill-transfer'],
+    [/pet|dog|حيوان|كلب/, 'paw'], [/disab|accessib|wheelchair|ذوي|كرسي متحرك|احتياجات/, 'wheelchair'], [/elevator|lift|مصعد|أسانسير/, 'elevator'], [/stairs|سلم/, 'stairs'],
+    [/no smoking|non.?smoking|ممنوع التدخين|غير مدخن/, 'smoking-ban'], [/smok|تدخين|شيشة|hookah/, 'smoking'],
+    [/shower|دش/, 'shower'], [/bath|حمام/, 'bath'], [/toilet|restroom|مرحاض|دورة مياه/, 'toilet'], [/toiletr|soap|shampoo|amenities kit|صابون|شامبو|أدوات استحمام/, 'pump-soap'], [/hair ?dry|مجفف|سشوار/, 'wind'],
+    [/hair|salon|barber|beauty|coiffeur|كوافير|حلاق|تجميل|صالون/, 'scissors'], [/nail|manicure|مانيكير|أظافر/, 'hand-sparkles'],
+    [/tv|television|satellite|تلفزيون|تلفاز|شاشة|ستالايت/, 'tv'], [/radio|راديو/, 'radio'], [/phone|telephone|call|هاتف|تليفون/, 'phone'], [/camera|photo|تصوير/, 'camera'], [/video|فيديو/, 'video'],
+    [/charg|plug|socket|electric|شاحن|كهرباء|مقبس/, 'charging-station'], [/fuel|gas station|بنزين|وقود/, 'gas-pump'], [/luggage|baggage|storage|أمتعة|شنط|حقائب/, 'suitcase'],
+    [/bed|sleep|bedroom|king|twin|سرير|غرفة نوم|غرف/, 'bed'], [/wake|alarm|منبه|إيقاظ/, 'bell-slash'], [/pillow|blanket|وسادة|مخدة|بطانية/, 'bed'],
+    [/language|multilingual|translat|لغات|ترجمة/, 'language'], [/tour|excursion|guide|sightsee|جولة|رحلات|مرشد|سياحي/, 'binoculars'], [/history|museum|temple|monument|متحف|أثري|معبد/, 'landmark'],
+    [/mosque|مسجد|جامع/, 'mosque'], [/church|كنيسة/, 'church'], [/school|class|course|lesson|تعليم|دروس|دورة/, 'graduation-cap'], [/wheat|gluten|gluten.?free|خالي من الجلوتين/, 'wheat-awn'],
+    [/halal|حلال/, 'hand-holding-heart'], [/vegan|vegetarian|organic|نباتي|عضوي|صحية/, 'carrot'], [/free cancel|cancel|إلغاء/, 'calendar-check'], [/discount|offer|deal|special|خصم|عرض خاص/, 'tags'],
+    [/vip|luxury|premium|exclusive|فاخر|مميز|حصري/, 'crown'], [/romantic|honeymoon|couple|رومانس|شهر العسل|أزواج/, 'heart'], [/welcome|gift|هدية|ترحيب/, 'gift'], [/night|evening|ليل/, 'moon'],
+    [/bell|جرس|خدمة/, 'bell-concierge']
   ];
-  for (const [re, ic] of map) if (re.test(n)) return ic;
-  return 'fa-star';
+  for (const [re, ic] of map) if (re.test(n)) return 'fa-' + ic;
+  return 'fa-hand-holding-heart';   // unknown custom service: hospitality glyph (never a bare check mark)
 }
 function selectRoomOnDetail(hotelId, roomIndex) {
   const h = CATALOG.hotels.find(x => x.id === hotelId); const r = h?.rooms?.[roomIndex]; if (!r) return;
@@ -2014,6 +2040,7 @@ function rxIcon(sec) {
   return 'utensils';
 }
 function rxFeatIcon(f) {
+  const cat = window.DS_AMEN && DS_AMEN.icon(f); if (cat) return cat.replace(/^fa-/, '');
   const n = String(f || '').toLowerCase();
   if (/wi-?fi|واي/.test(n)) return 'wifi';
   if (/air|cond|a\/c|تكييف/.test(n)) return 'snowflake';

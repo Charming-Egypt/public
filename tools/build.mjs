@@ -158,7 +158,7 @@ function buildPublic(site) {
 
   // ---- assets (hashed for cache busting) -----------------------------------------------------------------------------
   const siteCss = `site-${site}.css`;
-  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'booking.js', 'frontend.js', 'nightlife.js', 'photographers.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
+  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'amenities.js', 'booking.js', 'frontend.js', 'nightlife.js', 'photographers.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
   const V = {};
   if (site === 'app') assetList.push('pwa.js');
   for (const f of assetList) {
@@ -257,6 +257,7 @@ function buildPublic(site) {
   <script src="${SUPABASE_JS}"></script>` : '<!-- Supabase not configured: running on the legacy API -->'}
   <script src="/data.js?v=${V['data.js']}"></script>
   ${useSupabase ? `<script src="/supabase-api.js?v=${V['supabase-api.js']}"></script>` : ''}
+  <script src="/amenities.js?v=${V['amenities.js']}"></script>
   <script src="/booking.js?v=${V['booking.js']}"></script>
   <script src="/frontend.js?v=${V['frontend.js']}"></script>
   <script src="/nightlife.js?v=${V['nightlife.js']}"></script>
@@ -438,9 +439,9 @@ function buildStaff(site) {
   const isOwner = site === 'owner', isSeller = site === 'seller', isAdmin = site === 'admin', isStaff = site === 'staff', out = mk(site), domain = SITES[site];
   fs.rmSync(outRoot(site), { recursive: true, force: true });
 
-  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'editor.js', 'qr.js', 'restaurants.js', 'photographers.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'accounts.js', 'world-geo.js', 'visitors.js', 'schemas.js', 'supabase-console.js'];
+  const files = ['console.css', 'console-app.css', 'pwa.js', 'i18n.js', 'console.js', 'amenities.js', 'editor.js', 'qr.js', 'restaurants.js', 'photographers.js', 'settings.js', 'seller-desk.js', 'marketing.js', 'admin-modules.js', 'accounts.js', 'world-geo.js', 'visitors.js', 'schemas.js', 'supabase-console.js'];
   const V = {};
-  for (const f of files) { const b = fs.readFileSync(path.join(ROOT, 'console', f)); out.write(`console/${f}`, b); V[f] = sha(b); }
+  for (const f of files) { const b = fs.readFileSync(path.join(ROOT, f === 'amenities.js' ? 'shared' : 'console', f)); out.write(`console/${f}`, b); V[f] = sha(b); }
   { const ic = fs.readFileSync(path.join(ROOT, 'shared', 'icons.css')); out.write('console/icons.css', ic); V['icons.css'] = sha(ic); }   // the consoles use <i class="fa-solid fa-…"> icons too
   if (isAdmin) { const adminJs = fs.readFileSync(path.join(ROOT, 'admin-src', 'admin.js')); out.write('admin.js', adminJs); V['admin.js'] = sha(adminJs); }
 
@@ -490,7 +491,7 @@ ${useSupabase ? `document.write('<script src="${SUPABASE_JS}"><\\/script>');` : 
       .replace('src="../console/supabase-console.js"', `src="/console/supabase-console.js?v=${V['supabase-console.js']}"`)
       .replace('src="../console/console.js"', `src="/console/console.js?v=${V['console.js']}"`)
       // schemas + the console modules (editor, QR, restaurants, settings) load right after console.js, before any inline script
-      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['editor', 'qr', 'restaurants', 'photographers', 'settings', 'seller-desk', 'marketing', 'admin-modules', 'accounts', 'world-geo', 'visitors'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
+      .replace('src="../console/schemas.js"></script>', `src="/console/schemas.js?v=${V['schemas.js']}"></script>\n` + ['amenities', 'editor', 'qr', 'restaurants', 'photographers', 'settings', 'seller-desk', 'marketing', 'admin-modules', 'accounts', 'world-geo', 'visitors'].map(f => `<script src="/console/${f}.js?v=${V[f + '.js']}"></script>`).join('\n'))
       .replace('src="admin.js"', `src="/admin.js?v=${V['admin.js']}"`)
       .replace(/(<link rel="stylesheet" href="\/console\/console\.css\?v=[^"]+">)/, `$1\n<link rel="stylesheet" href="/console/icons.css?v=${V['icons.css']}">\n<link rel="stylesheet" href="/console/console-app.css?v=${V['console-app.css']}">`);
     h = pwaHead(h);

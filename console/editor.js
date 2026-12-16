@@ -72,7 +72,7 @@ const SPEC = {
         { k: 'description', l: 'نبذة قصيرة', kind: 'i18n', long: 1, rows: 3, max: 180, req: 1 },
         { k: 'fullDescription', l: 'الوصف الكامل', kind: 'i18n', long: 1, rows: 8, max: 3000 } ] },
       { id: 'photos', t: 'الصور', s: 'أول صورة هي الغلاف — صور الغرف والمسبح والشاطئ والمطاعم', f: [{ k: 'gallery', kind: 'gallery', max: 24, min: 5 }] },
-      { id: 'amen', t: 'المرافق والخدمات', s: 'اختر من القائمة أو أضف خدمات خاصة', f: [{ k: 'amenities', l: 'مرافق الفندق', kind: 'tags', presets: 'amenities', ph: 'Add an amenity and press Enter', hideLabel: 1 }] },
+      { id: 'amen', t: 'المرافق والخدمات', s: 'اختر من القائمة أو أضف خدمات خاصة', f: [{ k: 'amenities', l: 'مرافق الفندق', kind: 'amen', who: 'h', presets: 'amenities', ph: 'Add an amenity and press Enter', hideLabel: 1 }] },
       { id: 'rooms', t: 'الغرف والأسعار', s: 'لكل نوع غرفة سعره وسياسة الأطفال الخاصة به', f: [{ k: 'rooms', kind: 'rooms' }] },
       { id: 'avail', t: 'التوفر', s: 'حدّد الأيام التي لا يتوفر فيها الفندق', f: [{ k: 'unavailableDates', kind: 'dates' }] },
     ],
@@ -98,7 +98,7 @@ const SPEC = {
       { id: 'desc', t: 'الوصف', s: 'عرّف العملاء بالمكان', f: [
         { k: 'description', l: 'نبذة قصيرة', kind: 'i18n', long: 1, rows: 3, max: 180, req: 1 },
         { k: 'fullDescription', l: 'الوصف الكامل', kind: 'i18n', long: 1, rows: 6, max: 2500 },
-        { k: 'features', l: 'المميزات (تظهر كشارات تحت الاسم)', kind: 'tags', presets: 'restFeatures', ph: 'Add a feature and press Enter' } ] },
+        { k: 'features', l: 'المميزات (تظهر كشارات تحت الاسم)', kind: 'amen', who: 'r', presets: 'restFeatures', ph: 'Add a feature and press Enter' } ] },
       { id: 'photos', t: 'صور المطعم', s: 'المكان، الأكل، الجلسات — بتظهر في تبويب Gallery مع صور الزوار', f: [{ k: 'gallery', kind: 'gallery', max: 20, min: 3 }] },
       { id: 'menu', t: 'المنيو', s: 'الأقسام (بأيقونة) والأصناف (بصورة اختيارية) والأسعار — تظهر للعميل في صفحة المطعم وعند مسح رمز QR', f: [{ k: 'menu', kind: 'menu' }] },
       { id: 'contact', t: 'الموقع والتواصل', s: 'العنوان ومواعيد العمل', f: [
@@ -142,7 +142,7 @@ const SPEC = {
         { k: 'capacity', l: 'عدد الركاب', kind: 'stepper', req: 1, min: 1, max: 60, help: 'أقصى عدد ركاب مع الشنط.' } ] },
       { id: 'desc', t: 'الوصف', s: 'ميزات الخدمة', f: [{ k: 'description', l: 'وصف الخدمة', kind: 'i18n', long: 1, rows: 4, max: 400, req: 1 }] },
       { id: 'photos', t: 'صور السيارة', s: 'أول صورة هي الغلاف', f: [{ k: 'gallery', kind: 'gallery', max: 8, min: 2 }] },
-      { id: 'feat', t: 'المميزات', s: 'ما يميّز خدمتك', f: [{ k: 'features', l: 'مميزات السيارة', kind: 'tags', presets: 'features', ph: 'Add a feature and press Enter', hideLabel: 1 }] },
+      { id: 'feat', t: 'المميزات', s: 'ما يميّز خدمتك', f: [{ k: 'features', l: 'مميزات السيارة', kind: 'amen', who: 't', presets: 'features', ph: 'Add a feature and press Enter', hideLabel: 1 }] },
     ],
     price: { k: 'price', l: 'سعر الرحلة', suffix: 'EGP', help: 'سعر السيارة للرحلة الواحدة.' },
     checks: [
@@ -346,6 +346,20 @@ DS.itemEditor = (host, o) => {
       const u = D[f.k], ok = u && DS.safeSrc(u);
       return `<div class="edf-in simg ${f.wide ? 'wide' : ''}">${lab(f)}<div class="simg-box">${ok ? `<img src="${esc(DS.safeSrc(u))}" alt="">` : '<span>لا توجد صورة</span>'}</div>
         <div class="simg-b"><button type="button" class="btn ghost sm" data-act="simg" data-k="${f.k}">${ok ? 'تغيير' : 'رفع صورة'}</button>${ok ? `<button type="button" class="btn ghost sm" data-act="simgdel" data-k="${f.k}">حذف</button>` : ''}<input type="file" accept="image/*" hidden data-simg="${f.k}"></div>${help(f)}</div>`;
+    },
+    amen: f => {
+      const A = window.DS_AMEN, ob = D[f.k] || {}, nm = x => String(x || '').trim().toLowerCase();
+      const isOn = o => A.langs.some(L => (ob[L] || []).some(x => nm(x) === nm(o.n[L])));
+      const list = (ob[cur] || []), custom = list.map((t, i) => [t, i]).filter(([t]) => !A.find(t));
+      const items = A.forWho(f.who), n = items.filter(isOn).length + custom.length;
+      const groups = A.groups.map(([gid, gar, gic]) => [gid, gar, gic, items.filter(o => o.g === gid)]).filter(g => g[3].length);
+      return `<div class="edf-in">${lab(f, `<span class="cnt" style="margin-inline-start:auto">${n}</span>`)}
+        <div class="amsr"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="edi amq" type="search" data-amq="${f.k}" placeholder="ابحث في الخدمات…" autocomplete="off"><span class="amn"><b>${n}</b> خدمة مختارة</span></div>
+        ${groups.map(([gid, gar, gic, its]) => `<div class="amg"><h5><i class="fa-solid ${gic}" aria-hidden="true"></i>${gar}</h5><div class="amgrid">${its.map(o => `<button type="button" class="amt ${isOn(o) ? 'on' : ''}" data-act="amtog" data-k="${f.k}" data-id="${o.id}" data-q="${esc(A.langs.map(L => o.n[L]).join(' ').toLowerCase())}"><i class="fa-solid ${o.ic}" aria-hidden="true"></i><span dir="auto">${esc(o.n[cur] || o.n.en)}</span><em class="ck" aria-hidden="true">✓</em></button>`).join('')}</div></div>`).join('')}
+        <p class="edh amno" hidden>لا توجد نتيجة — جرّب كلمة أخرى أو أضف خدمة خاصة بالأسفل</p>
+        <div class="amg amcu"><h5><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>خدمة أخرى غير موجودة في القائمة</h5>
+          <div class="tagbox"><div class="tl">${custom.map(([t, i]) => `<span class="tg">${esc(t)}<button type="button" data-act="tdel" data-k="${f.k}" data-i="${i}" aria-label="حذف">×</button></span>`).join('')}</div>
+          <input class="edi tin" dir="${cur === 'ar' ? 'rtl' : 'ltr'}" data-tk="${f.k}" placeholder="${esc(f.ph || 'Add an item and press Enter')}"></div></div></div>`;
     },
     tags: f => {
       const list = ((D[f.k] || {})[cur]) || [], pre = PRE[f.presets] || [];
@@ -564,6 +578,12 @@ DS.itemEditor = (host, o) => {
     if (/^events\.\d+\.tickets\.\d+\.type$/.test(path)) redraw('events');   // a table has a head count, a ticket does not
     if (/^rooms\.\d+\.(type|price|guests|size)/.test(path)) { const i = path.split('.')[1], rh = $(`.room:nth-child(${+i + 1}) .rh div`, root); if (rh) { const r = D.rooms[i]; rh.innerHTML = `<b>${esc(tr(r.type) || 'غرفة جديدة')}</b><small>${r.price ? Number(r.price).toLocaleString('en') + ' EGP / ليلة' : 'لم يُحدد السعر'}${r.guests ? ` · ${r.guests} ضيف` : ''}${r.size ? ` · ${esc(r.size)}` : ''}</small>`; } }
   });
+  root.addEventListener('input', e => {
+    const el = e.target; if (!el.classList || !el.classList.contains('amq')) return;
+    const q = el.value.trim().toLowerCase(), f = el.closest('.edf-in'); let any = false;
+    $$('.amg:not(.amcu)', f).forEach(g => { let v = 0; $$('.amt', g).forEach(t => { const m = !q || t.dataset.q.includes(q); t.hidden = !m; if (m) v++; }); g.hidden = !v; if (v) any = true; });
+    const no = $('.amno', f); if (no) no.hidden = any || !q;
+  });
   root.addEventListener('keydown', e => {
     if (e.target.classList.contains('tin') && (e.key === 'Enter' || e.key === ',' || e.key === '،')) { e.preventDefault(); const el = e.target, v = el.value; el.value = ''; addTag(el.dataset.tk, v); }
     if (e.key === 'Enter' && e.target.classList.contains('ur')) { e.preventDefault(); $('[data-act=gadd]', root).click(); }
@@ -615,7 +635,7 @@ DS.itemEditor = (host, o) => {
         if (L === sl) continue;
         const have = h.list ? (v[L] || []).length === src.length && src.length : filled(v[L]);
         if (have && same && !force) continue;                                  // unchanged and already translated -> keep (saves quota, keeps manual fixes)
-        (jobs[L + (h.name ? '#n' : '')] ||= new Set()); (h.list ? src : [src]).forEach(t => jobs[L + (h.name ? '#n' : '')].add(t));
+        (jobs[L + (h.name ? '#n' : '')] ||= new Set()); (h.list ? src : [src]).filter(t => !(h.list && window.DS_AMEN && DS_AMEN.tr(t, sl, L))).forEach(t => jobs[L + (h.name ? '#n' : '')].add(t));
         plan.push({ h, L, src, sl });
       }
       if (h.list) v[sl] = src;
@@ -630,7 +650,7 @@ DS.itemEditor = (host, o) => {
       for (const [sl, texts] of Object.entries(bySrc)) { const r = await DS.translate(sl, L, texts, isName ? 'name' : undefined); texts.forEach((t, i) => { maps[K][t] = r[i]; }); }
       progress(`${++done}/${langs.length}`);
     }));
-    for (const { h, L, src } of plan) { const K = L + (h.name ? '#n' : ''); h.o[h.k][L] = h.list ? src.map(t => maps[K][t]) : maps[K][src]; }
+    for (const { h, L, src, sl } of plan) { const K = L + (h.name ? '#n' : ''); h.o[h.k][L] = h.list ? src.map(t => (window.DS_AMEN && DS_AMEN.tr(t, sl, L)) || (maps[K] || {})[t] || t) : maps[K][src]; }
   }
   // HTML bodies: translate ONLY the text nodes, then put the translated texts back into the same markup (tags, classes, styles, images untouched)
   const NO_TR = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA']);
@@ -664,6 +684,13 @@ DS.itemEditor = (host, o) => {
     gcover: b => { D.gallery.unshift(D.gallery.splice(+b.dataset.i, 1)[0]); markDirty(); redraw('gallery'); },
     gadd: () => { const i = $('.ur', root), u = i.value.trim(); if (!/^https?:\/\//i.test(u)) return DS.toast('يجب أن يبدأ الرابط بـ https://', true); D.gallery.push(u); markDirty(); redraw('gallery'); refreshScore(); },
     tdel: b => { D[b.dataset.k][cur].splice(+b.dataset.i, 1); markDirty(); redraw(b.dataset.k); refreshScore(); },
+    amtog: b => {
+      const A = window.DS_AMEN, k = b.dataset.k, o = A.items[+b.dataset.id], ob = D[k] || (D[k] = {}), nm = x => String(x || '').trim().toLowerCase();
+      const on = !b.classList.contains('on');
+      for (const L of A.langs) { let a = ob[L] || (ob[L] = []); if (on) { if (!a.some(x => nm(x) === nm(o.n[L]))) a.push(o.n[L]); } else ob[L] = a.filter(x => nm(x) !== nm(o.n[L])); }
+      b.classList.toggle('on', on); const c = $(`.edf[data-f="${k}"] .amn b`, root); if (c) c.textContent = String((+c.textContent || 0) + (on ? 1 : -1));
+      markDirty(); refreshScore();   // no full redraw: the search text and scroll position stay where they are
+    },
     tpre: b => { const k = b.dataset.k, ob = D[k] || (D[k] = {}); for (const l of ['en', 'ar']) { const a = ob[l] || (ob[l] = []), v = b.dataset[l]; if (!a.includes(v)) a.push(v); } markDirty(); redraw(k); refreshScore(); },
     iadd: () => { D.itinerary.push({ time: '', title: {}, description: {} }); markDirty(); redraw('itinerary'); refreshScore(); },
     idel: b => { D.itinerary.splice(+b.dataset.i, 1); markDirty(); redraw('itinerary'); refreshScore(); },
