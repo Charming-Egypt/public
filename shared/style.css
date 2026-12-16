@@ -6263,3 +6263,6 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
   .dh.rx-hero.detail-gallery{display:block!important}
   .rx-wt{top:72px} /* the fixed site header is 72px tall on desktop — keep the moving top waves just under it */
 }
+
+/* many slides: the row of dots would run over the badge / counter — the "1 / N" counter already says where you are */
+.dh-dots.many{display:none}

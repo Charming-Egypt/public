@@ -960,7 +960,26 @@ function showHotelPage(hotelId, opts = {}) {
 
 function closeHotelPage() { const p = document.getElementById('hotelDetailPage'); if (p) p.remove(); nav.go('hotels'); }
 function onGalleryScroll(el) { const idx = Math.round(el.scrollLeft / el.clientWidth); document.querySelectorAll('#galleryDots .gallery-dot').forEach((d, i) => d.classList.toggle('active', i === idx)); }
-function amenityIcon(a) { const map = { 'Free WiFi':'fa-wifi','Breakfast':'fa-mug-saucer','Pool':'fa-water-ladder','Spa':'fa-spa','Gym':'fa-dumbbell','Beach Access':'fa-umbrella-beach','Parking':'fa-square-parking','Business Center':'fa-briefcase','Meeting Rooms':'fa-users-rectangle','Concierge':'fa-bell-concierge','24/7 Reception':'fa-clock' }; return map[a] || 'fa-check'; }
+function amenityIcon(a) {
+  const n = String(a || '').toLowerCase();
+  const map = [
+    [/wi-?fi|internet|واي|انترنت|إنترنت/, 'fa-wifi'], [/breakfast|فطار|إفطار|افطار/, 'fa-mug-saucer'], [/all[\s-]*inclusive|شامل/, 'fa-gem'],
+    [/pool|swim|حمام سباحة|سباحة|مسبح/, 'fa-water-ladder'], [/spa|sauna|jacuzzi|massage|hammam|سبا|ساونا|جاكوزي|مساج|حمام تركي/, 'fa-spa'],
+    [/gym|fitness|جيم|لياقة/, 'fa-dumbbell'], [/beach|شاطئ|شاطيء|بحر خاص/, 'fa-umbrella-beach'], [/park|جراج|موقف|ركن/, 'fa-square-parking'],
+    [/air.?cond|a\/c|\bac\b|تكييف/, 'fa-snowflake'], [/room service|خدمة الغرف|خدمة غرف/, 'fa-bell-concierge'], [/concierge|كونسيرج/, 'fa-bell-concierge'],
+    [/restaurant|dining|buffet|kitchen|مطعم|مطاعم|بوفيه|مطبخ/, 'fa-utensils'], [/\bbar\b|cocktail|lounge bar|بار|كوكتيل/, 'fa-martini-glass-citrus'], [/wine|نبيذ/, 'fa-wine-glass'],
+    [/cafe|coffee|كافيه|قهوة/, 'fa-mug-hot'], [/kid|child|children|family|أطفال|اطفال|عائل/, 'fa-people-group'], [/shuttle|airport|transfer|transport|مطار|توصيل|انتقالات/, 'fa-shuttle-van'],
+    [/diving|snorkel|غوص|غطس/, 'fa-fish'], [/water ?sport|boat|sail|yacht|رياضات مائية|قارب|مراكب|يخت/, 'fa-sailboat'], [/hik|safari|trek|desert|سفاري|هايكنج/, 'fa-person-hiking'],
+    [/reception|24|استقبال/, 'fa-clock'], [/laundry|iron|cleaning|مغسلة|كي|تنظيف/, 'fa-shirt'], [/safe|security|أمن|امن|خزنة/, 'fa-shield-halved'], [/lock|key|مفتاح/, 'fa-key'],
+    [/music|entertain|animation|show|disco|night|live|موسيق|ترفيه|عروض|أنيميشن|ديسكو/, 'fa-music'], [/business|office|عمل|مكتب/, 'fa-briefcase'], [/meeting|conference|اجتماع|مؤتمر/, 'fa-users-rectangle'],
+    [/wedding|event|party|banquet|حفل|فرح|مناسب/, 'fa-champagne-glasses'], [/garden|park view|nature|حديقة|حدائق/, 'fa-leaf'], [/view|balcon|terrace|إطلال|اطلال|بلكون|شرفة|تراس/, 'fa-mountain-sun'],
+    [/sun|solarium|شمس/, 'fa-sun'], [/shop|store|mall|boutique|متجر|محل|تسوق/, 'fa-tags'], [/exchange|atm|صرف|صراف/, 'fa-money-bill-transfer'], [/doctor|medical|clinic|nurse|طبيب|عيادة|طبي/, 'fa-truck-medical'],
+    [/bed|sleep|room|غرف|سرير/, 'fa-bed'], [/pet|حيوان/, 'fa-heart'], [/tv|تلفزيون|تلفاز|شاشة/, 'fa-image'], [/camera|photo|تصوير/, 'fa-camera'], [/phone|call|هاتف|تليفون/, 'fa-phone'],
+    [/heat|hot water|مياه ساخنة|تدفئة/, 'fa-temperature-half'], [/ice|آيس|ايس/, 'fa-ice-cream'], [/gift|هدية|هدايا/, 'fa-gift'], [/vip|luxury|premium|فاخر|مميز/, 'fa-crown']
+  ];
+  for (const [re, ic] of map) if (re.test(n)) return ic;
+  return 'fa-star';
+}
 function selectRoomOnDetail(hotelId, roomIndex) {
   const h = CATALOG.hotels.find(x => x.id === hotelId); const r = h?.rooms?.[roomIndex]; if (!r) return;
   // Updates BOTH the mobile fixed bar and the desktop sticky sidebar card,
@@ -1178,7 +1197,7 @@ function detailHero({ images, icon = 'fa-image', back, badge = '', cls = '', sha
       ${share ? `<button type="button" class="dh-btn dh-share ds-detail-back" onclick="dhShare()" aria-label="${t('rdShare', 'Share')}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>` : ''}
       ${extra}
       ${badge}
-      ${list.length > 1 ? `<span class="dh-count"><bdi dir="ltr">1 / ${list.length}</bdi></span><div class="dh-dots">${list.map((_, i) => `<span class="gallery-dot ${i ? '' : 'active'}"></span>`).join('')}</div>` : ''}
+      ${list.length > 1 ? `<span class="dh-count"><bdi dir="ltr">1 / ${list.length}</bdi></span><div class="dh-dots${list.length > 7 ? ' many' : ''}">${list.map((_, i) => `<span class="gallery-dot ${i ? '' : 'active'}"></span>`).join('')}</div>` : ''}
     </div>`;
 }
 function dhFail(img) { const s = img.parentNode; if (s) s.classList.add('dh-fail'); img.remove(); }
