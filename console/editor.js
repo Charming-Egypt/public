@@ -295,6 +295,7 @@ const THEME = {
   photographer: { hue: '#f97316', hue2: '#fb923c', hero: 'ملف مصور محترف', tip: 'ارفع صورتك وأحلى أعمالك وحدّد باقاتك بأسعار ثابتة', ico: { basic: '📸', desc: '✍️', look: '👤', photos: '🎞️', packages: '📦', contact: '☎️' } }
 };
 DS.itemEditor = (host, o) => {
+  host.onclick = null;   // the list view's click handler must not keep firing inside the editor (its [data-f]/[data-e] selectors collide with editor fields)
   const spec = o.type === 'package' ? pkgSpec() : SPEC[o.type], item = clone(o.item);
   const TH = THEME[o.type] || { hue: '#f97316', hue2: '#fb923c', hero: '', tip: '', ico: {} };
   const ORIG = clone(o.item || {});                            // untouched copy: D is edited live, so change detection must compare against this

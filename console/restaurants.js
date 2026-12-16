@@ -18,11 +18,11 @@ DS.branchesView = (o = {}) => async (m) => {
     const [bs, rs] = await Promise.all([DS.api('/branches'), admin ? DS.api('/items/restaurant') : DS.api('/items')]);
     return { list: bs.branches, rest: (admin ? rs.items : rs.items).filter(r => r.status !== 'archived') };
   };
-  let { list, rest } = await load(), filter = admin ? 'pending' : 'all';
+  let { list, rest } = await load(), filter = admin ? 'pending' : 'all', inEditor = false;
 
   const editor = (it) => {
     const isNew = !it;
-    let sideEl;
+    let sideEl; inEditor = true;
     DS.itemEditor(m, { type: 'branch', item: it || {}, onBack: () => DS.reload(),
       side: (el) => {
         sideEl = el;
@@ -38,6 +38,7 @@ DS.branchesView = (o = {}) => async (m) => {
   };
 
   const draw = () => {
+    inEditor = false;
     const shown = list.filter(b => filter === 'all' || b.status === filter);
     const pend = list.filter(b => b.status === 'pending').length;
     const cols = [
@@ -56,7 +57,8 @@ DS.branchesView = (o = {}) => async (m) => {
   };
   draw();
   m.onclick = async (e) => {
-    const f = e.target.closest('[data-f]'), ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), ed = e.target.closest('[data-e]'), de = e.target.closest('[data-d]');
+    if (inEditor) return; /* the editor lives in the same container and also uses [data-f] — don't let list handlers fire inside it */
+    const f = e.target.closest('.chips [data-f]'), ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), ed = e.target.closest('[data-e]'), de = e.target.closest('[data-d]');
     try {
       if (f) { filter = f.dataset.f; draw(); }
       if (ok) { await DS.api('/branches/' + ok.dataset.ok, { method: 'PUT', body: { status: 'approved' } }); DS.toast('تم اعتماد الفرع ✓'); DS.reload(); }

@@ -6257,3 +6257,9 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
 .phh-pill i[class^="fa-"]{font-size:13px}
 
 #photographersHome[data-empty]{display:none}
+
+/* restaurant / café page: the generic desktop rule hides every .detail-gallery (other pages swap it for a photo grid) — this page keeps its banner on desktop too */
+@media (min-width:1024px){
+  .dh.rx-hero.detail-gallery{display:block!important}
+  .rx-wt{top:72px} /* the fixed site header is 72px tall on desktop — keep the moving top waves just under it */
+}
