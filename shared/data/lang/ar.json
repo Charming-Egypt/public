@@ -1044,5 +1044,7 @@
   "phgSearchPh": "ابحث عن مصور",
   "phgSortExperience": "الأكثر خبرة",
   "phgNoneFound": "لا يوجد مصورون مطابقون لبحثك.",
-  "phgProRole": "مصور محترف"
+  "phgProRole": "مصور محترف",
+  "showAllFacilities": "عرض كل الخدمات ({n})",
+  "showFewerFacilities": "عرض أقل"
 }

@@ -1044,5 +1044,7 @@
   "phgSearchPh": "Search photographers",
   "phgSortExperience": "Most experienced",
   "phgNoneFound": "No photographers match your search.",
-  "phgProRole": "Professional Photographer"
+  "phgProRole": "Professional Photographer",
+  "showAllFacilities": "Show all {n} facilities",
+  "showFewerFacilities": "Show fewer"
 }

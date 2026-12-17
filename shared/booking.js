@@ -898,8 +898,11 @@ function showHotelPage(hotelId, opts = {}) {
           ${ratingRow(h)}
           <p class="text-xs flex items-center gap-1"><i class="fa-solid fa-location-dot text-violet-500"></i>${h.location}</p>
         </div>
-        <div class="grid grid-cols-3 lg:grid-cols-6 gap-2">
-          ${(h.amenities || []).slice(0, 6).map(a => `<div class="field-box rounded-xl p-2.5 flex flex-col items-center gap-1.5 text-center"><i class="fa-solid ${amenityIcon(a)} text-violet-500"></i><span class="text-[9px] leading-tight">${a}</span></div>`).join('')}
+        <div>
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2 am-grid" id="amGrid">
+            ${(h.amenities || []).map((a, i) => `<div class="field-box rounded-xl p-2.5 flex flex-col items-center gap-1.5 text-center${i >= 6 ? ' am-x' : ''}"><i class="fa-solid ${amenityIcon(a)} text-violet-500"></i><span class="text-[9px] leading-tight">${a}</span></div>`).join('')}
+          </div>
+          ${(h.amenities || []).length > 6 ? `<button type="button" class="am-more" onclick="const g=document.getElementById('amGrid');const o=g.classList.toggle('open');this.firstElementChild.textContent=o?'${t('showFewerFacilities', 'Show fewer')}':'${t('showAllFacilities', 'Show all {n} facilities').replace('{n}', (h.amenities || []).length)}';this.classList.toggle('open',o)"><span>${t('showAllFacilities', 'Show all {n} facilities').replace('{n}', (h.amenities || []).length)}</span><i class="fa-solid fa-chevron-down"></i></button>` : ''}
         </div>
         <div>
           <p class="text-violet-400 text-[10px] tracking-widest mb-1 font-semibold">${t('aboutPlace')}</p>

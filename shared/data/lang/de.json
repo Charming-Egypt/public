@@ -1044,5 +1044,7 @@
   "phgSearchPh": "Fotografen suchen",
   "phgSortExperience": "Meiste Erfahrung",
   "phgNoneFound": "Keine Fotografen gefunden.",
-  "phgProRole": "Professioneller Fotograf"
+  "phgProRole": "Professioneller Fotograf",
+  "showAllFacilities": "Alle {n} Ausstattungen anzeigen",
+  "showFewerFacilities": "Weniger anzeigen"
 }

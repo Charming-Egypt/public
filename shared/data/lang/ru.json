@@ -1044,5 +1044,7 @@
   "phgSearchPh": "Поиск фотографов",
   "phgSortExperience": "Больше опыта",
   "phgNoneFound": "Фотографы не найдены.",
-  "phgProRole": "Профессиональный фотограф"
+  "phgProRole": "Профессиональный фотограф",
+  "showAllFacilities": "Показать все удобства ({n})",
+  "showFewerFacilities": "Свернуть"
 }

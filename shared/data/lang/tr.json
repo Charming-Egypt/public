@@ -1044,5 +1044,7 @@
   "phgSearchPh": "Fotoğrafçı ara",
   "phgSortExperience": "En deneyimli",
   "phgNoneFound": "Eşleşen fotoğrafçı yok.",
-  "phgProRole": "Profesyonel Fotoğrafçı"
+  "phgProRole": "Profesyonel Fotoğrafçı",
+  "showAllFacilities": "Tüm olanakları göster ({n})",
+  "showFewerFacilities": "Daha az göster"
 }
