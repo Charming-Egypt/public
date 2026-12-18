@@ -1662,17 +1662,6 @@ const lfRating = (get, set) => ({ key: 'rating', kind: 'chips', title: 'minRatin
   options: [{ v: 0, label: t('anyRatingLabel') }, { v: 4, label: '4.0+', icon: 'fa-star' }, { v: 4.5, label: '4.5+', icon: 'fa-star' }] });
 const lfPrice = (get, set, values) => ({ key: 'price', kind: 'price', title: 'priceRangeLabel', get, set, values });
 
-
-// A bookable item renders exactly like in the full site (prices, "Book now"…) even while the site is in guide mode: its card is drawn with DS_GUIDE off.
-function dsCardAsFull(obj, names) {
-  names.forEach(n => { const f = obj[n]; if (typeof f !== 'function') return;
-    obj[n] = function (item, ...rest) {
-      if (!window.DS_GUIDE || !item || !dsBookable(item.id)) return f.call(this, item, ...rest);
-      window.DS_GUIDE = false;
-      try { return f.call(this, item, ...rest); } finally { window.DS_GUIDE = true; }
-    }; });
-}
-dsCardAsFull(ui, ['renderHotelCard']); dsCardAsFull(hotels, ['listCard']); dsCardAsFull(excursionsUi, ['renderSliderCard', 'renderCard']); dsCardAsFull(transfersUi, ['renderCard']); dsCardAsFull(restaurantsUi, ['listCard', 'renderCard']); dsCardAsFull(packagesUi, ['renderCard']);
 const LF = {
   hotels: {
     page: 'hotelsToolbar', input: 'hotelSearchInput', ph: 'searchHotels', ui: () => hotels,
