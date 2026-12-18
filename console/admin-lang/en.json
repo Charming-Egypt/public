@@ -2554,5 +2554,6 @@
   "مالك العنصر": "Item owner",
   "إيقاف الحجز": "Switch booking off",
   "هجين: دليل + حجز للمفعَّل لهم": "Hybrid: guide + booking for activated items",
-  "الموقع دليل سياحي بدون أسعار، لكن العناصر التي فعّل لها السوبر أدمن (أو وافق لأونرها) نظام الحجز تظهر بالوضع الكامل بالأسعار والحجز.": "The site is a price-free tourist guide, but items the super admin switched booking on for (or whose owner was approved) show in full mode with prices and booking."
+  "الموقع دليل سياحي بدون أسعار، لكن العناصر التي فعّل لها السوبر أدمن (أو وافق لأونرها) نظام الحجز تظهر بالوضع الكامل بالأسعار والحجز.": "The site is a price-free tourist guide, but items the super admin switched booking on for (or whose owner was approved) show in full mode with prices and booking.",
+  "حساب آخر (غير مدرج في القائمة)": "Another account (not in the list)"
 }

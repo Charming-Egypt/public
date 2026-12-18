@@ -89,14 +89,14 @@ DS.adminModules = (opt) => { opt = opt || {}; return {
               sideEl = el; const st = (it ? it.status : 'draft');
               el.insertAdjacentHTML('beforeend', `<div class="edc side-c"><h4>النشر والملكية</h4>
                 <div class="edf-in" style="margin-bottom:12px"><label class="edl">حالة النشر</label><div class="wrapi"><select class="edi" id="ps">${Object.entries(STS).map(([k, v]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div class="edh">لا تظهر المسودات والعناصر المؤرشفة للعملاء.</div></div>
-                ${GH_ONLY.includes(type) ? '' : `<div class="edf-in"><label class="edl">مالك العنصر</label><div class="wrapi"><select class="edi" id="ow"><option value="">Discover Sharm (المنصة نفسها)</option>${ownList.map(r => `<option value="${r.uid}" ${it && it.owner === r.uid ? 'selected' : ''}>${esc(r.name || r.email)}</option>`).join('')}</select></div></div><div id="bkBox" style="margin-top:12px"><label class="sw"><input type="checkbox" id="bk" ${it && it.bookable ? 'checked' : ''}><span>تفعيل نظام الحجز لهذا العنصر</span></label><div class="edh">يخصّ عناصر Discover Sharm فقط. لو مقفول يظهر العنصر كدليل بدون أسعار ولا حجز. عناصر باقي الأونرز تتفعّل من صفحة «تفعيل الحجز».</div></div>`}
+                ${GH_ONLY.includes(type) ? '' : `<div class="edf-in"><label class="edl">مالك العنصر</label><div class="wrapi"><select class="edi" id="ow"><option value="">Discover Sharm (المنصة نفسها)</option>${ownList.map(r => `<option value="${r.uid}" ${it && it.owner === r.uid ? 'selected' : ''}>${esc(r.name || r.email)}</option>`).join('')}${it && it.owner && !ownList.some(r => r.uid === it.owner) ? `<option value="${esc(it.owner)}" selected>حساب آخر (غير مدرج في القائمة)</option>` : ''}</select></div></div><div id="bkBox" style="margin-top:12px"><label class="sw"><input type="checkbox" id="bk" ${it && it.bookable ? 'checked' : ''}><span>تفعيل نظام الحجز لهذا العنصر</span></label><div class="edh">يخصّ عناصر Discover Sharm فقط. لو مقفول يظهر العنصر كدليل بدون أسعار ولا حجز. عناصر باقي الأونرز تتفعّل من صفحة «تفعيل الحجز».</div></div>`}
                 ${type === 'hotel' ? '<label class="sw" style="margin-top:12px"><input type="checkbox" id="fc"><span>تجاوز حد عدد الفنادق للمالك</span></label>' : ''}</div>`);
               const owS = el.querySelector('#ow'), bkB = el.querySelector('#bkBox');
               if (owS && bkB) { const sync = () => { bkB.style.display = owS.value ? 'none' : ''; }; owS.addEventListener('change', sync); sync(); }
             },
             save: async o => {
               const out = { ...(it || {}), ...o };
-              const owEl = sideEl.querySelector('#ow'), ow = owEl ? owEl.value : ''; if (ow) out.owner = ow; else delete out.owner;
+              const owEl = sideEl.querySelector('#ow'), ow = owEl ? owEl.value : ''; out.owner = ow;   // '' = Discover Sharm itself (clears the owner)
               out.status = sideEl.querySelector('#ps').value;
               const bk = sideEl.querySelector('#bk'); if (bk) { if (ow) delete out.bookable; else out.bookable = bk.checked; }
               const force = sideEl.querySelector('#fc') && sideEl.querySelector('#fc').checked ? '?force=1' : '';
