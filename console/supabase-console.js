@@ -195,13 +195,21 @@
         let fixed = false; try { fixed = !!(await rpc('claim_approved_application')); } catch (e) { console.warn('claim_approved_application', e && e.message); }
         if (fixed) { meCache = { t: 0, uid: null, v: null }; who = await me(); }
       }
-      if (who.role === 'user' && who.account_type === 'partner' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'photographer', 'package'].includes(kind))   // a normal account that signed up here: shows the "join us" application inside the console
-        return { applicant: true, kind, uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true };
+      if (who.role === 'user' && who.account_type === 'partner' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'photographer', 'package'].includes(kind)) {
+        // anyone can open an owner account: no application any more — the account becomes an owner of this section at once
+        // (items still need the super admin's approval; the BOOKING system is a separate request with documents, see 'activation')
+        try { await rpc('claim_owner', { p_kind: kind, p_business: null }); } catch (e) { console.warn('claim_owner', e && e.message); }
+        meCache = { t: 0, uid: null, v: null }; who = await me();
+      }
       if (who.role !== 'owner' || !(who.owner_kinds || []).includes(kind)) throw fail('هذا الحساب غير مسجّل كشريك لهذا النوع', 403);
       const { count } = await sb.from('properties').select('id', { count: 'exact', head: true }).eq('owner_id', who.id).eq('kind', kind).neq('status', 'archived');
       return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (['hotel', 'restaurant', 'nightlife', 'photographer'].includes(kind) ? 1 : null), itemCount: count || 0, hasReviews: true };
     }
 
+    if (a === 'activation' && scope !== 'admin' && scope !== 'seller' && scope !== 'staff') {   // the owner's "activate the booking system" request (documents → super admin)
+      if (method === 'POST') return await rpc('submit_booking_activation', { p: body }).then(() => ({ success: true }));
+      return { activation: await rpc('my_booking_activation') };
+    }
     if (a === 'application' && scope === 'seller') {   // the seller application, filled inside the seller console
       if (method === 'POST') return await rpc('submit_seller_application', { p: body }).then(() => ({ success: true }));
       return { application: await rpc('my_seller_application') };
@@ -556,6 +564,12 @@
         if (b === 'report') return await report(url.searchParams);
       }
 
+      if (a === 'booking-activations') {   // owners' requests for the booking system (documents are fetched one request at a time)
+        if (!b && method === 'GET') return { requests: await rpc('admin_list_booking_activations') };
+        if (b === 'owner' && method === 'POST') { await rpc('admin_set_owner_booking', { p_user: c, p_enabled: !!body.enabled }); return { success: true }; }
+        if (b && method === 'GET') return { request: await rpc('admin_get_booking_activation', { p_id: b }) };
+        if (b && method === 'PUT') { await rpc('admin_decide_booking_activation', { p_id: b, p_status: body.status, p_note: body.adminNote || null }); return { success: true }; }
+      }
       if (a === 'applications') {
         if (!b && method === 'GET') return { applications: (await rpc('admin_list_applications')).map(x => ({ ...x, status: x.status === 'pending' ? 'new' : x.status })) };
         if (b && method === 'GET') return { application: await rpc('admin_get_application', { p_id: b }) };

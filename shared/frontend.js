@@ -16,11 +16,29 @@ const secFlag = (k, def) => (SITE_SET.sections && SITE_SET.sections[k] !== undef
 const hotelsOn = () => !!(SITE_SET.sections && SITE_SET.sections.hotels === true);
 // "Guide only" mode (admin → site settings → mode): everything stays listed, but prices and the whole booking system disappear (see html[data-mode="guide"] in style.css).
 const guideOn = () => SITE_SET.mode === 'guide';
+// Per-owner booking: the site is a guide, but an item whose owner got the booking system approved (documents reviewed by the super admin) can be booked.
+// DS_BOOKABLE = { <item id>: <kind> } — cached, refreshed from the database on every load.
+window.DS_BOOKABLE = (() => { try { return JSON.parse(localStorage.getItem('ds_bookable') || '{}') || {}; } catch { return {}; } })();
+const dsBkAny = () => Object.keys(window.DS_BOOKABLE).length > 0;
+const dsBkKind = (k) => Object.values(window.DS_BOOKABLE).includes(k);
+const dsBookable = (id) => !!(id && window.DS_BOOKABLE[id]);
+function dsFullMode() { window.DS_GUIDE = false; document.documentElement.dataset.mode = 'full'; }   // a bookable item's page / the booking pages show prices + the booking flow
+let __bkPromise = null;
+function loadBookable() {
+  return __bkPromise || (__bkPromise = (async () => {
+    try {
+      const r = await apiFetch('/api/bookable'); window.DS_BOOKABLE = (r && r.map) || {};
+      try { localStorage.setItem('ds_bookable', JSON.stringify(window.DS_BOOKABLE)); } catch {}
+    } catch (e) { /* keep the cached list */ }
+    document.documentElement.toggleAttribute('data-bk-any', dsBkAny());
+  })());
+}
+document.documentElement.toggleAttribute('data-bk-any', dsBkAny());
 window.DS_GUIDE = guideOn();
 document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
 let SHOW_HOTELS = hotelsOn();
 let SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS);
-let SHOW_TRANSFERS = !guideOn() && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);   // transfers are a pure booking service: never in guide mode
+let SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);   // transfers are a pure booking service: never in guide mode
 let SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS);
 let SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);   // packages are excursions with a packageType (see packagesUi)
 let SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
@@ -137,9 +155,11 @@ function ensureCatalogLoaded() { return __catalogLoadPromise || Promise.resolve(
 async function openDetailFromRoute(section, id) {
   const def = DETAIL_ROUTES[section];
   const leave = () => location.replace(def ? pathForPage(def.list) : '/');
+  if (window.DS_GUIDE) { await loadBookable(); SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); }
   if (!def || (def.enabled && !def.enabled()) || !id) return leave();
   try {
     await ensureCatalogLoaded();
+    if (window.DS_GUIDE && dsBookable(id)) dsFullMode();   // this owner has the booking system: show price + booking on his page
     def.open(id, { render: true });
     document.getElementById('detailSkeleton')?.remove();   // the real page is in: drop the placeholder
     if (!document.querySelector('#mainApp .page.active')) setTimeout(leave, 1200); // unknown id: toast, then back to the list
@@ -206,7 +226,10 @@ function enterApp() {
 
   // Each HTML file knows which screen it is (<body data-route / data-detail>).
   const route = document.body.dataset.route || 'home';
-  if (window.DS_GUIDE && BOOKING_PAGES.includes(route)) { location.replace(pathForPage('home')); return; }   // guide-only mode: no bookings / notifications pages
+  if (window.DS_GUIDE && BOOKING_PAGES.includes(route)) {
+    if (dsBkAny()) dsFullMode();
+    else { loadBookable().then(() => { if (dsBkAny()) location.reload(); else location.replace(pathForPage('home')); }); return; }
+  }   // (checkout / bookings exist only while some owner has booking)   // guide-only mode: no bookings / notifications pages
   if (route === 'hotels' && !SHOW_HOTELS && !document.body.dataset.detail) { location.replace(pathForPage('home')); return; }   // hotels switched off: no dead page
   const detail = document.body.dataset.detail;
   if (!detail && ACCOUNT_PAGES.includes(route) && !auth.isLoggedIn()) {   // e.g. /bookings/ opened by a guest
@@ -2280,6 +2303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } } finally { busy = false; } };
     document.addEventListener('visibilitychange', tick); window.addEventListener('focus', tick);
   }
+  loadBookable().then(() => { if (window.DS_GUIDE) SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); });
   I18N.init();
   lf.mountAll(); DS_wrapListings();
   applyContactSettings(window.DS_CONFIG.CONTACT);
@@ -2438,7 +2462,7 @@ function applySiteSettings(v) {
   SITE_SET = v || {};
   window.DS_GUIDE = guideOn(); document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
   SHOW_HOTELS = hotelsOn(); SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS); SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);
-  SHOW_TRANSFERS = !guideOn() && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false); SHOW_PHOTOGRAPHERS = secFlag('photographers', window.DS_CONFIG.SHOW_PHOTOGRAPHERS !== false);
+  SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false); SHOW_PHOTOGRAPHERS = secFlag('photographers', window.DS_CONFIG.SHOW_PHOTOGRAPHERS !== false);
   SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS); SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
   applyContactSettings(window.DS_CONFIG.CONTACT);   // phone / e-mail / social links: Cloudflare variables (DS_CONTACT_*, DS_SOCIAL_*)
   dsOffCss(); applySectionVisibility(); applyTiles(); renderSiteBits();

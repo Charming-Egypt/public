@@ -136,6 +136,28 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
         { t: 'مسح', cls: 'red', fn: async () => { if (!confirm('مسح الطلب؟')) return false; await api('/applications/' + a.id, { method: 'DELETE' }); DS.reload(); } }] });
     };
   } },
+  // ================= booking-system activation requests (documents per section → approve / reject / switch off) =================
+  { label: 'تفعيل الحجز', icon: 'check', render: async m => {
+    const list = (await api('/booking-activations')).requests, ST = { pending: ['بانتظار المراجعة', 'amber'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'], revoked: ['موقوف', 'gray'] };
+    const KN = { hotel: 'فندق', excursion: 'رحلات', package: 'باكدجات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', photographer: 'مصور' };
+    const DOCN = { commercialRegistration: 'السجل التجاري', taxCard: 'البطاقة الضريبية', ownerId: 'بطاقة المالك', license: 'الترخيص', vehicleLicense: 'رخص السيارات', signedContract: 'العقد الموقّع' };
+    const kinds = a => (a.kinds || []).map(k => KN[k] || k).join('، ');
+    const pend = list.filter(x => x.status === 'pending').length;
+    m.innerHTML = `<h2 class="pt">طلبات تفعيل نظام الحجز ${pend ? `<span class="badge b-amber">${pend} جديد</span>` : ''}</h2><p class="muted" style="margin:-4px 0 14px">الموقع دليل سياحي، والحجز يُفعَّل لكل أونر على حدة بعد مراجعة مستنداته فقط.</p>` + table([{ h: 'النشاط', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(kinds(a))}</div>` }, { h: 'التواصل', f: a => `${esc(a.contactName)}<div class="muted">${esc(a.phone)} · ${esc(a.email || '')}</div>` }, { h: 'المستندات', f: a => String((a.docs || []).length) }, { h: 'الحالة', f: a => DS.badge(ST, a.status) + (a.enabled ? ' <span class="badge b-green">الحجز مفعّل</span>' : '') }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات' });
+    m.onclick = e => {
+      const r = e.target.closest('tr[data-i]'); if (!r) return; const a = list[+r.dataset.i], b = document.createElement('div');
+      const name = n => { const k = String(n).split('_')[0]; return DOCN[k] || k; };
+      b.innerHTML = `<div class="kv"><b>النشاط</b><span>${esc(a.businessName)} (${esc(kinds(a))})</span><b>المسؤول</b><span>${esc(a.contactName)}</span><b>تليفون</b><span dir="ltr">${esc(a.phone)}</span><b>إيميل</b><span>${esc(a.email || '—')}</span><b>ملاحظات</b><span>${esc(a.message || '—')}</span><b>مستندات</b><span>${(a.docs || []).map((d, i) => `<a href="#" data-doc="${i}">${esc(name(d))}</a>`).join(' · ') || '—'}</span><b>الحالة</b><span>${DS.badge(ST, a.status)}${a.enabled ? ' · الحجز مفعّل' : ''}</span></div>
+        ${a.status === 'pending' ? '<div class="fld"><label>ملاحظة تصل للأونر (إجبارية عند الرفض)</label><textarea id="nt" placeholder="مثال: صورة الترخيص غير واضحة"></textarea></div>' : ''}`;
+      b.onclick = async ev => { const l = ev.target.closest('[data-doc]'); if (!l) return; ev.preventDefault(); try { const d = (await api('/booking-activations/' + a.id)).request.documents[+l.dataset.doc]; const x = document.createElement('a'); x.href = d.data.startsWith('data:') ? d.data : 'data:application/octet-stream;base64,' + d.data; x.download = d.name; x.click(); } catch (er) { toast(er.message, true); } };
+      const decide = st => async () => { const note = (b.querySelector('#nt') || {}).value || ''; if (st === 'rejected' && !note.trim()) { toast('اكتب سبب الرفض ليصل للأونر', true); return false; } await api('/booking-activations/' + a.id, { method: 'PUT', body: { status: st, adminNote: note } }); DS.reload(); };
+      const acts = [];
+      if (a.status === 'pending') acts.push({ t: 'موافقة وتفعيل الحجز', fn: decide('approved') }, { t: 'رفض', cls: 'red', fn: decide('rejected') });
+      if (a.enabled) acts.push({ t: 'إيقاف الحجز لهذا الأونر', cls: 'red', fn: async () => { if (!confirm('إيقاف الحجز لكل عناصر هذا الأونر؟ الحجوزات القائمة لا تتأثر.')) return false; await api('/booking-activations/owner/' + a.userId, { method: 'POST', body: { enabled: false } }); DS.reload(); } });
+      else if (a.status !== 'pending') acts.push({ t: 'تفعيل الحجز يدويًا', cls: 'ghost', fn: async () => { if (!confirm('تفعيل الحجز لهذا الأونر دون مراجعة جديدة؟')) return false; await api('/booking-activations/owner/' + a.userId, { method: 'POST', body: { enabled: true } }); DS.reload(); } });
+      modal({ title: a.businessName, body: b, actions: acts });
+    };
+  } },
   // ================= seller (affiliate) applications =================
   M.sellerApps,
   // ================= contact messages =================

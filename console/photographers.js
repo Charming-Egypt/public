@@ -37,6 +37,7 @@ DS.photographerPanel = () => {
     { label: 'الحجوزات', icon: 'cal', render: DS.bookingsView({}) },
     { label: 'المحاسبة', icon: 'wallet', render: DS.financeView('photographers') },
     ...(me.hasReviews ? [{ label: 'التقييمات', icon: 'star', render: DS.reviewsView({}) }] : []),
+    DS.activationView(),
   ] });
 };
 })();

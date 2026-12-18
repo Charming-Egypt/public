@@ -307,6 +307,7 @@ function dsRefCode() {
     if (path === '/api/catalog' && cfg.contentBase) return await readBundle();
     if (path === '/api/reviews' && method === 'GET') return await readReviews(url.searchParams.get('id'));
     if (path === '/api/default-reviews' && method === 'GET') { try { const d = await defaultReviewsDb(); if (d.length) return { reviews: d }; } catch (e) { /* fall back to the file */ } return { reviews: null }; }
+    if (path === '/api/bookable' && method === 'GET') { try { return { map: (await run(sb.rpc('public_bookable'))) || {} }; } catch (e) { return { map: {} }; } }   // items whose owner has the booking system activated
     if (path === '/api/guide-reviews-home' && method === 'GET') {   // guide mode: newest published general reviews for the home page
       const g = await run(sb.from('guide_reviews').select('id, name, nationality, photo_url, images, rating, comment, item_kind, item_id, item_name, created_at')
         .eq('status', 'published').gte('rating', 4).order('created_at', { ascending: false }).limit(20));

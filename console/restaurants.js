@@ -171,6 +171,7 @@ DS.restaurantPanel = (c) => {
     { label: 'الفروع', icon: 'pin', render: DS.branchesView({}) },
     { label: 'QR Code', icon: 'qr', render: DS.qrView({}) },
     { label: 'التقييمات', icon: 'star', render: DS.reviewsView({}) },
+    DS.activationView(),
   ] });
 };
 })();

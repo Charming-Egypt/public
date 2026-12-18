@@ -436,7 +436,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
   const IC = { idFront: '🪪', commercialRegistration: '🏢', taxCard: '🧾', ownerId: '🪪', license: '📜', signedContract: '✍️' };
   m.innerHTML += sel ? `<form class="apform" id="apf">
     <section class="apsec"><h3><i>1</i>بيانات السيلر</h3>
-      <div class="aprow"><div class="fld"><label>الاسم الكامل <em>*</em></label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
+      <div class="aprow"><div class="fld"><label>الاسم الكامل <em>*</em></label><input id="apc" required maxlength="120" value="${esc((ME && ME.name) || '')}"></div>
       <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx" value="${esc((ME.meta || {}).phone || '')}"></div></div>
       <div class="aprow"><div class="fld"><label>المدينة</label><input id="apcity" maxlength="80" value="${esc((ME.meta || {}).city || '')}"></div><div class="fld"><label>رابط حسابك على وسائل التواصل</label><input id="aplink" maxlength="300" dir="ltr" placeholder="https://" value="${esc((ME.meta || {}).link || '')}"></div></div>
       <div class="fld"><label>نبذة عنك وعن قنوات التسويق</label><textarea id="apm" rows="3" maxlength="2000">${esc([(ME.meta || {}).about, ((ME.meta || {}).channels || []).join('، ')].filter(Boolean).join('\n'))}</textarea></div></section>
@@ -446,7 +446,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
     <div id="aperr" class="err hide"></div><button class="btn apsubmit" id="apsub">إرسال الطلب</button></form>` : `<form class="apform" id="apf">
     <section class="apsec"><h3><i>1</i>بيانات ${free ? 'المطعم / الكافيه' : 'النشاط'}</h3>
       <div class="fld"><label>اسم ${free ? 'المطعم / الكافيه' : 'النشاط'} <em>*</em></label><input id="apb" required maxlength="200"></div>
-      <div class="aprow"><div class="fld"><label>اسم المسؤول <em>*</em></label><input id="apc" required maxlength="120" value="${esc(ME.name || '')}"></div>
+      <div class="aprow"><div class="fld"><label>اسم المسؤول <em>*</em></label><input id="apc" required maxlength="120" value="${esc((ME && ME.name) || '')}"></div>
       <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx"></div></div>
       <div class="fld"><label>نبذة عن نشاطك</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div></section>
     ${free ? '' : `<section class="apsec"><h3><i>2</i>المستندات</h3><div class="aptiles">${SLOTS.map(s => tile(s[0], s[1], s[2], IC[s[0]])).join('')}</div></section>
@@ -474,6 +474,53 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
     } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
   };
 } });
+// ---- owner: ask for the BOOKING system (documents → super admin). The account / listings are free; only booking needs approval. ----
+DS.activationView = () => ({ label: 'تفعيل الحجز', icon: 'check', render: async m => {
+  if (!document.getElementById('apstyle')) { const st = document.createElement('style'); st.id = 'apstyle'; st.textContent = AP_CSS; document.head.appendChild(st); }
+  let a; try { a = (await DS.api('/activation')).activation; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
+  const kinds = (a && a.kinds) || [], k0 = kinds[0] || (ME && ME.kind) || '';
+  const LIC = { hotel: 'ترخيص المنشأة الفندقية', excursion: 'ترخيص الشركة السياحية', package: 'ترخيص الشركة السياحية', transfer: 'ترخيص النقل السياحي', restaurant: 'ترخيص المنشأة والتراخيص الصحية', nightlife: 'ترخيص المنشأة الترفيهية' };
+  const LAB = { commercialRegistration: ['السجل التجاري', '🏢'], taxCard: ['البطاقة الضريبية', '🧾'], ownerId: ['بطاقة الرقم القومي للمالك', '🪪'], license: [LIC[k0] || 'الترخيص', '📜'], vehicleLicense: ['رخص السيارات', '🚐'], signedContract: ['عقد تفعيل الحجز الموقّع', '✍️'] };
+  const card = (cls, title, text) => `<div class="card ${cls}"><span class="ct">${title}</span><p style="line-height:1.9">${text}</p></div>`;
+  m.innerHTML = DS.hero('تفعيل نظام الحجز', 'موقع Discover Sharm دليل سياحي. حسابك وعناصرك المنشورة مجانية؛ أما الحجز المباشر فيُفعّل بعد مراجعة مستنداتك.');
+  if (!a) { m.innerHTML += card('', 'غير متاح', 'هذا الحساب غير مسجّل كشريك.'); return; }
+  if (a.enabled) { m.innerHTML += card('ok', 'نظام الحجز مفعّل ✅', 'يستطيع الزوار حجز عناصرك المنشورة مباشرة من الموقع. ستصلك إشعارات بالحجوزات الجديدة.'); return; }
+  if (a.status === 'pending') { m.innerHTML += card('wait', 'طلبك قيد المراجعة', 'استلمنا مستندات <b>' + esc(a.businessName || '') + '</b> وتجري مراجعتها. سيتم تفعيل الحجز بمجرد الموافقة، وسيصلك إشعار.'); return; }
+  if (a.status === 'rejected') m.innerHTML += card('no', 'لم تتم الموافقة على طلبك السابق', esc(a.note || 'راجع المستندات وأعد إرسالها.') + ' يمكنك إرسال طلب جديد.');
+  if (a.status === 'revoked') m.innerHTML += card('no', 'تم إيقاف نظام الحجز', esc(a.note || 'تواصل مع الإدارة لمعرفة السبب.') + ' يمكنك إرسال طلب جديد بالمستندات.');
+  const req = a.required || [], store = {}, site = (window.DS_SITES && DS_SITES.app) || 'https://app.discover-sharm.com';
+  const dl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  const shrink = (f) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('الصورة غير صالحة')); }; im.src = u; });
+  const tile = k => { const [label, ico] = LAB[k] || [k, '📄']; return `<label class="aptile" data-t="${k}"><input type="file" data-doc="${k}" accept="image/*,application/pdf"><i>${ico}</i><span><b>${label} <em>*</em></b><small data-st="${k}">اضغط لرفع صورة أو ملف PDF</small></span></label>`; };
+  m.innerHTML += `<form class="apform" id="apf">
+    <section class="apsec"><h3><i>1</i>بيانات النشاط</h3>
+      <div class="fld"><label>اسم النشاط <em>*</em></label><input id="apb" required maxlength="200" value="${esc(a.businessName || '')}"></div>
+      <div class="aprow"><div class="fld"><label>اسم المسؤول <em>*</em></label><input id="apc" required maxlength="120" value="${esc((ME && ME.name) || '')}"></div>
+      <div class="fld"><label>رقم الواتساب <em>*</em></label><input id="apphone" type="tel" required maxlength="30" dir="ltr" placeholder="01xxxxxxxxx"></div></div>
+      <div class="fld"><label>ملاحظات للإدارة</label><textarea id="apm" rows="3" maxlength="2000"></textarea></div></section>
+    <section class="apsec"><h3><i>2</i>المستندات المطلوبة لقسمك</h3><div class="aptiles">${req.filter(k => k !== 'signedContract').map(tile).join('')}</div></section>
+    <section class="apsec"><h3><i>3</i>عقد تفعيل الحجز</h3><a class="apdl" href="${site}/contracts/partner-ar.pdf" target="_blank" rel="noopener">⬇ تحميل العقد PDF — اطبعه ووقّعه</a><div class="aptiles">${tile('signedContract')}</div></section>
+    <div id="aperr" class="err hide"></div><button class="btn apsubmit" id="apsub">إرسال المستندات للمراجعة</button></form>`;
+  m.querySelectorAll('input[data-doc]').forEach(inp => inp.onchange = async () => {
+    const k = inp.dataset.doc, f = inp.files[0], st = m.querySelector(`[data-st="${k}"]`); delete store[k]; st.textContent = 'اضغط لرفع صورة أو ملف PDF'; inp.closest('.aptile').classList.remove('ok');
+    if (!f) return;
+    try {
+      if (f.type === 'application/pdf') { if (f.size > 1200000) throw new Error('الملف أكبر من 1.2 ميجا'); store[k] = { name: `${k}_${f.name}`, data: await dl(f) }; }
+      else store[k] = { name: `${k}_${f.name.replace(/\.[^.]+$/, '')}.jpg`, data: await shrink(f) };
+      st.textContent = '✓ ' + f.name; inp.closest('.aptile').classList.add('ok');
+    } catch (e) { inp.value = ''; st.textContent = e.message; }
+  });
+  m.querySelector('#apf').onsubmit = async e => {
+    e.preventDefault(); const er = m.querySelector('#aperr'), b = m.querySelector('#apsub'); er.classList.add('hide');
+    if (req.some(k => !store[k])) { er.textContent = 'ارفع كل المستندات المطلوبة قبل الإرسال'; er.classList.remove('hide'); return; }
+    b.disabled = true;
+    try {
+      await DS.api('/activation', { method: 'POST', body: { businessName: m.querySelector('#apb').value, contactName: m.querySelector('#apc').value, phone: m.querySelector('#apphone').value, message: m.querySelector('#apm').value, documents: Object.values(store) } });
+      DS.toast && DS.toast('تم إرسال المستندات'); DS.reload ? DS.reload() : location.reload();
+    } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
+  };
+} });
+
 DS.start = (cfg) => {
   CFG = cfg; document.title = cfg.title;
   document.body.innerHTML = `
@@ -788,6 +835,7 @@ DS.ownerPanel = (c) => {
     { label: 'الحجوزات', icon: 'cal', render: DS.bookingsView({}) },
     { label: 'المحاسبة', icon: 'wallet', render: DS.financeView(c.key) },
     ...(me.hasReviews ? [{ label: 'التقييمات', icon: 'star', render: DS.reviewsView({}) }] : []),
+    DS.activationView(),
   ] });
 };
 // ===================== Seller dashboard =====================
