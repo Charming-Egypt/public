@@ -1239,7 +1239,7 @@ const excursionsUi = {
     const reviewCount = x.reviews || 0;
 
     return `
-      <div class="creative-card" onclick="showExcursionPage('${x.id}')">
+      <div class="creative-card"${dsBookable(x.id) ? ' data-bk' : ''} onclick="showExcursionPage('${x.id}')">
         <div class="card-image-container">
           <img src="${img}" alt="${esc(x.title)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
           <div class="image-overlay-top"></div>
@@ -1261,7 +1261,7 @@ const excursionsUi = {
                 <span class="price-per-person">/ ${x.priceMode === 'package' ? t('pkgPerPackage', 'package') : t('perPersonLabel')}</span>
               </div>
               <button class="book-btn action-btn" onclick="event.stopPropagation(); showExcursionPage('${x.id}')">
-                <i class="fas fa-bolt"></i> ${window.DS_GUIDE ? t('viewDetailsBtn') : t('bookNowBtn')}
+                <i class="fas fa-bolt"></i> ${window.DS_GUIDE && !dsBookable(x.id) ? t('viewDetailsBtn') : t('bookNowBtn')}
               </button>
             </div>
           </div>
@@ -1362,7 +1362,7 @@ const excursionsUi = {
   renderCard(x) {
     return lcCard({ click: `showExcursionPage('${x.id}')`, img: getImageUrl(x.image), badge: this.categoryLabel(x.category), rating: x.rating ? Number(x.rating).toFixed(1) : '', reviews: x.reviews,
       title: lf.esc(x.title), loc: lf.esc(x.meetingPoint || t('sharmElSheikhShort')), meta: [['fa-regular fa-clock', lf.esc(x.duration || t('fullDayLabel'))]],
-      from: `${utils.formatPrice(x.price)} / ${t('perPersonLabel')}`, price: utils.formatPrice(x.price * (state.tripPax || 2)), per: t((state.tripPax || 2) === 1 ? 'forPeopleN1' : 'forPeopleN').replace('{n}', state.tripPax || 2), cta: window.DS_GUIDE ? t('viewDetailsBtn') : t('bookNowBtn') });
+      from: `${utils.formatPrice(x.price)} / ${t('perPersonLabel')}`, price: utils.formatPrice(x.price * (state.tripPax || 2)), per: t((state.tripPax || 2) === 1 ? 'forPeopleN1' : 'forPeopleN').replace('{n}', state.tripPax || 2), cta: window.DS_GUIDE && !dsBookable(x.id) ? t('viewDetailsBtn') : t('bookNowBtn') });
   }
 };
 
@@ -1618,7 +1618,7 @@ const packagesUi = {
       ...(x.priceMode === 'package'
         ? { from: `${t('fromLabel')} ${utils.formatPrice(x.price)} / ${t('pkgPerPackage', 'package')}`, price: utils.formatPrice(x.price), per: t('pkgForPeople', 'for {n} people').replace('{n}', Math.max(1, Number(x.groupSize) || 2)) }
         : { from: `${t('fromLabel')} ${utils.formatPrice(x.price)} / ${t('perPersonLabel')}`, price: utils.formatPrice(x.price * (state.tripPax || 2)), per: t((state.tripPax || 2) === 1 ? 'forPeopleN1' : 'forPeopleN').replace('{n}', state.tripPax || 2) }),
-      cta: window.DS_GUIDE ? t('viewDetailsBtn') : t('bookNowBtn'),
+      cta: window.DS_GUIDE && !dsBookable(x.id) ? t('viewDetailsBtn') : t('bookNowBtn'),
     });
   },
   render() {
@@ -1662,6 +1662,17 @@ const lfRating = (get, set) => ({ key: 'rating', kind: 'chips', title: 'minRatin
   options: [{ v: 0, label: t('anyRatingLabel') }, { v: 4, label: '4.0+', icon: 'fa-star' }, { v: 4.5, label: '4.5+', icon: 'fa-star' }] });
 const lfPrice = (get, set, values) => ({ key: 'price', kind: 'price', title: 'priceRangeLabel', get, set, values });
 
+
+// A bookable item renders exactly like in the full site (prices, "Book now"…) even while the site is in guide mode: its card is drawn with DS_GUIDE off.
+function dsCardAsFull(obj, names) {
+  names.forEach(n => { const f = obj[n]; if (typeof f !== 'function') return;
+    obj[n] = function (item, ...rest) {
+      if (!window.DS_GUIDE || !item || !dsBookable(item.id)) return f.call(this, item, ...rest);
+      window.DS_GUIDE = false;
+      try { return f.call(this, item, ...rest); } finally { window.DS_GUIDE = true; }
+    }; });
+}
+dsCardAsFull(ui, ['renderHotelCard']); dsCardAsFull(hotels, ['listCard']); dsCardAsFull(excursionsUi, ['renderSliderCard', 'renderCard']); dsCardAsFull(transfersUi, ['renderCard']); dsCardAsFull(restaurantsUi, ['listCard', 'renderCard']); dsCardAsFull(packagesUi, ['renderCard']);
 const LF = {
   hotels: {
     page: 'hotelsToolbar', input: 'hotelSearchInput', ph: 'searchHotels', ui: () => hotels,
@@ -1954,7 +1965,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lf.cur) 
 function lcCard(o) {
   const e = lf.esc;
   return `
-    <article class="lc${o.cls ? ' ' + o.cls : ''}" onclick="${o.click}" tabindex="0" onkeydown="if(event.key==='Enter'){${o.click}}">
+    <article class="lc${o.cls ? ' ' + o.cls : ''}"${dsBookable((/Page\('([^']+)'\)/.exec(o.click || '') || [])[1]) ? ' data-bk' : ''} onclick="${o.click}" tabindex="0" onkeydown="if(event.key==='Enter'){${o.click}}">
       <div class="lc-media">
         ${favBtn((/Page\('([^']+)'\)/.exec(o.click || '') || [])[1], 'lc-fav')}
         <img alt="" loading="lazy" src="${o.img}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
