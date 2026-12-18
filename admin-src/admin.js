@@ -62,6 +62,11 @@ const actTab = async m => {
       modal({ title: a.businessName, body: b, actions: acts });
     };
 }
+const ownersTab = async m => {
+  const list = (await api('/booking-activations/owners')).owners;
+  m.innerHTML = '<p class="muted" style="margin:0 0 14px">الموقع دليل سياحي. فعّل الحجز لأي أونر بعينه (حتى لو ما قدّمش مستندات)، والباقي يظهر بدون أسعار وبدون حجز. عناصر Discover Sharm نفسها تتفعّل من محرر كل عنصر.</p>' + table([{ h: 'الأونر', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(a.name || '')} · ${esc(a.email || '')}</div>` }, { h: 'العناصر', f: a => String(a.items) }, { h: 'الحجز', f: a => a.enabled ? '<span class="badge b-green">مفعّل</span>' : '<span class="badge b-gray">دليل فقط</span>' }, { h: '', f: a => `<button class="btn sm${a.enabled ? ' red' : ''}" data-uid="${esc(a.userId)}" data-on="${a.enabled ? 0 : 1}">${a.enabled ? 'إيقاف الحجز' : 'تفعيل الحجز'}</button>` }], list, { empty: 'لا يوجد أونرز بعد' });
+  m.onclick = async e => { const b = e.target.closest('[data-uid]'); if (!b) return; const on = b.dataset.on === '1'; if (!confirm(on ? 'تفعيل الحجز لكل عناصر هذا الأونر؟' : 'إيقاف الحجز لكل عناصر هذا الأونر؟ الحجوزات القائمة لا تتأثر.')) return; try { await api('/booking-activations/owner/' + b.dataset.uid, { method: 'POST', body: { enabled: on } }); DS.reload(); } catch (er) { toast(er.message, true); } };
+};
 DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'سوبر أدمن', api: '/api/admin', views: firstViews(['الرئيسية', 'المحتوى', 'الحجوزات', 'الرسائل'], [
   // ================= dashboard =================
   { label: 'الرئيسية', icon: 'home', render: async m => {
@@ -75,7 +80,7 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
       <div class="g2"><div class="card"><span class="ct">الإيراد اليومي — آخر 30 يوم (جنيه)</span>${DS.area(lab, s.series.map(x => x.rev), 'var(--gold)', 'r1')}</div>
         <div class="card"><span class="ct">المبيعات حسب النوع</span>${DS.donut(Object.entries(s.revenueByType).map(([k, v]) => ({ l: TL[k] || k, v: Math.round(v), c: TC[k] || '#999' })))}</div></div>
       <div class="g2"><div class="card"><span class="ct">عدد الحجوزات اليومي</span>${DS.bars(lab, s.series.map(x => x.n), 'var(--blue)')}</div>
-        <div class="card"><span class="ct">حالة الحجوزات</span>${DS.hbars(Object.entries(s.byStatus).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}<span class="ct" style="margin-top:18px">إجراءات سريعة</span><div class="qa"><button data-go="الحجوزات">${DS.ic('cal')}الحجوزات</button><button data-go="المحتوى">${DS.ic('layers')}المحتوى</button><button data-go="تفعيل الحجز">${DS.ic('brief')}الطلبات${s.applications ? ' (' + s.applications + ')' : ''}</button><button data-go="الحسابات">${DS.ic('users')}الحسابات</button></div></div></div>
+        <div class="card"><span class="ct">حالة الحجوزات</span>${DS.hbars(Object.entries(s.byStatus).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}<span class="ct" style="margin-top:18px">إجراءات سريعة</span><div class="qa"><button data-go="الحجوزات">${DS.ic('cal')}الحجوزات</button><button data-go="المحتوى">${DS.ic('layers')}المحتوى</button><button data-go="طلبات الشركاء">${DS.ic('brief')}الطلبات${s.applications ? ' (' + s.applications + ')' : ''}</button><button data-go="الحسابات">${DS.ic('users')}الحسابات</button></div></div></div>
       <h2 class="pt">آخر الحجوزات ${todo ? `<span class="badge b-amber">${todo} عناصر تحتاج متابعة</span>` : ''}</h2>` + table([{ h: 'الحجز', f: b => `<b>${esc(b.id)}</b><div class="muted">${dt(b.createdAt)}</div>` }, { h: 'النوع', f: b => TL[b.type] || b.type }, { h: 'العميل', f: b => esc(b.name || '') }, { h: 'الأونر', f: b => rname(rs, b.ownerUid) }, { h: 'الإجمالي', f: b => money(b.total) }, { h: 'الدفع', f: b => DS.payBadge(b) }], bk.bookings.slice(0, 7), { empty: 'لا توجد حجوزات بعد' });
     m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) DS.go(g.dataset.go); };
   } },
@@ -159,12 +164,12 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
     await draw();
   } },
   // ================= booking activation + legacy join enquiries (two tabs, one page) =================
-  { label: 'تفعيل الحجز', icon: 'check', render: async m => {
+  { label: 'طلبات الشركاء', icon: 'check', render: async m => {
     const tab = window.__bkTab || 'act';
-    m.innerHTML = `<div class="tabs" style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sm${tab === 'act' ? '' : ' ghost'}" data-tab="act">طلبات تفعيل الحجز</button><button class="btn sm${tab === 'apps' ? '' : ' ghost'}" data-tab="apps">استفسارات الانضمام</button></div><div id="bkTabBody"></div>`;
+    m.innerHTML = `<div class="tabs" style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sm${tab === 'act' ? '' : ' ghost'}" data-tab="act">طلبات تفعيل الحجز</button><button class="btn sm${tab === 'owners' ? '' : ' ghost'}" data-tab="owners">الأونرز والتفعيل المباشر</button><button class="btn sm${tab === 'apps' ? '' : ' ghost'}" data-tab="apps">استفسارات الانضمام</button></div><div id="bkTabBody"></div>`;
     m.querySelector('.tabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (!t) return; window.__bkTab = t.dataset.tab; DS.reload(); };
     const body = m.querySelector('#bkTabBody');
-    await (tab === 'apps' ? appsTab : actTab)(body);
+    await ({ apps: appsTab, owners: ownersTab }[tab] || actTab)(body);
   } },
   // ================= seller (affiliate) applications =================
   M.sellerApps,

@@ -497,19 +497,21 @@
         }
         if (PROPERTY_TYPES.includes(type)) {
           if (!id && method === 'GET') {
-            const rows = await run(sb.from('properties').select('id, status, owner_id, data, rating_avg, rating_count').eq('kind', type).order('sort_order').order('created_at').limit(1000));
-            return { items: rows.map(r => withData(r, { owner: r.owner_id || undefined })) };
+            const rows = await run(sb.from('properties').select('id, status, owner_id, bookable, data, rating_avg, rating_count').eq('kind', type).order('sort_order').order('created_at').limit(1000));
+            return { items: rows.map(r => withData(r, { owner: r.owner_id || undefined, bookable: !!r.bookable })) };
           }
-          const split = (v) => { const x = { ...v }; const owner = x.owner, status = x.status; delete x.owner; delete x.status; delete x.rating; delete x.id; return { data: x, owner, status }; };
+          const split = (v) => { const x = { ...v }; const owner = x.owner, status = x.status; const bookable = x.bookable; delete x.bookable; delete x.owner; delete x.status; delete x.rating; delete x.id; return { data: x, owner, status, bookable }; };
           if (!id && method === 'POST') {
-            const { data, owner, status } = split(body);
+            const { data, owner, status, bookable } = split(body);
             const row = await run(sb.from('properties').insert({ kind: type, owner_id: owner || null, status: status || 'published', data }).select('id, status, owner_id, data').single());
+            if (!owner && bookable) await rpc('admin_set_property_bookable', { p_id: row.id, p_enabled: true });
             return { success: true, item: withData(row, { owner: row.owner_id || undefined }) };
           }
           if (method === 'PUT') {
-            const { data, owner, status } = split(body);
+            const { data, owner, status, bookable } = split(body);
             await run(sb.from('properties').update({ data }).eq('id', id));
             await rpc('admin_set_property_meta', { p_id: id, p_owner: owner || null, p_clear_owner: !owner });
+            if (!owner && bookable !== undefined) await rpc('admin_set_property_bookable', { p_id: id, p_enabled: !!bookable });
             if (status) await rpc('admin_set_property_status', { p_id: id, p_status: status });
             return { success: true };
           }
@@ -566,6 +568,7 @@
 
       if (a === 'booking-activations') {   // owners' requests for the booking system (documents are fetched one request at a time)
         if (!b && method === 'GET') return { requests: await rpc('admin_list_booking_activations') };
+        if (b === 'owners' && method === 'GET') return { owners: await rpc('admin_list_owner_booking') };
         if (b === 'owner' && method === 'POST') { await rpc('admin_set_owner_booking', { p_user: c, p_enabled: !!body.enabled }); return { success: true }; }
         if (b && method === 'GET') return { request: await rpc('admin_get_booking_activation', { p_id: b }) };
         if (b && method === 'PUT') { await rpc('admin_decide_booking_activation', { p_id: b, p_status: body.status, p_note: body.adminNote || null }); return { success: true }; }
