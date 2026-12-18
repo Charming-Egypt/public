@@ -24,6 +24,44 @@ function accountModal(pre) {
 const M = DS.adminModules({});
 // phones show the first four sections in the bottom bar: Home, Content, Bookings, Messages (the rest stay in the side menu / all-sections sheet, in their usual order)
 const firstViews = (labels, list) => [...labels.map(l => list.find(v => v.label === l)).filter(Boolean), ...list.filter(v => !labels.includes(v.label))];
+const appsTab = async m => {
+
+    const list = (await api('/applications')).applications, R = { Hotel: 'hotels_owner', 'Trip Supplier': 'trips_owner', 'Package Partner': 'packages_owner', Nightlife: 'nightlife_owner', Photographer: 'photographers_owner', Transfer: 'transfers_owner', Restaurant: 'restaurants_owner' };
+    const ST = { new: ['جديد', 'blue'], contacted: ['اتواصلنا', 'amber'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] };
+    m.innerHTML = '<h2 class="pt">طلبات الانضمام كشريك</h2>' + table([{ h: 'النشاط', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(a.partnerType)}</div>` }, { h: 'التواصل', f: a => `${esc(a.contactName)}<div class="muted">${esc(a.phone)} · ${esc(a.email)}</div>` }, { h: 'الحالة', f: a => DS.badge(ST, a.status) }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات' });
+    m.onclick = e => {
+      const r = e.target.closest('tr[data-i]'); if (!r) return; const a = list[+r.dataset.i], b = document.createElement('div');
+      b.innerHTML = `<div class="kv"><b>النشاط</b><span>${esc(a.businessName)} (${esc(a.partnerType)})</span><b>المسؤول</b><span>${esc(a.contactName)}</span><b>تليفون</b><span dir="ltr">${esc(a.phone)}</span><b>إيميل</b><span>${esc(a.email)}</span><b>رسالة</b><span>${esc(a.message || '—')}</span><b>مستندات</b><span>${(a.documents || []).map((d, i) => `<a href="#" data-doc="${i}">${esc(d.name)}</a>`).join(' · ') || '—'}</span></div>
+        <div class="fld"><label>الحالة</label><select id="st">${DS.opts(ST, a.status)}</select></div><div class="fld"><label>ملاحظة داخلية</label><textarea id="nt">${esc(a.adminNote || '')}</textarea></div>`;
+      b.onclick = async ev => { const l = ev.target.closest('[data-doc]'); if (!l) return; ev.preventDefault(); try { const full = (await api('/applications/' + a.id)).application, d = full.documents[+l.dataset.doc]; const x = document.createElement('a'); x.href = d.data.startsWith('data:') ? d.data : 'data:application/octet-stream;base64,' + d.data; x.download = d.name; x.click(); } catch (er) { toast(er.message, true); } };
+      modal({ title: a.businessName, body: b, actions: [
+        { t: 'حفظ', fn: async () => { await api('/applications/' + a.id, { method: 'PUT', body: { status: b.querySelector('#st').value, adminNote: b.querySelector('#nt').value } }); DS.reload(); } },
+        { t: 'إنشاء حساب أونر', cls: 'ghost', fn: async (mb, close) => { close(); accountModal({ role: R[a.partnerType], name: a.contactName, email: a.email, phone: a.phone }); return false; } },
+        { t: 'مسح', cls: 'red', fn: async () => { if (!confirm('مسح الطلب؟')) return false; await api('/applications/' + a.id, { method: 'DELETE' }); DS.reload(); } }] });
+    };
+}
+const actTab = async m => {
+
+    const list = (await api('/booking-activations')).requests, ST = { pending: ['بانتظار المراجعة', 'amber'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'], revoked: ['موقوف', 'gray'] };
+    const KN = { hotel: 'فندق', excursion: 'رحلات', package: 'باكدجات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', photographer: 'مصور' };
+    const DOCN = { commercialRegistration: 'السجل التجاري', taxCard: 'البطاقة الضريبية', ownerId: 'بطاقة المالك', license: 'الترخيص', vehicleLicense: 'رخص السيارات', signedContract: 'العقد الموقّع' };
+    const kinds = a => (a.kinds || []).map(k => KN[k] || k).join('، ');
+    const pend = list.filter(x => x.status === 'pending').length;
+    m.innerHTML = `<h2 class="pt">طلبات تفعيل نظام الحجز ${pend ? `<span class="badge b-amber">${pend} جديد</span>` : ''}</h2><p class="muted" style="margin:-4px 0 14px">الموقع دليل سياحي، والحجز يُفعَّل لكل أونر على حدة بعد مراجعة مستنداته فقط.</p>` + table([{ h: 'النشاط', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(kinds(a))}</div>` }, { h: 'التواصل', f: a => `${esc(a.contactName)}<div class="muted">${esc(a.phone)} · ${esc(a.email || '')}</div>` }, { h: 'المستندات', f: a => String((a.docs || []).length) }, { h: 'الحالة', f: a => DS.badge(ST, a.status) + (a.enabled ? ' <span class="badge b-green">الحجز مفعّل</span>' : '') }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات' });
+    m.onclick = e => {
+      const r = e.target.closest('tr[data-i]'); if (!r) return; const a = list[+r.dataset.i], b = document.createElement('div');
+      const name = n => { const k = String(n).split('_')[0]; return DOCN[k] || k; };
+      b.innerHTML = `<div class="kv"><b>النشاط</b><span>${esc(a.businessName)} (${esc(kinds(a))})</span><b>المسؤول</b><span>${esc(a.contactName)}</span><b>تليفون</b><span dir="ltr">${esc(a.phone)}</span><b>إيميل</b><span>${esc(a.email || '—')}</span><b>ملاحظات</b><span>${esc(a.message || '—')}</span><b>مستندات</b><span>${(a.docs || []).map((d, i) => `<a href="#" data-doc="${i}">${esc(name(d))}</a>`).join(' · ') || '—'}</span><b>الحالة</b><span>${DS.badge(ST, a.status)}${a.enabled ? ' · الحجز مفعّل' : ''}</span></div>
+        ${a.status === 'pending' ? '<div class="fld"><label>ملاحظة تصل للأونر (إجبارية عند الرفض)</label><textarea id="nt" placeholder="مثال: صورة الترخيص غير واضحة"></textarea></div>' : ''}`;
+      b.onclick = async ev => { const l = ev.target.closest('[data-doc]'); if (!l) return; ev.preventDefault(); try { const d = (await api('/booking-activations/' + a.id)).request.documents[+l.dataset.doc]; const x = document.createElement('a'); x.href = d.data.startsWith('data:') ? d.data : 'data:application/octet-stream;base64,' + d.data; x.download = d.name; x.click(); } catch (er) { toast(er.message, true); } };
+      const decide = st => async () => { const note = (b.querySelector('#nt') || {}).value || ''; if (st === 'rejected' && !note.trim()) { toast('اكتب سبب الرفض ليصل للأونر', true); return false; } await api('/booking-activations/' + a.id, { method: 'PUT', body: { status: st, adminNote: note } }); DS.reload(); };
+      const acts = [];
+      if (a.status === 'pending') acts.push({ t: 'موافقة وتفعيل الحجز', fn: decide('approved') }, { t: 'رفض', cls: 'red', fn: decide('rejected') });
+      if (a.enabled) acts.push({ t: 'إيقاف الحجز لهذا الأونر', cls: 'red', fn: async () => { if (!confirm('إيقاف الحجز لكل عناصر هذا الأونر؟ الحجوزات القائمة لا تتأثر.')) return false; await api('/booking-activations/owner/' + a.userId, { method: 'POST', body: { enabled: false } }); DS.reload(); } });
+      else if (a.status !== 'pending') acts.push({ t: 'تفعيل الحجز يدويًا', cls: 'ghost', fn: async () => { if (!confirm('تفعيل الحجز لهذا الأونر دون مراجعة جديدة؟')) return false; await api('/booking-activations/owner/' + a.userId, { method: 'POST', body: { enabled: true } }); DS.reload(); } });
+      modal({ title: a.businessName, body: b, actions: acts });
+    };
+}
 DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'سوبر أدمن', api: '/api/admin', views: firstViews(['الرئيسية', 'المحتوى', 'الحجوزات', 'الرسائل'], [
   // ================= dashboard =================
   { label: 'الرئيسية', icon: 'home', render: async m => {
@@ -37,7 +75,7 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
       <div class="g2"><div class="card"><span class="ct">الإيراد اليومي — آخر 30 يوم (جنيه)</span>${DS.area(lab, s.series.map(x => x.rev), 'var(--gold)', 'r1')}</div>
         <div class="card"><span class="ct">المبيعات حسب النوع</span>${DS.donut(Object.entries(s.revenueByType).map(([k, v]) => ({ l: TL[k] || k, v: Math.round(v), c: TC[k] || '#999' })))}</div></div>
       <div class="g2"><div class="card"><span class="ct">عدد الحجوزات اليومي</span>${DS.bars(lab, s.series.map(x => x.n), 'var(--blue)')}</div>
-        <div class="card"><span class="ct">حالة الحجوزات</span>${DS.hbars(Object.entries(s.byStatus).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}<span class="ct" style="margin-top:18px">إجراءات سريعة</span><div class="qa"><button data-go="الحجوزات">${DS.ic('cal')}الحجوزات</button><button data-go="المحتوى">${DS.ic('layers')}المحتوى</button><button data-go="طلبات الشركاء">${DS.ic('brief')}الطلبات${s.applications ? ' (' + s.applications + ')' : ''}</button><button data-go="الحسابات">${DS.ic('users')}الحسابات</button></div></div></div>
+        <div class="card"><span class="ct">حالة الحجوزات</span>${DS.hbars(Object.entries(s.byStatus).map(([k, v]) => ({ l: DS.PAY[k] ? DS.PAY[k][0] : k, v, c: DS.STC[k] || '#999' })))}<span class="ct" style="margin-top:18px">إجراءات سريعة</span><div class="qa"><button data-go="الحجوزات">${DS.ic('cal')}الحجوزات</button><button data-go="المحتوى">${DS.ic('layers')}المحتوى</button><button data-go="تفعيل الحجز">${DS.ic('brief')}الطلبات${s.applications ? ' (' + s.applications + ')' : ''}</button><button data-go="الحسابات">${DS.ic('users')}الحسابات</button></div></div></div>
       <h2 class="pt">آخر الحجوزات ${todo ? `<span class="badge b-amber">${todo} عناصر تحتاج متابعة</span>` : ''}</h2>` + table([{ h: 'الحجز', f: b => `<b>${esc(b.id)}</b><div class="muted">${dt(b.createdAt)}</div>` }, { h: 'النوع', f: b => TL[b.type] || b.type }, { h: 'العميل', f: b => esc(b.name || '') }, { h: 'الأونر', f: b => rname(rs, b.ownerUid) }, { h: 'الإجمالي', f: b => money(b.total) }, { h: 'الدفع', f: b => DS.payBadge(b) }], bk.bookings.slice(0, 7), { empty: 'لا توجد حجوزات بعد' });
     m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) DS.go(g.dataset.go); };
   } },
@@ -120,43 +158,13 @@ DS.start({ key: 'admin', title: 'لوحة السوبر أدمن', roleLabel: 'س
     };
     await draw();
   } },
-  // ================= partner applications =================
-  { label: 'طلبات الشركاء', icon: 'brief', render: async m => {
-    const list = (await api('/applications')).applications, R = { Hotel: 'hotels_owner', 'Trip Supplier': 'trips_owner', 'Package Partner': 'packages_owner', Nightlife: 'nightlife_owner', Photographer: 'photographers_owner', Transfer: 'transfers_owner', Restaurant: 'restaurants_owner' };
-    const ST = { new: ['جديد', 'blue'], contacted: ['اتواصلنا', 'amber'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'] };
-    m.innerHTML = '<h2 class="pt">طلبات الانضمام كشريك</h2>' + table([{ h: 'النشاط', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(a.partnerType)}</div>` }, { h: 'التواصل', f: a => `${esc(a.contactName)}<div class="muted">${esc(a.phone)} · ${esc(a.email)}</div>` }, { h: 'الحالة', f: a => DS.badge(ST, a.status) }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات' });
-    m.onclick = e => {
-      const r = e.target.closest('tr[data-i]'); if (!r) return; const a = list[+r.dataset.i], b = document.createElement('div');
-      b.innerHTML = `<div class="kv"><b>النشاط</b><span>${esc(a.businessName)} (${esc(a.partnerType)})</span><b>المسؤول</b><span>${esc(a.contactName)}</span><b>تليفون</b><span dir="ltr">${esc(a.phone)}</span><b>إيميل</b><span>${esc(a.email)}</span><b>رسالة</b><span>${esc(a.message || '—')}</span><b>مستندات</b><span>${(a.documents || []).map((d, i) => `<a href="#" data-doc="${i}">${esc(d.name)}</a>`).join(' · ') || '—'}</span></div>
-        <div class="fld"><label>الحالة</label><select id="st">${DS.opts(ST, a.status)}</select></div><div class="fld"><label>ملاحظة داخلية</label><textarea id="nt">${esc(a.adminNote || '')}</textarea></div>`;
-      b.onclick = async ev => { const l = ev.target.closest('[data-doc]'); if (!l) return; ev.preventDefault(); try { const full = (await api('/applications/' + a.id)).application, d = full.documents[+l.dataset.doc]; const x = document.createElement('a'); x.href = d.data.startsWith('data:') ? d.data : 'data:application/octet-stream;base64,' + d.data; x.download = d.name; x.click(); } catch (er) { toast(er.message, true); } };
-      modal({ title: a.businessName, body: b, actions: [
-        { t: 'حفظ', fn: async () => { await api('/applications/' + a.id, { method: 'PUT', body: { status: b.querySelector('#st').value, adminNote: b.querySelector('#nt').value } }); DS.reload(); } },
-        { t: 'إنشاء حساب أونر', cls: 'ghost', fn: async (mb, close) => { close(); accountModal({ role: R[a.partnerType], name: a.contactName, email: a.email, phone: a.phone }); return false; } },
-        { t: 'مسح', cls: 'red', fn: async () => { if (!confirm('مسح الطلب؟')) return false; await api('/applications/' + a.id, { method: 'DELETE' }); DS.reload(); } }] });
-    };
-  } },
-  // ================= booking-system activation requests (documents per section → approve / reject / switch off) =================
+  // ================= booking activation + legacy join enquiries (two tabs, one page) =================
   { label: 'تفعيل الحجز', icon: 'check', render: async m => {
-    const list = (await api('/booking-activations')).requests, ST = { pending: ['بانتظار المراجعة', 'amber'], approved: ['مقبول', 'green'], rejected: ['مرفوض', 'red'], revoked: ['موقوف', 'gray'] };
-    const KN = { hotel: 'فندق', excursion: 'رحلات', package: 'باكدجات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', photographer: 'مصور' };
-    const DOCN = { commercialRegistration: 'السجل التجاري', taxCard: 'البطاقة الضريبية', ownerId: 'بطاقة المالك', license: 'الترخيص', vehicleLicense: 'رخص السيارات', signedContract: 'العقد الموقّع' };
-    const kinds = a => (a.kinds || []).map(k => KN[k] || k).join('، ');
-    const pend = list.filter(x => x.status === 'pending').length;
-    m.innerHTML = `<h2 class="pt">طلبات تفعيل نظام الحجز ${pend ? `<span class="badge b-amber">${pend} جديد</span>` : ''}</h2><p class="muted" style="margin:-4px 0 14px">الموقع دليل سياحي، والحجز يُفعَّل لكل أونر على حدة بعد مراجعة مستنداته فقط.</p>` + table([{ h: 'النشاط', f: a => `<b>${esc(a.businessName)}</b><div class="muted">${esc(kinds(a))}</div>` }, { h: 'التواصل', f: a => `${esc(a.contactName)}<div class="muted">${esc(a.phone)} · ${esc(a.email || '')}</div>` }, { h: 'المستندات', f: a => String((a.docs || []).length) }, { h: 'الحالة', f: a => DS.badge(ST, a.status) + (a.enabled ? ' <span class="badge b-green">الحجز مفعّل</span>' : '') }, { h: 'التاريخ', f: a => dt(a.createdAt) }], list, { click: true, empty: 'لا توجد طلبات' });
-    m.onclick = e => {
-      const r = e.target.closest('tr[data-i]'); if (!r) return; const a = list[+r.dataset.i], b = document.createElement('div');
-      const name = n => { const k = String(n).split('_')[0]; return DOCN[k] || k; };
-      b.innerHTML = `<div class="kv"><b>النشاط</b><span>${esc(a.businessName)} (${esc(kinds(a))})</span><b>المسؤول</b><span>${esc(a.contactName)}</span><b>تليفون</b><span dir="ltr">${esc(a.phone)}</span><b>إيميل</b><span>${esc(a.email || '—')}</span><b>ملاحظات</b><span>${esc(a.message || '—')}</span><b>مستندات</b><span>${(a.docs || []).map((d, i) => `<a href="#" data-doc="${i}">${esc(name(d))}</a>`).join(' · ') || '—'}</span><b>الحالة</b><span>${DS.badge(ST, a.status)}${a.enabled ? ' · الحجز مفعّل' : ''}</span></div>
-        ${a.status === 'pending' ? '<div class="fld"><label>ملاحظة تصل للأونر (إجبارية عند الرفض)</label><textarea id="nt" placeholder="مثال: صورة الترخيص غير واضحة"></textarea></div>' : ''}`;
-      b.onclick = async ev => { const l = ev.target.closest('[data-doc]'); if (!l) return; ev.preventDefault(); try { const d = (await api('/booking-activations/' + a.id)).request.documents[+l.dataset.doc]; const x = document.createElement('a'); x.href = d.data.startsWith('data:') ? d.data : 'data:application/octet-stream;base64,' + d.data; x.download = d.name; x.click(); } catch (er) { toast(er.message, true); } };
-      const decide = st => async () => { const note = (b.querySelector('#nt') || {}).value || ''; if (st === 'rejected' && !note.trim()) { toast('اكتب سبب الرفض ليصل للأونر', true); return false; } await api('/booking-activations/' + a.id, { method: 'PUT', body: { status: st, adminNote: note } }); DS.reload(); };
-      const acts = [];
-      if (a.status === 'pending') acts.push({ t: 'موافقة وتفعيل الحجز', fn: decide('approved') }, { t: 'رفض', cls: 'red', fn: decide('rejected') });
-      if (a.enabled) acts.push({ t: 'إيقاف الحجز لهذا الأونر', cls: 'red', fn: async () => { if (!confirm('إيقاف الحجز لكل عناصر هذا الأونر؟ الحجوزات القائمة لا تتأثر.')) return false; await api('/booking-activations/owner/' + a.userId, { method: 'POST', body: { enabled: false } }); DS.reload(); } });
-      else if (a.status !== 'pending') acts.push({ t: 'تفعيل الحجز يدويًا', cls: 'ghost', fn: async () => { if (!confirm('تفعيل الحجز لهذا الأونر دون مراجعة جديدة؟')) return false; await api('/booking-activations/owner/' + a.userId, { method: 'POST', body: { enabled: true } }); DS.reload(); } });
-      modal({ title: a.businessName, body: b, actions: acts });
-    };
+    const tab = window.__bkTab || 'act';
+    m.innerHTML = `<div class="tabs" style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sm${tab === 'act' ? '' : ' ghost'}" data-tab="act">طلبات تفعيل الحجز</button><button class="btn sm${tab === 'apps' ? '' : ' ghost'}" data-tab="apps">استفسارات الانضمام</button></div><div id="bkTabBody"></div>`;
+    m.querySelector('.tabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (!t) return; window.__bkTab = t.dataset.tab; DS.reload(); };
+    const body = m.querySelector('#bkTabBody');
+    await (tab === 'apps' ? appsTab : actTab)(body);
   } },
   // ================= seller (affiliate) applications =================
   M.sellerApps,
