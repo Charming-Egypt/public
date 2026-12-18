@@ -15,13 +15,14 @@ const secFlag = (k, def) => (SITE_SET.sections && SITE_SET.sections[k] !== undef
 // Hotels are OFF unless the admin has explicitly switched them on (site settings) — the build config / missing setting never enables them.
 const hotelsOn = () => !!(SITE_SET.sections && SITE_SET.sections.hotels === true);
 // "Guide only" mode (admin → site settings → mode): everything stays listed, but prices and the whole booking system disappear (see html[data-mode="guide"] in style.css).
-const guideOn = () => SITE_SET.mode === 'guide';
+const guideOn = () => SITE_SET.mode === 'guide' || SITE_SET.mode === 'hybrid';   // 'hybrid' = guide + the items the super admin / approved owners switched booking on for
+const hybridOn = () => SITE_SET.mode === 'hybrid';
 // Per-owner booking: the site is a guide, but an item whose owner got the booking system approved (documents reviewed by the super admin) can be booked.
 // DS_BOOKABLE = { <item id>: <kind> } — cached, refreshed from the database on every load.
 window.DS_BOOKABLE = (() => { try { return JSON.parse(localStorage.getItem('ds_bookable') || '{}') || {}; } catch { return {}; } })();
-const dsBkAny = () => Object.keys(window.DS_BOOKABLE).length > 0;
-const dsBkKind = (k) => Object.values(window.DS_BOOKABLE).includes(k);
-const dsBookable = (id) => !!(id && window.DS_BOOKABLE[id]);
+const dsBkAny = () => hybridOn() && Object.keys(window.DS_BOOKABLE).length > 0;
+const dsBkKind = (k) => hybridOn() && Object.values(window.DS_BOOKABLE).includes(k);
+const dsBookable = (id) => !!(hybridOn() && id && window.DS_BOOKABLE[id]);
 function dsFullMode() { window.DS_GUIDE = false; document.documentElement.dataset.mode = 'full'; }   // a bookable item's page / the booking pages show prices + the booking flow
 let __bkPromise = null;
 function loadBookable() {
@@ -1662,6 +1663,17 @@ const lfRating = (get, set) => ({ key: 'rating', kind: 'chips', title: 'minRatin
   options: [{ v: 0, label: t('anyRatingLabel') }, { v: 4, label: '4.0+', icon: 'fa-star' }, { v: 4.5, label: '4.5+', icon: 'fa-star' }] });
 const lfPrice = (get, set, values) => ({ key: 'price', kind: 'price', title: 'priceRangeLabel', get, set, values });
 
+
+// A bookable item renders exactly like in the full site (prices, "Book now"…) even while the site is in guide mode: its card is drawn with DS_GUIDE off.
+function dsCardAsFull(obj, names) {
+  names.forEach(n => { const f = obj[n]; if (typeof f !== 'function') return;
+    obj[n] = function (item, ...rest) {
+      if (!window.DS_GUIDE || !item || !dsBookable(item.id)) return f.call(this, item, ...rest);
+      window.DS_GUIDE = false;
+      try { return f.call(this, item, ...rest); } finally { window.DS_GUIDE = true; }
+    }; });
+}
+dsCardAsFull(ui, ['renderHotelCard']); dsCardAsFull(hotels, ['listCard']); dsCardAsFull(excursionsUi, ['renderSliderCard', 'renderCard']); dsCardAsFull(transfersUi, ['renderCard']); dsCardAsFull(restaurantsUi, ['listCard', 'renderCard']); dsCardAsFull(packagesUi, ['renderCard']);
 const LF = {
   hotels: {
     page: 'hotelsToolbar', input: 'hotelSearchInput', ph: 'searchHotels', ui: () => hotels,

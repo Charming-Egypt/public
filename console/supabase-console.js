@@ -168,7 +168,8 @@
 
   // ---------- the router ----------------------------------------------------------------------------------------
   async function api(CFG, path, o = {}) {
-    const url = new URL(path, 'http://x'), seg = url.pathname.split('/').filter(Boolean), method = (o.method || 'GET').toUpperCase(), body = o.body || {};
+    const url = new URL(path, 'http://x'), seg = url.pathname.split('/').filter(Boolean), method = (o.method || 'GET').toUpperCase();
+    let body = o.body || {};
     const scope = CFG.key;                       // 'admin' | 'trips' | 'hotel' | 'transfer'
     const kind = KIND_OF_SCOPE[scope];
     let who = await me();
@@ -491,9 +492,28 @@
         if (!CB && type === 'journal') throw fail('تُخزَّن التدوينات في GitHub، ويلزم ضبط المتغير DS_CONTENT_BASE أولاً', 400);
         if (CB && (PROPERTY_TYPES.includes(type) || type === 'journal' || type === 'destination')) {
           const cid = id ? encodeURIComponent(id) : '';
-          if (!id) return method === 'GET' ? content('GET', '/items/' + type) : content('POST', '/items/' + type, body);
+          const isProp = PROPERTY_TYPES.includes(type);
+          // the booking switch lives in the database (properties.bookable), not in the GitHub item file: split it off, save the item, then flip it
+          const bk = isProp && body && typeof body === 'object' ? body.bookable : undefined;
+          if (body && typeof body === 'object' && 'bookable' in body) { body = { ...body }; delete body.bookable; }
+          const setBk = async (pid) => { if (bk !== undefined && pid && !(body && body.owner)) await rpc('admin_set_property_bookable', { p_id: pid, p_enabled: !!bk }); };
+          if (!id) {
+            if (method === 'GET') {
+              const r = await content('GET', '/items/' + type);
+              if (!isProp) return r;
+              let map = {}; try { (await run(sb.from('properties').select('id, bookable').eq('kind', type).eq('bookable', true).limit(1000))).forEach(x => { map[x.id] = true; }); } catch { /* column not migrated yet */ }
+              const arr = Array.isArray(r) ? r : (r.items || []);
+              const out = arr.map(i => (map[i.id] ? { ...i, bookable: true } : i));
+              return Array.isArray(r) ? out : { ...r, items: out };
+            }
+            const r = await content('POST', '/items/' + type, body);
+            await setBk(r && (r.id || (r.item && r.item.id)));
+            return r;
+          }
           if (d === 'publish' || d === 'unpublish') return content('POST', '/items/' + type + '/' + cid + '/' + d, body);
-          return content(method, '/items/' + type + '/' + cid, method === 'PUT' ? body : undefined);
+          const r = await content(method, '/items/' + type + '/' + cid, method === 'PUT' ? body : undefined);
+          if (method === 'PUT') await setBk(id);
+          return r;
         }
         if (PROPERTY_TYPES.includes(type)) {
           if (!id && method === 'GET') {

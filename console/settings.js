@@ -59,8 +59,9 @@ DS.settingsView = () => async (m) => {
     m.innerHTML = `<h2 class="pt">إعدادات الموقع <span class="muted">تظهر التغييرات على www و app مباشرة</span></h2>
       <div class="card"><span class="ct">نمط الموقع</span><p class="muted" style="margin-bottom:12px">اختر شكل الموقع للزوار. التغيير يظهر على www و app فوراً دون حذف أي بيانات.</p>
         <div class="grid2">
-          <label class="smopt"><input type="radio" name="sm" value="full" ${S.mode !== 'guide' ? 'checked' : ''}><span><b>الموقع الكامل</b><small class="muted">دليل سياحي + حجوزات وأسعار وإشعارات.</small></span></label>
+          <label class="smopt"><input type="radio" name="sm" value="full" ${S.mode !== 'guide' && S.mode !== 'hybrid' ? 'checked' : ''}><span><b>الموقع الكامل</b><small class="muted">دليل سياحي + حجوزات وأسعار وإشعارات.</small></span></label>
           <label class="smopt"><input type="radio" name="sm" value="guide" ${S.mode === 'guide' ? 'checked' : ''}><span><b>دليل سياحي فقط</b><small class="muted">العناصر تظهر كما هي، لكن تختفي الأسعار ونظام الحجز بالكامل. وتظهر في القائمة السفلية أزرار اللغة والثيم بدل الحجوزات والإشعارات.</small></span></label>
+          <label class="smopt"><input type="radio" name="sm" value="hybrid" ${S.mode === 'hybrid' ? 'checked' : ''}><span><b>هجين: دليل + حجز للمفعَّل لهم</b><small class="muted">الموقع دليل سياحي بدون أسعار، لكن العناصر التي فعّل لها السوبر أدمن (أو وافق لأونرها) نظام الحجز تظهر بالوضع الكامل بالأسعار والحجز.</small></span></label>
         </div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_mode">حفظ النمط</button></div></div>
 
@@ -107,7 +108,7 @@ DS.settingsView = () => async (m) => {
     try {
       if (b.id === 's_tiles_all') { TILES.forEach(([k]) => { $('#tile_' + k).checked = true; }); return; }
       if (b.id === 's_tiles') { S.tiles = {}; TILES.forEach(([k]) => { if (!$('#tile_' + k).checked) S.tiles[k] = false; }); await save(b); }
-      if (b.id === 's_mode') { S.mode = ($('[name=sm]:checked') || {}).value === 'guide' ? 'guide' : 'full'; await save(b); }
+      if (b.id === 's_mode') { { const v = ($('[name=sm]:checked') || {}).value; S.mode = v === 'guide' || v === 'hybrid' ? v : 'full'; } await save(b); }
       if (b.id === 's_sec') { SECTIONS.forEach(([k]) => { S.sections[k] = $('#sec_' + k).checked; }); await save(b); }
       if (b.id === 's_lang') {
         const en = allLangs().filter(c => $(`[data-le="${c}"]`).checked), df = ($('[name=dl]:checked') || {}).dataset ? $('[name=dl]:checked').dataset.ld : S.languages.default;

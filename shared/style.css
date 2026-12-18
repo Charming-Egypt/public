@@ -5883,11 +5883,11 @@ html[data-mode="guide"] #bookingsPage,
 html[data-mode="guide"] #notificationsPage,
 html[data-mode="guide"] #checkoutPage { display: none !important; }
 /* prices (formatPrice() already returns '' — this removes the labels and boxes around them) */
-html[data-mode="guide"] .lc:not(.lc-rest) .lc-price,
-html[data-mode="guide"] .price-block,
+html[data-mode="guide"] .lc:not(.lc-rest):not([data-bk]) .lc-price,
+html[data-mode="guide"] .price-block:not([data-bk] *),
 html[data-mode="guide"] .detail-sidebar-price,
 html[data-mode="guide"] .pay-option-price,
-html[data-mode="guide"] [data-price-egp],
+html[data-mode="guide"] [data-price-egp]:not([data-bk] *),
 html[data-mode="guide"] .tpb,
 html[data-mode="guide"] .bk-bar,
 html[data-mode="guide"] .detail-sidebar-card,
@@ -6306,6 +6306,3 @@ html[data-mode="guide"][data-bk-any] a[href="/bookings/"] { display: revert !imp
 @media(min-width:1024px){.pg2-kinds{grid-template-columns:repeat(3,1fr)}}
 
 /* bookable items (owner has the booking system / Discover Sharm item switched on) keep their price on list cards even in guide mode */
-html[data-mode="guide"] .lc[data-bk] .lc-price { display: flex !important; }
-html[data-mode="guide"] .creative-card[data-bk] .price-block { display: flex !important; }
-html[data-mode="guide"] .creative-card[data-bk] [data-price-egp] { display: block !important; }

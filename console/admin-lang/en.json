@@ -2552,5 +2552,7 @@
   "تفعيل نظام الحجز لهذا العنصر": "Enable the booking system for this item",
   "يخصّ عناصر Discover Sharm فقط. لو مقفول يظهر العنصر كدليل بدون أسعار ولا حجز. عناصر باقي الأونرز تتفعّل من صفحة «تفعيل الحجز».": "Only for Discover Sharm's own items. When off, the item shows as a guide with no prices and no booking. Other owners' items are switched on from the “Booking activation” page.",
   "مالك العنصر": "Item owner",
-  "إيقاف الحجز": "Switch booking off"
+  "إيقاف الحجز": "Switch booking off",
+  "هجين: دليل + حجز للمفعَّل لهم": "Hybrid: guide + booking for activated items",
+  "الموقع دليل سياحي بدون أسعار، لكن العناصر التي فعّل لها السوبر أدمن (أو وافق لأونرها) نظام الحجز تظهر بالوضع الكامل بالأسعار والحجز.": "The site is a price-free tourist guide, but items the super admin switched booking on for (or whose owner was approved) show in full mode with prices and booking."
 }
