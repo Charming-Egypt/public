@@ -1,4 +1,4 @@
-// ==================== FRONTEND UI & NAVIGATION ====================
+
 window.DS_CONFIG = window.DS_CONFIG || {
   SHOW_HOTELS: false,
   SHOW_EXCURSIONS: true,
@@ -7,30 +7,27 @@ window.DS_CONFIG = window.DS_CONFIG || {
   SHOW_DESTINATIONS: true,
 };
 
-// Section switches: the build gives the defaults (site.config.json "show"); the admin's "إعدادات الموقع" overrides them live.
-// The last settings are cached in localStorage so the very first paint already matches; fresh ones are applied in DOMContentLoaded.
 let SITE_SET = {};
 try { SITE_SET = (JSON.parse(localStorage.getItem('ds_site_settings') || 'null') || {}).value || {}; } catch {}
 const secFlag = (k, def) => (SITE_SET.sections && SITE_SET.sections[k] !== undefined ? !!SITE_SET.sections[k] : def);
-// Hotels are OFF unless the admin has explicitly switched them on (site settings) — the build config / missing setting never enables them.
+
 const hotelsOn = () => !!(SITE_SET.sections && SITE_SET.sections.hotels === true);
-// "Guide only" mode (admin → site settings → mode): everything stays listed, but prices and the whole booking system disappear (see html[data-mode="guide"] in style.css).
-const guideOn = () => SITE_SET.mode === 'guide' || SITE_SET.mode === 'hybrid';   // 'hybrid' = guide + the items the super admin / approved owners switched booking on for
+
+const guideOn = () => SITE_SET.mode === 'guide' || SITE_SET.mode === 'hybrid';
 const hybridOn = () => SITE_SET.mode === 'hybrid';
-// Per-owner booking: the site is a guide, but an item whose owner got the booking system approved (documents reviewed by the super admin) can be booked.
-// DS_BOOKABLE = { <item id>: <kind> } — cached, refreshed from the database on every load.
+
 window.DS_BOOKABLE = (() => { try { return JSON.parse(localStorage.getItem('ds_bookable') || '{}') || {}; } catch { return {}; } })();
 const dsBkAny = () => hybridOn() && Object.keys(window.DS_BOOKABLE).length > 0;
 const dsBkKind = (k) => hybridOn() && Object.values(window.DS_BOOKABLE).includes(k);
 const dsBookable = (id) => !!(hybridOn() && id && window.DS_BOOKABLE[id]);
-function dsFullMode() { window.DS_GUIDE = false; document.documentElement.dataset.mode = 'full'; }   // a bookable item's page / the booking pages show prices + the booking flow
+function dsFullMode() { window.DS_GUIDE = false; document.documentElement.dataset.mode = 'full'; }
 let __bkPromise = null;
 function loadBookable() {
   return __bkPromise || (__bkPromise = (async () => {
     try {
       const r = await apiFetch('/api/bookable'); window.DS_BOOKABLE = (r && r.map) || {};
       try { localStorage.setItem('ds_bookable', JSON.stringify(window.DS_BOOKABLE)); } catch {}
-    } catch (e) { /* keep the cached list */ }
+    } catch (e) { }
     document.documentElement.toggleAttribute('data-bk-any', dsBkAny());
   })());
 }
@@ -39,12 +36,12 @@ window.DS_GUIDE = guideOn();
 document.documentElement.dataset.mode = window.DS_GUIDE ? 'guide' : 'full';
 let SHOW_HOTELS = hotelsOn();
 let SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS);
-let SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);   // transfers are a pure booking service: never in guide mode
+let SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS);
 let SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS);
-let SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);   // packages are excursions with a packageType (see packagesUi)
+let SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);
 let SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false);
 let SHOW_PHOTOGRAPHERS = secFlag('photographers', window.DS_CONFIG.SHOW_PHOTOGRAPHERS !== false);
-// First paint: hide every link / tab / tile of a switched-off section with plain CSS, so nothing flashes before the scripts and settings load.
+
 function dsOffCss() {
   const off = { excursions: !SHOW_EXCURSIONS, transfers: !SHOW_TRANSFERS, packages: !SHOW_PACKAGES, nightlife: !SHOW_NIGHTLIFE, photographers: !SHOW_PHOTOGRAPHERS, restaurants: !SHOW_RESTAURANTS };
   const r = [];
@@ -58,12 +55,6 @@ function dsOffCss() {
 dsOffCss();
 let SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS);
 let SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
-
-// ==================== MULTI-PAGE ROUTING ====================
-// Every screen is a real HTML file with its own URL (see tools/build.mjs):
-//   /excursions/            list page          (static HTML)
-//   /excursions/view/?id=x  detail page        (shell + catalog lookup)
-// Navigating = a normal page load / link click. No pushState, no 404 trick.
 
 const BASE_PATH = '';
 
@@ -121,8 +112,6 @@ const PAGE_TITLES = {
   exchange: 'Currency Exchange — Discover Sharm'
 };
 
-// Detail ("single item") pages. `open` renders the item into #mainApp;
-// `list` is the page to fall back to when the id is missing or unknown.
 const DETAIL_ROUTES = {
   excursions:   { path: '/excursions/view/',   list: 'excursions',  open: (id, o) => __renderers.showExcursionPage(id, o),   enabled: () => SHOW_EXCURSIONS },
   restaurants:  { path: '/restaurants/view/',  list: 'restaurants', open: (id, o) => __renderers.showRestaurantPage(id, o),   enabled: () => SHOW_RESTAURANTS },
@@ -134,8 +123,6 @@ const DETAIL_ROUTES = {
   hotels:       { path: '/hotels/view/',       list: 'hotels',      open: (id, o) => __renderers.showHotelPage(id, o),        enabled: () => SHOW_HOTELS }
 };
 
-// The original render functions (router.js swaps the public names for
-// navigating wrappers; the detail shell calls these directly).
 const __renderers = {};
 
 function pathForPage(page) { return BASE_PATH + (ROUTES[page] || '/'); }
@@ -144,7 +131,6 @@ function pathForDetail(section, id) {
   return `${BASE_PATH}${def ? def.path : '/'}?id=${encodeURIComponent(id)}`;
 }
 
-// Detail screens only need their tab title set now (the URL is already right).
 function routeToDetail(section, id, title) {
   document.title = title ? `${title} — Discover Sharm` : PAGE_TITLES.home;
 }
@@ -152,7 +138,6 @@ function routeToDetail(section, id, title) {
 let __catalogLoadPromise = null;
 function ensureCatalogLoaded() { return __catalogLoadPromise || Promise.resolve(); }
 
-// Renders the item named by ?id= on a /<section>/view/ page.
 async function openDetailFromRoute(section, id) {
   const def = DETAIL_ROUTES[section];
   const leave = () => location.replace(def ? pathForPage(def.list) : '/');
@@ -160,10 +145,10 @@ async function openDetailFromRoute(section, id) {
   if (!def || (def.enabled && !def.enabled()) || !id) return leave();
   try {
     await ensureCatalogLoaded();
-    if (window.DS_GUIDE && dsBookable(id)) dsFullMode();   // this owner has the booking system: show price + booking on his page
+    if (window.DS_GUIDE && dsBookable(id)) dsFullMode();
     def.open(id, { render: true });
-    document.getElementById('detailSkeleton')?.remove();   // the real page is in: drop the placeholder
-    if (!document.querySelector('#mainApp .page.active')) setTimeout(leave, 1200); // unknown id: toast, then back to the list
+    document.getElementById('detailSkeleton')?.remove();
+    if (!document.querySelector('#mainApp .page.active')) setTimeout(leave, 1200);
   } catch (e) {
     console.error('openDetailFromRoute failed:', e);
     toast(t('errCouldNotLoadPage'), 'error');
@@ -171,10 +156,6 @@ async function openDetailFromRoute(section, id) {
   }
 }
 
-// Toggles the transparent-over-hero -> solid "scrolled" state for both the
-// mobile floating pill (.sticky-home-header) and the desktop bar
-// (#desktopNav). This used to be dead code — the CSS for both states
-// existed, but nothing ever called it, so neither header ever appeared.
 function updateStickyHeaderState() {
   const homePage = document.getElementById('homePage');
   const isHome = !!(homePage && homePage.classList.contains('active'));
@@ -187,14 +168,14 @@ function updateStickyHeaderState() {
 window.addEventListener('scroll', updateStickyHeaderState, { passive: true });
 
 let __entered = false;
-// pages that only make sense with an account: a guest is asked to log in / sign up first (everything else is open to browse, like Booking.com)
+
 const ACCOUNT_PAGES = ['bookings', 'profile', 'notifications', 'favorites'];
-const BOOKING_PAGES = ['bookings', 'notifications', 'checkout', 'affiliate', 'cancellationPolicy'];   // do not exist in guide mode
+const BOOKING_PAGES = ['bookings', 'notifications', 'checkout', 'affiliate', 'cancellationPolicy'];
 function enterApp() {
-  if (!window.__authKeepOpen) { document.getElementById('authPage')?.classList.add('hidden'); document.body.style.overflow = ''; }   // (a link from an e-mail keeps its own screen open until "Continue")
+  if (!window.__authKeepOpen) { document.getElementById('authPage')?.classList.add('hidden'); document.body.style.overflow = ''; }
   document.documentElement.removeAttribute('data-gate');
   document.getElementById('mainApp')?.classList.remove('hidden');
-  if (__entered) {   // signed in from the overlay: don't boot twice — load the account data, unlock the reviews page, then carry on with what the visitor was doing
+  if (__entered) {
     if (auth.isLoggedIn()) {
       updateDrawerUser((currentUser && (currentUser.displayName || currentUser.email)) || '', (currentUser && currentUser.email) || '', currentUser && currentUser.photoURL);
       favorites.load();
@@ -225,15 +206,14 @@ function enterApp() {
     notifications.render();
   }
 
-  // Each HTML file knows which screen it is (<body data-route / data-detail>).
   const route = document.body.dataset.route || 'home';
   if (window.DS_GUIDE && BOOKING_PAGES.includes(route)) {
     if (dsBkAny()) dsFullMode();
     else { loadBookable().then(() => { if (dsBkAny()) location.reload(); else location.replace(pathForPage('home')); }); return; }
-  }   // (checkout / bookings exist only while some owner has booking)   // guide-only mode: no bookings / notifications pages
-  if (route === 'hotels' && !SHOW_HOTELS && !document.body.dataset.detail) { location.replace(pathForPage('home')); return; }   // hotels switched off: no dead page
+  }
+  if (route === 'hotels' && !SHOW_HOTELS && !document.body.dataset.detail) { location.replace(pathForPage('home')); return; }
   const detail = document.body.dataset.detail;
-  if (!detail && ACCOUNT_PAGES.includes(route) && !auth.isLoggedIn()) {   // e.g. /bookings/ opened by a guest
+  if (!detail && ACCOUNT_PAGES.includes(route) && !auth.isLoggedIn()) {
     auth._onClose = () => location.replace(pathForPage('home'));
     auth.require(() => nav.activate(route, { initial: true }), t('authNeedLoginAccount', 'Log in or create an account to continue'));
     updateStickyHeaderState(); return;
@@ -247,8 +227,7 @@ function enterApp() {
 }
 
 const nav = {
-  // Programmatic navigation (cards, buttons built in JS). Static menu items are
-  // plain <a href> links and never reach this.
+
   go(page, opts = {}) {
     if (page === 'hotels' && !SHOW_HOTELS) return;
     if (page === 'excursions' && !SHOW_EXCURSIONS) return;
@@ -269,8 +248,6 @@ const nav = {
     location.assign(pathForPage(page));
   },
 
-  // Shows the static page of this HTML file and runs its renderers. Also used
-  // to return from an in-page overlay (e.g. booking details) to the page itself.
   activate(page, opts = {}) {
     const target = document.getElementById(page + 'Page');
     if (!target) { if (!opts.initial) location.assign(pathForPage(page)); return; }
@@ -305,14 +282,12 @@ const nav = {
     applyDesktopLayout();
   },
 
-  // Back = the browser's own history when we came from this site, else home.
   goBack() {
     let internal = false;
     try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
     if (internal && history.length > 1) history.back(); else location.assign(pathForPage('home'));
   },
 
-  // The log-in / sign-up screen as an overlay on top of the page the visitor is on (the site itself stays open for guests).
   showAuth(mode = 'login', opts = {}) {
     try { sidebar.close(); } catch {}
     document.getElementById('authPage').classList.remove('hidden');
@@ -325,8 +300,6 @@ const nav = {
   }
 };
 
-// Side menu, "Reveal" style: the menu sits on a flat background and opening it shrinks the whole page (#revealCard) into a rounded card at the side.
-// All the motion is CSS. This only (1) freezes the page as a viewport-sized layer, keeping the scroll position, then (2) toggles html.drawer-open.
 const sidebar = {
   _t: 0, _y: 0, _href: '',
   _drawer() { return document.getElementById('sideDrawer'); },
@@ -341,7 +314,7 @@ const sidebar = {
     root.classList.add('drawer-anim');
     d.classList.add('open'); d.removeAttribute('aria-hidden');
     document.getElementById('sideDrawerOverlay').classList.add('open');
-    // two frames: the browser must paint the frozen, un-shrunk page first so there is something to animate from
+
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('drawer-open')));
     document.addEventListener('keydown', this._esc);
   },
@@ -354,7 +327,7 @@ const sidebar = {
     root.classList.remove('drawer-open');
     document.removeEventListener('keydown', this._esc);
     clearTimeout(this._t);
-    // once the card is back to full size, unfreeze the page and put the scroll position back (unless the visitor navigated meanwhile)
+
     this._t = setTimeout(() => {
       root.classList.remove('drawer-anim', 'drawer-lock');
       root.style.removeProperty('--reveal-scroll');
@@ -364,7 +337,6 @@ const sidebar = {
   _esc(e) { if (e.key === 'Escape') sidebar.close(); }
 };
 
-// ==================== USER PROFILE ====================
 async function loadUserProfile() {
   if (!authToken || !currentUser) return;
   try {
@@ -396,7 +368,7 @@ function updateProfileStats() {
   const sr = document.getElementById('statReviews');
   if (sr) {
     sr.textContent = state.bookings.filter(b => b.reviewed).length;
-    if (window.DS_GUIDE && auth.isLoggedIn()) apiFetch('/api/user/guide-review-count', {}, true).then(d => { if (d && typeof d.count === 'number') sr.textContent = d.count; }).catch(() => {});   // guide mode: reviews written without a booking
+    if (window.DS_GUIDE && auth.isLoggedIn()) apiFetch('/api/user/guide-review-count', {}, true).then(d => { if (d && typeof d.count === 'number') sr.textContent = d.count; }).catch(() => {});
   }
 
   const level = (currentUser && currentUser.geniusLevel) || 0;
@@ -441,21 +413,14 @@ function getSharmawyBenefitsHtml(level) {
   `;
 }
 
-// ==================== GUESTS MODAL ====================
-// Child age tiers shown in the picker. Kept in sync with a room's own
-// childPricingTiers when one is open (showHotelPage sets state.currentRoom),
-// otherwise falls back to this generic 0-17 range for the search-page picker
-// where no specific room/price is known yet.
-const DEFAULT_CHILD_AGE_MAX = 11; // matches the site's existing "Children = age 2-12" convention (Infants under 2 are a separate free counter)
+const DEFAULT_CHILD_AGE_MAX = 11;
 
 function renderChildAgeInputs() {
   const containers = ['childAgesList', 'searchChildAgesList'].map(id => document.getElementById(id)).filter(Boolean);
   if (!containers.length) return;
   const count = state.guests.children;
   const ages = state.guests.childAges || (state.guests.childAges = []);
-  // keep the ages array the same length as the children count: preserve
-  // ages already chosen, add empty slots for new children, drop extras
-  // when the count goes down.
+
   while (ages.length < count) ages.push(null);
   while (ages.length > count) ages.pop();
 
@@ -474,9 +439,7 @@ function setChildAge(index, value) {
   state.guests.childAges[index] = value === '' ? null : parseInt(value, 10);
   search.updateGuestDisplay();
 }
-// True once every child in the party has an age selected — callers block
-// proceeding (Apply / next booking step) until this passes, since pricing
-// can't be computed for a child with no age.
+
 function allChildAgesSelected() {
   return (state.guests.childAges || []).length === state.guests.children
     && (state.guests.childAges || []).every(a => a !== null && a !== undefined && !isNaN(a));
@@ -522,7 +485,6 @@ function applyGuests() {
   toast(t('guestsUpdatedMsg'), 'info');
 }
 
-// ==================== DATEPICKER (موحد) ====================
 function setDateFieldValue(fieldId, iso) {
   const field = document.getElementById(fieldId);
   if (!field) return;
@@ -543,14 +505,9 @@ function onDateFieldChange(fieldId, iso) {
   if (fieldId === 'bkCheckout') state.bookingDraft.checkout = iso;
   if (fieldId === 'ekDate') state.bookingDraft.date = iso;
   if (fieldId === 'tkDate') state.bookingDraft.date = iso;
-  if (/^(bkCheckin|bkCheckout|ekDate|tkDate)$/.test(fieldId)) bkRefresh();   // summary + totals follow the new date
+  if (/^(bkCheckin|bkCheckout|ekDate|tkDate)$/.test(fieldId)) bkRefresh();
 }
 
-// A field id belongs to a check-in/check-out pair here means: tapping
-// EITHER one opens a single connected calendar that stays open across both
-// picks, highlights the whole range, and shows a live night count —
-// instead of the old flow of two separate single-date pickers that closed
-// after every tap.
 const DATE_PAIRS = {
   searchCheckIn: { checkin: 'searchCheckIn', checkout: 'searchCheckOut' },
   searchCheckOut: { checkin: 'searchCheckIn', checkout: 'searchCheckOut' },
@@ -563,8 +520,8 @@ const datepicker = {
   viewDate: new Date(),
   minIso: null,
   unavailable: [],
-  pair: null,        // {checkin, checkout} field ids, or null for a single-date field
-  stage: null,        // 'checkin' | 'checkout' — which end of the range we're picking
+  pair: null,
+  stage: null,
   rangeStart: null,
   rangeEnd: null,
 
@@ -584,8 +541,7 @@ const datepicker = {
     if (this.pair) {
       this.rangeStart = this.fieldValue(this.pair.checkin) || null;
       this.rangeEnd = this.fieldValue(this.pair.checkout) || null;
-      // Tapping the check-out field directly still means "I want to change
-      // the check-out date", not restart the whole range.
+
       this.stage = (fieldId === this.pair.checkout && this.rangeStart) ? 'checkout' : 'checkin';
     } else {
       this.rangeStart = this.fieldValue(fieldId) || null;
@@ -601,8 +557,6 @@ const datepicker = {
   close() { document.getElementById('datepickerModal').classList.add('hidden'); },
   changeMonth(delta) { this.viewDate.setMonth(this.viewDate.getMonth() + delta); this.render(); },
 
-  // Quick presets for the check-in/check-out flow — only shown before a
-  // check-in date is picked. Each jumps straight to a finished range.
   applyPreset(nights) {
     const start = this.minIso;
     const end = utils.addDays(start, nights);
@@ -619,8 +573,6 @@ const datepicker = {
     document.getElementById('dpMonthLabel').textContent = (lang === 'ar' ? monthNamesAr[m] : monthNamesEn[m]) + ' ' + y;
     document.getElementById('dpWeekdays').innerHTML = (lang === 'ar' ? weekdaysAr : weekdaysEn).map(w => `<span class="text-[10px] font-semibold" style="color:var(--text-secondary)">${w}</span>`).join('');
 
-    // Status line: tells the user which end of the range they're picking,
-    // and shows the night count live once both ends are set.
     const statusEl = document.getElementById('dpStatus');
     if (statusEl) {
       if (!this.pair) {
@@ -684,7 +636,7 @@ const datepicker = {
       bkRefresh();
     }
     this.render();
-    setTimeout(() => this.close(), 350); // brief pause so the user sees the confirmed range/night count before it closes
+    setTimeout(() => this.close(), 350);
   },
 
   select(iso) {
@@ -693,14 +645,12 @@ const datepicker = {
       search.selectedCheckOut = null;
       search.updateDateDisplays();
       this.rangeStart = iso;
-      this.render();                   // show the orange highlight before closing
+      this.render();
       setTimeout(() => this.close(), 300);
       return;
     }
     if (!this.pair) {
-      // Any other single-date field (excursion/transfer booking dates —
-      // ekDate, tkDate). Same as above: highlight first, then close, so
-      // the picked date visibly turns orange like check-in/check-out do.
+
       setDateFieldValue(this.target, iso);
       if (typeof onDateFieldChange === 'function') onDateFieldChange(this.target, iso);
       this.rangeStart = iso;
@@ -709,8 +659,6 @@ const datepicker = {
       return;
     }
 
-    // Range flow: first tap sets check-in and switches straight to picking
-    // check-out in the same open modal; second tap commits the range.
     if (this.stage === 'checkin' || !this.rangeStart) {
       this.rangeStart = iso;
       this.rangeEnd = null;
@@ -718,7 +666,7 @@ const datepicker = {
       this.render();
       return;
     }
-    // Tapping a date before (or equal to) the check-in again just restarts.
+
     if (iso <= this.rangeStart) {
       this.rangeStart = iso;
       this.rangeEnd = null;
@@ -729,14 +677,12 @@ const datepicker = {
   }
 };
 
-// ==================== SEARCH ====================
 const search = {
   activeTab: 'hotels',
   selectedCheckIn: null,
   selectedCheckOut: null,
   selectedCategory: 'all',
 
-  // Tabs follow the enabled sections: hotels / excursions / transfers.
   _tabs() {
     return {
       hotels:     { btn: 'searchTabHotels',     form: 'hotelSearchForm',     on: SHOW_HOTELS },
@@ -746,7 +692,7 @@ const search = {
   },
   switchTab(tab) {
     const card = document.getElementById('searchCard');
-    if (!card) return;                                   // only the home page has the card
+    if (!card) return;
     const defs = this._tabs();
     const enabled = Object.keys(defs).filter(k => defs[k].on);
     if (!enabled.length) { card.style.display = 'none'; return; }
@@ -764,9 +710,9 @@ const search = {
     }
     this.closeCategoryDropdown();
     this.refreshLabels();
-    if (changed || !heroBgInterval) startHeroBackgroundRotation(tab === 'transfers' ? 'excursions' : tab);   // the hero headline stays translated; only the photos follow the tab
+    if (changed || !heroBgInterval) startHeroBackgroundRotation(tab === 'transfers' ? 'excursions' : tab);
   },
-  // Re-paint every dynamic label (called after language / data changes).
+
   refreshLabels() {
     this.updateDateDisplays();
     this.updateGuestDisplay();
@@ -787,7 +733,7 @@ const search = {
   openCategoryDropdown() {
     const dropdown = document.getElementById('searchCategoryDropdown');
     if (!dropdown) return;
-    if (dropdown.parentNode !== document.body) document.body.appendChild(dropdown);   // a popup must escape the hero's stacking context
+    if (dropdown.parentNode !== document.body) document.body.appendChild(dropdown);
     dropdown.style.display = 'flex'; document.body.classList.add('ds-sheet-open');
     dropdown.querySelector('.ds-category-btn.active')?.focus({ preventScroll: true });
   },
@@ -836,7 +782,7 @@ const search = {
     this.updatePaxDisplays();
     try { lf.ctxChanged(); } catch (e) {}
   },
-  // The stay / trip the person searched for (dates normalised: check-out is always after check-in)
+
   stay() {
     const ci = this.selectedCheckIn || utils.addDays(utils.todayIso(), 1);
     let co = this.selectedCheckOut; if (!co || co <= ci) co = utils.addDays(ci, 1);
@@ -912,20 +858,19 @@ const search = {
   }
 };
 
-// ==================== HERO BACKGROUND ROTATION (Mobile & Desktop) ====================
 const HERO_BACKGROUNDS = {
   hotels: {
     desktop: [
-      'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1920&q=90', // فندق فاخر واسع
-      'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1920&q=90', // مسبح بانورامي
-      'https://images.unsplash.com/photo-1548625149-fc4a29cf7092?auto=format&fit=crop&w=1920&q=90', // غرفة فاخرة
-      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1920&q=90'  // إطلالة بحرية
+      'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1920&q=90',
+      'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1920&q=90',
+      'https://images.unsplash.com/photo-1548625149-fc4a29cf7092?auto=format&fit=crop&w=1920&q=90',
+      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1920&q=90'
     ],
     mobile: [
-      'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=90', // صورة عمودية 1
-      'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=800&q=90', // صورة عمودية 2
-      'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=90', // صورة عمودية 3
-      'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=90'  // صورة عمودية 4
+      'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=90',
+      'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=800&q=90',
+      'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=90',
+      'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=90'
     ]
   },
   excursions: {
@@ -947,12 +892,10 @@ let heroBgInterval = null;
 let heroCurrentTab = SHOW_HOTELS ? 'hotels' : 'excursions';
 let heroIsMobile = false;
 
-// كشف إذا كانت الشاشة جوال (أقل من 768px)
 function detectMobile() {
   return window.innerWidth < 768;
 }
 
-// الحصول على قائمة الخلفيات المناسبة حسب نوع الجهاز والتبويب
 function getHeroBackgrounds(tab) {
   const data = HERO_BACKGROUNDS[tab] || HERO_BACKGROUNDS.hotels;
   const isMobile = detectMobile();
@@ -966,8 +909,8 @@ function startHeroBackgroundRotation(tab) {
   heroCurrentTab = tab;
   heroIsMobile = detectMobile();
   stopHeroBackgroundRotation();
-  if (!document.getElementById('heroBgImage')) return;   // only the home page has a hero
-  
+  if (!document.getElementById('heroBgImage')) return;
+
   const backgrounds = getHeroBackgrounds(tab);
   heroBgIndex = 0;
   setHeroImage(backgrounds[0]);
@@ -991,7 +934,6 @@ function setHeroImage(src) {
   }, 500);
 }
 
-// إعادة تشغيل التدوير عند تغيير حجم الشاشة (إذا تغير نوع الجهاز)
 let resizeTimeout;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimeout);
@@ -1004,7 +946,6 @@ window.addEventListener('resize', () => {
   }, 400);
 });
 
-// إعادة تشغيل عند تغيير الاتجاه (Portrait/Landscape)
 window.addEventListener('orientationchange', () => {
   setTimeout(() => {
     const newIsMobile = detectMobile();
@@ -1015,7 +956,6 @@ window.addEventListener('orientationchange', () => {
   }, 300);
 });
 
-// ==================== CURRENCY CHANGE ====================
 function changeCurrency(c) {
   if (!currencyAvailable) c = 'EGP';
   state.currency = c;
@@ -1027,7 +967,6 @@ function changeCurrency(c) {
   toast(t('currencyUpdatedMsg'), 'info');
 }
 
-// ==================== ROOM PREVIEW ====================
 function showRoomPreview(hotelId, roomIndex) {
   if (!SHOW_HOTELS) return;
   const h = CATALOG.hotels.find(x => x.id === hotelId);
@@ -1053,12 +992,6 @@ function showRoomPreview(hotelId, roomIndex) {
 }
 function closeRoomPreview() { if (!SHOW_HOTELS) return; document.getElementById('roomPreviewModal').classList.add('hidden'); }
 
-// ==================== UI RENDERERS ====================
-// Picks the hotel's cheapest room and prices it for whatever the person
-// has actually chosen in the search bar (adults/children ages/rooms, and
-// check-in/check-out if both are set) using the same computeRoomPricing()
-// the real booking flow uses — instead of always showing the hotel's raw
-// base rate no matter what was searched.
 function estimatedHotelPricePerNight(h) {
   const cheapestRoom = (h.rooms && h.rooms.length)
     ? h.rooms.reduce((min, r) => (r.price < min.price ? r : min), h.rooms[0])
@@ -1069,7 +1002,7 @@ function estimatedHotelPricePerNight(h) {
   const perNight = Math.round(pricing.roomTotal / (roomsCount * nights));
   return { perNight, total: pricing.roomTotal, nights, isEstimate: false };
 }
-// true when at least one night of the searched stay is blocked for this hotel
+
 function hotelUnavailable(h) {
   const un = h.unavailableDates; if (!Array.isArray(un) || !un.length) return false;
   const { ci, co } = search.stay();
@@ -1134,11 +1067,8 @@ const ui = {
   }
 };
 
-// ==================== HOTELS RENDERER ====================
 const hotels = {
-  // Known slugs already have their own translation key of the same name
-  // (budget/luxury/family/resort/beachfront); anything else falls back to
-  // catOther instead of printing raw, untranslated data on the card.
+
   categoryLabel(raw) {
     const known = ['budget', 'luxury', 'family', 'resort', 'beachfront'];
     const slug = (raw || '').toLowerCase();
@@ -1161,7 +1091,7 @@ const hotels = {
     if (state.hotelSortBy === 'priceLow') sorted.sort((a, b) => pn(a) - pn(b));
     else if (state.hotelSortBy === 'priceHigh') sorted.sort((a, b) => pn(b) - pn(a));
     else if (state.hotelSortBy === 'rating') sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    else sorted.sort((a, b) => (b.reviews || 0) - (a.reviews || 0)); // 'popular' default
+    else sorted.sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
     return sorted;
   },
   render() {
@@ -1217,7 +1147,6 @@ const hotels = {
   }
 };
 
-// ==================== EXCURSIONS RENDERER (NEW CREATIVE CARD) ====================
 const excursionsUi = {
   renderFeatured() {
     if (!SHOW_EXCURSIONS) return;
@@ -1269,15 +1198,7 @@ const excursionsUi = {
         </div>
       </div>`;
   },
-  // Excursion category values in the catalog are raw, inconsistently-cased
-  // strings ("Boat trip", "Desert Safari", ...) — never translated, and only
-  // matched against filter chips by exact string equality (so "Boat Trip" on
-  // a chip would silently fail to match "Boat trip" in the data). This maps
-  // any raw category text onto one of the canonical slugs the filter chips
-  // and the catXxx translation keys already use, so both the chip matching
-  // and the on-card label work regardless of exactly how the source data
-  // capitalized or phrased it. Unrecognized categories fall back to catOther
-  // instead of ever printing raw, untranslated English on the card.
+
   categorySlug(raw) {
     const s = (raw || '').toLowerCase();
     if (s.includes('div') || s.includes('snork')) return 'diving';
@@ -1291,9 +1212,7 @@ const excursionsUi = {
     const key = { diving: 'catDiving', desert: 'catDesert', boat: 'catBoat', city: 'catCity', other: 'catOther' }[slug];
     return t(key);
   },
-  // Applies every active filter (category, free-text search, price range,
-  // minimum rating) together, then the chosen sort — this is what makes the
-  // filters combine instead of only the last one clicked taking effect.
+
   filteredSorted() {
     const q = (state.excursionSearchQuery || '').trim().toLowerCase();
     let list = CATALOG.excursions.filter(x => {
@@ -1308,17 +1227,14 @@ const excursionsUi = {
     if (state.excursionSortBy === 'priceLow') sorted.sort((a, b) => (a.price || 0) - (b.price || 0));
     else if (state.excursionSortBy === 'priceHigh') sorted.sort((a, b) => (b.price || 0) - (a.price || 0));
     else if (state.excursionSortBy === 'rating') sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    else sorted.sort((a, b) => (b.reviews || 0) - (a.reviews || 0)); // 'popular' default
+    else sorted.sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
     return sorted;
   },
   render() {
     if (!SHOW_EXCURSIONS) return;
     const list = document.getElementById('excursionsList');
     if (!list) return;
-    // Keep the chip row, search box, and sort/price controls in sync with state
-    // every render — covers both a fresh page load and a filter changing while
-    // the person is already on this page (previously this list never
-    // re-rendered on a chip click at all, so filtering silently did nothing).
+
     document.querySelectorAll('.excursion-chip').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.cat === state.currentExcursionFilter);
     });
@@ -1367,7 +1283,6 @@ const excursionsUi = {
   }
 };
 
-// ==================== TRANSFERS RENDERER ====================
 const transfersUi = {
   filteredSorted() {
     const q = (state.transferSearchQuery || '').trim().toLowerCase();
@@ -1376,14 +1291,14 @@ const transfersUi = {
       if (state.transferMinPrice != null && v.price < state.transferMinPrice) return false;
       if (state.transferMaxPrice != null && v.price > state.transferMaxPrice) return false;
       if (state.transferMinCapacity && Number(v.capacity || 0) < state.transferMinCapacity) return false;
-      if (Number(v.capacity || 0) < (state.tripPax || 2)) return false;   // the vehicle must fit the party
+      if (Number(v.capacity || 0) < (state.tripPax || 2)) return false;
       return true;
     });
     const sorted = list.slice();
     if (state.transferSortBy === 'priceLow') sorted.sort((a, b) => (a.price || 0) - (b.price || 0));
     else if (state.transferSortBy === 'priceHigh') sorted.sort((a, b) => (b.price || 0) - (a.price || 0));
     else if (state.transferSortBy === 'capacity') sorted.sort((a, b) => (b.capacity || 0) - (a.capacity || 0));
-    else sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0)); // 'popular' default
+    else sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     return sorted;
   },
   render() {
@@ -1434,7 +1349,6 @@ const transfersUi = {
   }
 };
 
-// ==================== SHOW TRANSFER PAGE ====================
 function showTransferPage(id, opts = {}) {
   const v = CATALOG.transfers.find(t => t.id === id);
   if (!v) return toast(t('errTransferNotFound'), 'error');
@@ -1518,7 +1432,6 @@ function closeTransferPage() {
   nav.go('transfers');
 }
 
-// ==================== RESTAURANTS RENDERER ====================
 const restaurantsUi = {
   renderRow() {
     if (!SHOW_RESTAURANTS) return;
@@ -1574,19 +1487,13 @@ const restaurantsUi = {
       cls: 'lc-full lc-rest', title: lf.esc(r.name), loc: lf.esc(r.location), meta: [['fa-solid fa-utensils', lf.esc(r.cuisine)]],
       from: t('priceLevelLabel'), price: '$'.repeat(r.priceLevel || 2), cta: t('viewDetailsBtn') });
   },
-  renderCard(r) {   // home row: the same card as the listing pages (lcCard), at a fixed scroll width; the full name always shows
+  renderCard(r) {
     return lcCard({ cls: 'lc-full lc-row lc-rest', click: `showRestaurantPage('${r.id}')`, img: getImageUrl(r.image), badge: t(r.category === 'cafe' ? 'cafeCategoryLabel' : 'restaurantCategoryLabel'), rating: r.rating || '', reviews: r.reviews,
       title: lf.esc(r.name), loc: lf.esc(r.location), meta: [['fa-solid fa-utensils', lf.esc(r.cuisine)]],
       from: t('priceLevelLabel'), price: '$'.repeat(r.priceLevel || 2), cta: t('viewDetailsBtn') });
   }
 };
 
-
-// ==================== LISTING PAGES: search + filter sheet + cards ====================
-// ==================== PACKAGES ====================
-// Packages are their own catalog (packages.json / booking type 'package', own commission + packages_owner role). Item fields: packageType
-// (honeymoon | friends | family | adventure), days, price, priceMode ('person' = price x people, 'package' = one price for the whole package), groupSize.
-// The detail page and booking flow are shared with excursions (see booking.js: showExcursionPage / startExcursionBooking).
 const PKG_TYPES = {
   honeymoon: ['fa-heart', 'Honeymoon'],
   friends: ['fa-people-group', 'Friends'],
@@ -1634,7 +1541,7 @@ const packagesUi = {
       ? items.map(x => this.renderCard(x)).join('')
       : `<div class="text-center py-16 col-span-full"><i class="fa-solid fa-gift pkg-empty-ic" aria-hidden="true"></i><p class="mb-2">${t('pkgNone', 'No packages here yet')}</p><p class="text-xs" style="color:var(--text-secondary)">${t('pkgNoneHint', 'New packages are added regularly — check back soon.')}</p></div>`;
   },
-  // Home page strip: hidden until at least one package exists.
+
   renderFeatured() {
     const el = document.getElementById('featuredPackages'); if (!el) return;
     const wrap = document.getElementById('homePackages');
@@ -1646,12 +1553,6 @@ const packagesUi = {
   },
 };
 
-// One component drives the four listing pages (hotels / excursions / transfers / restaurants):
-//   [ search field ............ ] [ ⚙ Filters (2) ]
-//   active-filter chips · "12 results" · Clear all
-// The button opens a sheet (bottom sheet on phones, side drawer on desktop) with sort, category, price, rating…
-// Every control calls the page's existing handler (hotels.onSortChange, excursionsUi.onPriceChange, …), so the list
-// updates live behind the sheet and the footer button always says how many results the current filters give.
 const lfRate = () => (typeof currencyAvailable !== 'undefined' && currencyAvailable && state.currency !== 'EGP' && currencyRates && currencyRates[state.currency]) || 1;
 const lfCur = () => lfRate() !== 1 ? (CURRENCY_SYMBOLS[state.currency] || state.currency) : t('egpShort');
 const lfToEgp = (v) => (v === '' || v == null || isNaN(Number(v))) ? null : Math.max(0, Math.round(Number(v) / lfRate()));
@@ -1663,8 +1564,6 @@ const lfRating = (get, set) => ({ key: 'rating', kind: 'chips', title: 'minRatin
   options: [{ v: 0, label: t('anyRatingLabel') }, { v: 4, label: '4.0+', icon: 'fa-star' }, { v: 4.5, label: '4.5+', icon: 'fa-star' }] });
 const lfPrice = (get, set, values) => ({ key: 'price', kind: 'price', title: 'priceRangeLabel', get, set, values });
 
-
-// A bookable item renders exactly like in the full site (prices, "Book now"…) even while the site is in guide mode: its card is drawn with DS_GUIDE off.
 function dsCardAsFull(obj, names) {
   names.forEach(n => { const f = obj[n]; if (typeof f !== 'function') return;
     obj[n] = function (item, ...rest) {
@@ -1727,9 +1626,8 @@ const LF = {
   },
 };
 
-// guide-only mode: no price filter, no sorting by price (the filter sheet is rebuilt from sections() every time it opens)
 Object.entries(LF).forEach(([kind, c]) => {
-  if (kind === 'restaurants') return;   // restaurants have no booking: their price level stays
+  if (kind === 'restaurants') return;
   const orig = c.sections;
   c.sections = () => {
     const all = orig();
@@ -1743,7 +1641,6 @@ const lf = {
   cur: null,
   esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
 
-  // the search field + Filters button, built once per page (texts follow the language through data-i18n)
   mountAll() {
     Object.keys(LF).forEach(kind => {
       const c = LF[kind], host = document.getElementById(c.page);
@@ -1767,8 +1664,6 @@ const lf = {
   },
   onInput(kind, v) { LF[kind].setQ(v); },
 
-  // "what you searched for" strip: dates / guests (hotels) or date / people (excursions, transfers). Everything priced on the page follows it.
-  // HTML of the date / guests (hotels) or date / people (excursions, transfers) controls. Used by the strip under the search box (www) and by the Filters sheet (app).
   ctxHtml(kind) {
     if (kind === 'restaurants' || kind === 'photographers') return '';
     const st = search.stay(), fmt = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString(I18N.get() || 'en', { day: 'numeric', month: 'short' });
@@ -1785,12 +1680,12 @@ const lf = {
     const host = document.getElementById(LF[kind].page), box = host && host.querySelector('[data-lf-ctx]'); if (!box) return;
     box.innerHTML = this.ctxHtml(kind);
   },
-  // dates / guests / people changed: redraw the strip and re-price + re-filter every list on the page
+
   ctxChanged() {
     Object.keys(LF).forEach(kind => {
       if (kind === 'restaurants' || kind === 'photographers' || !document.getElementById(LF[kind].page)) return;
       this.drawCtx(kind);
-      if (this.cur === kind) this.drawSheet();   // the Filters sheet carries the same date / people controls
+      if (this.cur === kind) this.drawSheet();
       const o = LF[kind].ui(); if (o && o.render) o.render();
     });
   },
@@ -1816,7 +1711,6 @@ const lf = {
     return out;
   },
 
-  // keeps the badge, the chips row and (if open) the sheet footer in step with the filters
   sync(kind) {
     const c = LF[kind]; if (!c) return;
     const host = document.getElementById(c.page); if (!host) return;
@@ -1839,7 +1733,7 @@ const lf = {
   remove(kind, key) {
     const sec = LF[kind].sections().find(s => s.key === key); if (!sec) return;
     if (sec.kind === 'price') sec.set(null, null); else sec.set(sec.def);
-    if (this.cur === kind) this.drawSheet(); 
+    if (this.cur === kind) this.drawSheet();
   },
   clearAll(kind) {
     const c = LF[kind]; c.ui().clearFilters();
@@ -1847,7 +1741,6 @@ const lf = {
     if (this.cur === kind) this.drawSheet();
   },
 
-  // ---- the sheet ----
   open(kind) {
     this.cur = kind;
     let ov = document.getElementById('lfSheet');
@@ -1949,7 +1842,6 @@ const lf = {
 };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lf.cur) lf.close(); });
 
-// refresh the toolbar (badge / chips / count) every time a list re-renders
 (function () {
   const pairs = [['hotels', () => hotels], ['excursions', () => excursionsUi], ['transfers', () => transfersUi], ['restaurants', () => restaurantsUi], ['photographers', () => window.photographersUi]];
   const wrapAll = () => pairs.forEach(([kind, get]) => {
@@ -1961,8 +1853,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lf.cur) 
   window.DS_wrapListings = wrapAll;
 })();
 
-// ---- listing card (all four pages share it) ----
-// o: { click, img, badge, rating, title, loc, meta:[[icon,text]], tags:[], from, price, per, cta }
 function lcCard(o) {
   const e = lf.esc;
   return `
@@ -1987,12 +1877,10 @@ function lcCard(o) {
     </article>`;
 }
 
-
-// ==================== DESKTOP HERO CARDS (www only; hidden by CSS on phones/tablets) ====================
 function dhRender() {
   const feat = document.getElementById('dhFeat');
   if (!feat) return;
-  ['dhFeat', 'dhStats', 'dhStory'].forEach(i => document.getElementById(i)?.classList.remove('sk'));   // desktop hero cards: shimmer placeholder -> real content
+  ['dhFeat', 'dhStats', 'dhStory'].forEach(i => document.getElementById(i)?.classList.remove('sk'));
   const img = u => getImageUrl(u);
   const d = (CATALOG.destinations || [])[0];
   if (d) {
@@ -2025,7 +1913,6 @@ function dhRender() {
   }
 }
 
-// ==================== DESTINATIONS RENDERER ====================
 const destinationsUi = {
   render() {
     dhRender();
@@ -2046,9 +1933,8 @@ const destinationsUi = {
   }
 };
 
-// ==================== REVIEWS RENDERER ====================
 const reviewsHomeUi = {
-  // avatar: the guest's photo when there is one, otherwise a stable colour per name (same palette as the /reviews/ page)
+
   AV: [['#fb923c', '#ea580c'], ['#38bdf8', '#0369a1'], ['#34d399', '#047857'], ['#a78bfa', '#6d28d9'], ['#f472b6', '#be185d'], ['#fbbf24', '#b45309'], ['#2dd4bf', '#0f766e'], ['#f87171', '#b91c1c']],
   avatar(rv, cls) {
     const nm = String(rv.name || 'G').trim(), ini = esc([...nm][0] || 'G').toUpperCase();
@@ -2063,7 +1949,7 @@ const reviewsHomeUi = {
     try { n = new Intl.DisplayNames([(typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en'], { type: 'region' }).of(cc) || cc; } catch {}
     return `<span class="rv-home-nat"><span aria-hidden="true">${typeof countryFlagEmoji === 'function' ? countryFlagEmoji(cc) : ''}</span>${esc(n)}</span>`;
   },
-  guide: null,   // guide mode: general reviews (no booking) are shown first on the home page
+  guide: null,
   loadGuide() {
     if (!window.DS_GUIDE || this._gl) return; this._gl = true;
     apiFetch('/api/guide-reviews-home').then(d => { this.guide = (d && d.reviews) || []; this.render(); }).catch(() => { this._gl = false; });
@@ -2074,7 +1960,7 @@ const reviewsHomeUi = {
     this.loadGuide();
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en';
     if (!this._dl) { this._dl = true; loadDefaultReviews().then(d => { if (Array.isArray(d) && d.length) { this.db = d; this.render(); } }).catch(() => {}); }
-    // real customer reviews have UUID ids; the built-in ones always come from the database (never from a cached catalog or the static file)
+
     const base = this.db ? (CATALOG_RAW.reviews || []).filter(r => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(r.id))).concat(this.db) : (CATALOG_RAW.reviews || []);
     const all = (window.DS_GUIDE && this.guide ? this.guide : []).concat(base);
     this.list = all.slice(0, 5).map(rv => ({ ...rv, images: (rv.images && rv.images.length) ? rv.images : (rv.image ? [rv.image] : []) }));
@@ -2095,7 +1981,7 @@ const reviewsHomeUi = {
         <p class="text-[10px] font-semibold text-violet-500 truncate">${esc(localizeValue(rv.itemName, lg) || '')}</p>
       </div>`; }).join('');
   },
-  // a review opens as a bottom sheet: full text (with Translate), every photo, who wrote it and what it is about
+
   open(i) {
     const rv = (this.list || [])[i]; if (!rv || document.getElementById('dsPick')) return;
     const lg = (typeof I18N !== 'undefined' && I18N.get) ? I18N.get() : 'en', pair = reviewTextPair(rv.text, rv.nationality || rv.country, lg);
@@ -2117,11 +2003,10 @@ const reviewsHomeUi = {
   }
 };
 
-// ==================== ARTICLES RENDERER ====================
 const articlesUi = {
-  shown: 2,                       // the home page starts with the two latest articles; "Show more" reveals two more each time
+  shown: 2,
   step: 2,
-  // newest first (by the article's date when it has one, otherwise the order of the journal list is kept)
+
   latest() {
     const ts = a => { const v = a.publishedAt || a.date || a.createdAt || a.updatedAt; const n = v ? Date.parse(v) : NaN; return isNaN(n) ? null : n; };
     return CATALOG.articles.map((a, i) => ({ a, i, t: ts(a) })).sort((x, y) => (y.t ?? -Infinity) - (x.t ?? -Infinity) || x.i - y.i).map(x => x.a);
@@ -2130,9 +2015,7 @@ const articlesUi = {
   render() {
     const row = document.getElementById('articlesRow');
     if (!row) return;
-    // Mobile: compact horizontal list card. Desktop: switches to a proper
-    // magazine-style grid (image on top, larger) via the CSS media query
-    // on .article-card, with the row itself becoming a real grid at lg.
+
     row.className = 'space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-6';
     const all = this.latest(), list = all.slice(0, this.shown);
     row.innerHTML = list.map(a => `
@@ -2149,9 +2032,8 @@ const articlesUi = {
   }
 };
 
-// ==================== DESKTOP LAYOUT HELPER ====================
 function applyDesktopLayout() {
-  const isDesktop = window.DS_SITE !== 'app' && window.innerWidth >= 1024;   // the app site keeps its app layout on tablets too
+  const isDesktop = window.DS_SITE !== 'app' && window.innerWidth >= 1024;
   document.querySelectorAll('.bottom-nav, .sticky-home-header').forEach(el => {
     el.style.display = isDesktop ? 'none' : '';
   });
@@ -2165,7 +2047,6 @@ function applyDesktopLayout() {
   }
 }
 
-// ==================== CATEGORY VISIBILITY ====================
 function applyCategoryVisibility() {
   const homeSections = {
     hotels: document.getElementById('featuredHotels'),
@@ -2184,11 +2065,11 @@ function applyCategoryVisibility() {
     });
   }
 
-  if (!SHOW_HOTELS) {   // favourites only exist for hotels
+  if (!SHOW_HOTELS) {
     document.getElementById('statFavoritesCard')?.remove();
     document.getElementById('profileStatsGrid')?.classList.replace('grid-cols-3', 'grid-cols-2');
   }
-  document.documentElement.dataset.hotels = SHOW_HOTELS ? 'on' : 'off';   // CSS (.ds-hotels-ui) hides every hotel element in the static HTML until the admin enables hotels
+  document.documentElement.dataset.hotels = SHOW_HOTELS ? 'on' : 'off';
   document.getElementById('drawerHotelsLink')?.classList.toggle('hidden', !SHOW_HOTELS);
   document.getElementById('desktopHotelsLink')?.classList.toggle('hidden', !SHOW_HOTELS);
   document.getElementById('footerHotelsLink')?.classList.toggle('hidden', !SHOW_HOTELS);
@@ -2204,8 +2085,6 @@ function applyCategoryVisibility() {
     if (onclick.includes("nav.go('photographers')") && !SHOW_PHOTOGRAPHERS) link.style.display = 'none';
   });
 
-  // Bottom bar is fixed: Reviews, Favorites, Home, Bookings, Notifications — it never lists sections, so nothing to switch here.
-
   if (!SHOW_HOTELS) document.getElementById('hotelsPage')?.remove();
   if (!SHOW_EXCURSIONS) document.getElementById('excursionsPage')?.remove();
   if (!SHOW_PACKAGES) { document.getElementById('packagesPage')?.remove(); document.getElementById('homePackages')?.remove(); }
@@ -2216,9 +2095,6 @@ function applyCategoryVisibility() {
   if (!SHOW_DESTINATIONS) document.getElementById('destinationsPage')?.remove();
 }
 
-// ---- every tile / block / link the super admin can switch on or off (site settings -> "البلاطات والعناصر") ----
-// key -> how to find its elements. q = CSS selector, up = hide the closest ancestor matching this instead, fn = custom finder.
-// The admin screen (console/settings.js TILES) lists the same keys; workers/tests/tiles.test.mjs checks they stay identical.
 const DS_TILES = {
   'hero-weather':        { q: '#wxCard' },
   'hero-cta':            { q: '.dh-cta' },
@@ -2263,7 +2139,7 @@ function applyTiles() {
   const rules = [];
   for (const [key, d] of Object.entries(DS_TILES)) {
     let els = [];
-    try { els = d.fn ? d.fn() : [...document.querySelectorAll(d.q)]; } catch { /* bad selector: skip */ }
+    try { els = d.fn ? d.fn() : [...document.querySelectorAll(d.q)]; } catch { }
     if (d.up) els = els.map(e => e.closest(d.up) || e);
     els.forEach(e => { const have = (e.getAttribute('data-ds-tile') || '').split(' ').filter(Boolean); if (!have.includes(key)) { have.push(key); e.setAttribute('data-ds-tile', have.join(' ')); } });
     rules.push(`html[data-ds-hide~="${key}"] [data-ds-tile~="${key}"]{display:none!important}`);
@@ -2273,20 +2149,18 @@ function applyTiles() {
   document.documentElement.setAttribute('data-ds-hide', hidden.join(' '));
 }
 
-// Hides (and, when switched back on, restores) EVERY link / tile / home block that points at a section the admin switched off —
-// drawer, desktop nav, bottom nav, footer, home "view all" rows, journal story card, transfer promo. Safe to call again on every settings change.
 function applySectionVisibility() {
   const on = { excursions: SHOW_EXCURSIONS, nightlife: SHOW_NIGHTLIFE, photographers: SHOW_PHOTOGRAPHERS, packages: SHOW_PACKAGES, transfers: SHOW_TRANSFERS, restaurants: SHOW_RESTAURANTS, destinations: SHOW_DESTINATIONS, journal: SHOW_JOURNAL, hotels: SHOW_HOTELS };
   const hide = (el, k, off) => { if (off) { if (el.dataset.dsHid !== k) { el.dataset.dsPrev = el.style.display; el.dataset.dsHid = k; } el.style.display = 'none'; } else if (el.dataset.dsHid === k) { el.style.display = el.dataset.dsPrev || ''; delete el.dataset.dsHid; delete el.dataset.dsPrev; } };
   for (const [k, shown] of Object.entries(on)) {
-    if (k === 'hotels') continue;   // hotels have their own switches (ds-hotels-ui / hidden classes)
+    if (k === 'hotels') continue;
     document.querySelectorAll(`[onclick*="nav.go('${k}')"], [data-page="${k}"], a[href="/${k}/"]`).forEach(el => {
-      if (el.dataset.slotHome && el.getAttribute('data-page') !== k) return;   // bottom-bar slot currently showing another section
-      const wrap = el.matches('[data-i18n="viewAll"]') ? el.closest('.px-5.mb-8, .mb-8') : null;   // a "View all" button belongs to a whole home block
+      if (el.dataset.slotHome && el.getAttribute('data-page') !== k) return;
+      const wrap = el.matches('[data-i18n="viewAll"]') ? el.closest('.px-5.mb-8, .mb-8') : null;
       hide(wrap || el, k, !shown);
     });
   }
-  // whole home blocks / tiles that belong to a section (selector | ancestor to hide instead)
+
   const blocks = {
     excursions: ['#featuredExcursions|.px-5.mb-8'], transfers: ['#transferPromoBanner|.px-5.mb-8'], restaurants: ['#restaurantsRow|.mb-8', '#categoryTileRestaurants'], photographers: ['#photographersHome'],
     destinations: ['#destinationsRow|.mb-8', '.dh-btn-ghost[onclick*="destinationsRow"]'], journal: ['#articlesRow|.px-5.mb-8', '#dhStory'], packages: ['#homePackages'],
@@ -2294,24 +2168,48 @@ function applySectionVisibility() {
   for (const [k, list] of Object.entries(blocks)) for (const spec of list) {
     const [q, up] = spec.split('|'); document.querySelectorAll(q).forEach(el => hide((up && el.closest(up)) || el, k, !on[k]));
   }
-  const card = document.getElementById('searchCard');   // nothing left to search for -> no search card
+  const card = document.getElementById('searchCard');
   if (card) hide(card, 'search', !(on.excursions || on.transfers || on.hotels));
 }
 
-// ==================== INIT ====================
-// Single startup sequence (previously duplicated across two files, which
-// caused the catalog, bookings and profile to each load twice over the
-// network on every page load).
+// Home hero slideshow: the pictures come from the content Worker (/hero.json, set by the super admin). Without them the static hero stays.
+async function initHeroSlides() {
+  const hero = document.getElementById('whHero'), base = window.DS_SUPABASE && window.DS_SUPABASE.contentBase;
+  if (!hero || !base) return;
+  let shown = '';
+  const run = (imgs) => {
+    const key = imgs.join('|'); if (!imgs.length || key === shown) return; shown = key;
+    let box = hero.querySelector('.wh-slides'); if (box) box.remove();
+    box = document.createElement('div'); box.className = 'wh-slides';
+    box.innerHTML = imgs.map((u, i) => `<div class="wh-slide${i ? '' : ' on'}" style="background-image:url('${String(u).replace(/'/g, '%27')}')"></div>`).join('');
+    hero.insertBefore(box, hero.firstChild); hero.classList.add('has-slides');
+    clearInterval(hero._slideTimer);
+    const slides = box.querySelectorAll('.wh-slide'); let n = 0;
+    imgs.forEach(u => { const im = new Image(); im.src = u; });
+    if (slides.length > 1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      hero._slideTimer = setInterval(() => { if (document.hidden) return; slides[n].classList.remove('on'); n = (n + 1) % slides.length; slides[n].classList.add('on'); }, 6500);
+    }
+  };
+  try { run(JSON.parse(localStorage.getItem('ds_hero') || '[]')); } catch (e) { }
+  try {
+    const r = await fetch(base + '/hero.json'); if (!r.ok) return;
+    const imgs = ((await r.json()).images || []).filter(Boolean).slice(0, 5);
+    try { localStorage.setItem('ds_hero', JSON.stringify(imgs)); } catch (e) { }
+    if (!imgs.length) { shown = ''; const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); } else run(imgs);
+  } catch (e) { }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  initHeroSlides();
   await loadI18nDict();
-  if (window.DS_SETTINGS_READY) { const st = await window.DS_SETTINGS_READY; if (st && st.value) applySiteSettings(st.value); }   // live site settings (sections, announcement, maintenance, contact)
-  // keep the settings live: re-check when the tab regains focus (throttled inside DS_REFRESH_SETTINGS — no timers, no polling); apply only when something changed
+  if (window.DS_SETTINGS_READY) { const st = await window.DS_SETTINGS_READY; if (st && st.value) applySiteSettings(st.value); }
+
   if (window.DS_REFRESH_SETTINGS) {
     let last = JSON.stringify(SITE_SET), busy = false;
     const tick = async () => { if (busy || document.hidden) return; busy = true; try { const st = await window.DS_REFRESH_SETTINGS(); const j = st && st.value ? JSON.stringify(st.value) : null; if (j && j !== last) {
         const was = JSON.parse(last || '{}'), now = st.value;
-        last = j; applySiteSettings(st.value);   // announcement / maintenance / contact apply instantly
-        if (JSON.stringify([was.sections, was.languages, was.site, was.mode]) !== JSON.stringify([now.sections, now.languages, now.site, now.mode])) dsUpdatedPill();   // (tiles apply instantly, no refresh needed)   // sections & languages rebuild the pages: offer a refresh instead of yanking the page
+        last = j; applySiteSettings(st.value);
+        if (JSON.stringify([was.sections, was.languages, was.site, was.mode]) !== JSON.stringify([now.sections, now.languages, now.site, now.mode])) dsUpdatedPill();
       } } finally { busy = false; } };
     document.addEventListener('visibilitychange', tick); window.addEventListener('focus', tick);
   }
@@ -2324,8 +2222,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   populateCountryCodeSelect();
   populateNationalitySelect();
 
-  if (window.SB) await SB.ready;   // restore / refresh the Supabase session before deciding what to show
-  if (window.SB && SB.authLink) { const link = await SB.authLink; if (link) showAuthLinkScreen(link); }   // opened from an e-mail link: confirm / choose new password / expired
+  if (window.SB) await SB.ready;
+  if (window.SB && SB.authLink) { const link = await SB.authLink; if (link) showAuthLinkScreen(link); }
 
   if (auth.isLoggedIn() && !currentUser) {
     try {
@@ -2333,7 +2231,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (stored) currentUser = JSON.parse(stored);
     } catch {}
   }
-  if (!auth.isLoggedIn() && currentUser) {   // a saved profile without a session = stale: forget it (otherwise the menu shows an account you can't log out of)
+  if (!auth.isLoggedIn() && currentUser) {
     currentUser = null;
     try { localStorage.removeItem('ds_current_user'); } catch {}
   }
@@ -2345,9 +2243,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('resize', applyDesktopLayout);
 
   if (typeof restoreUiState === 'function') restoreUiState();
-  try { search.updatePaxDisplays(); lf.ctxChanged(); } catch (e) {}   // listing pages: strip + prices follow the searched dates / people
-  search.switchTab(search.activeTab);   // card follows what restoreUiState brought back (dates, category, tab)
-  enterApp();   // always: guests browse freely; log in / sign up is asked only when an action needs an account
+  try { search.updatePaxDisplays(); lf.ctxChanged(); } catch (e) {}
+  search.switchTab(search.activeTab);
+  enterApp();
   WX.init();
   if (typeof resumeSessionPayment === 'function') resumeSessionPayment();
 });
@@ -2356,9 +2254,6 @@ document.addEventListener('submit', (e) => {
   if (e.target.closest('#authPage form')) { e.preventDefault(); handleAuthSubmit(e); }
 });
 
-// ==================== WEATHER (home hero) ====================
-// Open-Meteo: free, no API key, CORS-enabled. Current conditions + today's high/low for Sharm El Sheikh, plus the sea temperature from its marine endpoint
-// (optional — the card still shows without it). Last good answer is kept in localStorage (20 min) so the card paints instantly on the next page load.
 const WX = {
   KEY: 'ds_weather_v1', FRESH_MS: 20 * 60 * 1000,
   LAT: 27.9158, LON: 34.33, SEA_LAT: 27.85, SEA_LON: 34.37,
@@ -2374,7 +2269,7 @@ const WX = {
     return { temp: c.temperature_2m, feels: c.apparent_temperature, hum: c.relative_humidity_2m, wind: c.wind_speed_10m, code: c.weather_code, day: c.is_day !== 0,
       hi: d.temperature_2m_max && d.temperature_2m_max[0], lo: d.temperature_2m_min && d.temperature_2m_min[0], sea: typeof sea === 'number' ? sea : null };
   },
-  // WMO weather code -> [label key, FontAwesome icon (day), icon (night), tint]
+
   describe(code, day) {
     const pick = (key, d, n, tint) => ({ key, icon: day ? d : (n || d), tint: tint || '' });
     if (code === 0) return pick('wxClear', 'fa-sun', 'fa-moon');
@@ -2387,7 +2282,7 @@ const WX = {
   },
   render(d) {
     const main = document.getElementById('wxMain'), stats = document.getElementById('wxStats'); if (!main || !stats) return;
-    this.last = d; this.failed = false;   // kept so a language change can repaint the labels (see rerender)
+    this.last = d; this.failed = false;
     const n = (v) => Math.round(v), info = this.describe(d.code, d.day);
     main.innerHTML = `<div class="wx-pill"><span class="wx-icon ${info.tint || (d.day ? '' : 'is-night')}"><i class="fa-solid ${info.icon}" aria-hidden="true"></i></span>
       <span class="wx-temp" dir="ltr">${n(d.temp)}°C</span><span class="wx-sep" aria-hidden="true"></span><span class="wx-cond">${esc(t(info.key, 'Clear sky'))}</span></div>`;
@@ -2399,7 +2294,7 @@ const WX = {
       d.sea != null ? cell('fa-water', t('wxSea', 'Sea'), `${n(d.sea)}°`) : '',
     ].join('');
   },
-  // language switched (I18N.set -> refreshCatalogUI): repaint the condition / stat labels from the data we already have — no refetch
+
   rerender() { if (this.last) this.render(this.last); else if (this.failed) this.fail(); },
   fail() {
     const main = document.getElementById('wxMain'), stats = document.getElementById('wxStats'); if (!main || !stats) return;
@@ -2419,10 +2314,6 @@ const WX = {
 
 window.DS_renderWeather = () => WX.rerender();
 
-// ==================== SKELETON GUARD ====================
-// The list renderers run as soon as a page is activated — usually BEFORE the catalog has arrived. Without this they would paint
-// "no results" and then jump to the real cards. Until window.__catalogReady (set in data.js) they do nothing, so the static skeleton
-// markup in the HTML pages (class "sk") stays on screen; once the catalog is in, refreshCatalogUI() renders and replaces the skeletons.
 (function () {
   const guard = (obj, name) => {
     const orig = obj && obj[name]; if (typeof orig !== 'function') return;
@@ -2436,7 +2327,6 @@ window.DS_renderWeather = () => WX.rerender();
   guard(window, 'renderJournalPage');
 })();
 
-// ==================== EXPOSE GLOBALLY ====================
 window.showTransferPage = showTransferPage;
 window.closeTransferPage = closeTransferPage;
 window.showExcursionPage = showExcursionPage;
@@ -2453,16 +2343,12 @@ window.startTransferBooking = startTransferBooking;
 window.startExcursionBooking = startExcursionBooking;
 window.startBooking = startBooking;
 
-
-// close the home search category list when tapping elsewhere
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#searchCategoryDropdown') && !e.target.closest('[onclick*="openCategoryDropdown"]')) search.closeCategoryDropdown();
 });
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') search.closeCategoryDropdown(); });
 
-
-// ==================== SITE SETTINGS (from the admin console) ====================
 function dsUpdatedPill() {
   if (document.getElementById('dsUpdPill')) return;
   const ar = (I18N.get && I18N.get()) === 'ar', b = document.createElement('button');
@@ -2476,13 +2362,13 @@ function applySiteSettings(v) {
   SHOW_HOTELS = hotelsOn(); SHOW_EXCURSIONS = secFlag('excursions', window.DS_CONFIG.SHOW_EXCURSIONS); SHOW_PACKAGES = secFlag('packages', window.DS_CONFIG.SHOW_PACKAGES !== false);
   SHOW_TRANSFERS = (!guideOn() || dsBkKind('transfer')) && secFlag('transfers', window.DS_CONFIG.SHOW_TRANSFERS); SHOW_RESTAURANTS = secFlag('restaurants', window.DS_CONFIG.SHOW_RESTAURANTS); SHOW_NIGHTLIFE = secFlag('nightlife', window.DS_CONFIG.SHOW_NIGHTLIFE !== false); SHOW_PHOTOGRAPHERS = secFlag('photographers', window.DS_CONFIG.SHOW_PHOTOGRAPHERS !== false);
   SHOW_DESTINATIONS = secFlag('destinations', window.DS_CONFIG.SHOW_DESTINATIONS); SHOW_JOURNAL = secFlag('journal', window.DS_CONFIG.SHOW_JOURNAL !== false);
-  applyContactSettings(window.DS_CONFIG.CONTACT);   // phone / e-mail / social links: Cloudflare variables (DS_CONTACT_*, DS_SOCIAL_*)
+  applyContactSettings(window.DS_CONFIG.CONTACT);
   dsOffCss(); applySectionVisibility(); applyTiles(); renderSiteBits();
 }
 const pick = (o) => (o && (o[I18N.get()] || o.en || o.ar || Object.values(o)[0])) || '';
 
 function applyContactSettings(c) {
-  if (!c || !Object.values(c).some(Boolean)) return;   // nothing configured: keep the page's built-in links
+  if (!c || !Object.values(c).some(Boolean)) return;
   const by = (label) => document.querySelectorAll(`.footer-social-btn[aria-label="${label}"]`);
   const set = (label, url) => by(label).forEach(a => { if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.style.display = ''; } else a.style.display = 'none'; });
   set('Instagram', c.instagram); set('Facebook', c.facebook); set('TikTok', c.tiktok); set('YouTube', c.youtube);
@@ -2494,7 +2380,6 @@ function applyContactSettings(c) {
   if (c.phone) document.querySelectorAll('.footer-contact-line').forEach(line => { if (line.tagName === 'P' && line.querySelector('.fa-location-dot') && !line.parentNode.querySelector('[data-site-phone]')) line.insertAdjacentHTML('beforebegin', `<a href="tel:${String(c.phone).replace(/[^\d+]/g, '')}" data-site-phone class="footer-contact-line"><i class="fa-solid fa-phone" aria-hidden="true"></i> ${c.phone}</a>`); });
 }
 
-// announcement bar + maintenance screen (re-rendered on language change by refreshCatalogUI)
 function renderSiteBits() {
   const an = SITE_SET.announcement, host = document.body;
   let bar = document.getElementById('dsAnnounce');
@@ -2518,8 +2403,6 @@ function renderSiteBits() {
 }
 window.DS_renderSiteBits = renderSiteBits;
 
-
-// ---- bottom-sheet picker for the language <select> (drawer, settings): the native dropdown is never opened ----
 (function () {
   const open = sel => {
     if (document.getElementById('dsPick')) return;
@@ -2542,13 +2425,12 @@ window.DS_renderSiteBits = renderSiteBits;
     requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); });
   };
   window.DS_pickSelect = open;
-  window.DS_openLangSheet = () => { const sel = document.querySelector('select.lang-select'); if (sel) open(sel); };   // the bottom-bar language button (guide mode)
+  window.DS_openLangSheet = () => { const sel = document.querySelector('select.lang-select'); if (sel) open(sel); };
   const go = e => { const sel = e.target.closest && e.target.closest('select.lang-select, select[data-sheet]'); if (sel) { e.preventDefault(); sel.blur(); open(sel); } };
   document.addEventListener('mousedown', go, true); document.addEventListener('touchstart', go, { capture: true, passive: false });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('select.lang-select, select[data-sheet]')) { e.preventDefault(); open(e.target); } }, true);
 })();
 
-// ---- www only: every listing page gets a photo banner (title, subtitle, breadcrumb) like the design ----
 (function () {
   if (document.documentElement.getAttribute('data-site') !== 'www') return;
   let q = 0;
@@ -2567,7 +2449,7 @@ window.DS_renderSiteBits = renderSiteBits;
         const pg = h.closest('.page'), id = ((pg && pg.id) || '').toLowerCase();
         const map = [[/excurs|tour/, 'tours'], [/hotel/, 'hotels'], [/restaur/, 'restaurants'], [/night/, 'nightlife'], [/transfer/, 'transfers'], [/package|boat|sea/, 'sea']];
         const hit = map.find(m => m[0].test(id));
-        h.style.setProperty('--lh-img', 'url("/img/scenes/' + (hit ? hit[1] : 'coast') + '.jpg")');
+        h.style.setProperty('--lh-img', 'url("/img/scenes/' + (hit ? hit[1] : 'coast') + '.webp")');
         h.style.setProperty('--lh-pos', ({ tours: '28%', nightlife: '30%', coast: '32%', transfers: '58%', sea: '62%', hotels: '58%', restaurants: '50%' })[hit ? hit[1] : 'coast'] || '40%');
       }
     });
@@ -2577,7 +2459,6 @@ window.DS_renderSiteBits = renderSiteBits;
   window.addEventListener('load', kick);
 })();
 
-// ---- live visitors: anonymous heartbeat (no cookie, no IP stored; the country comes from the CDN header on the server) ----
 (function () {
   try {
     const cfg = window.DS_SUPABASE; if (!cfg || !cfg.url || !cfg.anonKey) return;
@@ -2587,7 +2468,7 @@ window.DS_renderSiteBits = renderSiteBits;
     if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); try { sessionStorage.setItem('ds_sid', sid); } catch (e) {} }
     const w = Math.min(screen.width || 1024, innerWidth || 1024), device = w < 640 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop';
     let ref = ''; try { const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h; } catch (e) {}
-    // country: Cloudflare answers /cdn-cgi/trace on every proxied domain ("loc=EG"); asked once per session. The server also reads its own CDN header and prefers it.
+
     let cc = ''; try { cc = sessionStorage.getItem('ds_cc') || ''; } catch (e) {}
     const geo = cc ? Promise.resolve() : fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /^loc=([A-Z]{2})$/m.exec(t); if (m) { cc = m[1]; try { sessionStorage.setItem('ds_cc', cc); } catch (e) {} } }).catch(() => {});
     const ping = () => {
@@ -2598,5 +2479,5 @@ window.DS_renderSiteBits = renderSiteBits;
     };
     geo.then(ping); setInterval(ping, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
-  } catch (e) { /* analytics must never break the page */ }
+  } catch (e) { }
 })();

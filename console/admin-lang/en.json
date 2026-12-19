@@ -2555,5 +2555,15 @@
   "إيقاف الحجز": "Switch booking off",
   "هجين: دليل + حجز للمفعَّل لهم": "Hybrid: guide + booking for activated items",
   "الموقع دليل سياحي بدون أسعار، لكن العناصر التي فعّل لها السوبر أدمن (أو وافق لأونرها) نظام الحجز تظهر بالوضع الكامل بالأسعار والحجز.": "The site is a price-free tourist guide, but items the super admin switched booking on for (or whose owner was approved) show in full mode with prices and booking.",
-  "حساب آخر (غير مدرج في القائمة)": "Another account (not in the list)"
+  "حساب آخر (غير مدرج في القائمة)": "Another account (not in the list)",
+  "صور الهيرو (الصفحة الرئيسية)": "Hero images (home page)",
+  "من 3 إلى 5 صور تتبدّل بنعومة في الهيرو. المقاس المثالي 2400×1260 بيكسل (نسبة 19:10)، والموضوع الأساسي في المنتصف. رفع صورة في خانة بيستبدل القديمة ويحذفها نهائيًا.": "3 to 5 images that cross-fade in the hero. Ideal size 2400×1260 px (19:10), with the main subject in the center. Uploading into a slot replaces the old image and deletes it permanently.",
+  "استبدال": "Replace",
+  "تعذّر تحميل صور الهيرو: ": "Couldn't load hero images: ",
+  "تم رفع الصورة واستبدال القديمة ✓": "Image uploaded, old one replaced ✓",
+  "حذف هذه الصورة نهائيًا؟": "Delete this image permanently?",
+  "فارغة": "Empty",
+  "ارفع 3 صور على الأقل عشان الهيرو يتبدّل": " — upload at least 3 images for the hero to rotate",
+  "الصور المعروضة: ": "Images shown: ",
+  "الصور المرفوعة ": " uploaded images "
 }

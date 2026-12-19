@@ -1,11 +1,5 @@
-// ==================== SUPABASE BACKEND FOR THE CONSOLES ====================
-// The owner panels (/owner/*) and the super-admin panel (/admin) keep their screens exactly as they were.
-// Only DS.api() changes: instead of calling the old workers it reads/writes Supabase.
-//   - reads go through tables with Row Level Security (an owner can only ever SELECT their own rows)
-//   - every write that touches money, roles, ownership or publication goes through a database function
-//     that re-checks who is calling (see supabase/migrations/)
-// Creating a login for a new owner needs the service key, so that one call goes to the
-// `admin-create-user` Edge Function (supabase/functions/admin-create-user).
+
+
 (function () {
   const cfg = window.DS_SUPABASE;
   if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) return;
@@ -14,9 +8,8 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'ds_sb_session' },
   });
 
-  window.DS_ACCESS_TOKEN = async () => (await sb.auth.getSession()).data.session?.access_token || '';   // used by DS.translate (console.js)
-  // Items (hotels, excursions, transfers, restaurants, journal) are saved as JSON files in the private GitHub data repo by the content Worker
-  // (cfg.contentBase). The Worker re-checks who is calling; the browser never sees a GitHub token. Without contentBase: the old database path below.
+  window.DS_ACCESS_TOKEN = async () => (await sb.auth.getSession()).data.session?.access_token || '';
+
   const CB = String(cfg.contentBase || '').replace(/\/+$/, '');
   async function content(method, path, body) {
     const tok = (await sb.auth.getSession()).data.session?.access_token;
@@ -27,9 +20,9 @@
     if (!r.ok) throw Object.assign(new Error(AR[j.code] || j.error || 'فشل الطلب'), { status: r.status });
     return j;
   }
-  // Site settings (+ extra interface languages) live in settings.json in the private GitHub data repo, served by the settings Worker.
+
   const SB_ = String(cfg.settingsBase || '').replace(/\/+$/, '');
-  // which sections the super admin switched on (site settings → sections). Read from the same static copy the website uses (R2/CDN, no database), cached 60 s.
+
   let secCache = null;
   async function siteSections() {
     if (secCache && Date.now() - secCache.t < 60000) return secCache.v;
@@ -40,7 +33,7 @@
         v = ((await (await fetch(`${mb}/settings/settings.json?v=${encodeURIComponent(p.v)}`)).json()).value || {}).sections;
       } else if (SB_) v = (((await (await fetch(SB_ + '/settings')).json()) || {}).value || {}).sections;
       else { const r = await run(sb.from('site_settings').select('value').eq('id', 1).maybeSingle()); v = ((r && r.value) || {}).sections; }
-    } catch { /* settings unreachable: keep everything visible except hotels */ }
+    } catch { }
     secCache = { t: Date.now(), v: v || {} }; return secCache.v;
   }
   const KIND_SECTION = { hotel: 'hotels', excursion: 'excursions', package: 'packages', nightlife: 'nightlife', photographer: 'photographers', transfer: 'transfers', restaurant: 'restaurants' };
@@ -54,7 +47,7 @@
     if (!r.ok) throw Object.assign(new Error(j.error || 'فشل الطلب'), { status: r.status });
     return j;
   }
-  const KIND_OF_SCOPE = { trips: 'excursion', excursion: 'excursion', packages: 'package', package: 'package', nightlife: 'nightlife', night: 'nightlife', photographers: 'photographer', photographer: 'photographer', hotel: 'hotel', hotels: 'hotel', transfer: 'transfer', transfers: 'transfer', restaurant: 'restaurant', restaurants: 'restaurant' };   // owner pages pass CFG.key = trips | hotels | transfers
+  const KIND_OF_SCOPE = { trips: 'excursion', excursion: 'excursion', packages: 'package', package: 'package', nightlife: 'nightlife', night: 'nightlife', photographers: 'photographer', photographer: 'photographer', hotel: 'hotel', hotels: 'hotel', transfer: 'transfer', transfers: 'transfer', restaurant: 'restaurant', restaurants: 'restaurant' };
   const ROLE_OF_KIND = { hotel: 'hotels_owner', excursion: 'trips_owner', package: 'packages_owner', nightlife: 'nightlife_owner', photographer: 'photographers_owner', transfer: 'transfers_owner', restaurant: 'restaurants_owner' };
   const SITE_KIND = { destination: 'destination', article: 'article', review: 'testimonial', promoSlide: 'promo_slide' };
   const PROPERTY_TYPES = ['hotel', 'excursion', 'package', 'nightlife', 'photographer', 'transfer', 'restaurant'];
@@ -83,7 +76,7 @@
   const run = async (p) => { const { data, error } = await p; if (error) throw explain(error); return data; };
   const rpc = (name, args) => run(sb.rpc(name, args || {}));
 
-  const absImg = (u) => /^\/img\//.test(u || '') ? String((window.DS_SITES && window.DS_SITES.www) || cfg.mediaBase || cfg.contentBase || '').replace(/\/+$/, '') + u : (u || '');   // the built-in testimonials point to /img/... on the public site (www)
+  const absImg = (u) => /^\/img\//.test(u || '') ? String((window.DS_SITES && window.DS_SITES.www) || cfg.mediaBase || cfg.contentBase || '').replace(/\/+$/, '') + u : (u || '');
   const nameOf = (v) => (v && typeof v === 'object') ? (v.en || v.ar || Object.values(v)[0] || '') : (v || '');
   const itemName = (b) => nameOf(b.hotelName || b.title || b.vehicleType);
   const iso = (v) => v || null;
@@ -91,8 +84,7 @@
   const roleOf = (p) => p.role === 'super_admin' ? 'super_admin' : p.is_seller ? 'seller' : (ROLE_OF_KIND[(p.owner_kinds || [])[0]] || 'restaurants_owner');
   const withData = (r, extra) => ({ ...r.data, id: r.id, status: r.status, ...(r.rating_count > 0 ? { rating: Number(r.rating_avg) } : {}), ...(extra || {}) });
 
-  // ---------- session ------------------------------------------------------------------------------
-  let meCache = { t: 0, uid: null, v: null };       // one profile read per 30 s instead of one per click
+  let meCache = { t: 0, uid: null, v: null };
   async function me() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { meCache = { t: 0, uid: null, v: null }; throw fail('انتهت الجلسة. يرجى تسجيل الدخول مجدداً', 401); }
@@ -103,7 +95,6 @@
     return meCache.v;
   }
 
-  // ---------- shared builders ---------------------------------------------------------------------------
   const accountView = (a) => a ? { method: a.method, ...a.details } : null;
 
   async function settings() {
@@ -118,7 +109,7 @@
       run(sb.from('payouts').select('id, amount, status, method, account, reference, note, requested_at, paid_at').eq('owner_id', uid).order('requested_at', { ascending: false }).limit(200)),
       run(sb.from('adjustments').select('amount, reason, created_at').eq('owner_id', uid).order('created_at', { ascending: false }).limit(200)),
       run(sb.from('payout_accounts').select('method, details, locked_until').eq('owner_id', uid).maybeSingle()),
-      // a seller's "earnings" are his share of the commission on his bookings (owners: their own bookings)
+
       sellerMode ? rpc('seller_bookings', { p_seller: uid, p_limit: 1000 }) : run(sb.from('bookings').select('id, kind, created_at, service_date, check_in, subtotal, remaining_amount, pricing_model, commission_rate, commission_amount, owner_amount, earned_at, guest_name, hotelName:data->hotelName, title:data->title, vehicleType:data->vehicleType')
         .eq('owner_id', uid).not('earned_at', 'is', null).eq('earning_void', false).order('earned_at', { ascending: false }).limit(1000)),
       settings(),
@@ -149,11 +140,11 @@
     if (scope !== 'admin') q = q.not('properties', 'is', null).eq('properties.owner_id', who.id).eq('properties.kind', KIND_OF_SCOPE[scope]);
     const rows = await run(q);
     let guide = [];
-    if (scope === 'admin') {   // guide-mode reviews (no booking): pending ones first, so the admin can approve / hide / delete
+    if (scope === 'admin') {
       try { guide = (await rpc('admin_list_guide_reviews')).map(r => ({ id: r.id, type: 'guide:' + r.item_kind, itemId: r.item_id || 'platform', itemName: r.item_name || 'Discover Sharm', rating: r.rating, name: r.name, comment: r.comment, photoURL: r.photo_url, images: r.images || [], createdAt: r.created_at, guide: true, status: r.status })); } catch (e) { console.warn('guide reviews', e && e.message); }
     }
     let defaults = [];
-    if (scope === 'admin') {   // the built-in testimonials shown on the home page (site_content) — managed here as well
+    if (scope === 'admin') {
       try { defaults = (await run(sb.from('site_content').select('id, data, published').eq('kind', 'testimonial').order('sort_order').limit(500))).map(r => { const d = r.data || {}; return { id: r.id, type: 'default:' + (d.section || 'other'), itemId: d.itemId || r.id, itemName: nameOf(d.itemName) || 'Discover Sharm', rating: d.rating || 5, name: d.name || '', comment: typeof d.text === 'string' ? d.text : nameOf(d.text), photoURL: absImg(d.avatar), images: (Array.isArray(d.images) && d.images.length ? d.images : (d.image ? [d.image] : [])).map(absImg), createdAt: d.date || '', isDefault: true }; }); } catch (e) { console.warn('default reviews', e && e.message); }
     }
     return guide.concat(defaults).concat(rows.filter(r => scope === 'admin' || r.status === 'published').map(r => ({
@@ -166,11 +157,10 @@
   const BRANCH_COLS = 'id, property_id, status, data, admin_note, created_at, sort_order';
   const branchOut = (r) => ({ ...r.data, id: r.id, propertyId: r.property_id, status: r.status, adminNote: r.admin_note || '', createdAt: r.created_at, restaurant: nameOf((r.properties && r.properties.data || {}).name) });
 
-  // ---------- the router ----------------------------------------------------------------------------------------
   async function api(CFG, path, o = {}) {
     const url = new URL(path, 'http://x'), seg = url.pathname.split('/').filter(Boolean), method = (o.method || 'GET').toUpperCase();
     let body = o.body || {};
-    const scope = CFG.key;                       // 'admin' | 'trips' | 'hotel' | 'transfer'
+    const scope = CFG.key;
     const kind = KIND_OF_SCOPE[scope];
     let who = await me();
     const isAdmin = who.role === 'super_admin';
@@ -187,18 +177,17 @@
         return { uid: who.id, name: who.display_name, email: who.email, role: 'staff', staffRole: sm.role_key, permissions: sm.permissions, super: !!sm.super, noSide: true };
       }
       if (scope === 'seller') {
-        if (who.account_type === 'seller' && !who.is_seller) return { applicant: true, kind: 'seller', uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true, meta: (await sb.auth.getUser()).data.user?.user_metadata || {} };   // a seller account whose application is not approved yet
+        if (who.account_type === 'seller' && !who.is_seller) return { applicant: true, kind: 'seller', uid: who.id, name: who.display_name, email: who.email, role: 'applicant', noSide: true, meta: (await sb.auth.getUser()).data.user?.user_metadata || {} };
         if (!who.is_seller) throw fail('هذا الحساب غير مسجّل كسيلر', 403);
         const st = await settings();
         return { uid: who.id, name: who.display_name, email: who.email, role: 'seller', code: who.seller_code, rate: who.commission_rate != null ? pct(who.commission_rate) : st.sellerRate, sites: window.DS_SITES || {}, noSide: true };
       }
-      if (who.role === 'user' && who.account_type === 'partner') {   // approved but never promoted (older approvals): promote now, then re-read the profile
+      if (who.role === 'user' && who.account_type === 'partner') {
         let fixed = false; try { fixed = !!(await rpc('claim_approved_application')); } catch (e) { console.warn('claim_approved_application', e && e.message); }
         if (fixed) { meCache = { t: 0, uid: null, v: null }; who = await me(); }
       }
       if (who.role === 'user' && who.account_type === 'partner' && ['hotel', 'excursion', 'transfer', 'restaurant', 'nightlife', 'photographer', 'package'].includes(kind)) {
-        // anyone can open an owner account: no application any more — the account becomes an owner of this section at once
-        // (items still need the super admin's approval; the BOOKING system is a separate request with documents, see 'activation')
+
         try { await rpc('claim_owner', { p_kind: kind, p_business: null }); } catch (e) { console.warn('claim_owner', e && e.message); }
         meCache = { t: 0, uid: null, v: null }; who = await me();
       }
@@ -207,19 +196,25 @@
       return { uid: who.id, name: who.display_name, email: who.email, role: ROLE_OF_KIND[kind], maxItems: who.max_items ?? (['hotel', 'restaurant', 'nightlife', 'photographer'].includes(kind) ? 1 : null), itemCount: count || 0, hasReviews: true };
     }
 
-    if (a === 'activation' && scope !== 'admin' && scope !== 'seller' && scope !== 'staff') {   // the owner's "activate the booking system" request (documents → super admin)
+    if (a === 'activation' && scope !== 'admin' && scope !== 'seller' && scope !== 'staff') {
       if (method === 'POST') return await rpc('submit_booking_activation', { p: body }).then(() => ({ success: true }));
       return { activation: await rpc('my_booking_activation') };
     }
-    if (a === 'application' && scope === 'seller') {   // the seller application, filled inside the seller console
+    if (a === 'application' && scope === 'seller') {
       if (method === 'POST') return await rpc('submit_seller_application', { p: body }).then(() => ({ success: true }));
       return { application: await rpc('my_seller_application') };
     }
-    if (a === 'application' && scope !== 'admin') {   // the partner application, filled inside the owner console
+    if (a === 'application' && scope !== 'admin') {
       if (method === 'POST') return await rpc('submit_owner_application', { p: { ...body, kind } }).then(() => ({ success: true }));
       return { application: await rpc('my_owner_application', { p_kind: kind }) };
     }
 
+    if (a === 'hero' && scope === 'admin') {
+      if (!CB) throw fail('يحتاج إعداد content worker', 400);
+      if (!b && method === 'GET') return content('GET', '/hero.json');
+      if (/^[0-4]$/.test(b || '') && method === 'PUT') return content('PUT', '/hero/' + b, { image: body.image });
+      if (/^[0-4]$/.test(b || '') && method === 'DELETE') return content('DELETE', '/hero/' + b);
+    }
     if (a === 'upload' && method === 'POST' && CB) return content('POST', '/upload', { image: body.image, cat: window.DS_UPLOAD_CAT || kind || 'excursion' });
     if (a === 'upload' && method === 'POST') {
       const blob = await (await fetch(body.image)).blob();
@@ -228,12 +223,11 @@
       return { url: sb.storage.from('listing-media').getPublicUrl(key).data.publicUrl };
     }
 
-    // ===== seller desk: book for a walk-in customer from the dashboard (price + booking are both decided by the database) =====
     if (a === 'desk' && scope === 'seller') {
       if (!who.is_seller) throw fail('غير مسموح', 403);
       if (b === 'catalog') {
         let rows = await run(sb.from('properties').select('id, kind, data').eq('status', 'published').in('kind', ['hotel', 'excursion', 'package', 'transfer']).limit(1000));
-        const sec = await siteSections(); rows = rows.filter(r => sectionOn(sec, r.kind));   // a section the admin switched off disappears from the seller desk too
+        const sec = await siteSections(); rows = rows.filter(r => sectionOn(sec, r.kind));
         return { items: rows.map(r => ({ id: r.id, kind: r.kind, name: nameOf(r.data?.hotelName || r.data?.title || r.data?.name || r.data?.vehicleType) || r.id, data: r.data || {} })) };
       }
       if (b === 'status') return { status: await rpc('seller_desk_status') };
@@ -241,7 +235,6 @@
       if (b === 'book' && method === 'POST') return await rpc('create_booking', { p: body });
     }
 
-    // ===== notifications (owner consoles): the signed-in user's own rows; RLS + column grant allow read_at only =====
     if (a === 'notifications') {
       if (b === 'read' && method === 'POST') {
         let q = sb.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
@@ -253,7 +246,6 @@
       return { notifications: rows.map(n => ({ id: n.id, icon: n.icon, title: n.title, msg: n.msg, read: !!n.read_at, createdAt: n.created_at })) };
     }
 
-    // ===== bookings (owner + admin) =====
     if (a === 'bookings' && scope === 'seller') {
       if (!who.is_seller) throw fail('غير مسموح', 403);
       return { bookings: await rpc('seller_bookings', { p_limit: 1000 }) };
@@ -275,14 +267,13 @@
       if (method === 'DELETE' && scope !== 'staff') { await rpc('admin_delete_booking', { p_id: id }); return { success: true }; }
     }
 
-    // ===== reviews =====
     if (a === 'reviews') {
       if (!b && method === 'GET') return { reviews: await listReviews(scope, who) };
-      // admin: /reviews/<type>/<itemId>/<id>[/reply]   owner: /reviews/<itemId>/<id>[/reply]
+
       const rid = decodeURIComponent((scope === 'admin' ? seg[3] : seg[2]) || '');
       const tail = scope === 'admin' ? seg[4] : seg[3];
       if (scope === 'admin' && decodeURIComponent(seg[1] || '').startsWith('default:') && !tail && method === 'DELETE') { await run(sb.from('site_content').delete().eq('kind', 'testimonial').eq('id', rid)); return { success: true }; }
-      if (scope === 'admin' && decodeURIComponent(seg[1] || '').startsWith('guide:')) {   // guide reviews: approve / hide / delete
+      if (scope === 'admin' && decodeURIComponent(seg[1] || '').startsWith('guide:')) {
         if (tail === 'status' && method === 'PUT') { await rpc('admin_set_guide_review_status', { p_id: rid, p_status: body.status }); return { success: true }; }
         if (!tail && method === 'DELETE') { await rpc('admin_delete_guide_review', { p_id: rid }); return { success: true }; }
       }
@@ -291,7 +282,6 @@
       if (!tail && method === 'DELETE') { await rpc('admin_set_review_status', { p_id: rid, p_status: 'hidden' }); return { success: true }; }
     }
 
-    // ===== owner finance =====
     if (scope !== 'admin') {
       if (a === 'finance') return await financeFor(who.id, kind);
       if (a === 'payout-account' && method === 'PUT') {
@@ -306,7 +296,6 @@
 
       if (a === 'stats' && kind === 'restaurant') return await rpc('owner_restaurant_stats', { p_days: Number(decodeURIComponent(b || '')) || 30 });
 
-      // ===== restaurant / café branches (owner side; every change goes back to "pending" for the super admin) =====
       if (a === 'branches' && kind === 'restaurant') {
         const clean = (v) => { const x = { ...v }; ['id', 'status', 'propertyId', 'adminNote', 'createdAt', 'restaurant'].forEach(k => delete x[k]); return x; };
         if (!b && method === 'GET') return { branches: (await run(sb.from('restaurant_branches').select(BRANCH_COLS + ', properties(data)').eq('owner_id', who.id).order('created_at', { ascending: true }))).map(branchOut) };
@@ -315,7 +304,7 @@
         if (method === 'PUT') { await run(sb.from('restaurant_branches').update({ data: clean(body) }).eq('id', bid)); return { success: true }; }
         if (method === 'DELETE') { await run(sb.from('restaurant_branches').delete().eq('id', bid)); return { success: true }; }
       }
-      // ===== owner items =====
+
       if (a === 'items' && CB) {
         if (!b && method === 'GET') return content('GET', '/items/' + kind);
         if (!b && method === 'POST') return content('POST', '/items/' + kind, body);
@@ -339,7 +328,6 @@
       }
     }
 
-    // ===== marketing workspace (staff accounts; every call is checked again by the database through has_perm) =====
     if (scope === 'staff') {
       const clean = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k] === '' ? null : o[k]]));
       if (a === 'campaigns') {
@@ -362,28 +350,27 @@
         if (!b && method === 'POST') { await run(sb.from('mk_spend').insert(clean(body, keys))); return { success: true }; }
         if (b && method === 'DELETE') { await run(sb.from('mk_spend').delete().eq('id', b)); return { success: true }; }
       }
-      if (a === 'messages') {   // support.messages (RLS: contact_staff)
+      if (a === 'messages') {
         if (!b && method === 'GET') { const rows = await run(sb.from('contact_messages').select('id, name, email, message, status, created_at').order('created_at', { ascending: false }).limit(300)); return { messages: rows.map(m => ({ id: m.id, name: m.name, email: m.email, message: m.message, status: m.status, createdAt: m.created_at })) }; }
         if (b && method === 'PUT') { await run(sb.from('contact_messages').update({ status: body.status }).eq('id', b)); return { success: true }; }
       }
       if (a === 'finance') return await rpc('staff_finance_summary');
       if (a === 'results') return await rpc('mk_results', { p_from: url.searchParams.get('from') || null, p_to: url.searchParams.get('to') || null });
-      // customers / sellers / catalog reuse the admin handlers below — each one needs its own permission (the database re-checks)
+
       const sp = (await rpc('staff_me')).permissions || [], has = (...ps) => ps.some(x => sp.includes(x));
       const okRoute = a === 'customers' ? has('customers.view')
         : a === 'sellers' ? (method === 'GET' ? has('sellers.view', 'sellers.manage') : has('sellers.manage'))
         : a === 'items' ? has('catalog.manage')
         : a === 'roles' ? (!b && method === 'GET' && has('catalog.manage'))
         : false;
-      if (a === 'upload' && method === 'POST') { /* handled by the generic upload above */ }
+      if (a === 'upload' && method === 'POST') {  }
       else if (!okRoute) throw fail('غير موجود', 404);
-      else if (a === 'roles') {   // owner list for the catalog editor's "owner" picker (names only)
+      else if (a === 'roles') {
         const ps = await run(sb.from('profiles').select('id, display_name, email, role').neq('role', 'user').neq('role', 'super_admin').limit(500));
         return { roles: ps.map(p => ({ uid: p.id, name: p.display_name, email: p.email, role: p.role })) };
       }
     }
 
-    // ===== super admin only (and the staff routes above that reuse these handlers) =====
     if (scope === 'admin' || scope === 'staff') {
       if (scope === 'admin' && !isAdmin) throw fail('غير مسموح', 403);
 
@@ -392,7 +379,7 @@
       if (a === 'staff') {
         if (!b && method === 'GET') return { staff: await rpc('admin_list_staff') };
         if (b === 'invite' && c && method === 'DELETE') { await rpc('admin_cancel_staff_invite', { p_email: decodeURIComponent(c) }); return { success: true }; }
-        if (!b && method === 'POST') {   // staff are invited by e-mail; the account is then created as a staff account (never converted from a guest / partner / seller)
+        if (!b && method === 'POST') {
           await rpc('admin_invite_staff', { p_email: body.email, p_role_key: body.roleKey || 'custom', p_permissions: body.permissions || [], p_note: body.note || null });
           const { data: { session } } = await sb.auth.getSession();
           const res = await fetch(`${cfg.url}/functions/v1/admin-create-user`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` },
@@ -451,9 +438,9 @@
         if (method === 'DELETE') { await rpc('admin_set_user_role', { p_user: uid, p_role: 'user' }); await rpc('admin_remove_seller', { p_user: uid }); return { success: true }; }
       }
 
-      if (a === 'visitors' && method === 'GET') return await rpc('admin_live_visitors');   // live visitors (super admin only; the database enforces it)
+      if (a === 'visitors' && method === 'GET') return await rpc('admin_live_visitors');
 
-      if (a === 'accounts') {   // every account of every type (super admin only; the database enforces it)
+      if (a === 'accounts') {
         const fn = async (name, extra) => {
           const { data: { session } } = await sb.auth.getSession();
           const res = await fetch(`${cfg.url}/functions/v1/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(extra) });
@@ -464,7 +451,7 @@
           return await rpc('admin_list_accounts', { p_type: sp.get('type') || null, p_q: sp.get('q') || null, p_status: sp.get('status') || null, p_limit: Number(sp.get('limit') || 30), p_offset: Number(sp.get('offset') || 0) });
         }
         if (b === 'overview' && method === 'GET') return await rpc('admin_accounts_overview');
-        if (!b && method === 'POST') {   // new partner / seller account with an initial password
+        if (!b && method === 'POST') {
           if (!['partner', 'seller'].includes(body.type)) throw fail('نوع الحساب غير مدعوم', 400);
           return await fn('admin-create-user', { email: body.email, password: body.password, name: body.name, phone: body.phone, accountType: body.type });
         }
@@ -493,7 +480,7 @@
         if (CB && (PROPERTY_TYPES.includes(type) || type === 'journal' || type === 'destination')) {
           const cid = id ? encodeURIComponent(id) : '';
           const isProp = PROPERTY_TYPES.includes(type);
-          // the booking switch lives in the database (properties.bookable), not in the GitHub item file: split it off, save the item, then flip it
+
           const bk = isProp && body && typeof body === 'object' ? body.bookable : undefined;
           if (body && typeof body === 'object' && 'bookable' in body) { body = { ...body }; delete body.bookable; }
           const setBk = async (pid) => { if (bk !== undefined && pid && !(body && body.owner)) await rpc('admin_set_property_bookable', { p_id: pid, p_enabled: !!bk }); };
@@ -501,7 +488,7 @@
             if (method === 'GET') {
               const r = await content('GET', '/items/' + type);
               if (!isProp) return r;
-              let map = {}; try { (await run(sb.from('properties').select('id, bookable').eq('kind', type).eq('bookable', true).limit(1000))).forEach(x => { map[x.id] = true; }); } catch { /* column not migrated yet */ }
+              let map = {}; try { (await run(sb.from('properties').select('id, bookable').eq('kind', type).eq('bookable', true).limit(1000))).forEach(x => { map[x.id] = true; }); } catch { }
               const arr = Array.isArray(r) ? r : (r.items || []);
               const out = arr.map(i => (map[i.id] ? { ...i, bookable: true } : i));
               return Array.isArray(r) ? out : { ...r, items: out };
@@ -549,7 +536,6 @@
         }
       }
 
-      // ===== sellers: risk signals, controls (verification / deposits / limits / flag) and customer reports =====
       if (a === 'sellers') {
         if (b === 'applications' && method === 'GET') return { applications: await rpc('admin_list_seller_applications', { p_status: url.searchParams.get('status') || null }) };
         if (b === 'applications' && c && method === 'GET') return { application: await rpc('admin_get_seller_application', { p_id: c }) };
@@ -586,7 +572,7 @@
         if (b === 'report') return await report(url.searchParams);
       }
 
-      if (a === 'booking-activations') {   // owners' requests for the booking system (documents are fetched one request at a time)
+      if (a === 'booking-activations') {
         if (!b && method === 'GET') return { requests: await rpc('admin_list_booking_activations') };
         if (b === 'owners' && method === 'GET') return { owners: await rpc('admin_list_owner_booking') };
         if (b === 'owner' && method === 'POST') { await rpc('admin_set_owner_booking', { p_user: c, p_enabled: !!body.enabled }); return { success: true }; }
@@ -606,7 +592,6 @@
         if (b && method === 'DELETE') { await run(sb.from('contact_messages').delete().eq('id', b)); return { success: true }; }
       }
 
-      // ===== restaurant / café branches: the approval queue =====
       if (a === 'branches') {
         if (!b && method === 'GET') {
           const rows = await run(sb.from('restaurant_branches').select(BRANCH_COLS + ', owner_id, properties(id, data)').order('created_at', { ascending: false }).limit(500));
@@ -623,7 +608,7 @@
         }
         if (method === 'DELETE') { await run(sb.from('restaurant_branches').delete().eq('id', bid)); return { success: true }; }
       }
-      // ===== site settings + extra interface languages =====
+
       if (SB_ && a === 'settings') return method === 'GET' ? settingsApi('GET', '/admin/settings') : settingsApi('PUT', '/admin/settings', { value: body.value || {} });
       if (SB_ && a === 'languages') return method === 'POST' ? settingsApi('POST', '/admin/languages', body) : settingsApi('DELETE', '/admin/languages/' + encodeURIComponent(decodeURIComponent(b || '')));
       if (a === 'settings') {
@@ -640,7 +625,6 @@
       if (a === 'maintenance' && b === 'purge-pending') return { removed: await rpc('admin_purge_pending') };
       if (a === 'maintenance' && b === 'reindex') return { bookingsUpdated: await rpc('admin_reindex_booking_owners') };
 
-      // the old "raw files" screen: now a JSON view/import of the catalog tables
       if (a === 'files') return { files: Object.keys(CATALOG_FILES) };
       if (a === 'file') {
         const f = url.searchParams.get('file') || (body && body.file), k = CATALOG_FILES[f];
@@ -664,7 +648,6 @@
     throw fail(`Unsupported endpoint ${method} ${path}`, 404);
   }
 
-  // ---------- accounting report ------------------------------------------------------------------------------------------
   async function report(sp) {
     const from = sp.get('from'), to = sp.get('to'), basis = sp.get('basis') || 'booked', type = sp.get('type'), owner = sp.get('owner');
     let q = sb.from('bookings').select('id, kind, owner_id, created_at, service_date, check_in, subtotal, taxes, commission_rate, commission_amount, owner_amount, earned_at, earning_void, guest_name, hotelName:data->hotelName, title:data->title, vehicleType:data->vehicleType')
@@ -699,26 +682,25 @@
     return { totals: t, owners, rows, truncated };
   }
 
-  // ---------- auth used by console.js -----------------------------------------------------------------------------------
   window.DSX = {
     api,
     async login(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw new Error('الإيميل أو الباسورد غلط');
     },
-    async signUp(name, email, password, kind, accountType, extra) {   // partner account created from the owner login page; the chosen type is kept on the account (then the application is filled inside that type's console)
+    async signUp(name, email, password, kind, accountType, extra) {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/', data: { name, kind: kind || null, account_type: accountType || 'partner', ...(extra || {}) } } });
       if (error) throw new Error(/registered|exists/i.test(error.message) ? 'هذا البريد مسجّل بالفعل. يرجى تسجيل الدخول' : (/password/i.test(error.message) ? 'كلمة المرور ضعيفة (٨ حروف على الأقل)' : 'تعذّر إنشاء الحساب. حاول مرة أخرى'));
       return { confirm: !data.session };
     },
-    // where should this signed-in account land? -> { role, kinds:[…owner types…], kind: the dashboard to open (or null = ask for the type) }
+
     async whoami() {
       const who = await me(), TYPE = { 'Hotel': 'hotel', 'Trip Supplier': 'excursion', 'Transfer': 'transfer', 'Restaurant': 'restaurant', 'Nightlife': 'nightlife', 'Photographer': 'photographer', 'Package Partner': 'package' };
       if (who.account_type && who.account_type !== 'partner') return { role: who.role, accountType: who.account_type, kinds: [], kind: null, name: who.display_name };
       if (who.role === 'owner') return { role: 'owner', kinds: who.owner_kinds || [], kind: (who.owner_kinds || [])[0] || null, name: who.display_name };
       if (who.role !== 'user') return { role: who.role, kinds: [], kind: null, name: who.display_name };
       let kind = null;
-      try { const a = await rpc('my_owner_application'); if (a && a.type) kind = TYPE[a.type] || null; } catch { /* no application yet */ }
+      try { const a = await rpc('my_owner_application'); if (a && a.type) kind = TYPE[a.type] || null; } catch { }
       const mk = who.session && who.session.user && who.session.user.user_metadata && who.session.user.user_metadata.kind;
       return { role: 'user', kinds: [], kind: kind || (PROPERTY_TYPES.includes(mk) ? mk : null), name: who.display_name };
     },
@@ -727,11 +709,11 @@
       const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: idToken });
       if (error) throw new Error('تعذّر الدخول بجوجل');
     },
-    async forgot(email) {   // sends the "set a new password" e-mail (works for accounts created through Google too)
+    async forgot(email) {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
       if (error) throw new Error('تعذّر إرسال رابط إعادة التعيين. حاول لاحقاً');
     },
-    async recovery() {      // the reset link lands on "/#access_token=…&type=recovery": open that session, then ask for the new password
+    async recovery() {
       const h = new URLSearchParams(location.hash.replace(/^#/, ''));
       if (h.get('type') !== 'recovery' || !h.get('access_token')) return false;
       const { error } = await sb.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') || '' });

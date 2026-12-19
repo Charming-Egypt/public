@@ -1,12 +1,9 @@
-/* Discover Sharm — "إعدادات الموقع" (super admin): what the public sites show and how they behave.
- * Stored in public.site_settings (one JSON row, public read) + public.ui_languages (extra interface languages).
- * The public sites read it on every load (shared/supabase-api.js -> frontend.js), so a change here is live in seconds.
- */
+
 (function () {
 const { esc } = DS;
 const BUILTIN = [['ar', 'العربية', 'rtl'], ['en', 'English', 'ltr'], ['ru', 'Русский', 'ltr'], ['de', 'Deutsch', 'ltr'], ['it', 'Italiano', 'ltr'], ['tr', 'Türkçe', 'ltr']];
 const SECTIONS = [['hotels', 'الفنادق', '🏨'], ['excursions', 'الرحلات', '🧭'], ['packages', 'الباكدجات', '🎁'], ['nightlife', 'الحياة الليلية', '🪩'], ['photographers', 'المصورون', '📸'], ['transfers', 'الترانسفير', '🚐'], ['restaurants', 'المطاعم والكافيهات', '🍽️'], ['destinations', 'الوجهات', '📍'], ['journal', 'المجلة (المقالات)', '📰']];
-// every tile / block / link on the public site that can be switched off one by one: [key, label, group]. Keys must match DS_TILES in shared/frontend.js.
+
 const TILES = [
   ['hero-weather', 'كارت الطقس', 'الصفحة الرئيسية — الهيرو'], ['hero-cta', 'أزرار الهيرو (احجز / اكتشف)', 'الصفحة الرئيسية — الهيرو'], ['hero-search', 'كارت البحث', 'الصفحة الرئيسية — الهيرو'],
   ['hero-card-featured', 'بلاطة المميّز', 'الصفحة الرئيسية — الهيرو'], ['hero-card-stats', 'بلاطة الأرقام', 'الصفحة الرئيسية — الهيرو'], ['hero-card-story', 'بلاطة المجلة', 'الصفحة الرئيسية — الهيرو'],
@@ -26,11 +23,11 @@ const DEFAULTS = { sections: Object.fromEntries(SECTIONS.map(([k]) => [k, k !== 
   site: { name: 'Discover Sharm' }, mode: 'full' };
 const merge = (d, v) => { const o = Array.isArray(d) ? [] : { ...d }; for (const k of Object.keys(v || {})) o[k] = (v[k] && typeof v[k] === 'object' && !Array.isArray(v[k]) && d && typeof d[k] === 'object') ? merge(d[k], v[k]) : v[k]; return o; };
 
-// protect {placeholders}, %s and <tags> so the translator leaves them alone
+
 const protect = (s) => { const tok = []; const t = s.replace(/\{[^}]*\}|%\w|<[^>]+>|&\w+;/g, (m) => { tok.push(m); return `XQ${tok.length - 1}X`; }); return { t, tok }; };
 const restore = (s, tok) => s.replace(/XQ\s*(\d+)\s*X/g, (_, i) => tok[+i] ?? '');
 
-// text typed in ONE language -> object with every site language (uses the same translation Worker as the editor)
+
 async function translateAll(text, from, langs) {
   const out = { [from]: text };
   await Promise.all(langs.filter(l => l !== from).map(async l => { try { out[l] = (await DS.translate(from, l, [text]))[0]; } catch (e) { throw new Error('الترجمة فشلت: ' + e.message); } }));
@@ -64,6 +61,8 @@ DS.settingsView = () => async (m) => {
           <label class="smopt"><input type="radio" name="sm" value="hybrid" ${S.mode === 'hybrid' ? 'checked' : ''}><span><b>هجين: دليل + حجز للمفعَّل لهم</b><small class="muted">الموقع دليل سياحي بدون أسعار، لكن العناصر التي فعّل لها السوبر أدمن (أو وافق لأونرها) نظام الحجز تظهر بالوضع الكامل بالأسعار والحجز.</small></span></label>
         </div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_mode">حفظ النمط</button></div></div>
+
+      <div class="card" id="heroCard"><span class="ct">صور الهيرو (الصفحة الرئيسية)</span><p class="muted" style="margin-bottom:12px">من 3 إلى 5 صور تتبدّل بنعومة في الهيرو. المقاس المثالي 2400×1260 بيكسل (نسبة 19:10)، والموضوع الأساسي في المنتصف. رفع صورة في خانة بيستبدل القديمة ويحذفها نهائيًا.</p><div id="heroBody" class="muted">جاري التحميل…</div></div>
 
       <div class="card"><span class="ct">الأقسام</span><p class="muted" style="margin-bottom:12px">عند إغلاق قسم يختفي من القوائم والصفحة الرئيسية والبحث، ويبقى المحتوى محفوظاً.</p>
         <div class="grid2">${SECTIONS.map(([k, l, ic]) => `<div class="li swc">${sw('sec_' + k, k === 'hotels' ? S.sections[k] === true : S.sections[k] !== false, `<span style="font-size:18px">${ic}</span> ${l}`)}</div>`).join('')}</div>
@@ -103,9 +102,27 @@ DS.settingsView = () => async (m) => {
   };
   draw();
   const $ = (s) => m.querySelector(s), v = (id) => ($('#' + id) || {}).value || '';
+
+  const HERO_N = 5;
+  async function drawHero() {
+    const box = $('#heroBody'); if (!box) return;
+    let imgs = [];
+    try { { const h = await DS.api('/hero'); imgs = h.slots || h.images || []; } } catch (e) { box.textContent = 'تعذّر تحميل صور الهيرو: ' + e.message; return; }
+    const filled = imgs.length;
+    box.className = '';
+    box.innerHTML = `<div class="hsg">${Array.from({ length: HERO_N }, (_, i) => `<div class="hs"><div class="hsp" ${imgs[i] ? `style="background-image:url('${esc(imgs[i])}')"` : ''}>${imgs[i] ? '' : '<i class="muted">فارغة</i>'}<b>${i + 1}</b></div><div class="row" style="gap:6px"><label class="btn sm ghost" style="cursor:pointer">${imgs[i] ? 'استبدال' : 'رفع صورة'}<input type="file" accept="image/*" hidden data-hs-file="${i}"></label>${imgs[i] ? `<button class="btn sm ghost" data-hs-del="${i}">حذف</button>` : ''}</div></div>`).join('')}</div><p class="muted" style="margin-top:10px">${filled >= 3 ? `الصور المعروضة: ${filled} من 5` : `الصور المرفوعة ${filled} — ارفع 3 صور على الأقل عشان الهيرو يتبدّل`}</p>`;
+  }
+  drawHero();
+  m.addEventListener('change', async (e) => {
+    const inp = e.target.closest('[data-hs-file]'); if (!inp || !inp.files[0]) return;
+    const i = inp.dataset.hsFile, f = inp.files[0]; inp.value = '';
+    try { DS.toast('جاري رفع الصورة…'); await DS.api('/hero/' + i, { method: 'PUT', body: { image: await DS.compressImage(f, { max: 2400, chars: 1000000 }) } }); DS.toast('تم رفع الصورة واستبدال القديمة ✓'); await drawHero(); }
+    catch (er) { DS.toast(er.message, true); }
+  });
   m.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     try {
+      if (b.dataset.hsDel !== undefined) { if (!confirm('حذف هذه الصورة نهائيًا؟')) return; await DS.api('/hero/' + b.dataset.hsDel, { method: 'DELETE' }); DS.toast('تم الحذف'); await drawHero(); return; }
       if (b.id === 's_tiles_all') { TILES.forEach(([k]) => { $('#tile_' + k).checked = true; }); return; }
       if (b.id === 's_tiles') { S.tiles = {}; TILES.forEach(([k]) => { if (!$('#tile_' + k).checked) S.tiles[k] = false; }); await save(b); }
       if (b.id === 's_mode') { { const v = ($('[name=sm]:checked') || {}).value; S.mode = v === 'guide' || v === 'hybrid' ? v : 'full'; } await save(b); }
@@ -125,7 +142,7 @@ DS.settingsView = () => async (m) => {
       if (b.dataset.lx && confirm('حذف اللغة وكل ترجماتها؟')) { await DS.api('/languages/' + b.dataset.lx, { method: 'DELETE' }); custom = custom.filter(l => l.code !== b.dataset.lx); S.languages.enabled = S.languages.enabled.filter(c => c !== b.dataset.lx); if (S.languages.default === b.dataset.lx) S.languages.default = 'en'; await save(null); draw(); }
     } catch (er) { DS.toast(er.message, true); const x = e.target.closest('button'); if (x) x.disabled = false; }
   };
-  // ---- add a language: translate every interface string (data/lang/en.json) through the translation Worker
+  
   async function addLanguage(btn) {
     const redo = btn.dataset.lr, ex = custom.find(l => l.code === redo);
     const code = (redo || v('nl_code')).trim().toLowerCase(), name = ex ? ex.name : v('nl_name').trim(), nat = ex ? ex.nativeName : v('nl_native').trim(), dir = ex ? ex.dir : v('nl_dir');

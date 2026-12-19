@@ -432,4 +432,28 @@ r = await call2('GET', '/catalog/bundle.json', { origin: 'https://random.site' }
 assert.equal(r.j.hotels.find(x => x.id === hid).image, 'https://media.test/img/hotels/0123456789abcdef.jpg');
 
 
+// ===== 12. hero slideshow ==============================================================================================================
+{
+  const png = Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]), Buffer.alloc(300, 3)]);
+  const png2 = Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]), Buffer.alloc(300, 9)]);
+  r = await call('PUT', '/hero/1', { tok: 'tok-own-h', body: { image: data(png, 'image/png') } });
+  assert.ok(r.status === 401 || r.status === 403, 'non super admin cannot set hero: ' + r.status);
+  r = await call('PUT', '/hero/9', { tok: 'tok-admin', body: { image: data(png, 'image/png') } });
+  assert.ok(r.status >= 400, 'slot out of range rejected');
+  r = await call('PUT', '/hero/1', { tok: 'tok-admin', body: { image: data(png, 'image/png') } });
+  assert.equal(r.status, 200, r.raw);
+  const heroFiles = () => [...files.keys()].filter(k => k.startsWith('api/site/img/hero-1-'));
+  assert.equal(heroFiles().length, 1);
+  const first = heroFiles()[0];
+  r = await call('PUT', '/hero/1', { tok: 'tok-admin', body: { image: data(png2, 'image/png') } });
+  assert.equal(r.status, 200, r.raw);
+  assert.equal(heroFiles().length, 1, 'old image deleted');
+  assert.notEqual(heroFiles()[0], first);
+  r = await call('GET', '/hero.json');
+  assert.equal(r.status, 200); assert.equal(r.j.images.length, 1); assert.ok(r.j.slots[1].includes('hero-1-'));
+  r = await call('DELETE', '/hero/1', { tok: 'tok-admin' });
+  assert.equal(r.status, 200, r.raw); assert.equal(heroFiles().length, 0);
+  r = await call('GET', '/hero.json'); assert.equal(r.j.slots[1] || null, null); assert.equal(r.j.images.length, 0);
+}
+
 console.log('content worker: all checks passed');

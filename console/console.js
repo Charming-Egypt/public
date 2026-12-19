@@ -1,4 +1,4 @@
-/* Discover Sharm — shared console framework (login, api, forms, tables, owner panels). No dependencies. */
+
 (function () {
 'use strict';
 const DS = window.DS = {};
@@ -10,8 +10,7 @@ const tr = DS.tr = o => (o && typeof o === 'object') ? (o[window.DS_ALANG || 'ar
 DS.money = n => Number(n || 0).toLocaleString('en-US');
 DS.dt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
 
-// ---------- icons ----------
-const LOGO = '/icons/logo-square.c15cc06d.webp', LOGO_WIDE = '/icons/logo-wide.a2af1a24.webp';   // the official Discover Sharm logo (same files as the main site)
+const LOGO = '/icons/logo-square.c15cc06d.webp', LOGO_WIDE = '/icons/logo-wide.a2af1a24.webp';
 const logoMark = () => `<span class="lg"><img src="${LOGO}" alt="Discover Sharm"></span>`;
 const IC = { bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', userplus: 'M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M22 11h-6', idcard: 'M3 6h18v12H3zM9 11.5a1.8 1.8 0 1 0 0-.01M6 16c.5-1.3 1.7-2 3-2s2.5.7 3 2M14.5 10h4M14.5 14h3', badge: 'M12 3l2.4 1.8 3 .1.9 2.9 2.4 1.8-.9 2.8.9 2.9-2.4 1.8-.9 2.9-3 .1L12 21l-2.4-1.8-3-.1-.9-2.9-2.4-1.8.9-2.8-.9-2.9 2.4-1.8.9-2.9 3-.1zM9 12l2 2 4-4', pen: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4', pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1', cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3', refresh: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5', chevl: 'M15 18l-6-6 6-6', chevr: 'M9 18l6-6-6-6', home: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6', cal: 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', wallet: 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01',
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', box: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', star: 'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z',
@@ -21,7 +20,7 @@ const IC = { bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 
   coins: 'M12 8c-4 0-7-1.3-7-3s3-3 7-3 7 1.3 7 3-3 3-7 3zM5 5v14c0 1.7 3 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3 3 7 3s7-1.3 7-3', pct: 'M19 5 5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', plus: 'M12 5v14M5 12h14', check: 'M20 6 9 17l-5-5' };
 DS.ic = n => `<svg class="i" viewBox="0 0 24 24"><path d="${IC[n] || ''}"/></svg>`;
 DS.stat = (n, l, o = {}) => `<div class="stat">${o.icon ? `<div class="ico ${o.tone || ''}">${DS.ic(o.icon)}</div>` : ''}<div><b>${n}</b><span>${l}</span>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>`;
-// ---------- inline SVG charts (no libraries) ----------
+
 const nice = m => { const p = Math.pow(10, Math.floor(Math.log10(m || 1))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
 const short = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? +(v / 1e3).toFixed(1) + 'K' : Math.round(v * 10) / 10;
 function frame(labels, max, W, H, L, R, T, B, x, y) {
@@ -50,10 +49,9 @@ DS.daysBack = (n) => Array.from({ length: n }, (_, k) => new Date(Date.now() - (
 DS.hero = (title, sub, actions) => `<div class="hero"><div><h2>${title}</h2><p>${sub}</p></div><div class="row">${actions || ''}</div></div>`;
 DS.STC = { pending_payment: 'var(--amber)', completed: 'var(--green)', failed: 'var(--red)', cancelled: '#8b93b8', refunded: 'var(--purple)' };
 
-// ---------- badges ----------
 const PAY = { pending_payment: ['بانتظار الدفع', 'amber'], completed: ['مدفوع', 'green'], failed: ['فشل', 'red'], cancelled: ['ملغي', 'gray'], refunded: ['مسترد', 'purple'] };
 const OWN = { new: ['جديد', 'blue'], confirmed: ['مؤكد', 'green'], done: ['تم', 'green'], no_show: ['لم يحضر', 'red'] };
-// A booking paid with the 50% deposit is "completed" (confirmed) but NOT fully paid: show the deposit state + what is still due, not "مدفوع".
+
 DS.payBadge = (b) => {
   if (b && b.status === 'completed' && b.paymentPlan === 'deposit' && Number(b.remainingAmount) > 0)
     return b.balanceStatus === 'paid' ? '<span class="badge b-green">مدفوع بالكامل</span>'
@@ -65,7 +63,6 @@ DS.PAY = PAY; DS.OWN = OWN;
 DS.badge = (map, k) => { const v = map[k]; return v ? `<span class="badge b-${v[1]}">${v[0]}</span>` : `<span class="badge b-gray">${esc(k || '—')}</span>`; };
 DS.opts = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${v[0]}</option>`).join('');
 
-// ---------- toast / modal ----------
 DS.toast = (msg, bad) => { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(t._t); t._t = setTimeout(() => t.className = '', 3400); };
 DS.modal = ({ title, body, actions, onOpen, wide }) => {
   const ov = document.createElement('div'); ov.className = 'ov';
@@ -83,15 +80,13 @@ DS.modal = ({ title, body, actions, onOpen, wide }) => {
   return { close, el: mb };
 };
 
-// ---------- tables ----------
 DS.table = (cols, rows, o = {}) => !rows.length ? `<div class="empty">${o.empty || 'لا توجد بيانات'}</div>` :
   `<div class="tw"><table><thead><tr>${cols.map(c => `<th>${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) =>
     `<tr ${o.click ? `class="click" data-i="${i}"` : ''}>${cols.map(c => `<td data-label="${esc(String(c.h).replace(/<[^>]*>/g, ''))}">${c.f(r, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 DS.thumb = u => u ? `<img class="thumb" src="${esc(u)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="thumb" style="display:inline-block"></span>';
 
-// CSV export (UTF-8 BOM so Excel shows Arabic; leading = + - @ neutralised against formula injection)
 DS.csv = (name, head, rows) => {
-  const q = v => { let x = v == null ? '' : v; if (typeof x === 'string' && window.DS_T) x = window.DS_T(x);   // follow the interface language (headers + status words)
+  const q = v => { let x = v == null ? '' : v; if (typeof x === 'string' && window.DS_T) x = window.DS_T(x);
     if (typeof x === 'string' && /^[=+\-@\t\r]/.test(x)) x = "'" + x; return '"' + String(x).replace(/"/g, '""') + '"'; };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -100,15 +95,13 @@ DS.csv = (name, head, rows) => {
 DS.METHOD = { instapay: 'إنستا باي', bank: 'تحويل بنكي' };
 DS.acctText = a => !a ? '—' : a.method === 'instapay' ? `${a.instapay.handle} · ${a.instapay.name || ''} ${a.instapay.phone || ''}` : `${a.bank.bankName} · ${a.bank.accountName} · ${a.bank.accountNumber || ''} ${a.bank.iban || ''}`;
 
-// ---------- form engine (schema-driven) ----------
-// field: { k, l, t: text|num|url|select|textarea|urls|dates|i18n|i18nlist|list, opts, long, sub, h }
 let dl = 0, ll = 0, vv = 0; const LISTS = {}, IMGV = {};
 function fld(f, v) {
   const t = f.t || 'text', hint = f.h ? `<small>${esc(f.h)}</small>` : '';
   let inner = '', lid = '', vid = '';
   if (t === 'i18n' || t === 'i18nlist') {
     const area = f.long || t === 'i18nlist';
-    const one = lg => { let x = v && v[lg]; if (t === 'i18nlist') x = Array.isArray(x) ? x.join('\n') : ''; 
+    const one = lg => { let x = v && v[lg]; if (t === 'i18nlist') x = Array.isArray(x) ? x.join('\n') : '';
       return `<div class="lg"><b>${LN[lg]}</b>${area ? `<textarea data-lg="${lg}" rows="3">${esc(x || '')}</textarea>` : `<input data-lg="${lg}" value="${esc(x || '')}">`}</div>`; };
     inner = LANGS.slice(0, 2).map(one).join('') + `<details><summary>لغات أخرى (ru / de / it / tr)</summary>${LANGS.slice(2).map(one).join('')}</details>`;
     if (t === 'i18nlist') hint || (inner += '<small>كل سطر = عنصر</small>');
@@ -134,26 +127,28 @@ function fld(f, v) {
   return `<div class="fld" data-k="${f.k}" data-t="${t}" ${lid ? `data-lid="${lid}"` : ''} ${vid ? `data-vid="${vid}"` : ''}><label>${esc(f.l || f.k)}</label>${inner}${hint}</div>`;
 }
 const li = (f, it) => `<div class="li"><button type="button" class="rm" data-rm>×</button><div class="grid2">${f.sub.map(s => fld(s, it && it[s.k])).join('')}</div></div>`;
-// client-side compression (max 1600px, ~450KB JPEG) then upload: the worker commits the file into the GitHub repo and returns its direct URL
+
 const IMG_MAX_CHARS = 600000;
-async function compressImage(file) {
+// WebP is ~30% lighter than JPEG at the same quality; browsers that cannot encode it keep JPEG
+const IMG_FMT = (() => { try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg'; } catch { return 'image/jpeg'; } })();
+async function compressImage(file, o = {}) {
   if (!/^image\//.test(file.type)) throw new Error('هذا الملف ليس صورة');
   const url = URL.createObjectURL(file), img = new Image();
   try { img.src = url; await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error('تعذّرت قراءة الصورة'); }
-  let max = 1600, q = 0.82, out = '';
+  let max = o.max || 1600, q = 0.82, out = ''; const LIM = o.chars || IMG_MAX_CHARS;
   for (let i = 0; i < 8; i++) {
     const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-    out = c.toDataURL('image/jpeg', q); if (out.length <= IMG_MAX_CHARS) break;
+    out = c.toDataURL(IMG_FMT, q); if (out.length <= LIM) break;
     if (q > 0.55) q -= 0.1; else { max = Math.round(max * 0.8); q = 0.75; }
   }
   URL.revokeObjectURL(url);
-  if (out.length > IMG_MAX_CHARS * 1.3) throw new Error('الصورة كبيرة جدًا حتى بعد الضغط');
+  if (out.length > LIM * 1.3) throw new Error('الصورة كبيرة جدًا حتى بعد الضغط');
   return out;
 }
-DS.LANGS = LANGS; DS.LN = LN; DS.compressImage = compressImage;   // shared with editor.js
-// Auto-translation (translate-worker.js). texts: string[] in `source` -> string[] in `target`, same order.
+DS.LANGS = LANGS; DS.LN = LN; DS.compressImage = compressImage;
+
 DS.translate = async (source, target, texts, mode) => {
   let base = ((window.DS_SUPABASE && window.DS_SUPABASE.translateBase) || '').trim().replace(/\/+$/, '');
   if (base && !/^https?:\/\//i.test(base)) base = 'https://' + base;
@@ -161,9 +156,9 @@ DS.translate = async (source, target, texts, mode) => {
   const token = window.DS_ACCESS_TOKEN ? await window.DS_ACCESS_TOKEN() : TOKEN;
   const out = [];
   for (let i = 0; i < texts.length;) {
-    let e = i, chars = 0; while (e < texts.length && e - i < 40 && (e === i || chars + String(texts[e]).length <= 20000)) chars += String(texts[e++]).length;   // worker limit: 60 texts / 24000 chars per call
+    let e = i, chars = 0; while (e < texts.length && e - i < 40 && (e === i || chars + String(texts[e]).length <= 20000)) chars += String(texts[e++]).length;
     const body = JSON.stringify({ source, target, texts: texts.slice(i, e), ...(mode ? { mode } : {}) }); let r;
-    for (let tryN = 0; ; tryN++) {   // one retry on a network hiccup / 5xx (the AI model occasionally times out)
+    for (let tryN = 0; ; tryN++) {
       try { r = await fetch(base + '/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body }); }
       catch { if (tryN < 2) { await new Promise(x => setTimeout(x, 800)); continue; } throw new Error('تعذّر الوصول لخدمة الترجمة (CORS أو الشبكة) — راجع DS_TRANSLATE_BASE و ALLOWED_ORIGINS'); }
       if (r.status >= 500 && tryN < 2) { await new Promise(x => setTimeout(x, 800)); continue; }
@@ -173,7 +168,7 @@ DS.translate = async (source, target, texts, mode) => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((j.error || 'فشلت الترجمة (' + r.status + ')') + (j.reason ? ' [' + j.reason + ']' : ''));
     const bad = (j.failed || []).length;
-    if (bad) throw new Error(`تعذّرت ترجمة ${bad} نص إلى ${target} بجودة مقبولة — تم إلغاء الحفظ. حاول مجدداً أو بسّط الصياغة الإنجليزية`);   // never store source-language text in a target-language field
+    if (bad) throw new Error(`تعذّرت ترجمة ${bad} نص إلى ${target} بجودة مقبولة — تم إلغاء الحفظ. حاول مجدداً أو بسّط الصياغة الإنجليزية`);
     out.push(...j.translations);
   }
   return out;
@@ -201,7 +196,7 @@ DS.form = (schema, values) => {
     for (const f of files) {
       try {
         DS.toast(`جاري رفع الصورة ${++n} من ${files.length}…`);
-        const { url } = await DS.api('/upload', { method: 'POST', body: { image: await compressImage(f) } }); // sequential: one commit at a time
+        const { url } = await DS.api('/upload', { method: 'POST', body: { image: await compressImage(f) } });
         w._v = w.dataset.t === 'img' ? [url] : w._v.concat(url); drawThumbs(w);
       } catch (er) { DS.toast(er.message, true); }
     }
@@ -229,12 +224,11 @@ DS.collect = (root, schema) => {
   return out;
 };
 
-// ---------- app shell ----------
 let CFG, TOKEN = '', VIEWS = [], ME = null;
 const sk = () => 'ds_sess_' + CFG.key;
 function tokenExp(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; } catch { return 0; } }
 DS.api = async (path, o = {}) => {
-  if (window.DSX) {                                   // Supabase mode (see supabase-console.js)
+  if (window.DSX) {
     try { return await DSX.api(CFG, path, o); }
     catch (e) { if (e.status === 401) logout('انتهت الجلسة. يرجى تسجيل الدخول مجدداً'); throw e; }
   }
@@ -244,7 +238,7 @@ DS.api = async (path, o = {}) => {
   if (!res.ok) throw new Error(d.error || 'فشل الطلب (' + res.status + ')');
   return d;
 };
-// owner dashboards have no sign-in of their own: whenever there is no valid session for this dashboard, go back to the one sign-in page (at most once every 8 s, so a persistent error can never loop)
+
 function hubBack() {
   try { const n = Date.now(), l = +sessionStorage.getItem('ds_hub_back') || 0; if (n - l < 8000) return false; sessionStorage.setItem('ds_hub_back', String(n)); } catch {}
   location.replace('/'); return true;
@@ -265,7 +259,7 @@ async function enter() {
   const em = $('#pem'); if (em) em.textContent = ME.email || '';
   const rest = String(nm).trim().split(/\s+/).slice(1).join(' ');
   $('#greet').innerHTML = `<span class="ghi">${new Date().getHours() < 12 ? 'صباح الخير،' : 'مساء الخير،'}</span> <span class="gname"><span class="gfirst">${esc(first)}</span>${rest ? `<span class="grest"> ${esc(rest)}</span>` : ''} 👋</span>`;
-  try { const x = (await DS.api('/langs')).languages || []; x.forEach(l => { if (!DS.LANGS.includes(l.code)) DS.LANGS.push(l.code); DS.LN[l.code] = l.nativeName; }); } catch { /* built-in languages only */ }
+  try { const x = (await DS.api('/langs')).languages || []; x.forEach(l => { if (!DS.LANGS.includes(l.code)) DS.LANGS.push(l.code); DS.LN[l.code] = l.nativeName; }); } catch { }
   VIEWS = ME.applicant ? [DS.applicantView()] : (typeof CFG.views === 'function' ? CFG.views(ME) : CFG.views);
   if (!ME.applicant && !['admin', 'staff', 'seller'].includes(CFG.key) && !VIEWS.some(v => v.notif)) VIEWS = [...VIEWS, { label: 'الإشعارات', icon: 'bell', notif: true, render: DS.notificationsView }];
   $('#nav').innerHTML = VIEWS.map((v, i) => `<button data-i="${i}" data-tip="${esc(v.label)}" aria-label="${esc(v.label)}">${DS.ic(v.icon || 'home')}<span>${v.label}</span></button>`).join('');
@@ -274,11 +268,11 @@ async function enter() {
   if (CFG.noSide || ME.applicant) { $('#app').classList.add('noright'); const rp = $('#rightp'); if (rp) rp.remove(); } else DS.side();
   show(0);
 }
-// rail tooltips are one fixed element (a per-button tooltip would be clipped by the scrolling rail)
+
 (() => { let tip; const T = () => tip || (tip = Object.assign(document.body.appendChild(document.createElement('div')), { id: 'tip' }));
   document.addEventListener('mouseover', e => { const b = e.target.closest('#nav button'); const t = T(); if (!b) { t.classList.remove('on'); return; } t.textContent = b.dataset.tip; const r = b.getBoundingClientRect(), rtl = getComputedStyle(document.body).direction === 'rtl'; t.style.top = (r.top + r.height / 2 - t.offsetHeight / 2) + 'px'; t.style.left = (rtl ? r.left - 12 - t.offsetWidth : r.right + 12) + 'px'; t.classList.add('on'); });
   document.addEventListener('mouseleave', () => tip && tip.classList.remove('on')); document.addEventListener('scroll', () => tip && tip.classList.remove('on'), true); })();
-// ---- phones: curved bottom bar (first four sections) + the floating logo button that opens the all-sections sheet (profile, every section, language, install, sign out) ----
+
 function buildTabbar(nm) {
   const tb = $('#tabbar'), sh = $('#sheet'); if (!tb || !sh) return;
   const ini = String(nm || '؟').trim()[0].toUpperCase(), role = CFG.roleLabel || '';
@@ -313,11 +307,11 @@ async function show(i) {
   const m = $('#main'); m.onclick = null; m.innerHTML = '<div class="stats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel" style="height:260px"></div>';
   try { await VIEWS[i].render(m); } catch (e) { m.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
-// ---- notifications (owners): real rows from public.notifications (new paid booking, cancellation …) + live badges ----
+
 const NT_AR = { 'New booking': 'حجز جديد', 'Booking cancelled': 'تم إلغاء حجز', 'Booking cancelled by customer': 'العميل ألغى حجزاً', 'Booking confirmed': 'تم تأكيد الحجز', 'Partner account approved': 'تمت الموافقة على حسابك كشريك' };
 const AR = () => window.DS_ALANG === 'ar';
 const ntTitle = n => AR() ? (NT_AR[n.title] || n.title) : n.title;
-const ntMsg = n => { const m = String(n.msg || ''); if (!AR()) return esc(m);   // English UI: the stored English text as it is
+const ntMsg = n => { const m = String(n.msg || ''); if (!AR()) return esc(m);
   let x = m.match(/^New booking (\S+) on one of your listings\.?$/); if (x) return `<span>وصلك حجز جديد رقم</span> <bdi class="ntid">${esc(x[1])}</bdi> <span>على أحد عناصرك</span>`;
   x = m.match(/^(?:Your b|B)ooking (\S+) was cancelled\.?$/); if (x) return `<span>تم إلغاء الحجز رقم</span> <bdi class="ntid">${esc(x[1])}</bdi>`;
   return esc(m); };
@@ -346,7 +340,7 @@ DS.notificationsView = async (m) => {
   await draw();
 };
 DS.badges = { notif: 0, book: 0 };
-DS.viewsList = () => VIEWS;   // read-only access for tests
+DS.viewsList = () => VIEWS;
 DS.paintBadges = () => {
   const set = (el, n) => { if (!el) return; let b = el.querySelector(':scope > .nb'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('em'); b.className = 'nb'; el.appendChild(b); } b.textContent = n > 99 ? '99+' : String(n); };
   const cnt = v => v.notif ? DS.badges.notif : v.icon === 'cal' ? DS.badges.book : 0;
@@ -370,21 +364,21 @@ DS.badgesStart = () => {
         if (un.length !== lastUnread) { lastUnread = un.length; if (hasB) await bk(); }
       } else if (hasB) await bk();
       DS.paintBadges();
-    } catch { /* the badges just keep their last value */ }
+    } catch { }
   };
   const bk = async () => { const b = ((await DS.api('/bookings')).bookings || []); DS.badges.book = b.filter(x => x.status === 'completed' && (!x.ownerStatus || x.ownerStatus === 'new')).length; };
   tick(); POLL = setInterval(tick, 40000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 };
-// ---- right panel: profile, month calendar (days with bookings are dotted), next bookings ----
+
 DS.side = async () => {
   const box = $('#rightp'); if (!box) return;
-  let list = []; try { list = (await DS.api('/bookings')).bookings || []; } catch (e) { /* the panel just stays empty */ }
+  let list = []; try { list = (await DS.api('/bookings')).bookings || []; } catch (e) { }
   const DEAD = ['cancelled', 'canceled', 'failed', 'refunded', 'rejected', 'expired'];
   const when = b => String(b.checkin || b.date || '').slice(0, 10);
   const live = list.filter(b => when(b) && !DEAD.includes(String(b.status || '').toLowerCase()));
   const byDay = new Set(live.map(when)), today = new Date(), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), t0 = iso(today);
   let y = today.getFullYear(), mo = today.getMonth();
-  const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], DN = (window.DS_ALANG === 'ar' ? ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'] : ['S', 'S', 'M', 'T', 'W', 'T', 'F']);   // week starts Saturday
+  const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], DN = (window.DS_ALANG === 'ar' ? ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'] : ['S', 'S', 'M', 'T', 'W', 'T', 'F']);
   const upcoming = live.filter(b => when(b) >= t0).sort((a, b) => when(a).localeCompare(when(b))).slice(0, 4);
   const bk = VIEWS.findIndex(v => v.icon === 'cal');
   const cal = () => {
@@ -405,8 +399,7 @@ DS.side = async () => {
 };
 DS.reload = () => { const i = [...$('#nav').children].findIndex(b => b.classList.contains('on')); show(Math.max(0, i)); };
 DS.go = label => { const i = VIEWS.findIndex(v => v.label === label); if (i >= 0) show(i); };
-// desktop = the dark glass console; phones & tablets = the "app" look (console/console-app.css): same look as the public app
-// desktop = dark (default) or light, remembered in localStorage; phones & tablets = the "app" look (console/console-app.css)
+
 const THEME_KEY = 'ds_console_theme';
 const savedTheme = () => { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
 (() => { const mq = window.matchMedia('(max-width:1023px)'), set = () => { document.documentElement.dataset.theme = mq.matches ? 'app' : savedTheme(); };
@@ -417,8 +410,8 @@ DS.toggleTheme = () => {
   try { localStorage.setItem(THEME_KEY, t); } catch {}
   const b = document.getElementById('themeBtn'); if (b) { b.innerHTML = DS.ic(t === 'light' ? 'moon' : 'sun'); b.title = t === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'; }
 };
-// ---- the partner application, inside the owner console (a normal account that signed up here sees only this page until the admin approves it) ----
-const AP_CSS = `.apform{display:flex;flex-direction:column;gap:14px}.apsec{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.apsec h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin:0 0 14px}.apsec h3 i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;display:grid;place-items:center;font:800 14px/1 inherit;font-style:normal}.apform em{color:var(--accent);font-style:normal}.aprow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.aprow{grid-template-columns:1fr;gap:0}}.aptiles{display:flex;flex-direction:column;gap:10px}.aptile{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--in);cursor:pointer;transition:.15s}.aptile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}.aptile i{font-style:normal;font-size:24px;flex:none}.aptile span{flex:1;min-width:0}.aptile b{display:block;font-size:14px}.aptile small{display:block;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aptile u{text-decoration:none;font-weight:700;font-size:12.5px;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px;flex:none}.aptile.ok{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.08)}.aptile.ok u{background:#22c55e;color:#fff}.aptile.ok u::after{content:' ✓'}.apdl{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;margin-bottom:12px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none}.apsubmit{width:100%;padding:15px;font-size:16px}`;   // inlined so the form is styled even if a cached stylesheet is served
+
+const AP_CSS = `.apform{display:flex;flex-direction:column;gap:14px}.apsec{background:var(--card);border:1px solid var(--glass-b);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}.apsec h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin:0 0 14px}.apsec h3 i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;display:grid;place-items:center;font:800 14px/1 inherit;font-style:normal}.apform em{color:var(--accent);font-style:normal}.aprow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.aprow{grid-template-columns:1fr;gap:0}}.aptiles{display:flex;flex-direction:column;gap:10px}.aptile{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--in);cursor:pointer;transition:.15s}.aptile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}.aptile i{font-style:normal;font-size:24px;flex:none}.aptile span{flex:1;min-width:0}.aptile b{display:block;font-size:14px}.aptile small{display:block;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aptile u{text-decoration:none;font-weight:700;font-size:12.5px;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px;flex:none}.aptile.ok{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.08)}.aptile.ok u{background:#22c55e;color:#fff}.aptile.ok u::after{content:' ✓'}.apdl{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;margin-bottom:12px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none}.apsubmit{width:100%;padding:15px;font-size:16px}`;
 DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', render: async m => {
   if (!document.getElementById('apstyle')) { const st = document.createElement('style'); st.id = 'apstyle'; st.textContent = AP_CSS; document.head.appendChild(st); }
   const kind = ME.kind, sel = kind === 'seller', free = kind === 'restaurant', TYPE = { hotel: 'فندق', excursion: 'رحلات', transfer: 'ترانسفير', restaurant: 'مطعم / كافيه', nightlife: 'حياة ليلية', photographer: 'مصور', package: 'باكدجات', seller: 'سيلر' }[kind] || '';
@@ -474,7 +467,7 @@ DS.applicantView = () => ({ label: 'طلب الانضمام', icon: 'check', ren
     } catch (er2) { er.textContent = er2.message; er.classList.remove('hide'); b.disabled = false; }
   };
 } });
-// ---- owner: ask for the BOOKING system (documents → super admin). The account / listings are free; only booking needs approval. ----
+
 DS.activationView = () => ({ label: 'تفعيل الحجز', icon: 'check', render: async m => {
   if (!document.getElementById('apstyle')) { const st = document.createElement('style'); st.id = 'apstyle'; st.textContent = AP_CSS; document.head.appendChild(st); }
   let a; try { a = (await DS.api('/activation')).activation; } catch (e) { m.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
@@ -542,12 +535,12 @@ DS.start = (cfg) => {
     <aside class="rightp" id="rightp"></aside></div><div id="scrim"></div><div id="toast"></div><nav id="tabbar" aria-label="القائمة"></nav><div id="sheetbg"></div><div id="sheet" role="dialog" aria-label="كل الأقسام"></div>`;
   $('#themeBtn').onclick = DS.toggleTheme;
   $('#rf').onclick = () => { DS.reload(); DS.side(); };
-  $('#gs').oninput = e => {   // live filter of whatever the current page lists (table rows, content cards, review cards)
+  $('#gs').oninput = e => {
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll('#main tbody tr, #main .igrid .ic, #main .rvgrid .rv-card, #main .upl .upr').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
   };
-  let SIGNUP = false;   // owner consoles only: the login card doubles as "create a partner account"
-  const canSignup = CFG.key === 'seller';   // creating a partner account lives on the owner site's single sign-in page (owner.discover-sharm.com/), never inside a console
+  let SIGNUP = false;
+  const canSignup = CFG.key === 'seller';
   const WZ = { step: 1, v: { channels: [], exp: '' } }, CH = ['فيسبوك', 'إنستغرام', 'تيك توك', 'واتساب', 'تيليجرام', 'يوتيوب', 'أخرى'], EXP = ['مبتدئ', 'متوسط', 'محترف'];
   const wzDraw = () => {
     const w = $('#swz'), v = WZ.v, n = WZ.step, T = ['البيانات الشخصية', 'القنوات والنشاط', 'نبذة عنك', 'بيانات الدخول'][n - 1];
@@ -610,7 +603,7 @@ DS.start = (cfg) => {
       try { await DSX.forgot(em); $('#lerr').classList.add('hide'); $('#lok').textContent = 'إذا كان البريد مسجلاً لدينا، فسيصلك رابط لتعيين كلمة مرور جديدة.'; $('#lok').classList.remove('hide'); }
       catch (er) { lerr(er.message); }
     };
-    if (DSX.googleClientId) {   // "Continue with Google" — same Google Identity Services flow as the public site
+    if (DSX.googleClientId) {
       const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
       sc.onload = () => {
         if (!window.google || !google.accounts) return;
@@ -623,7 +616,7 @@ DS.start = (cfg) => {
       document.head.appendChild(sc);
     }
   } else $('#lforgot').parentNode.classList.add('hide');
-  const askNewPassword = () => {   // shown after the user opens the reset link from the e-mail
+  const askNewPassword = () => {
     $('#lf').innerHTML = '<h2>كلمة مرور جديدة</h2><p>أدخل كلمة المرور الجديدة لحسابك</p><div id="lerr" class="err hide"></div>'
       + '<div class="fld"><label>كلمة المرور الجديدة</label><input id="np1" type="password" autocomplete="new-password" minlength="8" required></div>'
       + '<div class="fld"><label>تأكيد كلمة المرور</label><input id="np2" type="password" autocomplete="new-password" minlength="8" required></div>'
@@ -648,7 +641,6 @@ DS.start = (cfg) => {
   try { const s = JSON.parse(localStorage.getItem(sk()) || 'null'); if (s && tokenExp(s.t) > Date.now() + 60000) { TOKEN = s.t; enter(); } } catch {}
 };
 
-// ---------- bookings view (owner + admin) ----------
 const FL = { id: 'رقم الحجز', name: 'الاسم', email: 'الإيميل', phone: 'التليفون', requests: 'طلبات خاصة', checkin: 'الوصول', checkout: 'المغادرة', nights: 'الليالي', rooms: 'عدد الغرف', roomType: 'نوع الغرفة', adults: 'بالغين', children: 'أطفال', childAges: 'أعمار الأطفال', infants: 'رُضّع', guests: 'الضيوف', date: 'التاريخ', time: 'الوقت', participants: 'عدد الأفراد', passengers: 'عدد الركاب', direction: 'الاتجاه', flightNo: 'رقم الرحلة', address: 'العنوان', payment: 'طريقة الدفع', total: 'الإجمالي', currency: 'العملة', createdAt: 'وقت الحجز', paidAt: 'وقت الدفع', cancelReason: 'سبب الإلغاء' };
 const bItem = b => tr(b.hotelName || b.title || b.vehicleType) || '—';
 const bWhen = b => b.checkin ? `${b.checkin} ← ${b.checkout || ''}` : `${b.date || ''} ${b.time || ''}`;
@@ -719,9 +711,6 @@ DS.bookingsView = (o = {}) => async (m) => {
   await load(); view();
 };
 
-
-
-// ---------- reviews (same look as the public site: avatar, Verified badge, stars, photos, rating bars) + replies ----------
 DS.lightbox = (imgs, i = 0) => { const b = document.createElement('div'); b.innerHTML = imgs.map(u => `<img src="${esc(DS.safeSrc(u))}" style="width:100%;border-radius:12px;margin-bottom:10px">`).join(''); DS.modal({ title: `الصور (${imgs.length})`, body: b, wide: true, onOpen: mb => { const t = mb.children[i]; if (t) t.scrollIntoView(); } }); };
 DS.reviewsView = (o = {}) => async (m) => {
   let list = (await DS.api('/reviews')).reviews, f = { item: '', star: 0, open: false };
@@ -760,7 +749,7 @@ DS.reviewsView = (o = {}) => async (m) => {
   };
   draw();
 };
-// ---------- owner finance view ----------
+
 const FIN_DONE = { hotel: 'وصول النزيل', excursion: 'تنفيذ الرحلة', package: 'تنفيذ الباكدج', transfer: 'تنفيذ التوصيل', nightlife: 'حضور الحفلة', photographer: 'تنفيذ جلسة التصوير', restaurant: 'زيارة المطعم' };
 const FIN_PLACE = { hotel: 'في الفندق', excursion: 'يوم الرحلة', package: 'يوم الباكدج', transfer: 'عند التوصيل', nightlife: 'عند دخول المكان', photographer: 'يوم الجلسة', restaurant: 'في المطعم' };
 DS.financeView = (kind) => async (m) => {
@@ -792,7 +781,7 @@ DS.financeView = (kind) => async (m) => {
   act('#cx', async () => { await DS.api('/payouts/' + encodeURIComponent(open.id), { method: 'DELETE' }); DS.reload(); });
   act('#ce', async () => sel ? DS.csv('commissions.csv', ['الحجز', 'العنصر', 'العميل', 'تاريخ الخدمة', 'قيمة الحجز', 'عمولتك'], d.earnings.map(e => [e.id, e.item, e.customer, e.serviceDate, e.gross, e.net])) : DS.csv('earnings.csv', ['الحجز', 'العنصر', 'العميل', 'تاريخ الخدمة', 'حصتك الإجمالية', 'تحصّلها في المكان', 'تحوّلها المنصة'], d.earnings.map(e => [e.id, e.item, e.customer, e.serviceDate, e.share, e.onSite, e.net])));
 };
-// ---------- owner panel factory (trips / hotels / transfers) ----------
+
 DS.itemCards = (list, o) => !list.length ? `<div class="card muted">${o.empty}</div>` : `<div class="icards">${list.map(i => `<article class="icard">
   <div class="icimg">${DS.thumb(i.image || (i.images || [])[0])}${o.badge ? `<span class="icbadge">${o.badge(i)}</span>` : ''}</div>
   <div class="icbody"><h3>${o.title(i)}</h3>${o.sub ? `<p class="icsub">${o.sub(i)}</p>` : ''}
@@ -821,7 +810,7 @@ DS.ownerPanel = (c) => {
       m.innerHTML = `<h2 class="pt">${c.itemsLabel} <span class="row"><span class="muted">${me.maxItems ? `الحد الأقصى ${me.maxItems}` : ''}</span><button class="btn" id="add" ${full ? 'disabled' : ''}>+ ${c.addLabel}</button></span></h2>` +
         DS.itemCards(list, { title: i => esc(tr(c.title_of(i))), sub: i => i.status && i.status !== 'published' ? `<span class="badge b-amber">${({ draft: 'مسودة', pending_review: 'بانتظار مراجعة الإدارة' })[i.status] || esc(i.status)}</span>` : '', price: c.type === 'nightlife' || c.type === 'photographer' ? null : (i => DS.money(i.price) + ' EGP'), empty: `لم تتم إضافة ${c.itemsLabel} بعد` }) + (full ? `<div class="card muted limitnote">بلغت الحد الأقصى (${me.maxItems}). لإضافة مكان آخر تواصل مع الإدارة لزيادة العدد المسموح لحسابك.</div>` : '');
       const TYPE = c.type || { trips: 'excursion', packages: 'package', hotels: 'hotel', transfers: 'transfer' }[c.key];
-      const edit = (it) => {   // full-page editor (editor.js) — replaces the old pop-up form
+      const edit = (it) => {
         DS.itemEditor(m, { type: TYPE, item: it || {}, onBack: () => DS.reload(),
           save: async body => { await DS.api(it ? '/items/' + encodeURIComponent(it.id) : '/items', { method: it ? 'PUT' : 'POST', body }); if (!it) me.itemCount++; } });
       };
@@ -838,8 +827,7 @@ DS.ownerPanel = (c) => {
     DS.activationView(),
   ] });
 };
-// ===================== Seller dashboard =====================
-// A seller earns a slice of the platform's commission on every booking that comes from his referral link (?ref=CODE) or is made from his own account.
+
 DS.sellerPanel = () => {
   const SS = { done: ['مسجّلة', 'green'], wait: ['بانتظار تنفيذ الخدمة', 'amber'], pend: ['بانتظار دفع العميل', 'gray'], void: ['ملغية', 'red'] };
   const state = x => x.void || x.status === 'cancelled' || x.status === 'refunded' ? 'void' : x.earnedAt ? 'done' : x.status === 'completed' ? 'wait' : 'pend';

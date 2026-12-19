@@ -1,11 +1,8 @@
-/* www.discover-sharm.com — desktop site.
- * 1) the bottom tab bar belongs to the app site only
- * 2) "Red Sea Night" design layer: deep navy surfaces, glass cards, gold→orange pill buttons (www ONLY — the app and the consoles do not load this file) */
+
 [data-site="www"] .bottom-nav { display: none !important; }
 [data-site="www"] [data-app-only] { display: none !important; }
 [data-site="www"] [data-www-only] { display: revert !important; }
 
-/* ---------- tokens ---------- */
 html[data-site="www"] {
   --w-gold: linear-gradient(135deg, #ffd23f 0%, #ffae1a 48%, #ff7a18 100%);
   --w-gold-solid: #ffb21e;
@@ -59,7 +56,6 @@ html[data-site="www"][data-theme="light"] {
 }
 html[data-site="www"][data-theme="dark"] { --brand-500: #ffae1a; --brand-600: #ff7a18; --gold-400: #ffc233; --gold-500: #ff9f1c; }
 
-/* ---------- page canvas ---------- */
 html[data-site="www"] { background-color: var(--bg-body); }
 html[data-site="www"][data-theme="dark"] body {
   background:
@@ -75,7 +71,6 @@ html[data-site="www"][data-theme="light"] body {
 }
 html[data-site="www"] #mainApp, html[data-site="www"] .page { background: transparent; }
 
-/* ---------- header: floating glass bar ---------- */
 html[data-site="www"] #desktopNav {
   top: 14px; left: 24px; right: 24px; inset-inline: 24px; height: 68px; padding: 0 18px 0 22px;
   border: 1px solid var(--w-glass-b); border-radius: 22px;
@@ -93,7 +88,6 @@ html[data-site="www"] #desktopNav .dn-cta { background: var(--w-gold) !important
 html[data-site="www"] #desktopNav [class*="text-white"] { color: var(--chrome-text) !important; }
 html[data-site="www"] #mainApp .page:not(#homePage) { padding-top: 104px; }
 
-/* ---------- content cards ---------- */
 html[data-site="www"] .creative-card, html[data-site="www"] .hotel-card, html[data-site="www"] .lc, html[data-site="www"] .article-card, html[data-site="www"] .review-slide-card, html[data-site="www"] .em-card, html[data-site="www"] .destination-card {
   border-radius: var(--w-radius); border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); transition: transform .3s cubic-bezier(.16, 1, .3, 1), border-color .3s, box-shadow .3s;
 }
@@ -106,7 +100,6 @@ html[data-site="www"] .duration-badge, html[data-site="www"] .lc-badge { backgro
 html[data-site="www"] .rating-number { color: #ffc233; }
 html[data-site="www"] .em-num { color: var(--w-gold-solid); }
 
-/* ---------- generic controls on every page ---------- */
 html[data-site="www"] .btn-primary, html[data-site="www"] .btn-gold, html[data-site="www"] button.primary, html[data-site="www"] .cta-btn, html[data-site="www"] .ripple.bg-gold-400 {
   background: var(--w-gold) !important; color: var(--w-on-gold) !important; border: 0 !important; border-radius: 16px !important; font-weight: 800; box-shadow: 0 14px 30px -14px rgba(255, 130, 20, .95);
 }
@@ -118,10 +111,8 @@ html[data-site="www"] .page-title, html[data-site="www"] h1.page-title { font-fa
 html[data-site="www"] .modal-panel, html[data-site="www"] .modal-content, html[data-site="www"] .ds-sheet-panel { border-radius: 24px; border: 1px solid var(--w-glass-b); background: var(--bg-card); }
 html[data-site="www"] .ds-category-btn.active { background: var(--w-gold); color: var(--w-on-gold); border-color: transparent; }
 
-/* ---------- transfer promo ---------- */
 html[data-site="www"] #transferPromoBanner { border-radius: 30px; overflow: hidden; border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); }
 
-/* ---------- specificity fixes (older rules use !important) ---------- */
 html[data-site="www"] #desktopNav .dn-left { flex: 0 0 auto; }
 html[data-site="www"] #desktopNav .desktop-nav-logo { width: auto !important; height: 44px !important; max-width: none; object-fit: contain; }
 html[data-site="www"] #desktopNav .dn-pill::before, html[data-site="www"] #desktopNav .dn-pill::after, html[data-site="www"] #desktopNav .dn-left::before, html[data-site="www"] #desktopNav .dn-left::after { display: none !important; }
@@ -144,20 +135,15 @@ html[data-site="www"] .listing-title, html[data-site="www"] .section-title { fon
 html[data-site="www"] .lc-title, html[data-site="www"] .detail-main h2.font-display { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 800 !important; }
 html[data-site="www"] .listing-eyebrow, html[data-site="www"] .section-subtitle { color: var(--w-gold-solid) !important; font-weight: 800; letter-spacing: 3px; }
 
-/* listing pages: align the search / filter bar with the page title */
 html[data-site="www"] .lf-host { padding-inline: 0; }
 html[data-site="www"] .lf-bar { width: 100%; }
-/* light theme: readable fields + eyebrows */
+
 html[data-site="www"][data-theme="light"] input, html[data-site="www"][data-theme="light"] textarea, html[data-site="www"][data-theme="light"] select, html[data-site="www"][data-theme="light"] .input-field { background: #fff; border: 1px solid rgba(20, 70, 140, .2); }
 html[data-site="www"][data-theme="light"] .section-subtitle, html[data-site="www"][data-theme="light"] .listing-eyebrow, html[data-site="www"][data-theme="light"] .wx-place { color: #c25a00 !important; }
 html[data-site="www"][data-theme="light"] .price-value, html[data-site="www"][data-theme="light"] .lc-price b, html[data-site="www"][data-theme="light"] .em-num, html[data-site="www"][data-theme="light"] [data-i18n="viewAll"] { color: #d9690a !important; }
 html[data-site="www"][data-theme="light"] .ww-h1 b { filter: drop-shadow(0 6px 14px rgba(255, 130, 20, .25)); }
 html[data-site="www"][data-theme="light"] .ww-h1 b { background-image: linear-gradient(135deg, #ffb21e 0%, #f58a0a 50%, #e0560a 100%); }
 
-
-/* =====================================================================================================================
- * HOME (src/www/home.html) — laid out like the design: hero + search pill, icon tiles, "Top experiences", guests + promo, footer bar
- * ===================================================================================================================== */
 html[data-site="www"] #desktopNav .dn-pill > .dn-link[data-page="packages"], html[data-site="www"] #desktopNav .dn-pill > .dn-link[data-page="transfers"],
 html[data-site="www"] #desktopNav .dn-pill > .dn-link[data-page="bookings"], html[data-site="www"] #desktopNav .dn-pill > .dn-link[data-page="reviews"],
 html[data-site="www"] #desktopNav .dn-right [data-page="settings"] { display: none !important; }
@@ -168,7 +154,7 @@ html[data-site="www"] .dn-more-panel { display: none; position: absolute; top: c
 html[data-site="www"] .dn-more.open .dn-more-panel { display: flex; }
 html[data-site="www"] .dn-more-panel .dn-link { text-align: start; width: 100%; }
 
-html[data-site="www"] .wh-hero { position: relative; min-height: 760px; overflow: hidden; color: var(--dx-text); background: var(--bg-body) url("/img/scenes/hero.jpg") center/cover no-repeat; }
+html[data-site="www"] .wh-hero { position: relative; min-height: 760px; overflow: hidden; color: var(--dx-text); background: var(--bg-body) url("/img/scenes/hero.webp") center/cover no-repeat; }
 html[data-site="www"] .wh-hero .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15) contrast(1.05); }
 html[data-site="www"] .wh-shade { position: absolute; inset: 0; background: var(--dx-wash); }
 html[data-site="www"] .wh-in { position: relative; z-index: 2; max-width: min(1760px, calc(100% - 56px)); margin: 0 auto; padding: 150px 0 56px; }
@@ -178,7 +164,6 @@ html[data-site="www"] .wh-hero .dh-cta { margin-top: 28px; }
 html[data-site="www"] .wh-hero .dh-btn-dark { height: 58px; padding: 0 30px; border-radius: 18px; gap: 14px; }
 html[data-site="www"] .wh-hero .dh-btn-dark i { width: auto; height: auto; background: none; color: var(--w-on-gold); font-size: 16px; }
 
-/* search: tabs on top, one wide glass pill under them */
 html[data-site="www"] #whHero .ds-search { max-width: 1100px; margin: 54px 0 0; padding: 0; }
 html[data-site="www"] #whHero .ds-search-tabs { justify-content: flex-start; margin: 0 0 12px 6px; }
 html[data-site="www"] #whHero .ds-search-card { border-radius: 30px !important; padding: 10px; background: var(--dx-glass) !important; border: 1px solid var(--dx-line) !important; backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); box-shadow: 0 30px 70px -30px rgba(0,0,0,.8) !important; overflow: visible; }
@@ -212,7 +197,6 @@ html[data-site="www"] .wh-main .px-5 { padding-inline: 0 !important; }
 html[dir="rtl"] .wh-title span:first-child { background: linear-gradient(270deg, transparent, #ff9f1c); } html[dir="rtl"] .wh-title span:last-child { background: linear-gradient(90deg, transparent, #ff9f1c); }
 html[data-site="www"] .wh-sec { margin-bottom: 52px; }
 
-/* top experiences: big image cards, title on the picture, round gold arrow */
 html[data-site="www"] .wh-sec #featuredExcursions { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 20px; overflow: visible; scroll-snap-type: none; }
 html[data-site="www"] .wh-sec #featuredExcursions .creative-card { position: relative; aspect-ratio: 4 / 3.3; min-width: 0; width: auto; border-radius: 24px; overflow: hidden; padding: 0; border: 1px solid var(--w-glass-b); }
 html[data-site="www"] .wh-sec #featuredExcursions .card-image-container { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
@@ -227,7 +211,6 @@ html[data-site="www"] .wh-sec #featuredExcursions .price-block { position: absol
 html[data-site="www"] .wh-sec #featuredExcursions .book-btn { width: 40px; height: 40px; min-width: 40px; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; display: grid; place-items: center; flex: none; }
 html[data-site="www"] .wh-sec #featuredExcursions .book-btn i { font-size: 15px; margin: 0; }
 
-/* guests + promo */
 .wh-duo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; margin-bottom: 52px; align-items: stretch; }
 .wh-rev { background: var(--dx-glass); border: 1px solid var(--w-glass-b); border-radius: 26px; padding: 22px 24px; backdrop-filter: blur(16px); box-shadow: var(--w-shadow); min-width: 0; }
 .wh-rev-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -239,7 +222,6 @@ html[data-site="www"] .wh-duo #transferPromoBanner { flex: 1; min-height: 100%; 
 html[data-site="www"] .wh-duo .tpb-body { align-items: flex-start; text-align: start; justify-content: flex-end; padding: 26px; inset: 0; }
 html[data-site="www"] .wh-duo .tpb-title { font: 400 30px/1.1 'Playfair Display', Georgia, serif; font-style: italic; color: #fff; }
 
-/* footer bar */
 html[data-site="www"] .wf { background: none; margin: 30px auto 0; max-width: min(1760px, calc(100% - 56px)); padding: 0 0 26px; }
 html[data-site="www"] .wf .ft-waves { display: none; }
 html[data-site="www"] .wf-bar { display: flex; align-items: center; gap: 26px; padding: 14px 26px; border-radius: 26px; background: var(--dx-glass); border: 1px solid var(--w-glass-b); backdrop-filter: blur(16px); box-shadow: var(--w-shadow); }
@@ -254,7 +236,6 @@ html[data-site="www"] .wf-bottom p { margin: 0; }
 html[data-site="www"] .wf-pay { display: inline-flex; align-items: center; gap: 10px; opacity: .85; }
 html[data-site="www"] .wf-note { max-width: 420px; text-align: end; }
 
-/* hero typography */
 html[data-site="www"] .ww-hero { margin: 0; }
 html[data-site="www"] .ww-h1 { margin: 0; font: italic 400 clamp(44px, 5.2vw, 72px)/1 'Playfair Display', Georgia, serif; color: var(--dx-text); letter-spacing: -1px; }
 html[data-site="www"] .ww-h1 b { display: block; font: italic 900 clamp(84px, 10.5vw, 148px)/.92 'Inter', system-ui, sans-serif; letter-spacing: -3px; background: var(--w-gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 24px rgba(255, 130, 20, .4)); padding-inline-end: .1em; }
@@ -274,9 +255,6 @@ html[data-site="www"] .wh-duo .tpb-body { position: absolute; z-index: 2; backgr
 html[data-site="www"] .wh-hero .wx, html[data-site="www"] .wh-hero .wx * { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
 html[data-site="www"] .wh-hero .wx .wx-place { color: #ffc233; }
 
-/* =====================================================================================================================
- * INNER PAGES — photo banner on every listing page, aligned content column, detail pages in the same palette
- * ===================================================================================================================== */
 html[data-site="www"] #mainApp .page:not(#homePage) { padding-top: 98px; }
 html[data-site="www"] .page:not(#homePage) .min-h-screen > .px-5 { max-width: min(1760px, calc(100% - 56px)); margin-inline: auto; padding-inline: 0 !important; }
 html[data-site="www"] .listing-hero { position: relative; max-width: min(1760px, calc(100% - 56px)); margin: 0 auto 26px; padding: 0; border-radius: 30px; overflow: hidden; display: flex !important; align-items: flex-end;
@@ -294,13 +272,11 @@ html[data-site="www"] .lh-crumb a { color: rgba(255, 255, 255, .85); cursor: poi
 html[data-site="www"] .lh-crumb i { font-size: 9px; opacity: .6; } html[dir="rtl"] .lh-crumb i { transform: scaleX(-1); }
 html[data-site="www"] .lh-crumb span { color: #ffc233; }
 
-/* detail pages: same palette — gold tabs, glass cards, clean headings */
 html[data-site="www"] .detail-title, html[data-site="www"] .detail-main h1, html[data-site="www"] .detail-main h2, html[data-site="www"] .detail-main h3 { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 800; letter-spacing: -.3px; }
 html[data-site="www"] .detail-main, html[data-site="www"] .detail-side, html[data-site="www"] .detail-sidebar, html[data-site="www"] .detail-card { border-radius: 26px; border: 1px solid var(--w-glass-b); box-shadow: var(--w-shadow); }
 html[data-site="www"] .tab-pill.active, html[data-site="www"] .detail-tab.active, html[data-site="www"] [role="tab"][aria-selected="true"] { background: var(--w-gold) !important; color: var(--w-on-gold) !important; border-color: transparent !important; }
 html[data-site="www"] .photo-grid, html[data-site="www"] .gallery-grid { border-radius: 28px; overflow: hidden; box-shadow: var(--w-shadow); }
 
-/* ---- full-width listings (match mock: edge-to-edge columns, compact cards) ---- */
 html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[data-site="www"] #transfersList, html[data-site="www"] #restaurantsFullList, html[data-site="www"] #bookingsList {
   padding-inline: 0 !important; max-width: min(1760px, calc(100% - 56px)) !important; margin-inline: auto !important; }
 html[data-site="www"] .lc-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 22px !important; }
@@ -313,7 +289,6 @@ html[data-site="www"] .lc-media img { width: 100%; height: 100%; object-fit: cov
 html[data-site="www"] #excursionsList .lc-grid, html[data-site="www"] #hotelsList .lc-grid, html[data-site="www"] #restaurantsFullList .lc-grid, html[data-site="www"] #transfersList .lc-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; gap: 22px !important; }
 html[data-site="www"] #excursionsList, html[data-site="www"] #hotelsList, html[data-site="www"] #restaurantsFullList, html[data-site="www"] #transfersList, html[data-site="www"] #favoritesList, html[data-site="www"] #bookingsList { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; gap: 22px !important; }
 
-/* ---- edge-to-edge (match mock): square full-bleed header + banners ---- */
 html[data-site="www"] #desktopNav { top: 0; left: 0; right: 0; inset-inline: 0; border-radius: 0; border-width: 0 0 1px; height: 72px; padding: 0 28px; background: var(--chrome-bg); }
 html[data-site="www"] .listing-hero { max-width: none !important; width: 100%; border-radius: 0 !important; border-width: 0 0 1px; margin: 0 0 28px !important; box-shadow: none; }
 html[data-site="www"] .listing-hero-inner { padding: 44px 28px 40px !important; max-width: none; }
@@ -328,7 +303,6 @@ html[data-site="www"] { --dx-gutter: 28px; }
 html[data-site="www"] #homePage .z-20 > div { padding-inline: 28px !important; }
 html[data-site="www"] #homePage .wh-main > div { padding-inline: 0 !important; }
 
-/* ---- detail pages: thumbs column + main image, content + sticky price card (mock) ---- */
 html[data-site="www"] .photo-grid { margin: 22px 28px 0 !important; max-width: none; border-radius: 20px; height: 520px; display: grid; grid-template-columns: 210px 1fr !important; grid-template-rows: repeat(4, 1fr) !important; gap: 12px; }
 html[data-site="www"] .photo-grid .photo-grid-cell { grid-column: 1 !important; grid-row: auto !important; border-radius: 16px; overflow: hidden; border: 2px solid transparent; }
 html[data-site="www"] .photo-grid .photo-grid-cell:nth-child(2) { border-color: var(--w-gold-solid, #ffae1a); }
@@ -339,18 +313,24 @@ html[data-site="www"] .detail-layout .detail-main { width: auto !important; max-
 html[data-site="www"] .detail-layout .detail-sidebar { position: sticky; top: 96px; width: auto !important; margin: 26px 0 0 !important; inset-inline: auto; }
 html[data-site="www"] .detail-sidebar-card .btn-gold { background: var(--w-gold); color: var(--w-on-gold); }
 html[data-site="www"] .rd-title { font-size: clamp(28px, 2.6vw, 40px); }
-/* transfers: drop legacy van art from the banner (scene is used instead) */
+
 html[data-site="www"] #transfersPage .listing-hero img, html[data-site="www"] .page .listing-hero > img { display: none; }
-/* login / signup: square edge-to-edge brand panel with the generated scene */
-html[data-site="www"] .relative.z-10.min-h-full > .hidden.lg\:flex { border-radius: 0 !important; margin: 0 !important; border: 0 !important; min-height: 100vh; background-image: linear-gradient(90deg, rgba(5,14,38,.15), rgba(5,14,38,.55)), linear-gradient(0deg, rgba(5,14,38,.85), rgba(5,14,38,0) 55%), url("/img/scenes/coast.jpg") !important; background-size: cover !important; background-position: center !important; }
+
+html[data-site="www"] .relative.z-10.min-h-full > .hidden.lg\:flex { border-radius: 0 !important; margin: 0 !important; border: 0 !important; min-height: 100vh; background-image: linear-gradient(90deg, rgba(5,14,38,.15), rgba(5,14,38,.55)), linear-gradient(0deg, rgba(5,14,38,.85), rgba(5,14,38,0) 55%), url("/img/scenes/coast.webp") !important; background-size: cover !important; background-position: center !important; }
 html[data-site="www"] .detail-price-row b, html[data-site="www"] .ex-price, html[data-site="www"] .detail-sidebar-card [class*="orange"] { color: #ffae1a !important; }
 html[data-site="www"] .relative.z-10.min-h-full { padding: 0 !important; gap: 0 !important; }
 html[data-site="www"] .relative.z-10.min-h-full > .hidden.lg\:flex { margin: 0 !important; }
 
-/* banner sits flush under the header; photo mirrors in RTL so the subject stays opposite the title */
 html[data-site="www"] .listing-hero { margin-top: 0 !important; }
 html[data-site="www"] .listing-hero::before { background-size: cover; background-position: center; }
 html[dir="rtl"][data-site="www"] .listing-hero::after { background: linear-gradient(270deg, rgba(5,14,38,.82) 0%, rgba(5,14,38,.4) 42%, rgba(5,14,38,0) 100%), linear-gradient(0deg, rgba(5,14,38,.35), transparent 50%) !important; }
-html[dir="rtl"][data-site="www"] .wh-hero { background-image: url("/img/scenes/hero.jpg"); }
+html[dir="rtl"][data-site="www"] .wh-hero { background-image: url("/img/scenes/hero.webp"); }
 html[data-site="www"] .page:not(#homePage) { padding-top: 72px !important; }
 html[data-site="www"] .listing-hero::before { background-position: center var(--lh-pos, 40%) !important; }
+
+/* home hero: 3–5 pictures set by the super admin cross-fade behind the content */
+html[data-site="www"] .wh-slides { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+html[data-site="www"] .wh-slide { position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; opacity: 0; transition: opacity 1.6s ease-in-out; filter: saturate(1.1) contrast(1.04); }
+html[data-site="www"] .wh-slide.on { opacity: 1; }
+html[data-site="www"] .wh-hero.has-slides .hero-bg-img { display: none; }
+@media (prefers-reduced-motion: reduce) { html[data-site="www"] .wh-slide { transition: none; } }
