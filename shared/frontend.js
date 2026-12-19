@@ -2084,13 +2084,13 @@ const reviewsHomeUi = {
       window.__reviewPhotoSets['home_' + i] = rv.images;
       return `
       <div class="review-slide-card" onclick="reviewsHomeUi.open(${i})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')reviewsHomeUi.open(${i})">
-        <div class="flex items-center gap-3 mb-3">
+        <div class="rv-top flex items-center gap-3">
           ${this.avatar(rv, 'review-avatar-badge')}
           <div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate"><bdi>${esc(rv.name || '')}</bdi></p>
             <div class="flex items-center gap-2 min-w-0"><div class="flex">${utils.renderStars(rv.rating)}</div>${this.country(rv)}</div></div>
         </div>
-        <p class="rv-home-txt" dir="auto">${esc(pair.orig)}</p>
-        ${more ? `<span class="rv-home-more">${esc(t('rvReadMore', 'Read more'))}</span>` : ''}
+        <div class="rv-mid"><p class="rv-home-txt" dir="auto">${esc(pair.orig)}</p>
+        ${more ? `<span class="rv-home-more">${esc(t('rvReadMore', 'Read more'))}</span>` : ''}</div>
         ${rv.images.length ? `<div class="rvp-photos n${Math.min(rv.images.length, 3)}">${rv.images.slice(0, 3).map((src, j) => `<button type="button" onclick="event.stopPropagation();openLightboxSet('home_${i}', ${j})" aria-label="Open photo"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">${j === 2 && rv.images.length > 3 ? `<span>+${rv.images.length - 3}</span>` : ''}</button>`).join('')}</div>` : ''}
         <p class="text-[10px] font-semibold text-violet-500 truncate">${esc(localizeValue(rv.itemName, lg) || '')}</p>
       </div>`; }).join('');

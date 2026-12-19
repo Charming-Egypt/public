@@ -6318,3 +6318,20 @@ html[data-mode="guide"] .ph .bk-bar { display: none !important; }
 .ph .ph-id{padding-top:0;padding-bottom:2px}
 /* guide mode has no "Book Now": Call / Chat / Share share the whole row */
 html[data-mode="guide"] .ph .ph-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* home reviews: header (who) / text (2 lines max + read more) / photos pinned to the card bottom, same on every card */
+#reviewsRow{align-items:stretch}
+#reviewsRow .review-slide-card{display:flex;flex-direction:column}
+#reviewsRow .rv-top{margin-bottom:.7rem}
+#reviewsRow .rv-mid{min-height:calc(2 * 1.6 * .8rem + 1.3rem);margin-bottom:.7rem}
+#reviewsRow .rv-mid .rv-home-txt{margin:0 0 .25rem}
+#reviewsRow .rv-mid .rv-home-more{margin:0}
+#reviewsRow .review-slide-card .rvp-photos{margin:auto 0 .75rem}
+#reviewsRow .review-slide-card > .rv-mid:last-child{margin-bottom:0}
+/* photographer 'why choose' icons: brand orange on the light cards (were white) */
+.ph-w i[class^="fa-"]{--ico-a:var(--rd-accent);--ico-b:var(--rd-accent);color:var(--rd-accent)}
+/* restaurant menu search: a comfortable size on the phone too */
+.rx-search{height:46px;padding:0 14px;gap:10px}
+.rx-search i[class^="fa-"]{font-size:16px}
+.rx-search input{font-size:15px}
+.rx-sortb{width:46px;height:46px}
