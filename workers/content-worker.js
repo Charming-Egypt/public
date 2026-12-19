@@ -110,6 +110,8 @@ const heroImgPath = (name) => `${ROOT}/site/img/${name}`;
 const heroUrl = (env, origin, name) => `${hasMedia(env) ? mediaBase(env) : origin}/img/site/${name}`;
 const heroList = (env, origin, m) => (m && Array.isArray(m.slots) ? m.slots : []).map(n => (n ? heroUrl(env, origin, n) : null));
 
+async function mirrorHero(env, m) { if (env.MEDIA) { try { await env.MEDIA.put('site/hero.json', JSON.stringify(m), { httpMetadata: { contentType: 'application/json' } }); } catch (e) { console.error('hero_mirror_failed', e.message); } } }
+async function readHeroFast(env, gh) { if (env.MEDIA) { try { const o = await env.MEDIA.get('site/hero.json'); if (o) return JSON.parse(await o.text()); } catch (e) { } } return readHero(gh); }
 async function readHero(gh) { const f = await gh.getJSON(HERO_MANIFEST); return f ? f.json : { slots: [] }; }
 
 async function setHero(gh, who, slot, body, origin, env) {
@@ -129,6 +131,7 @@ async function setHero(gh, who, slot, body, origin, env) {
   catch (e) { if (e.message !== 'github_conflict') throw e; }
   if (hasMedia(env)) { try { await env.MEDIA.put(`img/site/${name}`, bytes, { httpMetadata: { contentType: m[1], cacheControl: IMG_CACHE } }); } catch (e) { console.error('media_put_failed', e.message); } }
   const next = await gh.mutateJSON(HERO_MANIFEST, (j) => { const slots = Array.from({ length: HERO_SLOTS }, (_, i) => ((j && j.slots) || [])[i] || null); slots[slot] = name; return { slots, updatedAt: now() }; }, `hero slot ${slot} set by ${who.id}`);
+  await mirrorHero(env, next);
   if (old && old !== name) await dropHeroFile(gh, env, old, who);
   return { images: heroList(env, origin, next) };
 }
@@ -138,6 +141,7 @@ async function clearHero(gh, who, slot, origin, env) {
   if (!Number.isInteger(slot) || slot < 0 || slot >= HERO_SLOTS) throw fail(400, 'Invalid slot');
   const cur = await readHero(gh), old = (cur.slots || [])[slot] || null;
   const next = await gh.mutateJSON(HERO_MANIFEST, (j) => { const slots = Array.from({ length: HERO_SLOTS }, (_, i) => ((j && j.slots) || [])[i] || null); slots[slot] = null; return { slots, updatedAt: now() }; }, `hero slot ${slot} cleared by ${who.id}`);
+  await mirrorHero(env, next);
   if (old) await dropHeroFile(gh, env, old, who);
   return { images: heroList(env, origin, next) };
 }
@@ -541,12 +545,8 @@ const core = {
       if (req.method === 'GET' && seg[0] === 'catalog' && seg.length === 2 && seg[1] === 'bundle.json') return await serveBundle(req, env, ctx);
 
       if (req.method === 'GET' && seg[0] === 'hero.json' && seg.length === 1) {
-        const cache = edge(), key = new Request(url.origin + url.pathname);
-        const hit = cache && await cache.match(key); if (hit) return hit;
-        const slots = heroList(env, url.origin, await readHero(github(env)).catch(() => ({ slots: [] }))), list = slots.filter(Boolean);
-        const res = new Response(JSON.stringify({ images: list, slots }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300', 'Access-Control-Allow-Origin': '*' } });
-        if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, res.clone()));
-        return res;
+        const slots = heroList(env, url.origin, await readHeroFast(env, github(env)).catch(() => ({ slots: [] }))), list = slots.filter(Boolean);
+        return new Response(JSON.stringify({ images: list, slots }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
       }
 
       if (req.method === 'GET' && seg[0] === 'reviews' && seg.length === 2) {

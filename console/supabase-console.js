@@ -211,7 +211,7 @@
 
     if (a === 'hero' && scope === 'admin') {
       if (!CB) throw fail('يحتاج إعداد content worker', 400);
-      if (!b && method === 'GET') return content('GET', '/hero.json');
+      if (!b && method === 'GET') return content('GET', '/hero.json?fresh=' + Date.now());
       if (/^[0-4]$/.test(b || '') && method === 'PUT') return content('PUT', '/hero/' + b, { image: body.image });
       if (/^[0-4]$/.test(b || '') && method === 'DELETE') return content('DELETE', '/hero/' + b);
     }

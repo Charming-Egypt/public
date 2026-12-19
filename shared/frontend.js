@@ -2192,7 +2192,7 @@ async function initHeroSlides() {
   };
   try { run(JSON.parse(localStorage.getItem('ds_hero') || '[]')); } catch (e) { }
   try {
-    const r = await fetch(base + '/hero.json'); if (!r.ok) return;
+    const r = await fetch(base + '/hero.json', { cache: 'no-store' }); if (!r.ok) return;
     const imgs = ((await r.json()).images || []).filter(Boolean).slice(0, 5);
     try { localStorage.setItem('ds_hero', JSON.stringify(imgs)); } catch (e) { }
     if (!imgs.length) { shown = ''; const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); } else run(imgs);
