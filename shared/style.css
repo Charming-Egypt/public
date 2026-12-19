@@ -6306,3 +6306,11 @@ html[data-mode="guide"][data-bk-any] a[href="/bookings/"] { display: revert !imp
 @media(min-width:1024px){.pg2-kinds{grid-template-columns:repeat(3,1fr)}}
 
 /* bookable items (owner has the booking system / Discover Sharm item switched on) keep their price on list cards even in guide mode */
+
+/* guide mode: a photographer's page is information only — no prices, no booking buttons, no booking sheet (full mode is restored per bookable photographer) */
+html[data-mode="guide"] .ph .ph-book,
+html[data-mode="guide"] .ph .ph-float,
+html[data-mode="guide"] .ph .ph-pbook,
+html[data-mode="guide"] .ph .ph-price,
+html[data-mode="guide"] .ph .ph-sheet,
+html[data-mode="guide"] .ph .bk-bar { display: none !important; }

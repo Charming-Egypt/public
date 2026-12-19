@@ -83,6 +83,7 @@
   // ---------- photographer page ----------
   window.showPhotographerPage = function (id, opts = {}) {
     const v = find(id); if (!v) return;
+    if (window.DS_GUIDE && typeof dsBookable === 'function' && dsBookable(v.id)) dsFullMode();   // this photographer has the booking system switched on
     const old = document.getElementById('photographerDetailPage'); if (old) old.remove();
     const page = document.createElement('div'); page.id = 'photographerDetailPage'; page.className = 'page'; page.dataset.pid = v.id;
     const name = L(v.name), first = name.split(/\s+/)[0] || name;
