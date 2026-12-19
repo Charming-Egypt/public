@@ -329,8 +329,3 @@ html[data-site="www"] .page:not(#homePage) { padding-top: 72px !important; }
 html[data-site="www"] .listing-hero::before { background-position: center var(--lh-pos, 40%) !important; }
 
 /* home hero: 3–5 pictures set by the super admin cross-fade behind the content */
-html[data-site="www"] .wh-slides { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
-html[data-site="www"] .wh-slide { position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; opacity: 0; transition: opacity 1.6s ease-in-out; filter: saturate(1.1) contrast(1.04); }
-html[data-site="www"] .wh-slide.on { opacity: 1; }
-html[data-site="www"] .wh-hero.has-slides .hero-bg-img { display: none; }
-@media (prefers-reduced-motion: reduce) { html[data-site="www"] .wh-slide { transition: none; } }

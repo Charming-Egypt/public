@@ -1,8 +1,5 @@
-/* ============================================================
-   DISCOVER SHARM — CUSTOM STYLES
-   ============================================================ */
 
-/* ---------- CSS Variables (Light/Dark themes) ---------- */
+
 :root {
   --bg-body: #ffffff;
   --bg-card: #ffffff;
@@ -73,7 +70,6 @@ html[data-theme="dark"] {
   --hero-fade-mid: rgba(17, 17, 17, 0.72);
 }
 
-/* ---------- Global Reset & Base ---------- */
 * {
   font-family: "Airbnb Cereal VF", "Circular", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -93,11 +89,6 @@ body {
   transition: background .3s ease, color .3s ease;
 }
 
-/* ---------- Scrollbars ---------- */
-/* Applies everywhere by default (page, modals, drawers, lists). The
-   horizontal swipe galleries (.horizontal-scroll, .results-scroll-snap,
-   .gallery-track) already hide their scrollbar on purpose and keep doing
-   so — their class-scoped rule is more specific than this one. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--border-field) transparent;
@@ -134,7 +125,6 @@ body {
   color: var(--brand-500) !important;
 }
 
-/* ---------- Dark Scene (hero / splash) ---------- */
 .dark-scene {
   position: relative;
   background: linear-gradient(160deg, #0a0a0a 0%, #050505 55%, #000000 100%);
@@ -149,7 +139,6 @@ body {
   pointer-events: none;
 }
 
-/* ---------- Stars ---------- */
 .star {
   position: absolute;
   width: 2px;
@@ -164,7 +153,6 @@ body {
   50% { opacity: 1; transform: scale(1.8); }
 }
 
-/* ---------- Ambient Orbs ---------- */
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
@@ -191,7 +179,6 @@ body {
   left: -100px;
 }
 
-/* ---------- Page Transitions ---------- */
 .page {
   display: none;
   min-height: 100vh;
@@ -209,13 +196,17 @@ body {
   to { opacity: 1; }
 }
 
-/* ---------- Hero ---------- */
 .hero-section {
   position: relative;
   height: 100vh;
   overflow: hidden;
 }
 
+.wh-slides { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.wh-slide { position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; opacity: 0; transition: opacity 1.6s ease-in-out; filter: saturate(1.1) contrast(1.04); }
+.wh-slide.on { opacity: 1; }
+.has-slides > .hero-bg-img { display: none; }
+@media (prefers-reduced-motion: reduce) { .wh-slide { transition: none; } }
 .hero-bg-img {
   position: absolute;
   inset: 0;
@@ -561,7 +552,6 @@ body {
   }
 }
 
-/* ---------- Header ---------- */
 .header-floating {
   display: flex;
   align-items: center;
@@ -588,7 +578,6 @@ body {
   border-bottom: 1px solid var(--border-card);
 }
 
-/* ---------- Cards ---------- */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
@@ -607,7 +596,6 @@ body {
   box-shadow: 0 24px 58px -30px rgba(50, 35, 20, .28);
 }
 
-/* ---------- Search Card ---------- */
 .search-card {
   background: var(--bg-card);
   border-radius: 26px;
@@ -621,7 +609,6 @@ body {
   border-radius: 16px;
 }
 
-/* ---------- Form Inputs ---------- */
 .input-field,
 input[type="text"],
 input[type="email"],
@@ -631,7 +618,7 @@ input[type="number"],
 input[type="time"],
 textarea,
 select {
-  
+
   border-radius: 14px;
   background: var(--bg-field);
   color: var(--text-primary);
@@ -658,7 +645,6 @@ select:focus {
   cursor: pointer;
 }
 
-/* ---------- Bottom Navigation ---------- */
 .bottom-nav {
   position: fixed !important;
   bottom: 0 !important;
@@ -675,9 +661,6 @@ select:focus {
   transition: background .3s ease, box-shadow .3s ease;
 }
 
-
-
-/* Hide bottom nav on detail pages */
 body:has(#hotelDetailPage.active) .bottom-nav,
 body:has(#excursionDetailPage.active) .bottom-nav,
 body:has(#transferDetailPage.active) .bottom-nav {
@@ -701,9 +684,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   color: var(--chrome-text-muted);
 }
 
-/* Active state = orange color only, no dot indicator underneath (per request).
-   Scoped + !important: .bottom-nav/.sticky-home-header force every [class*="text-white"]
-   element to var(--chrome-text) with !important, which was silently overriding this. */
 .nav-item.active {
   color: #f97316;
 }
@@ -761,7 +741,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   box-shadow: 0 0 0 2px #f97316;
 }
 
-/* ---------- Sticky Header ---------- */
 .sticky-home-header {
   position: fixed;
   top: .7rem;
@@ -790,7 +769,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   pointer-events: auto;
 }
 
-/* ---------- Buttons ---------- */
 .btn-gold {
   background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 45%, #f59e0b 100%);
   box-shadow: 0 10px 30px -8px rgba(245, 158, 11, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
@@ -848,9 +826,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   background: #f8f7fc;
 }
 
-/* ---------- Hotel Cards ---------- */
-/* Mobile: compact horizontal row (image left, details right) — easy to
-   scan a list of hotels without much scrolling. */
 .hotel-card {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
@@ -933,7 +908,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-/* ---------- Shimmer Text ---------- */
 .shimmer-text {
   background: linear-gradient(90deg, #fbbf24 0%, #fcd34d 50%, #fbbf24 100%);
   background-size: 200% 100%;
@@ -948,7 +922,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   100% { background-position: 200% 0; }
 }
 
-/* ---------- Confetti ---------- */
 .confetti {
   position: fixed;
   pointer-events: none;
@@ -961,7 +934,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
 }
 
-/* ---------- Toast ---------- */
 .toast {
   animation: toastIn .4s cubic-bezier(.16, 1, .3, 1);
 }
@@ -971,7 +943,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* ---------- Ripple Effect ---------- */
 .ripple {
   position: relative;
   overflow: hidden;
@@ -993,7 +964,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   transition: 0s;
 }
 
-/* ---------- Promo Banner ---------- */
 .promo-banner {
   background: linear-gradient(135deg, #9a3412 0%, #f97316 50%, #c2410c 100%);
   position: relative;
@@ -1028,7 +998,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   border-radius: 50%;
 }
 
-/* ---------- Review Slide ---------- */
 .review-slide-card {
   flex-shrink: 0;
   width: 260px;
@@ -1053,7 +1022,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   flex-shrink: 0;
 }
 
-/* ---------- Payment Methods ---------- */
 .payment-methods-card {
   background: var(--bg-card);
   border: 1px solid var(--border-field);
@@ -1081,7 +1049,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   justify-content: center;
 }
 
-/* ---------- Footer ---------- */
 #siteFooter {
   border-top: 1px solid var(--border-card);
   background: var(--bg-card);
@@ -1198,10 +1165,9 @@ body:has(#transferDetailPage.active) .bottom-nav {
   color: var(--text-primary);
 }
 
-/* Mobile footer */
 .footer-mobile {
   text-align: center;
-  padding: 4px 24px 120px;   /* was 40px: the footer content sat too far below the waves */
+  padding: 4px 24px 120px;
 }
 
 .footer-mobile .payment-icon-row {
@@ -1251,7 +1217,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-/* ---------- Trust Badges ---------- */
 .trust-badge-row {
   display: flex;
   flex-wrap: wrap;
@@ -1276,7 +1241,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   font-size: 12px;
 }
 
-/* ---------- Trip Highlights ---------- */
 .highlight-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1310,7 +1274,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   justify-content: center;
 }
 
-/* ---------- Inclusion Cards ---------- */
 .inclusion-cards {
   display: grid;
   grid-template-columns: 1fr;
@@ -1356,7 +1319,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
 .inclusion-card-in .inclusion-row i { color: #16a34a; font-size: 11px; }
 .inclusion-card-out .inclusion-row i { color: #ef4444; font-size: 11px; }
 
-/* ---------- Bring Chips ---------- */
 .bring-chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -1379,7 +1341,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   color: #d97706;
 }
 
-/* ---------- Meeting Point Card ---------- */
 .meeting-card {
   background: linear-gradient(135deg, #050505, #1a1a1a);
   border-radius: 18px;
@@ -1422,7 +1383,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   margin: 14px 0;
 }
 
-/* ---------- Rating Bar Chart ---------- */
 .rating-bar-chart {
   display: flex;
   flex-direction: column;
@@ -1460,8 +1420,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-
-/* ---------- Reviews v2 ---------- */
 .rating-summary-block {
   display: flex;
   flex-direction: column;
@@ -1590,7 +1548,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   justify-content: center;
 }
 
-/* Write-review photo picker */
 .review-photo-picker {
   display: flex;
   flex-wrap: wrap;
@@ -1655,7 +1612,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
     max-width: 360px;
   }
 }
-
 
 .lightbox-overlay {
   position: fixed;
@@ -1733,8 +1689,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   border-radius: 20px;
 }
 
-
-/* ---------- Booking Flow (hotel/excursion/transfer steps) ---------- */
 .booking-guest-card {
   background: var(--bg-field);
   border-radius: 16px;
@@ -1815,7 +1769,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-/* ---------- Premium detail-page polish ---------- */
 .detail-sidebar {
   display: none;
 }
@@ -1903,10 +1856,7 @@ body:has(#transferDetailPage.active) .bottom-nav {
 }
 
 @media (min-width: 1024px) {
-  /* Booking.com / GetYourGuide-style photo mosaic: one large photo, up to
-     four smaller ones, "+N Photos" on the last if there are more. The
-     layout adapts so there's never an empty cell when a listing has fewer
-     than 5 photos. */
+
   .photo-grid {
     display: grid !important;
     gap: 8px;
@@ -2019,10 +1969,7 @@ body:has(#transferDetailPage.active) .bottom-nav {
 }
 
 @media (min-width: 1024px) {
-  /* Desktop: Airbnb-style two columns — scrolling content on the left,
-     a booking card that stays in view on the right. The swipeable mobile
-     gallery is replaced by a Booking.com/GetYourGuide-style photo grid
-     (see .photo-grid below), so it's hidden here instead of resized. */
+
   .detail-gallery {
     display: none !important;
   }
@@ -2063,7 +2010,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-/* ---------- Account Dashboard (Bookings/Profile/Settings/Notifications) ---------- */
 #accountSidebar {
   display: none;
 }
@@ -2173,8 +2119,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
     background: rgba(239, 68, 68, .08);
   }
 
-  /* Content area shifts right to clear the fixed sidebar, and is capped
-     to a comfortable reading/dashboard width instead of full-bleed. */
   body.account-section #bookingsPage .min-h-screen,
   body.account-section #profilePage .min-h-screen,
   body.account-section #settingsPage .min-h-screen,
@@ -2185,9 +2129,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
     padding-top: 24px;
   }
 
-  /* The sidebar nav replaces these in-page back buttons and the profile
-     page's quick-link cards to My Bookings/Settings/Logout — keeping both
-     would be redundant on desktop. */
   body.account-section #settingsPage .header-light,
   body.account-section #notificationsPage .header-light,
   body.account-section #profilePage .px-5.mt-6.space-y-3 {
@@ -2195,8 +2136,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-
-/* ---------- Category Tiles ---------- */
 .category-tile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -2260,8 +2199,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-
-/* ---------- Listing Page Header (Excursions/Transfers/Restaurants/Hotels) ---------- */
 .listing-hero {
   background:
     radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), transparent 26%),
@@ -2307,7 +2244,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-/* ---------- Static Content Pages (About/Terms/Privacy/Policies/Partner) ---------- */
 .static-page-body {
   max-width: 720px;
   margin: 0 auto;
@@ -2360,7 +2296,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   text-decoration: underline;
 }
 
-/* About page */
 .about-values-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2395,7 +2330,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   line-height: 1.5;
 }
 
-/* Contact page */
 .contact-layout {
   max-width: 900px;
   margin: 0 auto;
@@ -2451,7 +2385,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   gap: 12px;
 }
 
-/* Partner page */
 .partner-type-row {
   display: flex;
   gap: 8px;
@@ -2587,8 +2520,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-
-/* ---------- Destination Cards ---------- */
 .destination-card {
   flex-shrink: 0;
   width: 144px;
@@ -2600,7 +2531,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .25);
 }
 
-/* ---------- Restaurant Cards ---------- */
 .restaurant-card {
   flex-shrink: 0;
   width: 210px;
@@ -2629,8 +2559,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   width: 100%;
 }
 
-/* ---------- Article Cards ---------- */
-/* Mobile: compact horizontal row (image left, text right). */
 .article-card {
   border-radius: 20px;
   overflow: hidden;
@@ -2657,7 +2585,7 @@ body:has(#transferDetailPage.active) .bottom-nav {
 }
 
 @media (min-width: 1024px) {
-  /* Desktop: magazine-style card — full-width image on top, larger type. */
+
   .article-card {
     flex-direction: column;
     padding: 0;
@@ -2684,7 +2612,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   }
 }
 
-/* ---------- Room Selection ---------- */
 .room-option-card {
   border: 2px solid transparent;
   transition: border-color .2s ease, background .2s ease;
@@ -2704,7 +2631,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   opacity: 1;
 }
 
-/* ---------- Search Tabs ---------- */
 .search-tab {
   transition: all .3s cubic-bezier(.16, 1, .3, 1);
   color: var(--text-secondary);
@@ -2714,7 +2640,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   transform: scale(.92);
 }
 
-/* ---------- Filter Chips ---------- */
 .filter-chip {
   transition: all .3s cubic-bezier(.16, 1, .3, 1);
   border: 1px solid var(--border-field);
@@ -2766,7 +2691,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   opacity: .9;
 }
 
-/* ---------- Stars ---------- */
 .star-filled {
   color: #f59e0b;
 }
@@ -2775,7 +2699,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   color: #453f5c;
 }
 
-/* ---------- Badges ---------- */
 .badge-bestseller {
   background: linear-gradient(135deg, #0a0a0a, #262626);
   color: #fbbf24;
@@ -2786,7 +2709,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   backdrop-filter: blur(6px);
 }
 
-/* ---------- Horizontal Scroll ---------- */
 .horizontal-scroll {
   display: flex;
   gap: .75rem;
@@ -2800,7 +2722,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   display: none;
 }
 
-/* ---------- Step Indicator ---------- */
 .step-indicator {
   display: flex;
   align-items: center;
@@ -2834,7 +2755,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   letter-spacing: .02em;
 }
 
-/* ---------- Modals ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -2857,7 +2777,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   overflow-y: auto;
 }
 
-/* ---------- Counter Buttons ---------- */
 .counter-btn {
   width: 38px;
   height: 38px;
@@ -2882,7 +2801,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   transform: scale(.9);
 }
 
-/* ---------- Gallery Dots ---------- */
 .gallery-track {
   direction: ltr;
 }
@@ -2901,10 +2819,6 @@ body:has(#transferDetailPage.active) .bottom-nav {
   background: #fbbf24;
 }
 
-/* ---------- Side Drawer — "Reveal" style (the page shrinks into a card) ----------
-   One flat background for the whole screen. The menu sits on it; opening the menu shrinks the entire page (headers, content, bottom bar)
-   into a smaller rounded card that slides to the side, and the menu is revealed on the empty space it leaves.
-   #revealCard is the page. --drawer-w = how far the card travels; --reveal-dir flips it for RTL (menu on the right, card moves left). */
 :root { --drawer-w: min(80vw, 300px); --reveal-dir: 1; --reveal-scale: .82; --reveal-ease: cubic-bezier(.22, 1, .36, 1); }
 html[dir="rtl"] { --reveal-dir: -1; }
 
@@ -2913,10 +2827,10 @@ html[dir="rtl"] { --reveal-dir: -1; }
   top: 0;
   height: 100%;
   width: var(--drawer-w);
-  background: transparent;              /* same flat colour as the screen behind it (html.drawer-lock paints it) */
-  z-index: 5;                           /* under the page card (z 10) */
+  background: transparent;
+  z-index: 5;
   color: var(--chrome-text);
-  visibility: hidden;                   /* closed: not tabbable, never peeks out */
+  visibility: hidden;
   opacity: 0;
   transition: opacity .3s ease, visibility 0s linear .45s;
 }
@@ -2924,14 +2838,10 @@ html[dir="rtl"] #sideDrawer { right: 0; }
 html[dir="ltr"] #sideDrawer { left: 0; }
 #sideDrawer.open { visibility: visible; opacity: 1; transition-delay: .06s, 0s; }
 
-/* the whole screen is one colour while the menu is open */
 html.drawer-lock, html.drawer-lock body { background: var(--chrome-bg-solid) !important; overflow-x: hidden; }
 
-/* Normally #revealCard has no box at all, so nothing about the page changes. */
 #revealCard { display: contents; }
 
-/* Locked = frozen as a viewport-sized layer. The scroll position is kept by shifting #mainApp up by the same amount, so nothing visibly jumps.
-   Being a transformed, viewport-sized box also makes the fixed bottom bar and headers shrink WITH the card. */
 html.drawer-lock #revealCard {
   display: block;
   position: fixed; inset: 0; z-index: 10;
@@ -2950,11 +2860,10 @@ html.drawer-open #revealCard {
   transform: translateX(calc(var(--drawer-w) * var(--reveal-dir) * .86)) scale(var(--reveal-scale));
   border-radius: 34px;
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--chrome-text) 22%, transparent);
-  pointer-events: none;                 /* the page is inert while the menu is open; #sideDrawerOverlay catches the tap that closes it */
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) { html.drawer-anim #revealCard { transition-duration: .01s; } }
 
-/* the menu has its own close (X) button — the page's burger is hidden while it is open so there are not two */
 [onclick^="sidebar.open"] { transition: opacity .25s ease; }
 html.drawer-open [onclick^="sidebar.open"] { opacity: 0; }
 
@@ -2987,11 +2896,11 @@ html.drawer-open [onclick^="sidebar.open"] { opacity: 0; }
   position: fixed;
   top: 0;
   bottom: 0;
-  background: transparent;              /* no scrim: it only catches the tap that closes the menu */
+  background: transparent;
   z-index: 96;
   pointer-events: none;
 }
-html[dir="ltr"] #sideDrawerOverlay { left: calc(50vw * (1 - var(--reveal-scale)) + var(--drawer-w) * .86); right: 0; }   /* = exactly where the shrunk card begins */
+html[dir="ltr"] #sideDrawerOverlay { left: calc(50vw * (1 - var(--reveal-scale)) + var(--drawer-w) * .86); right: 0; }
 html[dir="rtl"] #sideDrawerOverlay { left: 0; right: calc(50vw * (1 - var(--reveal-scale)) + var(--drawer-w) * .86); }
 #sideDrawerOverlay.open { pointer-events: auto; }
 
@@ -3012,7 +2921,6 @@ html[dir="rtl"] #sideDrawerOverlay { left: 0; right: calc(50vw * (1 - var(--reve
   color: var(--chrome-text);
 }
 
-/* ---------- Theme Switch ---------- */
 .theme-switch {
   width: 52px;
   height: 28px;
@@ -3042,7 +2950,6 @@ html[data-theme="light"] .theme-switch .knob {
   right: 26px;
 }
 
-/* ---------- Language Toggle ---------- */
 .lang-toggle button {
   flex: 1;
   padding: .5rem;
@@ -3065,7 +2972,6 @@ html[data-theme="light"] .theme-switch .knob {
   color: #fff;
 }
 
-/* ---------- Datepicker ---------- */
 #datepickerModal .dp-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -3087,15 +2993,12 @@ html[data-theme="light"] .theme-switch .knob {
 #datepickerModal .dp-day:not(:disabled):active {
   transform: scale(0.93);
 }
-/* Selected check-in/check-out date (or the single date for a one-date field)
-   — the site's signature orange gradient, same one used on .btn-gold /
-   badges elsewhere, so the picker matches the rest of the UI. */
+
 #datepickerModal .dp-day-endpoint {
   background: linear-gradient(135deg, var(--brand-600), var(--brand-700));
   color: #fff !important;
 }
-/* Nights between check-in and check-out — softly tinted orange so the whole
-   stay reads as one connected block at a glance. */
+
 #datepickerModal .dp-day-inrange {
   background: rgba(251, 146, 60, 0.18);
   border-radius: 0.4rem;
@@ -3106,7 +3009,6 @@ html[data-theme="light"] .theme-switch .knob {
   text-decoration: line-through;
 }
 
-/* ---------- Star Rating Input ---------- */
 .star-input i {
   font-size: 1.6rem;
   cursor: pointer;
@@ -3122,7 +3024,6 @@ html[data-theme="light"] .theme-switch .knob {
   transform: scale(1.15);
 }
 
-/* ---------- Avatar Upload ---------- */
 .avatar-edit-btn {
   position: absolute;
   bottom: 0;
@@ -3140,7 +3041,6 @@ html[data-theme="light"] .theme-switch .knob {
   font-size: .75rem;
 }
 
-/* ---------- Kashier Payment Modal ---------- */
 .kashier-modal-content {
   background: var(--bg-card);
   border-radius: 24px;
@@ -3158,7 +3058,6 @@ html[data-theme="light"] .theme-switch .knob {
   justify-content: space-between;
 }
 
-/* ---------- Cuisine / Fine Dining ---------- */
 .lux-cuisine-badge {
   background: rgba(249, 115, 22, .18);
   border: 1px solid rgba(253, 186, 116, .5);
@@ -3241,7 +3140,6 @@ html[data-theme="light"] .theme-switch .knob {
   margin: 3px 0 16px;
 }
 
-/* ---------- Skeleton Shimmer ---------- */
 .skeleton-shimmer {
   background: linear-gradient(90deg,
     var(--bg-field) 25%,
@@ -3257,9 +3155,6 @@ html[data-theme="light"] .theme-switch .knob {
   100% { background-position: 0 50%; }
 }
 
-/* ============================================================
-   SEARCH SYSTEM (New Clean Design)
-   ============================================================ */
 .search-tab-new {
   padding: 12px 16px;
   border-radius: 12px;
@@ -3475,7 +3370,6 @@ html[data-theme="light"] .theme-switch .knob {
   border-radius: 4px;
 }
 
-/* أزرار الفئات */
 .ds-category-btn {
   padding: 12px;
   border-radius: 12px;
@@ -3499,7 +3393,6 @@ html[data-theme="light"] .theme-switch .knob {
   border-color: transparent;
 }
 
-/* Forms visibility */
 .search-form {
   display: none;
 }
@@ -3514,7 +3407,6 @@ html[data-theme="light"] .theme-switch .knob {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ============ CREATIVE CARD (New Design) ============ */
 .creative-card {
   transition: all 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
   border-radius: 2rem;
@@ -3733,7 +3625,6 @@ html[data-theme="light"] .theme-switch .knob {
   color: white;
 }
 
-/* تعديل عرض البطاقات في السلايدر */
 .results-scroll-snap {
   display: flex;
   overflow-x: auto;
@@ -3773,7 +3664,6 @@ html[data-theme="light"] .theme-switch .knob {
   }
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 480px) {
   .section-title {
     font-size: 1.15rem;
@@ -3784,13 +3674,8 @@ html[data-theme="light"] .theme-switch .knob {
   }
 }
 
-/* ============================================================
-   DESKTOP LAYOUT & ENHANCEMENTS
-   ============================================================ */
 @media (min-width: 1024px) {
-  /* Desktop nav starts transparent, sitting on the hero image exactly like
-     the mobile header-floating does — so hide the mobile one to avoid two
-     overlapping headers. */
+
   .header-floating {
     display: none;
   }
@@ -3829,9 +3714,6 @@ html[data-theme="light"] .theme-switch .knob {
     color: var(--text-primary) !important;
   }
 
-  /* Only pages other than the hero-bearing home page need space reserved
-     under the fixed nav — home's hero runs flush to the top, with the nav
-     overlaid transparently on top of it. */
   #mainApp .page:not(#homePage) {
     padding-top: 80px;
   }
@@ -3881,9 +3763,7 @@ html[data-theme="light"] .theme-switch .knob {
   .modal-content {
     max-width: 700px;
   }
-  /* Detail pages (excursion/hotel/restaurant/transfer/destination) render
-     their content at full viewport width, which produced uncomfortably
-     long lines of text on wide screens. */
+
   [class*="rounded-t-[28px]"] {
     max-width: 900px;
     margin-left: auto !important;
@@ -3891,7 +3771,6 @@ html[data-theme="light"] .theme-switch .knob {
   }
 }
 
-/* ============ FIX Z-INDEX FOR MODALS ============ */
 .modal-overlay,
 .ds-modal-overlay,
 #datepickerModal,
@@ -3901,7 +3780,6 @@ html[data-theme="light"] .theme-switch .knob {
 }
 
 .s-area{ margin-top:-20rem; margin-bottom:5rem;}
-
 
 @media (max-width: 480px) {
   .s-area{ margin-top:-23rem;
@@ -3914,52 +3792,35 @@ html[data-theme="light"] .theme-switch .knob {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px; /* مسافة بين العناصر */
+  gap: 8px;
 }
 
-
-/* Host / team reply under a review */
 .review-reply{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.06);border-inline-start:3px solid #f5b544}
 .review-reply-head{font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center;color:#f5b544}.review-reply-head span{opacity:.7;font-weight:500}
 .review-reply p{margin-top:4px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 
-
-
-/* ============================================================
-   UX POLISH v13 — tokens, accessibility, RTL, dialog
-   Appended last on purpose: everything above keeps working,
-   these rules refine it. Delete this block to roll back.
-   ============================================================ */
-
-/* ---------- Design tokens ---------- */
 :root {
-  /* brand (named for what they ARE; Tailwind's "violet-*" maps to these) */
-  --brand-400: #fb923c;
-  --brand-500: #f97316;   /* icons, accents, large display only */
-  --brand-600: #c2410c;   /* filled buttons with white text  → 5.2:1 */
-  --brand-700: #9a3412;
-  --gold-400:  #fbbf24;   /* dark surfaces only (1.7:1 on white) */
 
-  /* spacing — 4px base */
+  --brand-400: #fb923c;
+  --brand-500: #f97316;
+  --brand-600: #c2410c;
+  --brand-700: #9a3412;
+  --gold-400:  #fbbf24;
+
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
 
-  /* radius */
   --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --radius-pill: 999px;
 
-  /* type scale — nothing user-readable below 12px */
   --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px; --text-xl: 22px;
 
-  /* elevation */
   --shadow-sm: 0 2px 8px rgba(10, 10, 10, .12);
   --shadow-md: 0 8px 24px rgba(10, 10, 10, .18);
   --shadow-lg: 0 18px 48px rgba(10, 10, 10, .28);
 
-  /* motion */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --dur-fast: 120ms; --dur-base: 220ms; --dur-slow: 420ms;
 
-  /* stacking */
   --z-sticky: 50; --z-drawer: 90; --z-overlay: 95; --z-toast: 200;
   --z-dialog: 500; --z-splash: 999;
 
@@ -3967,11 +3828,9 @@ html[data-theme="light"] .theme-switch .knob {
 }
 html[data-theme="dark"] { --focus-ring: var(--gold-400); }
 
-/* ---------- Contrast fixes (light theme) ---------- */
-:root { --text-secondary: #6b6478; }            /* was #8a8399 → 3.6:1, now 5.4:1 */
+:root { --text-secondary: #6b6478; }
 html[data-theme="dark"] { --text-secondary: #a3a3a3; }
 
-/* ---------- Keyboard focus ---------- */
 :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -3979,21 +3838,15 @@ html[data-theme="dark"] { --text-secondary: #a3a3a3; }
 }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
 
-/* ---------- Type floor: tiny Tailwind sizes → 12px ---------- */
 [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"],
 [class*="text-[9.5px]"], [class*="text-[10.5px]"] { font-size: var(--text-xs) !important; }
 
-/* ---------- Touch targets: min 44×44 on coarse pointers ---------- */
 @media (pointer: coarse) {
   button.icon-btn, button[data-i18n-aria] { min-width: 44px; min-height: 44px; }
 }
 
-/* ---------- Direction-aware back arrow ----------
-   The markup uses fa-arrow-right (correct for Arabic/RTL). In LTR
-   languages "back" must point left. */
 html[dir="ltr"] [data-back] > i { transform: scaleX(-1); }
 
-/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .001ms !important;
@@ -4004,7 +3857,6 @@ html[dir="ltr"] [data-back] > i { transform: scaleX(-1); }
   .stars-container, .ambient-orb { animation: none !important; }
 }
 
-/* ---------- Confirm dialog (replaces window.confirm) ---------- */
 .ds-dialog-overlay {
   position: fixed; inset: 0; z-index: var(--z-dialog);
   display: flex; align-items: center; justify-content: center;
@@ -4031,16 +3883,13 @@ html[dir="ltr"] [data-back] > i { transform: scaleX(-1); }
 .ds-dialog-btn:active { transform: scale(.98); }
 .ds-dialog-btn-safe   { background: var(--bg-field); color: var(--text-primary); border-color: var(--border-field); }
 .ds-dialog-btn-primary{ background: var(--brand-600); color: #fff; }
-.ds-dialog-btn-danger { background: #b91c1c; color: #fff; }          /* 6.5:1 */
+.ds-dialog-btn-danger { background: #b91c1c; color: #fff; }
 .ds-dialog-btn:hover  { filter: brightness(1.08); }
 @keyframes dsFade { from { opacity: 0 } to { opacity: 1 } }
 @keyframes dsPop  { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
 
-/* ---------- Multi-page additions ---------- */
-/* Hide the page until we know whether to show the sign-in screen (no flash of content). */
 html[data-gate="auth"] #mainApp { visibility: hidden; }
 
-/* Menu items are now real <a> links; give them the box behaviour the <button>s had. */
 :where(a[data-nl]) { display: inline-block; text-align: center; cursor: pointer; text-decoration: none; }
 
 .skip-link {
@@ -4051,11 +3900,6 @@ html[data-gate="auth"] #mainApp { visibility: hidden; }
 }
 .skip-link:focus { transform: none; }
 
-
-/* ============================================================
-   HOME SEARCH CARD (hotels / excursions / transfers)
-   Dark card, hairline-divided cells, orange gradient action — see docs/UX-POLISH-CHANGELOG (v17)
-   ============================================================ */
 .ds-search { width: 100%; max-width: 460px; margin: 1.25rem auto 0; padding: 0 1.25rem; text-align: start; }
 .ds-search-tabs { display: flex; gap: .35rem; justify-content: center; margin-bottom: .75rem; flex-wrap: wrap; }
 .ds-search-tab {
@@ -4113,7 +3957,6 @@ html[data-gate="auth"] #mainApp { visibility: hidden; }
   .ds-submit { width: 100;}
 }
 
-/* category picker: a centred popup on desktop, a bottom sheet on phones/tablets */
 body.ds-sheet-open { overflow: hidden; }
 .ds-sheet { position: fixed; inset: 0; z-index: 400; display: none; align-items: flex-end; justify-content: center; background: rgba(8,6,5,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .ds-sheet-panel { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px)); background: #1a1a1a; color: #f2f2f2; border: 1px solid #2c2c2c; border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px -20px rgba(0,0,0,.8); animation: dsSheetUp .22s ease; }
@@ -4128,16 +3971,12 @@ body.ds-sheet-open { overflow: hidden; }
 @keyframes dsSheetUp { from { transform: translateY(30px); opacity: 0; } }
 @media (min-width: 640px) { .ds-sheet { align-items: center; } .ds-sheet-panel { border-radius: 28px; } }
 
-/* site settings: announcement bar + maintenance screen */
 .ds-announce{position:relative;z-index:300;display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 44px;text-align:center;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff6b35,#ffa62b)}
 .ds-announce.promo{background:linear-gradient(90deg,#0f9d6b,#34d399)}.ds-announce.warn{background:linear-gradient(90deg,#c2262b,#ef4444)}
 .ds-announce a{color:#fff;text-decoration:underline}.ds-announce button{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.2);color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
 #dsMaintenance{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;text-align:center;background:#0b0907;color:#f5ede4}
 #dsMaintenance h1{font-size:28px;font-weight:800;margin:6px 0}#dsMaintenance p{max-width:460px;margin:0 auto;line-height:1.9;color:#bfae9d}#dsMaintenance .mt-ic{font-size:54px}
 
-/* ==========================================================================
-   AUTH — log in / 3-step sign-up  (dark scene, logical properties → RTL safe)
-   ========================================================================== */
 .rtl-flip { display: inline-block; }
 html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
 
@@ -4167,7 +4006,6 @@ html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
 .auth-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: rgba(255, 255, 255, .3); font-size: 10px; font-weight: 600; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .1); }
 
-/* progress */
 .auth-progress { margin-bottom: 20px; }
 .auth-progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .auth-progress-count { font-size: 11px; font-weight: 700; color: #fbbf24; letter-spacing: .04em; }
@@ -4192,7 +4030,6 @@ html[dir="rtl"] .auth-progress-bar span { margin-inline-start: auto; }
 .auth-step-dot.is-done span b { display: none; }
 .auth-step-dot.is-done em { color: rgba(255, 255, 255, .7); }
 
-/* panes */
 .auth-pane { display: none; }
 .auth-pane.is-active { display: block; animation: authPaneIn .35s cubic-bezier(.16, 1, .3, 1); }
 @keyframes authPaneIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
@@ -4202,7 +4039,6 @@ html[dir="rtl"] .auth-pane.is-active { animation-name: authPaneInRtl; }
 #authForm:not(.is-signup) .signup-only { display: none; }
 #authForm.is-signup .login-only { display: none; }
 
-/* fields */
 .auth-field { margin-bottom: 16px; }
 .auth-field > label { display: block; font-size: 10px; letter-spacing: .12em; font-weight: 700; color: #fbbf24; margin-bottom: 7px; text-transform: uppercase; }
 .auth-input {
@@ -4214,7 +4050,7 @@ html[dir="rtl"] .auth-pane.is-active { animation-name: authPaneInRtl; }
 .auth-input.has-error, .auth-phone.has-error .auth-input { border-color: #f87171; box-shadow: 0 0 0 4px rgba(248, 113, 113, .1); }
 .auth-input input {
   flex: 1; min-width: 0; width: 100%; background: transparent !important; border: 0 !important; outline: none; box-shadow: none !important;
-  color: #fff; font-size: 16px; /* 16px stops iOS zoom-on-focus */
+  color: #fff; font-size: 16px;
   padding: 14px 14px 14px 0; padding-inline: 0 14px;
 }
 .auth-input input::placeholder { color: rgba(255, 255, 255, .25); }
@@ -4234,7 +4070,6 @@ html[dir="rtl"] .auth-eye { border-radius: 14px 0 0 14px; }
 .auth-err:empty { display: none; }
 .auth-hint { margin: 6px 2px 0; font-size: 11px; color: rgba(255, 255, 255, .35); }
 
-/* password strength */
 .auth-strength { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 4px; align-items: center; margin-top: 10px; }
 .auth-strength span { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .1); transition: background .25s; }
 .auth-strength em { font-style: normal; font-size: 10.5px; font-weight: 700; margin-inline-start: 6px; min-width: 44px; color: rgba(255, 255, 255, .5); }
@@ -4245,7 +4080,6 @@ html[dir="rtl"] .auth-eye { border-radius: 14px 0 0 14px; }
 .auth-strength[data-score="1"] em { color: #f87171; } .auth-strength[data-score="2"] em { color: #fb923c; }
 .auth-strength[data-score="3"] em { color: #facc15; } .auth-strength[data-score="4"] em { color: #4ade80; }
 
-/* review (step 3) */
 .auth-review { border: 1px solid #262626; border-radius: 18px; background: #131313; overflow: hidden; margin-bottom: 16px; }
 .auth-review-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .auth-review-row + .auth-review-row { border-top: 1px solid #222; }
@@ -4271,18 +4105,10 @@ html[dir="rtl"] .auth-eye { border-radius: 14px 0 0 14px; }
 .auth-back:hover { border-color: #444; }
 .auth-back.hidden { display: none; }
 
-/* ==========================================================================
-   BOOKING FLOW (hotel / excursion / transfer) — app + www
-   Phones: summary on top (collapsible), fixed action bar at the bottom.
-   Desktop (www ≥1024px): 2 columns, sticky summary, inline action bar.
-   NOTE: desktop rules live in a literal "@media (min-width: 1024px)" block so
-   the app build (tools/build.mjs) switches them off for app.discover-sharm.com.
-   ========================================================================== */
 body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 
 .bk-page { min-height: 100vh; background: var(--bg-body); padding-bottom: 120px; }
 
-/* header + stepper */
 .bk-head { position: relative; overflow: hidden; padding: 18px 20px 22px; }
 .bk-head-inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; }
 .bk-head-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
@@ -4294,7 +4120,7 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-back:hover { background: rgba(255, 255, 255, .2); }
 .bk-stepper { list-style: none; margin: 0 auto; padding: 0; display: flex; justify-content: center; max-width: 420px; }
 .bk-stepper li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
-.bk-stepper li::before { /* connector to the previous step */
+.bk-stepper li::before {
   content: ""; position: absolute; top: 15px; inset-inline-end: 50%; width: 100%; height: 2px; background: rgba(255, 255, 255, .2); z-index: 0;
 }
 .bk-stepper li:first-child::before { display: none; }
@@ -4308,18 +4134,15 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-stepper li em { font-style: normal; font-size: 11px; color: rgba(255, 255, 255, .5); }
 .bk-stepper li.is-active em, .bk-stepper li.is-done em { color: #fff; font-weight: 600; }
 
-/* layout */
 .booking-step-layout { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 0; max-width: 640px; margin: 0 auto; }
 .booking-step-side { order: -1; }
 .booking-step-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-/* cards */
 .bk-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .bk-card-title { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0; }
 .bk-card-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; background: rgba(245, 158, 11, .14); color: #d97706; font-size: 14px; }
 .bk-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-/* guest */
 .bk-guest { display: flex; gap: 14px; align-items: center; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 20px; padding: 14px 16px; }
 .bk-avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; font-size: 18px; color: #111; background: linear-gradient(135deg, #fcd34d, #f59e0b); }
 .bk-guest-info { min-width: 0; }
@@ -4329,7 +4152,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-guest-line i { width: 14px; text-align: center; font-size: 11px; flex-shrink: 0; }
 .bk-guest-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* inputs */
 .bk-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .bk-field label { font-size: 10px; letter-spacing: .1em; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
 .bk-field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -4341,7 +4163,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-textarea { resize: vertical; min-height: 84px; font-size: 15px; }
 .bk-fields { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-card); }
 
-/* date fields */
 .bk-date { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-width: 0; transition: border-color .2s, box-shadow .2s; }
 .bk-date:hover, .bk-date:focus-visible { border-color: #f59e0b; outline: none; box-shadow: 0 0 0 4px rgba(245, 158, 11, .12); }
 .bk-date-ico { color: #d97706; font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
@@ -4350,7 +4171,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-date-text .date-field-value { font-size: 14px; font-weight: 700; color: var(--text-primary); white-space: nowrap; }
 .bk-time { background: transparent; border: 0; outline: none; padding: 0; font-size: 14px; font-weight: 700; color: var(--text-primary); width: 100%; }
 
-/* counter */
 .bk-counter { display: flex; align-items: center; gap: 12px; background: var(--bg-field); border: 1.5px solid var(--border-field); border-radius: 14px; padding: 10px 12px; }
 .bk-counter-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
 .bk-counter-text small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; }
@@ -4359,12 +4179,10 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-counter .counter-btn { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; line-height: 1; background: var(--bg-card); }
 .bk-counter .counter-btn:hover { border-color: #f59e0b; color: #d97706; }
 
-/* transfer direction */
 .bk-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg-field); border: 1.5px solid var(--border-field); border-radius: 16px; }
 .bk-seg-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 8px; border: 0; border-radius: 12px; cursor: pointer; background: transparent; color: var(--text-secondary); font-size: 12.5px; font-weight: 700; transition: all .25s; }
 .bk-seg-btn.is-active { background: linear-gradient(135deg, #fb923c, #c2410c); color: #fff; box-shadow: 0 8px 18px -10px rgba(194, 65, 12, .9); }
 
-/* summary */
 .bk-summary { padding: 0; overflow: hidden; }
 .bk-sum-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: transparent; cursor: pointer; text-align: start; color: var(--text-primary); }
 .bk-sum-head img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; flex-shrink: 0; }
@@ -4379,7 +4197,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-sum-body { display: none; padding: 4px 16px 16px; border-top: 1px solid var(--border-card); }
 .bk-summary.is-open .bk-sum-body { display: block; }
 
-/* payment options */
 .pay-options { display: flex; flex-direction: column; gap: 10px; }
 .pay-option { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; cursor: pointer; background: var(--bg-field); border: 1.5px solid var(--border-field); transition: border-color .2s, background .2s, box-shadow .2s; }
 .pay-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -4401,7 +4218,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .bk-check-box { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border-field); display: grid; place-items: center; color: transparent; font-size: 10px; flex-shrink: 0; transition: all .2s; }
 .bk-check input:checked + .bk-check-box { background: #f59e0b; border-color: #f59e0b; color: #111; }
 
-/* action bar — fixed on phones */
 .bk-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
   display: flex; align-items: center; gap: 14px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
@@ -4438,7 +4254,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
   .bk-bar-total b { font-size: 22px; }
 }
 
-/* ---------- e-mail link screens (confirm e-mail / new password / expired link) ---------- */
 .auth-link-card { text-align: center; padding: 28px 22px; }
 .auth-link-card form { text-align: start; }
 .auth-link-ico { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 18px; display: grid; place-items: center; font-size: 28px; }
@@ -4448,7 +4263,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .auth-link-title { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 8px; }
 .auth-link-text { font-size: 14px; line-height: 1.7; color: rgba(255, 255, 255, .6); margin: 0 0 20px; }
 
-/* ==================== LISTING PAGES: toolbar · filter sheet · cards ==================== */
 .lf-host { padding-top: 2px; }
 .lf-bar { display: flex; gap: 10px; align-items: stretch; }
 .lf-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; padding-inline: 16px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; color: var(--text-secondary); transition: border-color .15s, box-shadow .15s; }
@@ -4470,7 +4284,6 @@ body:has(.bk-flow.active) .bottom-nav { display: none !important; }
 .lf-chip:hover { border-color: var(--gold-400); }
 .lf-clear-all { background: none; border: 0; color: var(--gold-500); font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; }
 
-/* sheet */
 body.lf-lock { overflow: hidden; }
 .lf-overlay { position: fixed; inset: 0; z-index: 9000; background: rgba(0, 0, 0, 0); display: flex; align-items: flex-end; justify-content: center; transition: background .22s; pointer-events: none; }
 .lf-overlay.open { background: rgba(0, 0, 0, .5); pointer-events: auto; }
@@ -4514,7 +4327,6 @@ body.lf-lock { overflow: hidden; }
   .lf-host { max-width: 900px; }
 }
 
-/* cards */
 .lc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 640px) { .lc-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
 @media (min-width: 1024px) { .lc-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
@@ -4548,7 +4360,6 @@ body.lf-lock { overflow: hidden; }
 .lc:hover .lc-cta { background: var(--gold-400); color: #fff; }
 .lc-cta i { font-size: 11px; }
 
-/* ==================== DETAIL PAGES: polish ==================== */
 .detail-main h2.font-display { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; }
 .detail-main h3.font-display { font-size: 17px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
 .detail-main h3.font-display::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: linear-gradient(var(--gold-400), var(--gold-500)); flex-shrink: 0; }
@@ -4568,7 +4379,7 @@ body.lf-lock { overflow: hidden; }
 .reviews-empty { text-align: center; padding: 22px 12px; color: var(--text-secondary); }
 .reviews-empty i { font-size: 26px; opacity: .55; display: block; margin-bottom: 8px; }
 .reviews-empty p { margin: 0; font-size: 13.5px; }
-/* category badge must never sit under the back button (RTL flips left/right) */
+
 .detail-gallery > .absolute.top-4.bg-violet-600 { top: auto !important; bottom: 44px !important; left: auto !important; right: auto !important; inset-inline-start: 16px !important; }
 .detail-gallery > .absolute.top-4.bg-violet-600, .detail-gallery > .absolute.top-4.bg-orange-500 { box-shadow: 0 4px 14px rgba(0,0,0,.25); }
 .room-option-card { align-items: stretch; }
@@ -4577,7 +4388,6 @@ body.lf-lock { overflow: hidden; }
 .room-option-card h4 { font-size: 15px; }
 .detail-main p.text-violet-400.text-\[10px\] { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
 
-/* ---- search card: people counter ---- */
 .ds-cell-pax { display: flex; flex-direction: column; gap: 4px; justify-content: center; text-align: start; }
 #excursionSearchForm .ds-cell-pax { grid-column: 1 / -1; }
 .ds-pax { display: inline-flex; align-items: center; gap: 14px; }
@@ -4585,7 +4395,6 @@ body.lf-lock { overflow: hidden; }
 .ds-pax button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-field); background: transparent; color: inherit; font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
 .ds-pax button:hover { border-color: var(--gold-400); color: var(--gold-400); }
 
-/* ---- listing pages: "what you searched" strip ---- */
 .lf-ctx { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .lf-ctx:empty { display: none; }
 .lf-ctx-btn, .lf-ctx-pax { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; background: var(--bg-field); border: 1px solid var(--border-field); color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -4597,12 +4406,10 @@ body.lf-lock { overflow: hidden; }
 .lf-ctx-pax button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--bg-card); color: var(--text-primary); font-size: 16px; cursor: pointer; }
 .lf-ctx-pax button:hover { background: var(--gold-400); color: #fff; }
 
-/* ---- booking: editable guests row ---- */
 .bk-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 14px; background: var(--bg-field); border: 1px solid var(--border-field); color: var(--text-primary); font-size: 14px; font-weight: 600; cursor: pointer; text-align: start; }
 .bk-edit-row em { font-style: normal; color: var(--gold-500); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .bk-edit-row:hover { border-color: var(--gold-400); }
 
-/* ---- dropdowns (native <select>): one clean look for app + www ---- */
 select:not([multiple]):not(.lf-keep) {
   -webkit-appearance: none; appearance: none;
   background-color: var(--bg-field); color: var(--text-primary);
@@ -4620,7 +4427,6 @@ select:not([multiple]):not(.lf-keep):focus { outline: none; border-color: var(--
 select option { background: var(--bg-card); color: var(--text-primary); font-size: 14px; padding: 10px; }
 select option:checked { background: var(--gold-400); color: #fff; }
 
-/* ===== 2026 design refresh (www + app) ===== */
 :root { --ds-glass: rgba(14,14,16,.62); --ds-line: rgba(255,255,255,.09); --ds-accent: #f97316; --ds-accent-2: #fbbf24; }
 #heroTitleText .italic, #heroTitleText span { font-family: 'Playfair Display', serif !important; font-style: italic; background: linear-gradient(90deg,var(--ds-accent),var(--ds-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
 #heroTitleText { letter-spacing: -.02em; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
@@ -4637,7 +4443,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--ds-accent-2); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-/* ===== 2026 refresh: listings + detail pages (excursions, hotels, transfers, restaurants) ===== */
 #excursionsList, #hotelsList, #transfersList, #restaurantsFullList { padding-inline: 16px !important; }
 .header-light { position: sticky; top: 0; z-index: 30; background: rgba(10,10,12,.82) !important; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); border-bottom: 1px solid var(--ds-line); padding-top: max(16px, env(safe-area-inset-top)) !important; }
 .header-light > .flex:not(button):not([data-back]) { justify-content: flex-start !important; text-align: start !important; }
@@ -4667,7 +4472,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .bk-cta, .btn-violet { border-radius: 16px !important; min-height: 50px; }
 @media (max-width: 420px) { .lc-body { padding: 14px !important; } .lc-title { font-size: 18px !important; } }
 
-/* ===== light theme: the 2026 refresh above uses dark glass — give every piece a light twin ===== */
 [data-theme="light"] {
   --ds-glass: rgba(255,255,255,.94); --ds-line: rgba(17,17,17,.09);
 }
@@ -4692,10 +4496,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 [data-theme="light"] .lf-sheet { box-shadow: 0 -12px 40px rgba(0,0,0,.18); }
 [data-theme="light"] select:not([multiple]):not(.lf-keep) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23666' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); }
 
-/* search card: people cell */
 .ds-cell-pax { cursor: default; }
 @media (min-width: 1024px) {
-  /* www: excursions + transfers search sit on one row, like hotels */
+
   #excursionSearchForm .ds-cells, #transferSearchForm .ds-cells { grid-template-columns: repeat(3, 1fr); }
   #excursionSearchForm .ds-cell-pax { grid-column: auto; }
   #transferSearchForm .ds-cells > .ds-cell-wide { grid-column: auto; }
@@ -4703,12 +4506,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .ds-pax b { color: #f2f2f2; }
 [data-theme="light"] .ds-pax b { color: #171717; }
 
-/* ==========================================================================
-   WWW DESKTOP REDESIGN  (airy travel look: serif headlines, pill nav,
-   floating glass search bar, rounded cards).  Everything that applies only
-   to desktop lives inside the literal 1024px query below, so the app build
-   (which neutralises that query) is untouched.
-   ========================================================================== */
 .dh-side, .dh-cards, .dh-cta { display: none; }
 @media (min-width: 1024px) {
   :root {
@@ -4723,7 +4520,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
     --dx-wash: linear-gradient(90deg, rgba(8,8,10,.86) 0%, rgba(8,8,10,.55) 42%, rgba(8,8,10,.10) 80%), linear-gradient(180deg, rgba(0,0,0,.35) 0%, transparent 22%, transparent 60%, var(--bg-body) 100%);
   }
 
-  /* ---------- top bar: logo · centred pill menu · actions ---------- */
   #desktopNav { display: grid; grid-template-columns: 1fr auto 1fr; height: 84px; padding: 0 var(--dx-gutter); }
   #desktopNav .dn-right { justify-self: end; }
   #desktopNav .icon-btn, #desktopNav .desktop-nav-logo { filter: none; }
@@ -4742,7 +4538,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   #desktopNav.scrolled .dn-pill, #desktopNav.scrolled .dn-round { background: var(--dx-chip); box-shadow: none; }
   #desktopNav.scrolled .dn-round { background: var(--dx-chip); }
 
-  /* ---------- hero ---------- */
   #heroSection { height: auto; min-height: 100vh; }
   #heroSection .stars-container { display: none; }
   #heroSection.dark-scene { background: var(--bg-body); }
@@ -4765,7 +4560,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .dh-side { display: flex; position: absolute; z-index: 11; inset-inline-start: 1.6vw; top: 46%; writing-mode: vertical-rl; align-items: center; gap: 14px; color: var(--dx-muted); font-size: 11px; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; }
   .dh-side-line { width: 1px; height: 72px; background: currentColor; opacity: .5; }
 
-  /* ---------- floating search bar ---------- */
   #heroSection .ds-search { max-width: 1180px; margin: 32px 0 0; padding: 0; }
   #heroSection .ds-search-tabs { justify-content: flex-start; margin: 0 0 12px 8px; gap: 6px; }
   #heroSection .ds-search-tab { color: var(--dx-text); background: var(--dx-glass); border: 1px solid var(--dx-line); box-shadow: none; padding: .6rem 1.15rem; }
@@ -4789,7 +4583,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   #heroSection .ds-search-card .ds-form .ds-submit { width: auto !important; flex: none; margin: 0 !important; height: 62px; padding: 0 34px; border-radius: 999px !important; background: var(--dx-ink) !important; color: var(--dx-on-ink) !important; box-shadow: none !important; font-size: 1rem; white-space: nowrap; }
   #heroSection .ds-search-card .ds-form .ds-submit:hover { filter: none; transform: translateY(-1px); }
 
-  /* ---------- bottom glass cards ---------- */
   .dh-cards { display: grid; grid-template-columns: 1.05fr 1.3fr 1fr; gap: 18px; margin-top: 22px; max-width: 1180px; }
   .dh-card { position: relative; display: block; min-height: 156px; border-radius: 26px; overflow: hidden; cursor: pointer; color: var(--dx-text); background: var(--dx-glass); border: 1px solid var(--dx-line); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: 0 24px 50px -30px rgba(0,0,0,.45); text-decoration: none; transition: transform .2s; }
   .dh-card:hover { transform: translateY(-3px); }
@@ -4812,7 +4605,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .dh-play-lg { position: absolute; top: 50%; inset-inline-start: 50%; transform: translate(-50%, -62%); width: 54px; height: 54px; color: #fff; background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.5); }
   html[dir="rtl"] .dh-play-lg { transform: translate(50%, -62%); }
 
-  /* ---------- whole-site desktop look ---------- */
   #sideDrawer:not(.open) { box-shadow: none !important; }
   :root:not([data-theme="dark"]) { --bg-body: #f8f6f2; --bg-field: #f1ede6; --border-card: #e9e3da; --border-field: #e2dbd0; }
   html[data-theme] .listing-hero { background: transparent !important; border: 0; padding: 108px 0 0; }
@@ -4841,7 +4633,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .category-tile { border-radius: 28px; }
   .destination-card { border-radius: 26px !important; }
 
-  /* detail pages */
   .photo-grid { max-width: none; margin: 8px var(--dx-gutter) 0; border-radius: 32px; gap: 10px; height: 460px; }
   .photo-grid-cell { border-radius: 0; }
   .detail-layout { max-width: none; padding: 0 var(--dx-gutter); gap: 36px; margin-top: 28px; grid-template-columns: 1fr 400px; }
@@ -4855,7 +4646,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .category-tile { border-radius: 999px; padding: 12px 22px 12px 12px; }
   .category-tile-icon { border-radius: 50%; background: var(--dx-ink) !important; color: var(--dx-on-ink) !important; }
 
-  /* ---------- log in / sign up ---------- */
   #authPage.dark-scene { background: var(--bg-body); color: var(--dx-text); }
   #authPage > .absolute, #authPage .stars-container, #authPage .ambient-orb { display: none; }
   #authPage > .relative { padding: 18px; gap: 18px; }
@@ -4900,7 +4690,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   #authPage .text-gold-400 { color: var(--dx-accent) !important; }
 }
 
-/* journal post body: HTML written by the super admin (sanitized in booking.js → sanitizeHtml) */
 .article-body{font-size:15px;line-height:1.95;overflow-wrap:anywhere}
 .article-body>:first-child{margin-top:0}
 .article-body h1,.article-body h2,.article-body h3,.article-body h4{font-weight:800;line-height:1.3;margin:1.5em 0 .5em;color:var(--text-primary)}
@@ -4918,11 +4707,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .article-body hr{border:0;border-top:1px solid rgba(128,128,128,.3);margin:1.6em 0}
 .article-body figure{margin:1em 0}.article-body figcaption{font-size:12px;color:var(--text-secondary);text-align:center}
 
-/* =====================================================================
-   Restaurant detail page (rd-*) — gallery hero, title card, quick actions, sticky tabs, menu by category.
-   Uses only theme variables so it follows light/dark. (≥1024px rules use the exact "@media (min-width: 1024px)" form
-   so the app build can neutralise them — see tools/build.mjs.)
-   ===================================================================== */
 .rd { --rd-accent: var(--ds-accent, #f97316); --rd-accent-ink: #c2410c; }
 
 .rd-main { padding-top: 22px; }
@@ -5012,7 +4796,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-act { transition: none; } }
 
-/* ---- shared detail hero (dh-*): restaurant, trip and destination pages ---- */
 .dh { position: relative; height: 340px; overflow: hidden; background: #111; }
 .dh-track { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
 .dh-track::-webkit-scrollbar { display: none; }
@@ -5033,7 +4816,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .rd-open i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
 .rd-open.on { color: #16a34a; } .rd-open.off { color: #ef4444; }
 
-/* ---- trip page (ex-*) ---- */
 .ex-from { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
 .ex-price { margin: 0; font-size: 22px; font-weight: 800; color: var(--rd-accent-ink); font-variant-numeric: tabular-nums; }
 .ex-price span { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
@@ -5072,7 +4854,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .ex-step-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text-secondary); }
 .ex-review-btn { width: 100%; margin: 14px 0; padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 800; color: var(--rd-accent-ink); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--rd-accent) 35%, transparent); cursor: pointer; }
 
-/* ---- destination page (dp-*) ---- */
 .dp-sheet { position: relative; margin-top: -28px; padding: 24px 20px 40px; border-radius: 28px 28px 0 0; background: var(--bg-card); }
 .dp-tagline { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text-secondary); font-style: italic; }
 .dp-meta { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -5103,28 +4884,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .ex-inc { grid-template-columns: 1fr 1fr; }
 }
 
-/* Restaurant + journal article sheets: same flat look as the destination page — page colour, no shadow, no border.
-   (.detail-main carries a big drop shadow that showed as a grey band under the sheet, right above the bottom dock.)
-   max-width:1023px = phone/tablet; the app build turns it into "all", desktop keeps its card. */
 @media (max-width: 1023px) {
-  .rd-main.detail-main, .art-main.detail-main { box-shadow: none; border: 0; background: var(--bg-card); padding-bottom: 40px !important; }   /* 40px = the destination sheet; the 92px base value is room for a booking bar these pages don't have */
+  .rd-main.detail-main, .art-main.detail-main { box-shadow: none; border: 0; background: var(--bg-card); padding-bottom: 40px !important; }
 }
 
-/* Restaurant cards: the complete name is always shown (wraps instead of clamping / ellipsis) */
 .lc-full .lc-title { display: block; -webkit-line-clamp: unset; overflow: visible; overflow-wrap: anywhere; }
 .lc-full .lc-loc span { white-space: normal; overflow: visible; }
 .lc-full .lc-loc { align-items: flex-start; }
 .lc-full .lc-loc i { margin-top: 3px; }
-/* home-page row: fixed-width lc cards that scroll sideways */
+
 .horizontal-scroll > .lc-row { flex: 0 0 auto; width: min(78vw, 280px); }
 @media (min-width: 1024px) { .horizontal-scroll > .lc-row { width: 300px; } }
 
-
-/* ============================================================
-   SKELETON — shimmer placeholders shown until the data arrives
-   (replaces the old splash screen). Static markup lives in src/pages/*.html;
-   the real renderers overwrite it with innerHTML, so nothing needs removing.
-   ============================================================ */
 :root { --sk-base: rgba(0, 0, 0, .07); --sk-shine: rgba(255, 255, 255, .75); }
 html[data-theme="dark"] { --sk-base: rgba(255, 255, 255, .07); --sk-shine: rgba(255, 255, 255, .11); }
 .sk { position: relative; overflow: hidden; background: var(--sk-base); border-radius: 12px; isolation: isolate; }
@@ -5135,7 +4906,7 @@ html[dir="rtl"] .sk::after { transform: translateX(100%); animation-name: skShim
 .sk-line { height: 13px; border-radius: 7px; }
 .sk-pill { height: 30px; width: 84px; border-radius: 999px; }
 .sk-row { display: flex; gap: 10px; flex-wrap: wrap; }
-/* listing card (excursions / transfers / restaurants / hotels) — same footprint as .lc */
+
 .sk-lc { display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 22px; overflow: hidden; }
 .sk-lc .sk-media { aspect-ratio: 16 / 10; border-radius: 0; }
 .sk-lc .sk-body { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
@@ -5145,25 +4916,20 @@ html[dir="rtl"] .sk::after { transform: translateX(100%); animation-name: skShim
 .sk-grid.sk-grid-articles { gap: 16px; }
 .sk-article-lines { display: flex; flex-direction: column; gap: 9px; padding-top: 4px; }
 .sk-article-lines .sk-line:first-child { height: 17px; }
-/* home rows */
+
 .sk-dest { flex: 0 0 auto; width: 144px; height: 176px; border-radius: 18px; }
 .sk-rest { flex: 0 0 auto; width: 210px; height: 250px; border-radius: 24px; }
 .sk-review { flex: 0 0 auto; width: 260px; height: 150px; border-radius: 22px; }
 .sk-hero-card { height: 420px; border-radius: 2rem; margin-top: 1rem; }
 .sk-booking { height: 96px; border-radius: 16px; }
-/* desktop hero cards: the .sk class sits on the card itself until dhRender() fills it */
+
 .dh-card.sk { background: var(--sk-base); }
-/* detail pages (/…/view/?id=…) */
+
 .sk-detail { padding-bottom: 6rem; }
 .sk-detail-hero { height: 42vh; min-height: 260px; border-radius: 0 0 28px 28px; }
 .sk-detail-body { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; max-width: 960px; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { .sk::after { animation: none; opacity: .0; } }
 
-
-/* ============================================================
-   WEATHER (home hero) — a slim pill + one line of text. No panel, no blur: the hero photo stays fully visible.
-   Pill uses the same dark chip / orange-gradient language as .ds-search-tab and .category-tile-icon.
-   ============================================================ */
 .wx { width: 100%; max-width: 460px; margin: 48px auto 0; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff; }
 .wx-pill { display: inline-flex; align-items: center; gap: 12px; padding: 6px 20px 6px 6px; border-radius: 999px; min-height: 54px;
   background: rgba(10,10,10,.5); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 28px -14px rgba(0,0,0,.7); }
@@ -5189,16 +4955,12 @@ html[dir="rtl"] .wx-pill { padding: 6px 6px 6px 20px; }
 @media (min-width: 768px) { .wx { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .wx-live { animation: none; } }
 
-/* Hotels are hidden everywhere until the admin enables them (html[data-hotels] is set in <head> and by renderSiteBits) */
 html:not([data-hotels="on"]) .ds-hotels-ui { display: none !important; }
 
-/* ---------- Footer: the waves ARE the footer's top edge (page colour flows into a soft peach -> sea-glass body) ----------
-   Three wide, low-amplitude waves. Back two use a horizontal peach<->sea-glass gradient, the front one is the footer's own top colour,
-   so there is no straight line anywhere. Every tile starts/ends at the same height and slope, so the slow drift loops without a jump. */
 #siteFooter {
-  --ft-top: #f8d9c5; --ft-mid: #f6e6cf; --ft-end: #bfe2df;                /* light theme: peach -> cream -> sea-glass */
-  --ft-a: #f2b9a0; --ft-b: #a9dbd6;                                        /* wave gradient stops */
-  --ft-tile: 50%;                                                          /* 50% of the 200%-wide layer = one wave per screen width */
+  --ft-top: #f8d9c5; --ft-mid: #f6e6cf; --ft-end: #bfe2df;
+  --ft-a: #f2b9a0; --ft-b: #a9dbd6;
+  --ft-tile: 50%;
   position: relative; overflow: visible; isolation: isolate; border-top: 0; margin-top: 48px; padding-top: 8px;
   background:
     radial-gradient(120% 70% at 100% 100%, rgba(143,207,201,.75), transparent 62%),
@@ -5213,7 +4975,7 @@ html[data-theme="dark"] #siteFooter {
     radial-gradient(90% 60% at 0% 55%, rgba(125,61,46,.45), transparent 65%),
     linear-gradient(180deg, var(--ft-top) 0, var(--ft-mid) 55%, var(--ft-end) 100%);
 }
-/* 110px tall; the footer box starts 70px down, so every crest sits above the footer's top edge and hides it */
+
 .ft-waves { position: absolute; top: -70px; left: 0; right: 0; height: 110px; z-index: -1; pointer-events: none; overflow: hidden; }
 .ft-waves > i { position: absolute; top: 0; left: 0; width: 200%; height: 100%; display: block; will-change: transform; backface-visibility: hidden;
   -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; -webkit-mask-size: var(--ft-tile) 100%; mask-size: var(--ft-tile) 100%; }
@@ -5228,13 +4990,10 @@ html[data-theme="dark"] #siteFooter {
 @media (prefers-reduced-motion: reduce) { .ft-waves > i { animation: none; } }
 @media (min-width: 1024px) { #siteFooter { --ft-tile: 25%; margin-top: 72px; padding-top: 56px; } }
 
-
-/* ---------- Transfers promo banner: artwork keeps its own aspect ratio; copy + button always sit on the BLUE side (physical right) in every language, LTR or RTL ----------
-   Everything is sized in container units so the text scales with the artwork like part of the picture. */
 #transferPromoBanner.tpb { display: block; min-height: 0; padding: 0; background: #021a32; container-type: inline-size; aspect-ratio: 1935 / 944; }
 #transferPromoBanner .tpb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
 #transferPromoBanner .tpb-body {
-  position: absolute; top: 0; bottom: 0; left: 63%; right: 1.5%;           /* physical left/right on purpose: the blue panel never flips with dir */
+  position: absolute; top: 0; bottom: 0; left: 63%; right: 1.5%;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: 3cqw 0 7cqw; gap: 1.6cqw; justify-content: center; color: #fff;
 }
@@ -5247,28 +5006,21 @@ html[data-theme="dark"] #siteFooter {
   box-shadow: 0 8px 22px -8px rgba(245,158,11,.6), inset 0 1px 0 rgba(255,255,255,.35);
 }
 #transferPromoBanner .tpb-btn:hover { filter: brightness(1.06); }
-@supports not (font-size: 1cqw) {   /* engines without container units: fixed sizes that still fit the blue panel */
+@supports not (font-size: 1cqw) {
   #transferPromoBanner .tpb-body { padding-top: 14%; gap: 6px; }
 }
 
-/* ============================================================
-   REVIEWS PAGE (/reviews/) — shared/reviews-page.js
-   Same language as the rest of the site: Playfair display type, the orange signature gradient,
-   soft cards. Light + dark through the site's own tokens; logical properties keep RTL right.
-   ============================================================ */
 .rvp { --rv-a: #ea580c; --rv-b: #f97316; --rv-gold: #fbbf24; --rv-line: var(--border-card); --rv-soft: color-mix(in srgb, #f97316 9%, var(--bg-card)); --rv-star-off: color-mix(in srgb, var(--text-secondary) 32%, transparent); }
 .rvp-wrap { max-width: 760px; margin: 0 auto; padding: 8px 16px 0; }
 #rvpListPanel[hidden], #rvpWritePanel[hidden] { display: none !important; }
 .rvp-em { font-family: 'Playfair Display', Georgia, serif; font-style: italic; background: linear-gradient(90deg, var(--rv-b), var(--rv-gold)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-inline-end: .06em; }
 .rvp-seeall { color: var(--ds-accent, #f97316); font-weight: 800; font-size: 13px; padding: 8px 4px; white-space: nowrap; }
 
-/* ---- stars ---- */
 .rvp-stars { display: inline-flex; gap: 2px; font-size: 13px; line-height: 1; }
 .rvp-stars.sm { font-size: 11px; }
 .rvp-stars i { color: var(--rv-star-off); }
 .rvp-stars i.on { color: var(--rv-gold); }
 
-/* ---- summary hero ---- */
 .rvp-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 16px; margin-bottom: 12px; border: 1px solid color-mix(in srgb, #f97316 18%, var(--rv-line));
   background: radial-gradient(120% 90% at 100% 0%, rgba(249,115,22,.10), transparent 58%), var(--bg-card);
   box-shadow: 0 18px 40px -30px rgba(249,115,22,.45), var(--shadow-soft); }
@@ -5295,19 +5047,16 @@ html[data-theme="dark"] .rvp-badge { color: #fdba74; }
 .rvp-empty-hero .rvp-cta { margin-top: 18px; }
 @keyframes rvpGrow { from { transform: scaleX(0); } }
 
-/* ---- primary button ---- */
 .rvp-cta { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 14px; font-weight: 800; font-size: 14.5px; color: #fff;
   background: linear-gradient(135deg, var(--rv-a), var(--rv-b)); box-shadow: 0 14px 28px -14px rgba(234,88,12,.85); transition: transform .15s ease, filter .15s ease; }
 .rvp-cta:hover { filter: brightness(1.06); } .rvp-cta:active { transform: scale(.98); }
 .rvp-cta:disabled { opacity: .7; }
 .rvp-hero > .rvp-cta { display: none; width: 100%; margin-top: 16px; }
 
-/* ---- tabs ---- */
 .rvp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 16px; background: var(--bg-field); border: 1px solid var(--rv-line); scroll-margin-top: 90px; }
 .rvp-tabs button { min-height: 40px; border-radius: 12px; font-weight: 800; font-size: 13px; color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .2s, color .2s, box-shadow .2s; }
 .rvp-tabs button[aria-selected="true"] { color: #fff; background: linear-gradient(135deg, var(--rv-a), var(--rv-b)); box-shadow: 0 8px 16px -10px rgba(234,88,12,.8); }
 
-/* ---- filters ---- */
 .rvp-filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 12px; margin-inline: -16px; scroll-padding-inline: 16px; scrollbar-width: none; scroll-snap-type: x proximity; }
 .rvp-filters::-webkit-scrollbar { display: none; }
 .rvp-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--rv-line); scroll-snap-align: start; transition: border-color .2s, background .2s, transform .15s; }
@@ -5317,7 +5066,6 @@ html[data-theme="dark"] .rvp-badge { color: #fdba74; }
 .rvp-chip.on i { color: #fff; }
 .rvp-sep { flex: none; width: 1px; margin: 7px 2px; background: var(--rv-line); }
 
-/* ---- review cards ---- */
 .rvp-list { display: grid; gap: 10px; }
 .rvp-card { position: relative; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 1px solid var(--rv-line); box-shadow: 0 10px 26px -22px rgba(0,0,0,.35); animation: rvpUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 55ms); }
 .rvp-card-head { display: flex; align-items: center; gap: 11px; }
@@ -5355,7 +5103,6 @@ a.rvp-item:hover { border-color: var(--rv-b); }
 .rvp-empty i { display: block; font-size: 30px; opacity: .5; margin-bottom: 10px; }
 @keyframes rvpUp { from { opacity: 0; transform: translateY(14px); } }
 
-/* ---- write: gate + panel ---- */
 .rvp-gate, .rvp-panel { padding: 22px 20px; border-radius: 28px; background: var(--bg-card); border: 1px solid var(--rv-line); box-shadow: var(--shadow-soft); }
 .rvp-gate { text-align: center; padding: 34px 24px; }
 .rvp-gate-ico { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 24px; display: grid; place-items: center; font-size: 28px; color: var(--rv-b); background: var(--rv-soft); border: 1px solid color-mix(in srgb, #f97316 25%, transparent); }
@@ -5388,7 +5135,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .rvp-elig-t { flex: 1; min-width: 0; display: grid; gap: 2px; } .rvp-elig-t b { font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rvp-elig-t small { font-size: 12px; color: var(--text-secondary); font-family: ui-monospace, Menlo, Consolas, monospace; }
 .rvp-chev { color: var(--text-secondary); font-size: 12px; } [dir="rtl"] .rvp-chev { transform: scaleX(-1); }
 
-/* ---- write: form ---- */
 .rvp-svc { display: flex; align-items: center; gap: 14px; padding: 12px; margin-bottom: 12px; border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, #10b981 10%, var(--bg-card)), var(--bg-card)); border: 1px solid color-mix(in srgb, #10b981 35%, var(--rv-line)); }
 .rvp-svc img, .rvp-svc-ico { flex: none; width: 62px; height: 62px; border-radius: 16px; object-fit: cover; }
 .rvp-svc-ico { display: grid; place-items: center; font-size: 22px; color: var(--rv-b); background: var(--rv-soft); }
@@ -5417,7 +5163,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .rvp-fine { display: flex; gap: 8px; justify-content: center; margin: 14px 0 0; font-size: 12px; color: var(--text-secondary); text-align: center; }
 @keyframes rvpFly { 50% { transform: translate(4px, -4px); opacity: .6; } }
 
-/* ---- write: success ---- */
 .rvp-done { text-align: center; padding: 38px 22px; }
 .rvp-done-ico { width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; color: #fff; background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 0 0 10px color-mix(in srgb, #10b981 16%, transparent), 0 20px 36px -16px rgba(16,185,129,.8); animation: rvpPop .6s cubic-bezier(.3,1.5,.5,1) both; }
 .rvp-done-stars { margin: -6px 0 22px; } .rvp-done-stars .rvp-stars { font-size: 20px; gap: 4px; }
@@ -5428,7 +5173,7 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
   .rvp-vbadge { display: none; } .rvp-vrow { flex-direction: column; } .rvp-rate button { width: 40px; height: 40px; }
 }
 @media (max-width: 1023px) { .rvp[data-tab="write"] .rvp-hero { display: none; } }
-@media (min-width: 1024px) {   /* desktop site (www): summary stays in view on the left, reviews / form on the right */
+@media (min-width: 1024px) {
   .rvp-wrap { max-width: none; padding: 34px var(--dx-gutter, 40px) 0; display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 0 32px; align-items: start; }
   .rvp-hero { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: 104px; margin-bottom: 0; padding: 22px; border-radius: 28px; }
   .rvp-hero > .rvp-cta { display: inline-flex; }
@@ -5440,7 +5185,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 }
 @media (prefers-reduced-motion: reduce) { .rvp-card, .rvp-bar > div i, .rvp-done-ico, .rvp-submit.busy i { animation: none !important; } }
 
-/* ---- reviewer country (flag + name) ---- */
 .rvp-nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rvp-nat { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); background: var(--bg-field); border: 1px solid var(--rv-line); }
 .rvp-nat > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
@@ -5452,7 +5196,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .rvp-sel select { width: 100%; min-height: 52px; padding: 0 40px; padding-inline-start: 46px; border-radius: 16px; appearance: none; -webkit-appearance: none; font-size: 15px; font-weight: 600; color: var(--text-primary); background: var(--bg-field); border: 1.5px solid var(--border-field); }
 .rvp-sel select:focus { outline: none; border-color: var(--rv-b); box-shadow: 0 0 0 4px color-mix(in srgb, #f97316 20%, transparent); }
 
-/* ---- home testimonials: photo avatar + country ---- */
 .review-avatar-badge { overflow: hidden; }
 .review-avatar-badge img, .dh-by-av img { width: 100%; height: 100%; object-fit: cover; }
 .rv-home-nat { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 10.5px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5461,8 +5204,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .dh-by .rv-home-nat { margin-inline-start: 2px; }
 .dh-by .rv-home-nat, .dh-by .rv-home-nat > span { width: auto; height: auto; border-radius: 0; background: none; color: var(--text-secondary); display: inline-flex; font-size: 11px; }
 
-
-/* ===== Packages (2026-11-06): type chips, card accent, "Package" pill in My Bookings ===== */
 .pkg-intro { color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin: 18px 0 14px; }
 .pkg-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pkg-chips::-webkit-scrollbar { display: none; }
@@ -5473,10 +5214,9 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .pkg-empty-ic { display: block; font-size: 34px; margin: 0 auto 14px; color: var(--ds-accent, #f97316); opacity: .8; }
 .pkg-pill { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(249,115,22,.16); color: var(--ds-accent-2, #fb923c); }
 
-/* sign-in overlay: the site is browsable without an account, so the auth screen can always be closed */
 .auth-close { position: absolute; z-index: 20; top: 16px; inset-inline-end: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
 .auth-close:hover { background: rgba(255,255,255,.16); }
-/* icon-only close button: a small round ✕ in the corner, never over the logo (the text stays for screen readers via aria-label) */
+
 .auth-close { top: 14px; width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .auth-close span { display: none; }
 .auth-close i { font-size: 16px; color: #fff; }
@@ -5485,7 +5225,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .auth-link-btn { background: none; border: 0; color: #fbbf24; font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px; }
 .auth-link-btn[disabled] { opacity: .5; cursor: default; }
 
-/* ===== Partner & affiliate pages (organised sections) ===== */
 .pt-wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
 .pt-intro { font-size: 14px; line-height: 1.7; color: var(--text-secondary); max-width: 720px; margin: 0; }
 .pt-h { font-size: 11px; letter-spacing: .14em; font-weight: 700; color: #d97706; text-transform: uppercase; margin: 0 0 12px; }
@@ -5541,7 +5280,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 @media (min-width: 720px) { .pt-wrap .partner-doc-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 480px) { .pt-wrap .partner-type-row { flex-wrap: wrap; } .pt-wrap .partner-type-chip { flex: 1 1 calc(50% - 8px); } }
 
-/* long file names must never push the upload boxes out of the card */
 .partner-doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .partner-doc-slot { min-width: 0; }
 .partner-doc-filled { min-width: 0; max-width: 100%; overflow: hidden; }
@@ -5551,8 +5289,6 @@ html[data-theme="dark"] .rvp-err { color: #fca5a5; }
 .pt-contract p { font-size: 12.5px; color: var(--text-secondary); margin: 0; flex: 1 1 220px; line-height: 1.5; }
 .pt-contract a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; background: #d97706; color: #fff; font-weight: 700; font-size: 12.5px; text-decoration: none; }
 
-/* ===== Journal article components (.ab-*): the building blocks for HTML written in the admin. They follow the site theme
-   (dark / light) and accent (app = orange, www = its own), so an article looks native on both sites. ===== */
 .article-body .ab-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .article-body .ab-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border-card); font-size: 11px; font-weight: 700; color: var(--text-secondary); }
 .article-body .ab-chip.accent { color: var(--gold-400); border-color: color-mix(in srgb, var(--gold-400) 45%, transparent); background: color-mix(in srgb, var(--gold-400) 10%, transparent); }
@@ -5606,7 +5342,6 @@ html[dir="rtl"] .article-body a.ab-link::after { content: '←'; }
   .article-body .ab-snap-card { flex-basis: 260px; }
 }
 
-/* ===== Emergency numbers (home) ===== */
 .em-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .em-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-card); text-decoration: none; overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
 .em-card::before { content: ''; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--em); }
@@ -5622,7 +5357,6 @@ html[dir="rtl"] .article-body a.ab-link::after { content: '←'; }
 @media (max-width: 360px) { .em-grid { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .em-call { display: none; } .em-label { white-space: normal; } }
 
-/* ===== Currency exchange page ===== */
 .fx-conv { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .fx-row { display: flex; flex-direction: column; gap: 12px; }
 .fx-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
@@ -5641,9 +5375,6 @@ html[dir="rtl"] .article-body a.ab-link::after { content: '←'; }
 .fx-sub { font-size: 11px; color: var(--text-secondary); }
 @media (min-width: 720px) { .fx-conv { padding: 28px; } .fx-row:first-child { max-width: 360px; } .fx-grid { grid-template-columns: repeat(4, 1fr); } .fx-to-line { font-size: 38px; } }
 
-/* =====================================================================
-   Trip page v3 — calm and light: one soft card for the facts, quiet icon tiles, small pill tabs, no glow / heavy shadows.
-   ===================================================================== */
 .ex .rd-title { font-size: 28px; line-height: 1.15; margin-bottom: 8px; }
 .ex .rd-rating { margin: 0 0 14px; }
 
@@ -5684,14 +5415,9 @@ html[dir="rtl"] .article-body a.ab-link::after { content: '←'; }
 .ex .detail-mobile-bar .btn-gold { background: linear-gradient(135deg, #ffa62b, #f9611a) !important; color: #fff !important; --ico-a: #fff; --ico-b: #fff; border-radius: 99px !important; box-shadow: none; }
 .ex .ex-facts .ex-fact > i:first-child { --ico-a: #f9611a; --ico-b: #f9611a; }
 
-
-/* ================= Review form fixes (2026-11-17) ================= */
-/* (a) country select: the global select rule (specificity 0,2,1) beat .rvp-sel select, so the flag sat on top of the text and a 2nd chevron was drawn.
-       The <select> now carries .lf-keep (see reviews-page.js) which opts it out of the global rule; padding is restated here with enough weight. */
 .rvp .rvp-sel select { padding-block: 0; padding-inline: 50px 42px; background-image: none; cursor: pointer; text-overflow: ellipsis; }
 .rvp-sel-flag { width: 24px; text-align: center; line-height: 1; }
 
-/* (b) stars: selected = solid gold tile + white star, unselected = soft grey star. (The old pale-gold tile got a WHITE glyph from the icon auto-detector = invisible.) */
 .rvp .rvp-rate button { --ico-a: var(--rv-star-off); --ico-b: var(--rv-star-off); }
 .rvp .rvp-rate button.on { background: linear-gradient(135deg, #fbbf24, #f59e0b); border-color: transparent; box-shadow: 0 8px 16px -10px rgba(245,158,11,.9); }
 .rvp .rvp-rate button.on, .rvp .rvp-rate button.on * { --ico-a: #fff; --ico-b: #fff; }
@@ -5699,27 +5425,23 @@ html[dir="rtl"] .article-body a.ab-link::after { content: '←'; }
 @media (hover: none) { .rvp .rvp-rate button:hover { transform: none; } }
 .rvp .rvp-rate button:active { transform: scale(.94); }
 .rvp .rvp-rate-l { color: var(--text-primary); min-width: 64px; }
-/* read-only stars in the list/summary: filled = gold, empty = grey (they were all orange before) */
+
 .rvp .rvp-stars i { --ico-a: var(--rv-star-off); --ico-b: var(--rv-star-off); }
 .rvp .rvp-stars i.on { --ico-a: #fcd34d; --ico-b: #f59e0b; }
 
-/* (c) icons that sit on an orange / green surface are always white */
 .rvp .rvp-tabs button[aria-selected="true"], .rvp .rvp-tabs button[aria-selected="true"] *,
 .rvp .rvp-cta, .rvp .rvp-cta *, .rvp .rvp-submit, .rvp .rvp-submit *,
 .rvp .rvp-chip.on, .rvp .rvp-chip.on *,
 .rvp .rvp-steps li.on span, .rvp .rvp-steps li.on span *, .rvp .rvp-steps li.done span, .rvp .rvp-steps li.done span *,
 .rvp .rvp-done-ico, .rvp .rvp-done-ico *, .rvp .rvp-tick, .rvp .rvp-tick * { --ico-a: #fff; --ico-b: #fff; }
 
-/* (d) photo add tile + fine print */
 .rvp-pic.add { width: 92px; height: 92px; border-radius: 20px; }
 .rvp .rvp-pic.add > i { width: 22px; height: 22px; font-size: 22px; }
 .rvp .rvp-fine { align-items: flex-start; text-align: start; justify-content: center; line-height: 1.55; }
 .rvp .rvp-fine > i { flex: none; margin-top: 2px; --ico-a: var(--text-secondary); --ico-b: var(--text-secondary); }
 
-/* (e) breathing room above the floating bottom bar */
 .rvp .rvp-wrap { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
 
-/* ================= Review language + translate button ================= */
 .rv-tr { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1.2; color: #c2410c;
   background: color-mix(in srgb, #f97316 8%, var(--bg-card)); border: 1px solid color-mix(in srgb, #f97316 30%, transparent); cursor: pointer; transition: background .15s, transform .12s; }
 html[data-theme="dark"] .rv-tr { color: #fdba74; }
@@ -5730,12 +5452,8 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 .rv-q::before { content: "\201C"; } .rv-q::after { content: "\201D"; }
 .review-slide-card .rv-tr { margin-top: 0; margin-bottom: 8px; }
 
-/* ==========================================================================
-   FOOTER — follows the theme. DARK = night design (navy -> sea-teal, glowing ribbons, glass pills, orange outlined socials, palms).
-   LIGHT = same layout in peach -> cream -> sea-glass with dark text. Everything is driven by the --ft-* variables below.
-   ========================================================================== */
 :root #siteFooter {
-  /* light (default) */
+
   --ft-top: #f9e5d6; --ft-mid: #f5ece0; --ft-end: #cfe6e4; --ft-a: #f0a070; --ft-b: #6fb9c9; --ft-tile: 50%;
   --text-primary: #16171b; --text-secondary: #454a54; --border-card: rgba(22,23,27,.1); --bg-field: rgba(22,23,27,.05);
   --ft-text: #2a2e37; --ft-pill-bg: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.6)); --ft-pill-bd: rgba(22,23,27,.12); --ft-pill-sh: 0 8px 18px -8px rgba(60,40,20,.35);
@@ -5792,13 +5510,11 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 #siteFooter .footer-mobile::before { left: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'%3E%3Cg fill='%230b1b29'%3E%3Cpath d='M30 48C29 36 31 26 36 14l2 .6C34 27 33 37 34 48z'/%3E%3Cpath d='M36 14C28 6 16 8 8 16c9-5 17-4 26 0zM36 14C30 2 18 0 8 4c10 0 18 4 27 10zM37 14C44 4 54 4 60 10c-9-2-16 0-23 4zM37 14C46 10 54 16 58 26c-6-8-12-10-21-12zM36 14C32 8 34 2 40 0c-2 5-1 9 0 14z'/%3E%3C/g%3E%3C/svg%3E"); }
 #siteFooter .footer-mobile::after { right: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'%3E%3Cg transform='translate(60 0) scale(-1 1)' fill='%230b1b29'%3E%3Cpath d='M30 48C29 36 31 26 36 14l2 .6C34 27 33 37 34 48z'/%3E%3Cpath d='M36 14C28 6 16 8 8 16c9-5 17-4 26 0zM36 14C30 2 18 0 8 4c10 0 18 4 27 10zM37 14C44 4 54 4 60 10c-9-2-16 0-23 4zM37 14C46 10 54 16 58 26c-6-8-12-10-21-12zM36 14C32 8 34 2 40 0c-2 5-1 9 0 14z'/%3E%3C/g%3E%3C/svg%3E"); }
 
-/* bottom bar pieces shared by every build: labels only show in the app layout */
 .bottom-nav .nav-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; }
 .bottom-nav .nav-label { display: none; }
 .bottom-nav .nav-ico .notif-badge { position: absolute; top: -2px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; font-size: 0; }
 .bottom-nav .nav-ico .notif-badge.hidden { display: none; }
 
-/* sign-in page, light theme: readable notice, soft close button, muted field icons, comfortable spacing */
 :root:not([data-theme="dark"]) .auth-reason, html[data-theme="light"] .auth-reason { background: #fff4dc; border: 1px solid #f5d28a; color: #8a4b08; }
 :root:not([data-theme="dark"]) .auth-close, html[data-theme="light"] .auth-close { background: rgba(255,255,255,.92); border: 1px solid rgba(22,23,27,.10); color: #1f2430; box-shadow: 0 6px 18px -8px rgba(22,23,27,.35); -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not([data-theme="dark"]) .auth-close i, html[data-theme="light"] .auth-close i { color: #1f2430; }
@@ -5807,14 +5523,12 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 #authPage .auth-input input { padding-inline-start: 6px; }
 :root:not([data-theme="dark"]) #authPage .auth-input input::placeholder, html[data-theme="light"] #authPage .auth-input input::placeholder { color: #9aa1ad; opacity: 1; }
 
-/* avatar fallback icon (replaces the initial letter) */
 .nav-avatar-circle { color: #fff; }
 .av-ico { width: 62%; height: 62%; display: block; color: inherit; }
 .av-ico-lg { display: grid; place-items: center; width: 100%; height: 100%; color: #c2410c; }
 .av-ico-lg .av-ico { width: 60%; height: 60%; }
 #drawerAvatar .av-ico { width: 60%; height: 60%; color: #fff; }
 
-/* ---------- Nightlife ---------- */
 .nl-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.nl-chips::-webkit-scrollbar{display:none}
 .nl-chip{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.25));background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
 .nl-chip.on{background:linear-gradient(135deg,var(--brand-500),var(--brand-600));border-color:transparent;color:#fff}
@@ -5837,7 +5551,6 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 .nl-pick{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}.nl-pick small{color:var(--text-secondary,#888);font-size:13px}
 @media(max-width:520px){.nl-ev{flex-direction:column}.nl-date{flex-direction:row;gap:8px;width:auto;height:40px;padding:0 14px;align-self:flex-start}.nl-date b{font-size:18px}.nl-tk{flex-direction:column;align-items:stretch}.nl-tk-buy{justify-content:space-between}}
 
-/* ---------- Light-mode audit fixes ---------- */
 :root:not([data-theme="dark"]) .auth-link-title, html[data-theme="light"] .auth-link-title { color: #1f2430; }
 :root:not([data-theme="dark"]) .auth-link-text, html[data-theme="light"] .auth-link-text { color: #5b6270; }
 .nl-every{margin:2px 0 8px;font-size:13px;font-weight:700;color:var(--brand-600,#ea580c);display:flex;gap:7px;align-items:center}
@@ -5845,8 +5558,6 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 .nl-dchip{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.25));background:var(--bg-card);color:var(--text-primary);font-size:12px;cursor:pointer}
 .nl-dchip b{font-size:13px}.nl-dchip.on{background:var(--brand-500,#f97316);border-color:transparent;color:#fff}
 
-
-/* bottom-sheet picker (language) */
 .ds-pick-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s;z-index:100000}.ds-pick-bg.on{opacity:1}
 .ds-pick{position:fixed;z-index:100001;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--chrome-bg-solid,#fff);color:var(--chrome-text,#111);border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.25);max-height:80vh;overflow:auto}
 .ds-pick.on{transform:none}.ds-pick-grab{width:40px;height:4px;border-radius:4px;background:var(--chrome-border,rgba(120,120,120,.3));margin:4px auto 10px}
@@ -5855,7 +5566,6 @@ html[data-theme="dark"] .rv-tr { color: #fdba74; }
 .ds-pick-o i{opacity:0;color:#f97316}.ds-pick-o.on{border-color:#f97316;background:rgba(249,115,22,.1);font-weight:600}.ds-pick-o.on i{opacity:1}
 select.lang-select{cursor:pointer}
 
-/* ---- favorites: heart buttons + page ---- */
 .ds-fav{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;background:rgba(10,18,38,.55);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:15px;transition:transform .15s,background .15s}
 .ds-fav-ic{display:block;fill:none;stroke:currentColor;transition:fill .15s,stroke .15s,transform .2s}
 .ds-fav.is-on .ds-fav-ic{fill:#ff4d6a;stroke:#ff4d6a;transform:scale(1.08)}
@@ -5866,11 +5576,6 @@ select.lang-select{cursor:pointer}
 .fav-empty{width:84px;height:84px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#ff4d6a;background:rgba(255,77,106,.12)}
 #favoritesList.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 
-/* =====================================================================
-   "Guide only" mode — html[data-mode="guide"] (admin → site settings → نمط الموقع)
-   Everything stays listed; prices and the whole booking system are hidden, and the bottom bar swaps
-   Bookings / Notifications for Language / Theme. Full mode: [data-guide-only] stays hidden, nothing else changes.
-   ===================================================================== */
 [data-guide-only] { display: none !important; }
 html[data-mode="guide"] [data-guide-only] { display: flex !important; }
 html[data-mode="guide"] .bottom-nav [data-page="bookings"],
@@ -5882,7 +5587,7 @@ html[data-mode="guide"] a[href="/notifications/"],
 html[data-mode="guide"] #bookingsPage,
 html[data-mode="guide"] #notificationsPage,
 html[data-mode="guide"] #checkoutPage { display: none !important; }
-/* prices (formatPrice() already returns '' — this removes the labels and boxes around them) */
+
 html[data-mode="guide"] .lc:not(.lc-rest):not([data-bk]) .lc-price,
 html[data-mode="guide"] .price-block:not([data-bk] *),
 html[data-mode="guide"] .detail-sidebar-price,
@@ -5906,19 +5611,19 @@ html[data-mode="guide"] .dn-link[onclick*="bookings"] { display: none !important
 html[data-mode="guide"][data-site="www"] .detail-layout { grid-template-columns: minmax(0, 1fr) !important; }
 html[data-mode="guide"] .detail-layout { display: block; }
 html[data-mode="guide"] .lf-ctx { display: none !important; }
-/* theme button icon: sun while dark (tap = light), moon while light (tap = dark) */
+
 .theme-ic-moon { display: none !important; }
 :root:not([data-theme="dark"]) .theme-ic-sun { display: none !important; }
 :root:not([data-theme="dark"]) .theme-ic-moon { display: inline-block !important; }
 html[data-mode="guide"] .detail-mobile-bar,
 html[data-mode="guide"] #profileStatsGrid > div:has(#statBookings) { display: none !important; }
 html[data-mode="guide"] #profileStatsGrid { grid-template-columns: repeat(2, 1fr) !important; }
-/* the heart sits beside the share button (physical sides, like the share/duration chips), never on top of the duration chip */
+
 .creative-card .fav-top { inset-inline-end: auto; left: auto; right: 64px; top: 16px; }
-/* the home date / guests / "check availability" search is a booking tool */
+
 html[data-mode="guide"] #searchCard,
 html[data-mode="guide"] .ds-search { display: none !important; }
-/* guide-only: no payments, no seller programme; "Become a partner" has its own listing-only version */
+
 .pt-guide { display: none; }
 html[data-mode="guide"] .pt-guide { display: block; }
 html[data-mode="guide"] .pt-full,
@@ -5928,7 +5633,6 @@ html[data-mode="guide"] [onclick*="nav.go('affiliate')"],
 html[data-mode="guide"] [onclick*="nav.go('cancellationPolicy')"],
 html[data-mode="guide"] .ft-item:has([onclick*="nav.go('cancellationPolicy')"]) { display: none !important; }
 
-/* guide mode: www footer — no payments, no seller */
 html[data-mode="guide"] .wf-pay,
 html[data-mode="guide"] .wf-note,
 html[data-mode="guide"] .wf-links a[onclick*="affiliate"],
@@ -5946,7 +5650,6 @@ html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-
 
 .rv-home-imgs{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 .75rem}.rv-home-imgs.two{grid-template-columns:1fr 1fr}.rv-home-imgs img{width:100%;height:120px;object-fit:cover;border-radius:12px;display:block}
 
-/* photo lightbox: arrows above the image, clearly visible */
 .lightbox-overlay .lightbox-arrow{z-index:3;width:52px;height:52px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 18px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
 .lightbox-overlay .lightbox-arrow i{color:#fff}
 .lightbox-overlay .lightbox-arrow-prev{left:10px}.lightbox-overlay .lightbox-arrow-next{right:10px}
@@ -5954,7 +5657,6 @@ html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-
 .lightbox-overlay .lightbox-img{touch-action:pan-y;user-select:none;-webkit-user-drag:none}
 .review-slide-card .rvp-photos{margin:0 0 .75rem}.review-slide-card .rvp-photos button{border-radius:12px}
 
-/* home reviews: two-line preview, full review in a bottom sheet */
 .review-slide-card{cursor:pointer}
 .rv-home-txt{font-size:.8rem;line-height:1.6;margin:0 0 .25rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rv-home-more{display:inline-block;font-size:.72rem;font-weight:700;color:#f97316;margin:0 0 .6rem}
@@ -5967,27 +5669,24 @@ html[data-mode="guide"] .payment-icon-row,html[data-mode="guide"] .payment-icon-
 .rvs .review-avatar-badge{width:48px;height:48px;flex:none}
 .rvs-photos:has(button:only-child){grid-template-columns:1fr}.rvs-photos:has(button:only-child) button{aspect-ratio:16/10}
 
-/* review photos: 1 = full width, 2 = side by side, 3+ = one large + two stacked (+N on the last) */
 .rvp-photos.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}
 .rvp-photos.n3 button{aspect-ratio:auto;min-height:0}
 .rvp-photos.n3 button:first-child{grid-row:1 / 3}
 .rvp-photos.n2 button{aspect-ratio:1}
-/* every photo layout has the same height (1 / 2 / 3+ photos) */
+
 .rvp-photos.n1,.rvp-photos.n2,.rvp-photos.n3{aspect-ratio:3/2;grid-template-rows:1fr}
 .rvp-photos.n3{grid-template-rows:1fr 1fr}
 .rvp-photos.n1 button,.rvp-photos.n2 button,.rvp-photos.n3 button{aspect-ratio:auto;height:100%;min-height:0}
 
-/* guide mode: transfers are never shown (also before the scripts run, so nothing flashes) */
 html[data-mode="guide"] [onclick*="nav.go('transfers')"]:not([data-slot-home]),
 html[data-mode="guide"] [data-page="transfers"]:not([data-slot-home]),
 html[data-mode="guide"] a[href="/transfers/"]:not([data-slot-home]),
 html[data-mode="guide"] #searchTabTransfers,html[data-mode="guide"] #transferSearchForm{display:none!important}
 
-/* ===== restaurant / café page — measured from the approved mock-up (841px wide = 360 css px) ===== */
 .rx{--rx-navy:#1f2d5a;--rx-card:#fff;background:var(--bg-card)}
 html[data-theme="light"] .rx{background:linear-gradient(180deg,#fff3e6 0%,#fff3e6 24%,#fffaf5 48%,#fff 75%)}
 html[data-theme="dark"] .rx{--rx-navy:#e8ecff;--rx-card:var(--bg-field)}
-/* banner: edge to edge, static waves over its top and bottom edges (no animation, colours follow the theme) */
+
 .rx{--rxpA:#f6c18f;--rxpB:#fad5b0;--rxpC:#fde8d2;--rxwt4:rgba(255,255,255,.8);--rxb2:#fffdfa;--rxb3:#ff8a2e;--rxb5:rgba(255,150,70,.4);--rxwt:#fff3e6;--rxw1:#fff3e6;--rxw2:rgba(190,224,244,.72);--rxw3:rgba(255,165,90,.5)}
 html[data-theme="dark"] .rx{--rxpA:#7a3d12;--rxpB:#53290f;--rxpC:#33200f;--rxwt4:rgba(255,255,255,.1);--rxb2:var(--bg-card);--rxb3:rgba(249,115,22,.8);--rxb5:rgba(249,115,22,.35);--rxwt:#0d0d0f;--rxw1:var(--bg-card);--rxw2:rgba(60,105,145,.5);--rxw3:rgba(249,115,22,.5)}
 .dh.rx-hero{height:auto;position:relative;overflow:visible;background:none}
@@ -5997,7 +5696,7 @@ html[data-theme="dark"] .rx{--rxpA:#7a3d12;--rxpB:#53290f;--rxpC:#33200f;--rxwt4
 .dh.rx-hero .dh-shade{display:none}
 .rx-wb{position:absolute;left:0;right:0;z-index:5;pointer-events:none;bottom:-13px;height:84px}
 .rx-wb svg{width:100%;height:84px;display:block}
-/* top waves: fixed to the screen (content scrolls underneath), gently moving; colours follow the theme */
+
 .rx-wt{position:fixed;top:0;left:0;right:0;height:42px;z-index:9;pointer-events:none;overflow:hidden}
 .rx-wt svg{position:absolute;left:0;top:0;width:200%;height:42px;display:block;will-change:transform;animation:rxwave 22s linear infinite}
 .rx-wt .l3{animation-duration:30s;animation-direction:reverse}.rx-wt .l2{animation-duration:24s}.rx-wt .l4{animation-duration:19s;animation-direction:reverse}.rx-wt .l1{animation-duration:26s}
@@ -6127,11 +5826,10 @@ html[data-theme="dark"] .rx-tab.on{background:linear-gradient(180deg,#ff8a3d,var
   .rx-cats{justify-content:center;gap:14px}.rx-cat{flex:0 0 78px;max-width:78px}.rx-cat>i[class^="fa-"]{font-size:24px}.rx-cat b{font-size:11px;max-width:68px}
   .rx-search{height:44px}.rx-sortb{width:44px;height:44px}.rx-search input{font-size:14px}
   .rx-items{grid-template-columns:1fr 1fr}.rx-item{min-height:96px}.rx-item-img{flex-basis:46%;min-height:90px}.rx-item-name{font-size:16px}.rx-item-desc{font-size:13px}.rx-item-price{font-size:13px;padding:4px 12px}.rx-heart{width:28px;height:28px}.rx-heart svg{width:17px;height:17px}
-  
+
 }
 html:not([data-site="app"]) .rx-wt{display:none}
 
-/* ===== photographer page (shares the restaurant page frame: banner, waves, rounded-square photo, rating row, reviews) ===== */
 .ph .ph-head{margin-top:-52px}
 .ph .ph-av{position:relative;width:96px;height:96px;border-radius:22px;overflow:visible;background:#3a2414;color:#ffb36b;font-size:32px}
 .ph .ph-av img{border-radius:19px}
@@ -6202,7 +5900,6 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
   .ph-float{display:none}
 }
 
-/* ===== home: photographer profile card (one at a time) ===== */
 .phh-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 20px 12px;scrollbar-width:none}
 .phh-row::-webkit-scrollbar{display:none}
 .phh-card{flex:0 0 100%;max-width:520px;scroll-snap-align:center;position:relative;background:var(--bg-card);border-radius:22px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.14);border:1px solid var(--border-card);cursor:pointer}
@@ -6239,7 +5936,7 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
 .phh-vb{--ico-a:#2f80ed;--ico-b:#2f80ed;background:#fff;box-shadow:0 0 0 2px #fff}
 .phh-id{padding-top:12px}.phh-fav{margin-top:12px}
 .phh-id h3{display:block}.phh-v{display:inline-block;margin-inline-start:5px;vertical-align:-1px}
-/* photographer home card — spacing tuned to the reference */
+
 .phh-wave{inset-inline-start:-1px;width:calc(100% + 2px)}
 .phh-body{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;padding:0 14px 14px}
 .phh-av{width:100px;height:100px;margin-top:-58px;grid-row:1/3}
@@ -6258,26 +5955,21 @@ html[data-theme="dark"] .ph-on{border-color:#0d0d0f}
 
 #photographersHome[data-empty]{display:none}
 
-/* restaurant / café page: the generic desktop rule hides every .detail-gallery (other pages swap it for a photo grid) — this page keeps its banner on desktop too */
 @media (min-width:1024px){
   .dh.rx-hero.detail-gallery{display:block!important}
-  .rx-wt{top:72px} /* the fixed site header is 72px tall on desktop — keep the moving top waves just under it */
+  .rx-wt{top:72px}
 }
 
-/* many slides: the row of dots would run over the badge / counter — the "1 / N" counter already says where you are */
 .dh-dots.many{display:none}
 
-/* hotel facilities: first 6 tiles, the rest behind "Show all N facilities" */
 .am-grid .am-x{display:none}.am-grid.open .am-x{display:flex}
 .am-more{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;margin-top:.6rem;padding:.7rem 1rem;border-radius:.9rem;border:1.5px dashed rgba(249,115,22,.55);background:transparent;color:#f97316;font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer}
 .am-more i{font-size:.75rem;transition:transform .2s}.am-more.open i{transform:rotate(180deg)}
 
-/* guide mode, but some owner has the booking system: guests can reach their bookings */
 html[data-mode="guide"][data-bk-any] .bottom-nav [data-page="bookings"],
 html[data-mode="guide"][data-bk-any] [onclick*="nav.go('bookings')"],
 html[data-mode="guide"][data-bk-any] a[href="/bookings/"] { display: revert !important; }
 
-/* ---- "Become a partner" = a complete owner guide (create account → listing → booking activation) ---- */
 .pg2-two,.pg2-docs{display:grid;grid-template-columns:1fr;gap:12px}
 .pg2-badge{display:inline-block;margin-top:2px;padding:2px 10px;border-radius:999px;background:rgba(249,115,22,.14);color:#ea580c;font-size:11.5px;font-weight:700}
 .pg2-steps{display:flex;flex-direction:column;gap:0;position:relative}
@@ -6305,21 +5997,17 @@ html[data-mode="guide"][data-bk-any] a[href="/bookings/"] { display: revert !imp
 @media(min-width:720px){.pg2-two{grid-template-columns:1fr 1fr}.pg2-docs{grid-template-columns:repeat(3,1fr)}.pg2-kinds{grid-template-columns:repeat(2,1fr)}.pg2-agree{flex-direction:row;align-items:center;justify-content:space-between}}
 @media(min-width:1024px){.pg2-kinds{grid-template-columns:repeat(3,1fr)}}
 
-/* bookable items (owner has the booking system / Discover Sharm item switched on) keep their price on list cards even in guide mode */
-
-/* guide mode: a photographer's page is information only — no prices, no booking buttons, no booking sheet (full mode is restored per bookable photographer) */
 html[data-mode="guide"] .ph .ph-book,
 html[data-mode="guide"] .ph .ph-float,
 html[data-mode="guide"] .ph .ph-pbook,
 html[data-mode="guide"] .ph .ph-price,
 html[data-mode="guide"] .ph .bk-bar { display: none !important; }
-/* photographer header: name / rating / location block ends on the avatar's bottom edge */
+
 .ph .ph-head{align-items:flex-end}
 .ph .ph-id{padding-top:0;padding-bottom:2px}
-/* guide mode has no "Book Now": Call / Chat / Share share the whole row */
+
 html[data-mode="guide"] .ph .ph-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
 
-/* home reviews: header (who) / text (2 lines max + read more) / photos pinned to the card bottom, same on every card */
 #reviewsRow{align-items:stretch}
 #reviewsRow .review-slide-card{display:flex;flex-direction:column}
 #reviewsRow .rv-top{margin-bottom:.7rem}
@@ -6328,15 +6016,17 @@ html[data-mode="guide"] .ph .ph-acts{grid-template-columns:repeat(3,minmax(0,1fr
 #reviewsRow .rv-mid .rv-home-more{margin:0}
 #reviewsRow .review-slide-card .rvp-photos{margin:auto 0 .75rem}
 #reviewsRow .review-slide-card > .rv-mid:last-child{margin-bottom:0}
-/* photographer 'why choose' icons: brand orange on the light cards (were white) */
+
 .ph-w i[class^="fa-"]{--ico-a:var(--rd-accent);--ico-b:var(--rd-accent);color:var(--rd-accent)}
-/* restaurant menu search: a comfortable size on the phone too */
+
 .rx-search{height:46px;padding:0 14px;gap:10px}
 .rx-search i[class^="fa-"]{font-size:16px}
 .rx-search input{font-size:15px}
 .rx-sortb{width:46px;height:46px}
-/* home review photos: a fixed band about as tall as the name + text blocks together */
+
 #reviewsRow .review-slide-card .rvp-photos,
 #reviewsRow .review-slide-card .rvp-photos.n1,
 #reviewsRow .review-slide-card .rvp-photos.n2,
 #reviewsRow .review-slide-card .rvp-photos.n3{aspect-ratio:auto;height:9.5rem;flex:none}
+
+.lc { content-visibility: auto; contain-intrinsic-size: auto 330px; }

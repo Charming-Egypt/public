@@ -2174,7 +2174,7 @@ function applySectionVisibility() {
 
 // Home hero slideshow: the pictures come from the content Worker (/hero.json, set by the super admin). Without them the static hero stays.
 async function initHeroSlides() {
-  const hero = document.getElementById('whHero'), base = window.DS_SUPABASE && window.DS_SUPABASE.contentBase;
+  const hero = document.getElementById('whHero') || document.getElementById('heroSection'), base = window.DS_SUPABASE && window.DS_SUPABASE.contentBase;
   if (!hero || !base) return;
   let shown = '';
   const run = (imgs) => {
