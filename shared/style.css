@@ -6335,3 +6335,8 @@ html[data-mode="guide"] .ph .ph-acts{grid-template-columns:repeat(3,minmax(0,1fr
 .rx-search i[class^="fa-"]{font-size:16px}
 .rx-search input{font-size:15px}
 .rx-sortb{width:46px;height:46px}
+/* home review photos: a fixed band about as tall as the name + text blocks together */
+#reviewsRow .review-slide-card .rvp-photos,
+#reviewsRow .review-slide-card .rvp-photos.n1,
+#reviewsRow .review-slide-card .rvp-photos.n2,
+#reviewsRow .review-slide-card .rvp-photos.n3{aspect-ratio:auto;height:9.5rem;flex:none}
