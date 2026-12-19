@@ -6313,3 +6313,8 @@ html[data-mode="guide"] .ph .ph-float,
 html[data-mode="guide"] .ph .ph-pbook,
 html[data-mode="guide"] .ph .ph-price,
 html[data-mode="guide"] .ph .bk-bar { display: none !important; }
+/* photographer header: name / rating / location block ends on the avatar's bottom edge */
+.ph .ph-head{align-items:flex-end}
+.ph .ph-id{padding-top:0;padding-bottom:2px}
+/* guide mode has no "Book Now": Call / Chat / Share share the whole row */
+html[data-mode="guide"] .ph .ph-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
