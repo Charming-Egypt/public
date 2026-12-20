@@ -225,6 +225,7 @@ function buildPublic(site) {
       try {
         var d = document.documentElement;
         d.dataset.theme = localStorage.getItem('ds_theme') || 'dark';
+        if (window.CSSViewTransitionRule) d.classList.add('has-vt');
         var l = localStorage.getItem('ds_lang') || 'en';
         d.lang = l; d.dir = l === 'ar' ? 'rtl' : 'ltr';
         var ss = JSON.parse(localStorage.getItem('ds_site_settings') || 'null');   // hotels: hidden unless the admin switched them on
@@ -246,15 +247,17 @@ function buildPublic(site) {
   <link rel="stylesheet" href="/icons.css?v=${V['icons.css']}" />
   <link rel="stylesheet" href="/tailwind.css?v=${V['tailwind.css']}" />
   <link rel="stylesheet" href="/site.css?v=${V['site.css']}" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>`;
   };
 
   const scripts = () => `
   ${useSupabase ? `<script>window.DS_SUPABASE = ${JSON.stringify({ url: sbc.url, anonKey: sbc.anonKey, googleClientId: sbc.googleClientId || '', paymentsBase: sbc.paymentsBase || '', contentBase: sbc.contentBase || '', settingsBase: sbc.settingsBase || '', mediaBase: sbc.mediaBase || '' })};</script>
-  <script src="${SUPABASE_JS}"></script>` : '<!-- Supabase not configured: running on the legacy API -->'}
+  <script src="${SUPABASE_JS}"></script>` : ''}
   <script src="/data.js?v=${V['data.js']}"></script>
   ${useSupabase ? `<script src="/supabase-api.js?v=${V['supabase-api.js']}"></script>` : ''}
   <script src="/amenities.js?v=${V['amenities.js']}"></script>
@@ -292,7 +295,7 @@ ${linkify(chrome)}
 ${pageHtml}
 ${linkify(bottomNav)}
   </div>
-  </div><!-- /#revealCard -->
+  </div>
 `;
   };
 
