@@ -206,6 +206,7 @@ body {
 .wh-slide { position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; opacity: 0; transition: opacity 1.6s ease-in-out; filter: saturate(1.1) contrast(1.04); }
 .wh-slide.on { opacity: 1; }
 .has-slides > .hero-bg-img { display: none; }
+#heroSection:not(.hero-default) > .hero-bg-img, #whHero:not(.hero-default) > .hero-bg-img { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .wh-slide { transition: none; } }
 .hero-bg-img {
   position: absolute;

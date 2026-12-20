@@ -909,15 +909,6 @@ function startHeroBackgroundRotation(tab) {
   heroCurrentTab = tab;
   heroIsMobile = detectMobile();
   stopHeroBackgroundRotation();
-  if (!document.getElementById('heroBgImage')) return;
-
-  const backgrounds = getHeroBackgrounds(tab);
-  heroBgIndex = 0;
-  setHeroImage(backgrounds[0]);
-  heroBgInterval = setInterval(() => {
-    heroBgIndex = (heroBgIndex + 1) % backgrounds.length;
-    setHeroImage(backgrounds[heroBgIndex]);
-  }, 5000);
 }
 
 function stopHeroBackgroundRotation() {
@@ -2175,8 +2166,11 @@ function applySectionVisibility() {
 // Home hero slideshow: the pictures come from the content Worker (/hero.json, set by the super admin). Without them the static hero stays.
 async function initHeroSlides() {
   const hero = document.getElementById('whHero') || document.getElementById('heroSection'), base = window.DS_SUPABASE && window.DS_SUPABASE.contentBase;
-  if (!hero || !base) return;
+  if (!hero) return;
+  const dflt = () => hero.classList.add('hero-default');
+  if (!base) { dflt(); return; }
   let shown = '';
+  const guard = setTimeout(() => { if (!shown) dflt(); }, 4000);
   const run = (imgs) => {
     const key = imgs.join('|'); if (!imgs.length || key === shown) return; shown = key;
     let box = hero.querySelector('.wh-slides'); if (box) box.remove();
@@ -2192,11 +2186,12 @@ async function initHeroSlides() {
   };
   try { run(JSON.parse(localStorage.getItem('ds_hero') || '[]')); } catch (e) { }
   try {
-    const r = await fetch(base + '/hero.json', { cache: 'no-store' }); if (!r.ok) return;
+    const r = await fetch(base + '/hero.json', { cache: 'no-store' }); if (!r.ok) { if (!shown) dflt(); return; }
     const imgs = ((await r.json()).images || []).filter(Boolean).slice(0, 5);
     try { localStorage.setItem('ds_hero', JSON.stringify(imgs)); } catch (e) { }
-    if (!imgs.length) { shown = ''; const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); } else run(imgs);
-  } catch (e) { }
+    clearTimeout(guard);
+    if (!imgs.length) { shown = ''; const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); dflt(); } else { hero.classList.remove('hero-default'); run(imgs); }
+  } catch (e) { if (!shown) dflt(); }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

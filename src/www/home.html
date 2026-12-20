@@ -1,6 +1,6 @@
     <div id="homePage" class="page">
       <section class="wh-hero dark-scene" id="whHero">
-        <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=90" class="hero-bg-img" id="heroBgImage" onerror="this.style.display='none'" alt="" />
+        <img src="/img/scenes/hero.webp" class="hero-bg-img" id="heroBgImage" onerror="this.style.display='none'" alt="" />
         <div class="wh-shade"></div>
         <div class="wh-in">
           <div class="wh-copy">
@@ -12,7 +12,6 @@
               <div id="wxMain"><div class="sk wx-sk-pill"></div></div>
               <div class="wx-stats" id="wxStats"><div class="sk wx-sk-line"></div></div>
             </div>
-          <!-- ============ SEARCH CARD (hotels / excursions / transfers — tabs follow the enabled sections) ============ -->
           <div class="ds-search" id="searchCard">
             <div class="ds-search-tabs" id="searchTabsContainer" role="tablist">
               <button type="button" role="tab" id="searchTabHotels" class="ds-search-tab ds-hotels-ui" onclick="search.switchTab('hotels')"><i class="fa-solid fa-hotel" aria-hidden="true"></i><span data-i18n="navHotels">Hotels</span></button>
@@ -21,7 +20,6 @@
             </div>
 
             <div class="ds-search-card">
-              <!-- Hotels: dates + guests -->
               <div id="hotelSearchForm" class="ds-form ds-hotels-ui" style="display:none">
                 <div class="ds-cells">
                   <button type="button" class="ds-cell" data-date-field="searchCheckIn"><span class="ds-label" data-i18n="checkinLabelCaps">CHECK-IN</span><span class="ds-value" id="checkinDisplay">Select date</span></button>
@@ -31,7 +29,6 @@
                 <button type="button" class="ds-submit" onclick="search.performSearch()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span data-i18n="checkAvailabilityBtn">Check Availability</span></button>
               </div>
 
-              <!-- Excursions: date + category -->
               <div id="excursionSearchForm" class="ds-form" style="display:none">
                 <div class="ds-cells">
                   <button type="button" class="ds-cell" data-date-field="excursionDate"><span class="ds-label" data-i18n="excursionDateLabelCaps">EXCURSION DATE</span><span class="ds-value" id="excursionDateDisplay">Select date</span></button>
@@ -52,7 +49,6 @@
                 <button type="button" class="ds-submit" onclick="search.performSearch()"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span data-i18n="searchExcursions">Search Excursions</span></button>
               </div>
 
-              <!-- Transfers: free-text route / hotel / area -->
               <div id="transferSearchForm" class="ds-form" style="display:none">
                 <div class="ds-cells">
                   <label class="ds-cell ds-cell-wide ds-cell-input"><span class="ds-label" data-i18n="pickupDropoffLabel">Pickup/Drop-off</span><input type="text" id="homeTransferQuery" class="ds-value ds-input" data-i18n-placeholder="searchTransfersPlaceholder" placeholder="Search transfers..." autocomplete="off" onkeydown="if(event.key==='Enter'){search.performSearch()}" /></label>
@@ -70,7 +66,6 @@
       </section>
 
       <div class="wh-main relative z-20">
-        <!-- Explore tiles -->
         <div class="wh-tiles" id="whTiles">
           <button onclick="nav.go('excursions')" class="wh-tile"><span class="wh-ti"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i></span><span data-i18n="navExcursions">Excursions</span></button>
           <button onclick="nav.go('hotels')" id="categoryTileHotels" class="wh-tile hidden ds-hotels-ui"><span class="wh-ti"><i class="fa-solid fa-hotel" aria-hidden="true"></i></span><span data-i18n="navHotels">Hotels</span></button>
@@ -80,12 +75,10 @@
           <button onclick="nav.go('photographers')" class="wh-tile"><span class="wh-ti"><i class="fa-solid fa-camera" aria-hidden="true"></i></span><span data-i18n="navPhotographers">Photographers</span></button>
         </div>
 
-        <!-- Top experiences -->
         <div class="wh-sec">
           <div class="wh-title"><span></span><h3 class="section-title" data-i18n="wwTopExp">Top Experiences in Sharm</h3><span></span></div>
           <div id="featuredExcursions" class="results-scroll-snap wh-grid"><div class="sk sk-hero-card"></div><div class="sk sk-hero-card"></div></div>
         </div>
-   <!-- Destinations Row -->
         <div class="mb-8">
           <div class="px-5 flex items-center justify-between mb-4">
             <div><p class="section-subtitle" data-i18n="exploreEyebrow">— EXPLORE</p><h3 class="section-title" data-i18n="destinationsTitle">Popular Destinations</h3></div>
@@ -95,7 +88,6 @@
 
         
 
-        <!-- Featured Hotels -->
         <div class="px-5 mb-8 ds-hotels-ui">
           <div class="flex items-center justify-between mb-4">
             <div><p class="section-subtitle" data-i18n="stayEyebrow">— WHERE TO STAY</p><h3 class="section-title" data-i18n="featuredHotelsTitle">Featured Hotels</h3></div>
@@ -104,14 +96,11 @@
           <div id="featuredHotels"><div class="sk-grid"><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div></div></div>
         </div>
 
-
-        <!-- Guests + promo -->
         <div class="wh-duo">
           <div class="wh-rev">
             <div class="wh-rev-h"><h3 class="section-title" data-i18n="whatGuestsSay">What Our Guests Say</h3><button onclick="nav.go('reviews')" class="rvp-seeall" data-i18n="rvSeeAll">See all</button></div>
             <div class="horizontal-scroll" id="reviewsRow"><div class="sk sk-review"></div><div class="sk sk-review"></div></div>
           </div>
-        <!-- Transfer promo banner -->
         <div class="px-5 mb-8">
           <div id="transferPromoBanner" class="banner-creative tpb rounded-[26px] relative overflow-hidden cursor-pointer" onclick="nav.go('transfers')">
             <img class="tpb-img" src="/img/transfer-banner-960.webp" srcset="/img/transfer-banner-960.webp 960w, /img/transfer-banner-1935.webp 1935w" sizes="(min-width:1024px) 1200px, 92vw" width="1935" height="944" alt="" loading="lazy" decoding="async" draggable="false" />
@@ -123,9 +112,7 @@
           </div>
         </div>
 
-
         </div>
-        <!-- Restaurants Row -->
         <div class="mb-8">
           <div class="px-5 flex items-center justify-between mb-4">
             <div><p class="section-subtitle" data-i18n="diningEyebrow">— EAT & DRINK</p><h3 class="section-title" data-i18n="restaurantsTitle">Restaurants & Cafes</h3></div>
@@ -134,7 +121,6 @@
           <div id="restaurantsRow" class="horizontal-scroll"><div class="sk sk-rest"></div><div class="sk sk-rest"></div><div class="sk sk-rest"></div></div>
         </div>
 
-        <!-- Photographers Row -->
         <div class="mb-8" id="photographersHome">
           <div class="px-5 flex items-center justify-between mb-4">
             <div><p class="section-subtitle" data-i18n="phgEyebrow">— CAPTURE THE MOMENT</p><h3 class="section-title" data-i18n="phgTitle">Photographers</h3></div>
@@ -143,11 +129,8 @@
           <div id="photographersRow" class="phh-row"></div>
         </div>
 
-
      
 
-
-        <!-- Featured Packages (hidden until the first package exists) -->
         <div class="px-5 mb-8" id="homePackages" style="display:none">
           <div class="flex items-center justify-between mb-4">
             <div><p class="section-subtitle" data-i18n="pkgEyebrow">— CURATED TRIPS</p><h3 class="section-title" data-i18n="pkgHomeTitle">Honeymoon, Friends &amp; Family Packages</h3></div>
@@ -156,8 +139,6 @@
           <div id="featuredPackages" class="results-scroll-snap"></div>
         </div>
 
-
-        <!-- Articles -->
         <div class="px-5 mb-8">
           <div class="flex items-center justify-between mb-4">
             <div><p class="section-subtitle" data-i18n="journalEyebrow">— JOURNAL</p><h3 class="section-title" data-i18n="articlesTitle">Travel Guides & Tips</h3></div>
@@ -167,8 +148,6 @@
           <div id="articlesMore" class="hidden mt-4 text-center"><button type="button" onclick="articlesUi.more()" class="px-6 py-3 rounded-2xl text-sm font-bold" style="border:1.5px solid var(--border-field);color:var(--text-primary)" data-i18n="showMore">Show more</button></div>
         </div>
 
-
-        <!-- Important & emergency numbers -->
         <div class="px-5 mb-8" id="emergencySection">
           <div class="mb-4"><p class="section-subtitle" data-i18n="emEyebrow">— STAY SAFE</p><h3 class="section-title" data-i18n="emTitle">Emergency & Important Numbers</h3></div>
           <div class="em-grid">
@@ -180,8 +159,6 @@
           <p class="em-note" data-i18n="emNote">Free calls from any phone in Egypt. Tap a card to call.</p>
         </div>
 
-
-        <!-- Footer (www): one brand bar, like the design -->
         <footer id="siteFooter" class="wf">
           <div class="wf-bar">
             <img src="/img/logo-wide.a2af1a24.webp" onerror="this.onerror=null;this.src=FALLBACK_LOGO;" class="wf-logo" alt="Discover Sharm" />
