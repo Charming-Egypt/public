@@ -508,37 +508,13 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }
 [data-site="app"] .bottom-nav .nav-item:nth-child(7) { left: 88%; }
 
 
-[data-site="app"] #heroSection::before,
-[data-site="app"] #heroSection .hero-bg-img,
-[data-site="app"] #heroSection .wh-slides,
-[data-site="app"] #heroSection .hero-overlay {
-  -webkit-mask:
-    var(--wm-photo) 0 0 / var(--pw) 36px repeat-x,
-    linear-gradient(
-      180deg,
-      #000 0%,
-      #000 30%,
-      rgba(0,0,0,.96) 42%,
-      rgba(0,0,0,.86) 53%,
-      rgba(0,0,0,.68) 64%,
-      rgba(0,0,0,.43) 76%,
-      rgba(0,0,0,.20) 88%,
-      rgba(0,0,0,.07) 95%,
-      transparent 100%
-    ) 0 35px / 100% calc(100% - 35px) no-repeat;
-
-  mask:
-    var(--wm-photo) 0 0 / var(--pw) 36px repeat-x,
-    linear-gradient(
-      180deg,
-      #000 0%,
-      #000 30%,
-      rgba(0,0,0,.96) 42%,
-      rgba(0,0,0,.86) 53%,
-      rgba(0,0,0,.68) 64%,
-      rgba(0,0,0,.43) 76%,
-      rgba(0,0,0,.20) 88%,
-      rgba(0,0,0,.07) 95%,
-      transparent 100%
-    ) 0 35px / 100% calc(100% - 35px) no-repeat;
+[data-site="app"] #heroSection::before, [data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .wh-slides, [data-site="app"] #heroSection .hero-overlay {
+  -webkit-mask: var(--wm-photo) 0 0 / var(--pw) 36px repeat-x, linear-gradient(180deg, #000 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,.972) 37%, rgba(0,0,0,.896) 44%, rgba(0,0,0,.784) 51%, rgba(0,0,0,.648) 58%, rgba(0,0,0,.5) 65%, rgba(0,0,0,.352) 72%, rgba(0,0,0,.216) 79%, rgba(0,0,0,.104) 86%, rgba(0,0,0,.028) 93%, rgba(0,0,0,0) 100%) 0 35px / 100% calc(100% - 35px) no-repeat;
+          mask: var(--wm-photo) 0 0 / var(--pw) 36px repeat-x, linear-gradient(180deg, #000 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,.972) 37%, rgba(0,0,0,.896) 44%, rgba(0,0,0,.784) 51%, rgba(0,0,0,.648) 58%, rgba(0,0,0,.5) 65%, rgba(0,0,0,.352) 72%, rgba(0,0,0,.216) 79%, rgba(0,0,0,.104) 86%, rgba(0,0,0,.028) 93%, rgba(0,0,0,0) 100%) 0 35px / 100% calc(100% - 35px) no-repeat;
+  border-radius: 0;
+  clip-path: none;
 }
+[data-site="app"] #heroSection::before { height: calc(var(--hero-h) + var(--tuck)); }
+[data-site="app"] #heroSection .hero-overlay { background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.05) 38%, rgba(0,0,0,.4) 80%) !important; }
+html[data-mode="guide"][data-site="app"] #heroSection .hero-content > div:nth-child(2) { padding-bottom: 5px !important; }
+html[data-mode="guide"][data-site="app"] #heroSection .wx-stats { color: var(--text-primary); text-shadow: none; }
