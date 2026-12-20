@@ -454,6 +454,14 @@ assert.equal(r.j.hotels.find(x => x.id === hid).image, 'https://media.test/img/h
   r = await call('DELETE', '/hero/1', { tok: 'tok-admin' });
   assert.equal(r.status, 200, r.raw); assert.equal(heroFiles().length, 0);
   r = await call('GET', '/hero.json'); assert.equal(r.j.slots[1] || null, null); assert.equal(r.j.images.length, 0);
+  r = await call('PUT', '/hero/5', { tok: 'tok-admin', body: { image: data(png, 'image/png') } });
+  assert.equal(r.status, 200, r.raw);
+  r = await call('GET', '/hero.json');
+  assert.ok(String(r.j.footer).includes('hero-5-'), 'footer slot exposed');
+  assert.equal(r.j.images.length, 0, 'footer image is not a hero slide');
+  r = await call('DELETE', '/hero/5', { tok: 'tok-admin' });
+  assert.equal(r.status, 200, r.raw);
+  r = await call('GET', '/hero.json'); assert.equal(r.j.footer, null);
 }
 
 console.log('content worker: all checks passed');

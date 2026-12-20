@@ -2164,6 +2164,30 @@ function applySectionVisibility() {
 }
 
 // Home hero slideshow: the pictures come from the content Worker (/hero.json, set by the super admin). Without them the static hero stays.
+let _heroData = null;
+function dsHeroData() {
+  const base = window.DS_SUPABASE && window.DS_SUPABASE.contentBase; if (!base) return Promise.resolve(null);
+  if (!_heroData) _heroData = fetch(base + '/hero.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return _heroData;
+}
+
+function applyFooterBg(url) {
+  const ft = document.getElementById('siteFooter'); if (!ft) return;
+  let bg = ft.querySelector(':scope > .ft-bg');
+  if (!url) { if (bg) bg.remove(); ft.classList.remove('has-ft-bg'); return; }
+  if (!bg) { bg = document.createElement('div'); bg.className = 'ft-bg'; bg.setAttribute('aria-hidden', 'true'); ft.insertBefore(bg, ft.firstChild); }
+  bg.style.backgroundImage = `url('${String(url).replace(/'/g, '%27')}')`;
+  ft.classList.add('has-ft-bg');
+}
+
+async function initFooterBg() {
+  try { applyFooterBg(localStorage.getItem('ds_footer_bg') || ''); } catch (e) { }
+  const hj = await dsHeroData(); if (!hj) return;
+  const u = hj.footer || '';
+  try { if (u) localStorage.setItem('ds_footer_bg', u); else localStorage.removeItem('ds_footer_bg'); } catch (e) { }
+  applyFooterBg(u);
+}
+
 async function initHeroSlides() {
   const hero = document.getElementById('whHero') || document.getElementById('heroSection'), base = window.DS_SUPABASE && window.DS_SUPABASE.contentBase;
   if (!hero) return;
@@ -2186,8 +2210,8 @@ async function initHeroSlides() {
   };
   try { run(JSON.parse(localStorage.getItem('ds_hero') || '[]')); } catch (e) { }
   try {
-    const r = await fetch(base + '/hero.json', { cache: 'no-store' }); if (!r.ok) { if (!shown) dflt(); return; }
-    const imgs = ((await r.json()).images || []).filter(Boolean).slice(0, 5);
+    const hj = await dsHeroData(); if (!hj) { if (!shown) dflt(); return; }
+    const imgs = (hj.images || []).filter(Boolean).slice(0, 5);
     try { localStorage.setItem('ds_hero', JSON.stringify(imgs)); } catch (e) { }
     clearTimeout(guard);
     if (!imgs.length) { shown = ''; const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); dflt(); } else { hero.classList.remove('hero-default'); run(imgs); }
@@ -2196,6 +2220,7 @@ async function initHeroSlides() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   initHeroSlides();
+  initFooterBg();
   await loadI18nDict();
   if (window.DS_SETTINGS_READY) { const st = await window.DS_SETTINGS_READY; if (st && st.value) applySiteSettings(st.value); }
 

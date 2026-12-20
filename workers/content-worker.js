@@ -105,7 +105,7 @@ const requireAdmin = (who) => { if (!who.isAdmin) throw fail(403, 'Not allowed')
 const requireSuper = (who) => { if (!who.isSuper) throw fail(403, 'Not allowed'); };
 
 // ---------- home hero images (3–5 slides, managed by the super admin) ----------
-const HERO_SLOTS = 5, HERO_MANIFEST = `${ROOT}/site/hero.json`;
+const HERO_SLOTS = 6, HERO_MANIFEST = `${ROOT}/site/hero.json`;
 const heroImgPath = (name) => `${ROOT}/site/img/${name}`;
 const heroUrl = (env, origin, name) => `${hasMedia(env) ? mediaBase(env) : origin}/img/site/${name}`;
 const heroList = (env, origin, m) => (m && Array.isArray(m.slots) ? m.slots : []).map(n => (n ? heroUrl(env, origin, n) : null));
@@ -148,7 +148,7 @@ async function clearHero(gh, who, slot, origin, env) {
 
 // the replaced picture is removed from the repository and from the media bucket so nothing old is left behind
 async function dropHeroFile(gh, env, name, who) {
-  if (!/^hero-[0-4]-[a-f0-9]{12}\.(jpg|png|webp)$/.test(name)) return;
+  if (!/^hero-[0-5]-[a-f0-9]{12}\.(jpg|png|webp)$/.test(name)) return;
   try { const f = await gh.getFile(heroImgPath(name)); if (f) await gh.delFile(heroImgPath(name), f.sha, `hero image ${name} removed by ${who.id}`); } catch (e) { console.error('hero_gh_delete_failed', e.message); }
   if (hasMedia(env)) { try { await env.MEDIA.delete(`img/site/${name}`); } catch (e) { console.error('hero_media_delete_failed', e.message); } }
 }
@@ -545,8 +545,8 @@ const core = {
       if (req.method === 'GET' && seg[0] === 'catalog' && seg.length === 2 && seg[1] === 'bundle.json') return await serveBundle(req, env, ctx);
 
       if (req.method === 'GET' && seg[0] === 'hero.json' && seg.length === 1) {
-        const slots = heroList(env, url.origin, await readHeroFast(env, github(env)).catch(() => ({ slots: [] }))), list = slots.filter(Boolean);
-        return new Response(JSON.stringify({ images: list, slots }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+        const slots = heroList(env, url.origin, await readHeroFast(env, github(env)).catch(() => ({ slots: [] }))), list = slots.slice(0, 5).filter(Boolean), footer = slots[5] || null;
+        return new Response(JSON.stringify({ images: list, slots, footer }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
       }
 
       if (req.method === 'GET' && seg[0] === 'reviews' && seg.length === 2) {
@@ -571,7 +571,7 @@ const core = {
       }
       if (req.method === 'GET' && seg[0] === 'img' && seg.length === 3) {
         const isSite = seg[1] === 'site';
-        const kind = isSite ? 'site' : KIND_OF[seg[1]]; if (!kind || !(isSite ? /^hero-[0-4]-[a-f0-9]{12}\.(jpg|png|webp)$/ : /^[a-f0-9]{16}\.(jpg|png|webp)$/).test(seg[2])) throw fail(404, 'Not found');
+        const kind = isSite ? 'site' : KIND_OF[seg[1]]; if (!kind || !(isSite ? /^hero-[0-5]-[a-f0-9]{12}\.(jpg|png|webp)$/ : /^[a-f0-9]{16}\.(jpg|png|webp)$/).test(seg[2])) throw fail(404, 'Not found');
         const cache = edge(), key = new Request(url.origin + url.pathname);
         const hit = cache && await cache.match(key); if (hit) return hit;
         const imgHeaders = { 'Content-Type': MIME[seg[2].split('.')[1]], 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' };

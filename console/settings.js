@@ -62,6 +62,7 @@ DS.settingsView = () => async (m) => {
         </div>
         <div class="row" style="margin-top:14px"><button class="btn" id="s_mode">حفظ النمط</button></div></div>
 
+      <div class="card" id="footCard"><span class="ct">خلفية الفوتر (المناسبات)</span><p class="muted" style="margin-bottom:12px">صورة تظهر في خلفية الفوتر وتذوب تدريجيًا باتجاه الموجات. غيّرها حسب المناسبة (كريسماس، رمضان، عيد...). المقاس المثالي 1600×900 بيكسل. لو مفيش صورة بيظهر الشكل الافتراضي.</p><div id="footBody" class="muted">جاري التحميل…</div></div>
       <div class="card" id="heroCard"><span class="ct">صور الهيرو (الصفحة الرئيسية)</span><p class="muted" style="margin-bottom:12px">من 3 إلى 5 صور تتبدّل بنعومة في الهيرو. المقاس المثالي 2400×1260 بيكسل (نسبة 19:10)، والموضوع الأساسي في المنتصف. رفع صورة في خانة بيستبدل القديمة ويحذفها نهائيًا.</p><div id="heroBody" class="muted">جاري التحميل…</div></div>
 
       <div class="card"><span class="ct">الأقسام</span><p class="muted" style="margin-bottom:12px">عند إغلاق قسم يختفي من القوائم والصفحة الرئيسية والبحث، ويبقى المحتوى محفوظاً.</p>
@@ -108,7 +109,9 @@ DS.settingsView = () => async (m) => {
     const box = $('#heroBody'); if (!box) return;
     let imgs = [];
     try { { const h = await DS.api('/hero'); imgs = h.slots || h.images || []; } } catch (e) { box.textContent = 'تعذّر تحميل صور الهيرو: ' + e.message; return; }
-    const filled = imgs.length;
+    const filled = imgs.slice(0, HERO_N).filter(Boolean).length;
+    const fb = $('#footBody');
+    if (fb) { fb.className = ''; fb.innerHTML = `<div class="hsg"><div class="hs"><div class="hsp" ${imgs[5] ? `style="background-image:url('${esc(imgs[5])}')"` : ''}>${imgs[5] ? '' : '<i class="muted">فارغة</i>'}</div><div class="row" style="gap:6px"><label class="btn sm ghost" style="cursor:pointer">${imgs[5] ? 'استبدال' : 'رفع صورة'}<input type="file" accept="image/*" hidden data-hs-file="5"></label>${imgs[5] ? '<button class="btn sm ghost" data-hs-del="5">حذف</button>' : ''}</div></div></div>`; }
     box.className = '';
     box.innerHTML = `<div class="hsg">${Array.from({ length: HERO_N }, (_, i) => `<div class="hs"><div class="hsp" ${imgs[i] ? `style="background-image:url('${esc(imgs[i])}')"` : ''}>${imgs[i] ? '' : '<i class="muted">فارغة</i>'}<b>${i + 1}</b></div><div class="row" style="gap:6px"><label class="btn sm ghost" style="cursor:pointer">${imgs[i] ? 'استبدال' : 'رفع صورة'}<input type="file" accept="image/*" hidden data-hs-file="${i}"></label>${imgs[i] ? `<button class="btn sm ghost" data-hs-del="${i}">حذف</button>` : ''}</div></div>`).join('')}</div><p class="muted" style="margin-top:10px">${filled >= 3 ? `الصور المعروضة: ${filled} من 5` : `الصور المرفوعة ${filled} — ارفع 3 صور على الأقل عشان الهيرو يتبدّل`}</p>`;
   }

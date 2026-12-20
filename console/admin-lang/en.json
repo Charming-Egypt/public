@@ -2565,5 +2565,7 @@
   "فارغة": "Empty",
   "ارفع 3 صور على الأقل عشان الهيرو يتبدّل": "upload at least 3 images for the hero to rotate",
   "الصور المعروضة: ": "Images shown: ",
-  "الصور المرفوعة ": "Uploaded images: "
+  "الصور المرفوعة ": "Uploaded images: ",
+  "خلفية الفوتر (المناسبات)": "Footer background (occasions)",
+  "صورة تظهر في خلفية الفوتر وتذوب تدريجيًا باتجاه الموجات. غيّرها حسب المناسبة (كريسماس، رمضان، عيد...). المقاس المثالي 1600×900 بيكسل. لو مفيش صورة بيظهر الشكل الافتراضي.": "An image shown behind the footer that fades out gradually toward the waves. Change it for each occasion (Christmas, Ramadan, Eid...). Ideal size 1600×900 px. With no image, the default look is shown."
 }
