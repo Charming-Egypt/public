@@ -83,7 +83,7 @@
 [data-site="app"] #heroSection::before { content: ""; position: absolute; inset: var(--hy, var(--hdr)) 12px auto 12px; height: var(--hero-h); border-radius: 28px; background: linear-gradient(160deg, #0f3b5c, #071a2a); }
 
 [data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .wh-slides, [data-site="app"] #heroSection .hero-overlay { inset: var(--hy, var(--hdr)) 12px auto 12px; width: calc(100% - 24px); height: var(--hero-h); border-radius: 28px; }
-[data-site="app"] #heroSection .hero-overlay { background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--bg-body) 45%, transparent) 80%, color-mix(in srgb, var(--bg-body) 85%, transparent) 94%, var(--bg-body) 100%), linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.05) 38%, rgba(0,0,0,.4) 80%) !important; }
+[data-site="app"] #heroSection .hero-overlay { background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--bg-body) 45%, transparent) 80%, color-mix(in srgb, var(--bg-body) 85%, transparent) 94%, var(--bg-body) 100%), linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.05) 38%, rgba(0,0,0,.4) 80%, rgba(0,0,0,0) 100%) !important; }
 [data-site="app"] #heroSection .hero-content { padding: 0 !important; color: #fff; }
 [data-site="app"] #heroSection .hero-content > div:first-child { height: var(--hdr); padding: env(safe-area-inset-top, 0px) 16px 0 !important; display: flex; align-items: center; color: var(--text-primary); }
 [data-site="app"] #heroSection .header-floating { width: 100%; background: none; border: 0; box-shadow: none; padding: 0; }
@@ -507,5 +507,5 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }
 [data-site="app"] .bottom-nav .nav-item:nth-child(6) { left: 69%; }
 [data-site="app"] .bottom-nav .nav-item:nth-child(7) { left: 88%; }
 
-[data-site="app"] #heroSection::before, [data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .wh-slides, [data-site="app"] #heroSection .hero-overlay { clip-path: inset(0 0 2px 0); }
+[data-site="app"] #heroSection::before, [data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .wh-slides { clip-path: inset(0 0 5px 0); }
 [data-site="app"] #heroSection::before { height: calc(var(--hero-h) + var(--tuck) - 8px); }
