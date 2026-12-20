@@ -508,7 +508,37 @@ html.ds-far .ds-waves > i { animation-play-state: paused; }
 [data-site="app"] .bottom-nav .nav-item:nth-child(7) { left: 88%; }
 
 
-[data-site="app"] #heroSection::before, [data-site="app"] #heroSection .hero-bg-img, [data-site="app"] #heroSection .wh-slides, [data-site="app"] #heroSection .hero-overlay {
-  -webkit-mask: var(--wm-photo) 0 0 / var(--pw) 36px repeat-x, linear-gradient(180deg, #000 0%, #000 42%, rgba(0,0,0,.82) 58%, rgba(0,0,0,.5) 76%, rgba(0,0,0,.18) 91%, rgba(0,0,0,0) 100%) 0 35px / 100% calc(100% - 35px) no-repeat;
-          mask: var(--wm-photo) 0 0 / var(--pw) 36px repeat-x, linear-gradient(180deg, #000 0%, #000 42%, rgba(0,0,0,.82) 58%, rgba(0,0,0,.5) 76%, rgba(0,0,0,.18) 91%, rgba(0,0,0,0) 100%) 0 35px / 100% calc(100% - 35px) no-repeat;
+[data-site="app"] #heroSection::before,
+[data-site="app"] #heroSection .hero-bg-img,
+[data-site="app"] #heroSection .wh-slides,
+[data-site="app"] #heroSection .hero-overlay {
+  -webkit-mask:
+    var(--wm-photo) 0 0 / var(--pw) 36px repeat-x,
+    linear-gradient(
+      180deg,
+      #000 0%,
+      #000 30%,
+      rgba(0,0,0,.96) 42%,
+      rgba(0,0,0,.86) 53%,
+      rgba(0,0,0,.68) 64%,
+      rgba(0,0,0,.43) 76%,
+      rgba(0,0,0,.20) 88%,
+      rgba(0,0,0,.07) 95%,
+      transparent 100%
+    ) 0 35px / 100% calc(100% - 35px) no-repeat;
+
+  mask:
+    var(--wm-photo) 0 0 / var(--pw) 36px repeat-x,
+    linear-gradient(
+      180deg,
+      #000 0%,
+      #000 30%,
+      rgba(0,0,0,.96) 42%,
+      rgba(0,0,0,.86) 53%,
+      rgba(0,0,0,.68) 64%,
+      rgba(0,0,0,.43) 76%,
+      rgba(0,0,0,.20) 88%,
+      rgba(0,0,0,.07) 95%,
+      transparent 100%
+    ) 0 35px / 100% calc(100% - 35px) no-repeat;
 }
