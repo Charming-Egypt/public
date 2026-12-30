@@ -158,7 +158,7 @@ function buildPublic(site) {
 
   // ---- assets (hashed for cache busting) -----------------------------------------------------------------------------
   const siteCss = `site-${site}.css`;
-  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'amenities.js', 'booking.js', 'frontend.js', 'nightlife.js', 'photographers.js', 'reviews-page.js', 'router.js', 'ds-bridge.js', 'ds-site.js'];
+  const assetList = ['style.css', 'icons.css', 'tailwind.css', 'data.js', 'supabase-api.js', 'amenities.js', 'booking.js', 'frontend.js', 'nightlife.js', 'photographers.js', 'reviews-page.js', 'router.js', 'motion.js', 'motion.css', 'ds-bridge.js', 'ds-site.js'];
   const V = {};
   if (site === 'app') assetList.push('pwa.js');
   for (const f of assetList) {
@@ -244,6 +244,8 @@ function buildPublic(site) {
   ${fallbackLogo}
 
   <link rel="stylesheet" href="/style.css?v=${V['style.css']}" />
+  <link rel="stylesheet" href="/motion.css?v=${V['motion.css']}" />
+  <script src="/motion.js?v=${V['motion.js']}"></script>
   <link rel="stylesheet" href="/icons.css?v=${V['icons.css']}" />
   <link rel="stylesheet" href="/tailwind.css?v=${V['tailwind.css']}" />
   <link rel="stylesheet" href="/site.css?v=${V['site.css']}" />
