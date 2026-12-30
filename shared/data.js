@@ -298,7 +298,7 @@ function confirmDialog({ title, body = '', confirmLabel, cancelLabel, danger = f
 function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 const THEME = {
-  get() { return localStorage.getItem('ds_theme') || 'dark'; },
+  get() { return localStorage.getItem('ds_theme') || window.DS_DEFAULT_THEME || 'dark'; },
   set(t) {
     const root = document.documentElement;
     const apply = () => {

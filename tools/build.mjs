@@ -166,7 +166,9 @@ function buildPublic(site) {
     if (site === 'app' && forApp[f]) body = forApp[f](body);
     out.write(f, body); V[f] = sha(body);
   }
-  const extra = fs.readFileSync(path.join(ROOT, 'shared', siteCss), 'utf8');
+  let extra = fs.readFileSync(path.join(ROOT, 'shared', siteCss), 'utf8');
+  if (site === 'www') extra += '\n' + fs.readFileSync(path.join(ROOT, 'shared', 'site-www-redesign.css'), 'utf8');   // the 2026 public-site redesign: www only
+  if (site === 'www') { const w = fs.readFileSync(path.join(ROOT, 'shared', 'www-v2.js'), 'utf8'); out.write('www-v2.js', w); V['www-v2.js'] = sha(w); }
   out.write('site.css', extra); V['site.css'] = sha(extra);
   out.copy('shared/data', 'data');
   out.copy('shared/contracts', 'contracts');   // partner / seller agreement PDFs (tools/make-contracts.mjs)
@@ -224,7 +226,7 @@ function buildPublic(site) {
     (function () {
       try {
         var d = document.documentElement;
-        d.dataset.theme = localStorage.getItem('ds_theme') || 'dark';
+        d.dataset.theme = localStorage.getItem('ds_theme') || '${site === 'www' ? 'light' : 'dark'}';${site === 'www' ? " window.DS_DEFAULT_THEME = 'light';" : ''}
         if (window.CSSViewTransitionRule) d.classList.add('has-vt');
         var l = localStorage.getItem('ds_lang') || 'en';
         d.lang = l; d.dir = l === 'ar' ? 'rtl' : 'ltr';
@@ -268,14 +270,18 @@ function buildPublic(site) {
   <script src="/nightlife.js?v=${V['nightlife.js']}"></script>
   <script src="/photographers.js?v=${V['photographers.js']}"></script>
   <script src="/reviews-page.js?v=${V['reviews-page.js']}"></script>
-  <script src="/router.js?v=${V['router.js']}"></script>${site === 'app' ? `
+  <script src="/router.js?v=${V['router.js']}"></script>${site === 'www' ? `
+  <script src="/www-v2.js?v=${V['www-v2.js']}"></script>` : ''}${site === 'app' ? `
   <script src="/pwa.js?v=${V['pwa.js']}"></script>` : ''}
 </body>
 </html>
 `;
 
   // ---- body shell ----------------------------------------------------------------------------------------------------
-  const chrome = P('chrome'), bottomNav = P('bottom-nav');
+  let chrome = P('chrome'); const bottomNav = P('bottom-nav');
+  const wwwFooter = site === 'www' ? read('src/www/_footer.html') : '';
+  if (site === 'www') chrome = chrome.replace(/<h1( class="[^"]*" id="authTitle"[^>]*)>([^<]*)<\/h1>/, '<h2$1>$2</h2>');   // the sign-in dialog title is not the page heading (www SEO: one h1 per page)
+  if (site === 'www') chrome = chrome.replace(/<nav id="desktopNav"[\s\S]*?<\/nav>\n/, read('src/www/nav.html'));   // www-only header (the app site never shows it)
   // detail pages (/excursions/view/?id=…): shown until the item is rendered (openDetailFromRoute() removes it)
   const detailSkeleton = `<div id="detailSkeleton" class="page active sk-detail" aria-hidden="true">
     <div class="sk sk-detail-hero"></div>
@@ -302,20 +308,22 @@ ${linkify(bottomNav)}
   };
 
   // ---- pages ---------------------------------------------------------------------------------------------------------
+  const WWW_NO_FOOTER = ['bookings', 'profile', 'settings', 'notifications', 'favorites'];
   const urls = []; let count = 0;
   for (const [key, meta] of Object.entries(cfg.pages)) {
     if (!pageEnabled(key)) continue;
     const wwwOnly = site === 'www' && fs.existsSync(path.join(ROOT, `src/www/${key}.html`));   // a page can have its own desktop (www) layout in src/www/
     const bodyHtml = read(wwwOnly ? `src/www/${key}.html` : `src/pages/${key}.html`).replace('class="page"', 'class="page active"');
+    const withFooter = site === 'www' && !wwwOnly && !WWW_NO_FOOTER.includes(key);   // www inner pages get the shared footer (the home template carries its own)
     const html = head({ title: meta.title, description: meta.description, canonicalPath: meta.path, noindex: meta.noindex })
-      + '\n' + bodyShell({ route: key, pageHtml: linkify(bodyHtml) }) + scripts();
+      + '\n' + bodyShell({ route: key, pageHtml: linkify(bodyHtml + (withFooter ? '\n' + wwwFooter : '')) }) + scripts();
     out.write(meta.path === '/' ? 'index.html' : path.join(meta.path, 'index.html'), html);
     if (!meta.noindex) urls.push(meta.path);
     count++;
   }
   for (const [section, meta] of Object.entries(cfg.details)) {
     const html = head({ title: meta.title, description: meta.title.replace(' — ', ' · '), canonicalPath: meta.path, noindex: true })
-      + '\n' + bodyShell({ route: meta.nav, detail: section, pageHtml: detailSkeleton }) + scripts();
+      + '\n' + bodyShell({ route: meta.nav, detail: section, pageHtml: detailSkeleton + (site === 'www' ? '\n' + wwwFooter : '') }) + scripts();
     out.write(path.join(meta.path, 'index.html'), html);
     count++;
   }

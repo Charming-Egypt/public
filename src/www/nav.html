@@ -1,0 +1,34 @@
+  <nav id="desktopNav" class="hidden lg:flex fixed top-0 inset-x-0 z-50 items-center justify-between h-20 px-10" aria-label="Main">
+    <div class="dn-left flex items-center gap-4">
+      <button onclick="nav.go('home')" class="dn-logo flex items-center gap-2 flex-shrink-0" aria-label="Home">
+        <img src="/img/logo-wide.a2af1a24.webp" onerror="this.onerror=null;this.src=FALLBACK_LOGO;" class="h-11 w-auto desktop-nav-logo" alt="Discover Sharm" />
+      </button>
+    </div>
+    <div class="dn-pill flex items-center text-sm font-semibold">
+      <a href="/#explore" class="dn-link" data-i18n="wv2NavDest">Destinations</a>
+      <div class="dn-more dn-things" data-www-only>
+        <button type="button" class="dn-link dn-more-btn" aria-haspopup="true" aria-expanded="false"><span data-i18n="wv2NavThings">Things to Do</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        <div class="dn-more-panel">
+          <button onclick="nav.go('excursions')" data-page="excursions" class="nav-item dn-link"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i><span data-i18n="wv2NavTours">Tours &amp; Activities</span></button>
+          <button onclick="nav.go('packages')" data-page="packages" class="nav-item dn-link"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span data-i18n="navPackages">Packages</span></button>
+          <button onclick="nav.go('transfers')" data-page="transfers" class="nav-item dn-link"><i class="fa-solid fa-shuttle-van" aria-hidden="true"></i><span data-i18n="navTransfers">Transfers</span></button>
+          <button onclick="nav.go('photographers')" data-page="photographers" class="nav-item dn-link"><i class="fa-solid fa-camera" aria-hidden="true"></i><span data-i18n="navPhotographers">Photographers</span></button>
+        </div>
+      </div>
+      <button onclick="nav.go('hotels')" data-page="hotels" id="desktopHotelsLink" class="nav-item dn-link hidden ds-hotels-ui" data-i18n="navHotels">Hotels</button>
+      <button onclick="nav.go('restaurants')" data-page="restaurants" class="nav-item dn-link" data-i18n="navRestaurants">Restaurants</button>
+      <button onclick="nav.go('nightlife')" data-page="nightlife" class="nav-item dn-link" data-i18n="navNightlife">Nightlife</button>
+      <button onclick="nav.go('journal')" data-page="journal" class="nav-item dn-link" data-i18n="wv2NavGuide">Travel Guide</button>
+    </div>
+    <div class="dn-right flex items-center gap-2">
+      <button type="button" id="dnSearch" class="dn-round" aria-label="Search" data-i18n-aria="wv2NavSearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+      <div class="dn-pop" id="dnLangWrap"><button type="button" class="dn-chip" id="dnLang" aria-haspopup="listbox" aria-expanded="false" aria-label="Language" data-i18n-aria="wv2NavLang"><i class="fa-solid fa-globe" aria-hidden="true"></i><b id="dnLangCode">EN</b></button><div class="dn-pop-panel" id="dnLangPanel" role="listbox"></div></div>
+      <div class="dn-pop" id="dnCurWrap"><button type="button" class="dn-chip" id="dnCur" aria-haspopup="listbox" aria-expanded="false" aria-label="Currency" data-i18n-aria="wv2NavCur"><b id="dnCurCode">EGP</b></button><div class="dn-pop-panel" id="dnCurPanel" role="listbox"></div></div>
+      <button type="button" aria-label="Open menu" data-i18n-aria="ariaMenu" onclick="sidebar.open()" class="dn-round"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <button onclick="nav.go('notifications')" data-page="notifications" class="nav-item dn-round flex items-center justify-center relative"><i class="fa-regular fa-bell" aria-hidden="true"></i><span class="notif-badge hidden absolute top-2 right-2 w-2 h-2 bg-gold-400 rounded-full"></span></button>
+      <button onclick="nav.go('profile')" data-page="profile" class="nav-item dn-round dn-avatar flex items-center justify-center">
+        <span class="nav-avatar-circle" id="navProfileAvatarDesktop"></span>
+      </button>
+      <button type="button" onclick="nav.go('excursions')" class="dn-cta"><span data-i18n="wwExplore">Explore Sharm</span></button>
+    </div>
+  </nav>
