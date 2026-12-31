@@ -93,89 +93,209 @@
     var n = 0, iv = setInterval(function () { syncCur(); syncLang(); if (++n > 12) clearInterval(iv); }, 600);   // the saved currency / language arrive a moment after load
   }
 
-  /* ---------------------------------------------------------------- 2. home */
-  function tile(o) {
-    var bg = o.img ? '<img src="' + esc(o.img) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
-    return '<a class="wv-tile' + (o.cls ? ' ' + o.cls : '') + '" href="' + o.href + '"' + (o.slug ? ' data-slug="' + o.slug + '"' : '') + '>' + bg +
-      '<span class="wv-tile-ic"><i class="' + o.icon + '" aria-hidden="true"></i></span>' +
-      '<span class="wv-tile-b"><span class="wv-tile-t">' + esc(o.label) + '</span>' + (o.count ? '<span class="wv-tile-c">' + esc(o.count) + '</span>' : '') + '</span>' +
-      '<i class="fa-solid fa-arrow-right wv-tile-go rtl-flip" aria-hidden="true"></i></a>';
+  /* ---------------------------------------------------------------- 2. home (editorial sections, all from the live catalog) */
+  var catalogOK = function () { return window.__catalogReady && typeof CATALOG !== 'undefined'; };
+  var real = function (u) { return u && String(u).indexOf('data:') !== 0 ? u : ''; };
+  var pick = function (x) { return real(img(x && x.image)) || real(img(x && x.images && x.images[0])); };
+  var href = function (section, id) { try { return pathForDetail(section, id); } catch (e) { return '/' + section + '/view/?id=' + encodeURIComponent(id); } };
+  var firstPart = function (s) { return String(s || '').split(',')[0]; };
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var picture = function (u, cls) { return u ? '<img class="' + (cls || '') + '" src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; };
+
+  var sdesc = function (x) { return String(x || ''); };
+  var locOf = function (x) { var m = firstPart(x.meetingPoint); return m && m.length < 34 ? m : tr('sharmElSheikhShort', 'Sharm El Sheikh'); };
+  var perOf = function (x) { return x.priceMode === 'package' ? tr('pkgPerPackage', 'package') : tr('perPersonLabel', 'person'); };
+  function priceOf(x) {
+    var bk = typeof dsBookable === 'function' ? dsBookable(x.id) : true;
+    if (window.DS_GUIDE && !bk) return '';
+    return '<span class="wm-from">' + esc(tr('fromLabel', 'From')) + '</span> <b>' + esc(utils.formatPrice(x.price)) + '</b> <span class="wm-per">/ ' + esc(perOf(x)) + '</span>';
   }
-  function renderTiles() {
-    var box = $('#whTiles'); if (!box || !window.__catalogReady) return;
-    var ex = CATALOG.excursions || [], groups = {}, order = [];
-    ex.forEach(function (x) {
-      var s = excursionsUi.categorySlug(x.category);
-      if (!groups[s]) { groups[s] = { slug: s, n: 0, img: '', raw: x.category }; order.push(s); }
-      groups[s].n++; if (!groups[s].img) { var u0 = img(x.image); if (u0 && u0.indexOf('data:') !== 0) groups[s].img = u0; }
-    });
-    var icons = { diving: 'fa-solid fa-water', desert: 'fa-solid fa-sun', boat: 'fa-solid fa-sailboat', city: 'fa-solid fa-landmark', other: 'fa-solid fa-compass' };
-    var toursWord = tr('wv2Tours', 'tours'), html = '';
-    order.forEach(function (s) {
-      var g = groups[s];
-      html += tile({ href: '/excursions/', slug: s, img: g.img, icon: icons[s] || icons.other, label: excursionsUi.categoryLabel(g.raw), count: toursWord + ': ' + g.n, cls: 'wv-tile-cat' });
-    });
-    var first = function (a) { for (var i = 0; i < (a || []).length; i++) { var x = a[i] || {}, u = img(x.image) || img(x.banner) || img(x.cover) || (x.images && img(x.images[0])) || (x.gallery && img(x.gallery[0])); if (u && u.indexOf('data:') !== 0) return u; } return ''; };
-    var rest = CATALOG.restaurants || [], nl = CATALOG.nightlife || [], tf = CATALOG.transfers || [], ho = CATALOG.hotels || [];
-    if (rest.length) html += tile({ href: '/restaurants/', img: first(rest), icon: 'fa-solid fa-utensils', label: tr('navRestaurants', 'Restaurants'), count: '' });
-    if (nl.length) html += tile({ href: '/nightlife/', img: first(nl), icon: 'fa-solid fa-champagne-glasses', label: tr('navNightlife', 'Nightlife'), count: '' });
-    if (tf.length) html += tile({ href: '/transfers/', img: first(tf), icon: 'fa-solid fa-shuttle-van', label: tr('navTransfers', 'Transfers'), count: '' });
-    if (ho.length) html += tile({ href: '/hotels/', img: first(ho), icon: 'fa-solid fa-hotel', label: tr('navHotels', 'Hotels'), count: '', cls: 'ds-hotels-ui' });
-    if (html) { box.innerHTML = html; box.classList.add('is-live'); }
+  /* one marketplace card: photo, category, title, duration and place, rating, price. No badges, no buttons. */
+  function card(x, extra) {
+    var rate = Number(x.rating) > 0 ? '<p class="wm-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b>' + Number(x.rating).toFixed(1) + '</b>' + (x.reviews ? ' <span>(' + esc(x.reviews) + ')</span>' : '') + '</p>' : '';
+    var meta = [x.duration, locOf(x)].filter(Boolean).map(esc).join('<i aria-hidden="true"> · </i>');
+    return '<a class="wm-card' + (extra ? ' ' + extra : '') + '" href="' + href('excursions', x.id) + '"><div class="wm-ph">' + picture(pick(x)) + '</div><div class="wm-cb"><p class="wm-cat">' + esc(excursionsUi.categoryLabel(x.category)) + '</p><h3>' + esc(x.title) + '</h3><p class="wm-meta">' + meta + '</p>' + rate + '<p class="wm-price">' + priceOf(x) + '</p></div></a>';
   }
-  function renderStats() {
-    var box = $('#wvStats'); if (!box || !window.__catalogReady) return;
-    var rv = CATALOG.reviews || [], ex = CATALOG.excursions || [], parts = [];
-    var rated = rv.filter(function (r) { return Number(r.rating) > 0; });
-    if (rated.length) {
-      var avg = rated.reduce(function (a, r) { return a + Number(r.rating); }, 0) / rated.length;
-      parts.push(['<i class="fa-solid fa-star" aria-hidden="true"></i> ' + avg.toFixed(1), tr('wv2StatRating', 'Average rating')]);
-      parts.push([String(rated.length), tr('wv2StatReviews', 'Guest reviews')]);
-    }
-    if (ex.length) parts.push([String(ex.length), tr('wv2StatTours', 'Tours & activities')]);
-    var nl = (typeof SUPPORTED_LANGS !== 'undefined') ? SUPPORTED_LANGS.length : 0;
-    if (nl > 1) parts.push([String(nl), tr('wv2StatLangs', 'Languages')]);
-    box.hidden = !parts.length;
-    box.innerHTML = parts.map(function (p) { return '<div class="wv-stat"><dt>' + esc(p[1]) + '</dt><dd>' + p[0] + '</dd></div>'; }).join('');
+  var slugs = function () {
+    var seen = {}, out = [];
+    (CATALOG.excursions || []).forEach(function (x) { var s = excursionsUi.categorySlug(x.category); if (!seen[s]) { seen[s] = { slug: s, label: tr({ diving: 'catDiving', desert: 'catDesert', boat: 'catBoat', city: 'catCity', other: 'catOther' }[s], excursionsUi.categoryLabel(x.category)), items: [] }; out.push(seen[s]); } seen[s].items.push(x); });
+    return out;
+  };
+  var withPhoto = function (arr) { for (var i = 0; i < arr.length; i++) if (pick(arr[i])) return arr[i]; return arr[0]; };
+
+  function renderCats() {
+    var box = $('#whTiles'); if (!box || !catalogOK()) return;
+    var tile = function (label, n, item, hr, slug, cls) {
+      return '<li' + (cls ? ' class="' + cls + '"' : '') + '><a class="wm-cat-tile" href="' + hr + '"' + (slug ? ' data-slug="' + slug + '"' : '') + '><span class="wm-ph">' + (item ? picture(pick(item)) : '') + '</span><span class="wm-ct-t">' + esc(label) + '</span>' + (n > 1 ? '<span class="wm-ct-n">' + esc(tr('wmCount', '{n} experiences').replace('{n}', n)) + '</span>' : '') + '</a></li>';
+    };
+    var html = slugs().filter(function (g) { return g.slug !== 'other' || g.items.length > 1; }).map(function (g) { return tile(g.label, g.items.length, withPhoto(g.items), '/excursions/', g.slug); }).join('');
+    var R = CATALOG.restaurants || [], N = CATALOG.nightlife || [], T = CATALOG.transfers || [], H = CATALOG.hotels || [];
+    if (R.length) html += tile(tr('navRestaurants', 'Restaurants'), 0, withPhoto(R), '/restaurants/');
+    if (N.length) html += tile(tr('navNightlife', 'Nightlife'), 0, withPhoto(N), '/nightlife/');
+    if (T.length) html += tile(tr('navTransfers', 'Transfers'), 0, withPhoto(T), '/transfers/');
+    if (H.length) html += tile(tr('navHotels', 'Hotels'), 0, withPhoto(H), '/hotels/', '', 'ds-hotels-ui');
+    box.innerHTML = html;
   }
-  function renderNight() {
-    var band = $('#wvNight'); if (!band || !window.__catalogReady) return;
-    var nl = CATALOG.nightlife || [], u = '';
-    for (var i = 0; i < nl.length && !u; i++) u = img(nl[i].image) || img(nl[i].banner);
-    if (u) band.style.setProperty('--nl-img', 'url("' + u.replace(/"/g, '%22') + '")');
-    band.classList.toggle('has-img', !!u);
-    band.hidden = !nl.length;
+  function renderFeatured() {
+    var box = $('#featuredExcursions'); if (!box || !catalogOK()) return;
+    if (typeof SHOW_EXCURSIONS !== 'undefined' && !SHOW_EXCURSIONS) return;
+    var list = (CATALOG.excursions || []).slice(0, 8); if (!list.length) return;
+    box.innerHTML = list.map(function (x) { return card(x); }).join('');
   }
+  function renderTrending() {
+    var sec = $('#trending'), ol = $('#wvTrending'); if (!sec || !ol || !catalogOK()) return;
+    var all = (CATALOG.excursions || []).filter(function (x) { return Number(x.reviews) > 0; });
+    var list = all.slice().sort(function (a, b) { return (b.reviews || 0) - (a.reviews || 0); }).slice(0, 6);
+    sec.hidden = list.length < 4;
+    ol.innerHTML = sec.hidden ? '' : list.map(function (x, i) { return '<li><span class="wm-rank" aria-hidden="true">' + (i + 1) + '</span>' + card(x) + '</li>'; }).join('');
+  }
+  function renderPlaces() {
+    var box = $('#wvPlaces'); if (!box || !catalogOK()) return;
+    var d = (CATALOG.destinations || []).slice(0, 5); if (!d.length) { box.innerHTML = ''; return; }
+    box.className = 'wm-dest wm-dest-' + Math.min(d.length, 5);
+    box.innerHTML = d.map(function (x, i) {
+      return '<a class="wm-d' + (i === 0 ? ' wm-d-lead' : '') + '" href="' + href('destinations', x.id) + '"><span class="wm-ph">' + picture(pick(x)) + '</span><span class="wm-d-b"><b>' + esc(x.name) + '</b>' + (x.tagline && i === 0 ? '<small>' + esc(x.tagline) + '</small>' : '') + '</span></a>';
+    }).join('');
+  }
+  function renderCollections() {
+    var sec = $('#collections'), box = $('#wvCollections'); if (!sec || !box || !catalogOK()) return;
+    var gs = slugs().filter(function (g) { return g.slug !== 'other' && g.items.length >= 2; }).slice(0, 3);
+    sec.hidden = !gs.length;
+    box.innerHTML = gs.map(function (g, i) {
+      var lead = withPhoto(g.items);
+      return '<div class="wm-cr' + (i % 2 ? ' flip' : '') + '"><a class="wm-cr-lead" href="/excursions/" data-slug="' + g.slug + '"><span class="wm-ph">' + picture(pick(lead)) + '</span><span class="wm-cr-b"><b>' + esc(g.label) + '</b><small>' + esc(tr('wmCount', '{n} experiences').replace('{n}', g.items.length)) + '</small><em>' + esc(tr('wmSeeAll', 'See all')) + '</em></span></a><div class="wm-cr-items">' + g.items.slice(0, 3).map(function (x) { return card(x); }).join('') + '</div></div>';
+    }).join('');
+  }
+
+  function renderEat() {
+    var ul = $('#wvEatList'); if (!ul || !catalogOK()) return;
+    var r = (CATALOG.restaurants || []).slice(0, 6);
+    ul.innerHTML = r.map(function (x) {
+      return '<li><a href="' + href('restaurants', x.id) + '"><span class="wv-r-n">' + esc(x.name) + '</span><span class="wv-r-c">' + esc(x.cuisine || '') + '</span><span class="wv-r-l">' + esc(firstPart(x.location)) + '</span></a></li>';
+    }).join('');
+    var nl = (CATALOG.nightlife || []).slice(0, 5), ul2 = $('#wvNightList'), nb = $('#wvNight');
+    if (ul2) ul2.innerHTML = nl.map(function (x) {
+      return '<li><a href="' + href('nightlife', x.id) + '"><span class="wv-r-n">' + esc(x.name || x.title) + '</span><span class="wv-r-l">' + esc(firstPart(x.location)) + '</span></a></li>';
+    }).join('');
+    if (nb) nb.hidden = !nl.length;
+    var inn = $('.wv-dine-in'); if (inn) inn.classList.toggle('solo', !nl.length);
+  }
+
+  function renderJournal() {
+    var box = $('#wvJournal'); if (!box || !catalogOK()) return;
+    var a = CATALOG.articles || []; if (!a.length) { box.innerHTML = ''; return; }
+    var min = function (x) { return x.readTimeMinutes ? esc(tr('wv2MinRead', '{n} min read').replace('{n}', x.readTimeMinutes)) : ''; };
+    var lead = a[0];
+    var html = '<a class="wv-jl" href="' + href('articles', lead.id) + '"><div class="wv-ph">' + picture(pick(lead)) + '</div><div class="wv-jl-b"><p class="wv-meta">' + min(lead) + '</p><h3>' + esc(lead.title) + '</h3>' + (lead.excerpt ? '<p class="wv-desc">' + esc(lead.excerpt) + '</p>' : '') + '</div></a>';
+    if (a.length > 1) html += '<ul class="wv-jr">' + a.slice(1, 5).map(function (x) {
+      return '<li><a href="' + href('articles', x.id) + '"><h3>' + esc(x.title) + '</h3><p class="wv-meta">' + min(x) + '</p></a></li>';
+    }).join('') + '</ul>';
+    box.innerHTML = html;
+  }
+
+  function renderVoices() {
+    var box = $('#wvVoices'); if (!box || !catalogOK()) return;
+    var rv = (CATALOG.reviews || []).filter(function (r) { var n = String(r.text || '').length; return Number(r.rating) >= 4 && n > 50 && n < 260; });
+    var out = [], used = {};
+    for (var i = 0; i < rv.length && out.length < 3; i++) { var k = rv[i].nationality || i; if (used[k]) continue; used[k] = 1; out.push(rv[i]); }
+    for (var j = 0; j < rv.length && out.length < 3; j++) if (out.indexOf(rv[j]) < 0) out.push(rv[j]);
+    box.innerHTML = out.map(function (r) {
+      return '<figure class="wv-q"><blockquote><p>' + esc(r.text) + '</p></blockquote><figcaption><b>' + esc(r.name) + '</b>' + (r.nationality ? ' <span>' + esc(r.nationality) + '</span>' : '') + (r.itemName ? '<em>' + esc(r.itemName) + '</em>' : '') + '</figcaption></figure>';
+    }).join('');
+  }
+
   function renderHome() {
     if (!$('#homePage')) return;
-    try { renderTiles(); renderStats(); renderNight(); } catch (e) { console.warn('www-v2 render', e); }
+    [renderCats, renderFeatured, renderTrending, renderPlaces, renderCollections, renderEat, renderJournal, renderVoices].forEach(function (f) { try { f(); } catch (e) { console.warn('www-v2', f.name, e); } });
+  }
+  function initSlugLinks() {
+    doc.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[data-slug]') : null; if (!a) return;
+      try { state.currentExcursionFilter = a.getAttribute('data-slug'); if (window.persistUiState) persistUiState(); } catch (err) { }
+    }, true);
   }
   function initHome() {
     if (!$('#homePage')) return;
-    var box = $('#whTiles');
-    if (box) box.addEventListener('click', function (e) {
-      var a = e.target.closest('a[data-slug]'); if (!a) return;
-      try { state.currentExcursionFilter = a.getAttribute('data-slug'); if (window.persistUiState) persistUiState(); } catch (err) { }
-    });
     var prev = window.DS_renderSiteBits;   // refreshCatalogUI() calls this after every catalog / language change
     window.DS_renderSiteBits = function () { if (prev) prev.apply(this, arguments); renderHome(); };
-    // featured tours use the same full card as the tours page (price, duration, rating, Book Now), not the slim slider card
-    if (window.excursionsUi && !excursionsUi.__v2) {
-      excursionsUi.renderFeatured = function () {
-        if (typeof SHOW_EXCURSIONS !== 'undefined' && !SHOW_EXCURSIONS) return;
-        var el = $('#featuredExcursions'); if (!el) return;
-        el.className = 'wv-grid';
-        el.innerHTML = (CATALOG.excursions || []).slice(0, 4).map(function (x) { return excursionsUi.renderCard(x); }).join('');
-      };
-      excursionsUi.__v2 = 1;
-      if (window.__catalogReady) excursionsUi.renderFeatured();
-    }
+    // the base renderer still writes its own slider cards into #featuredExcursions: replace it with the editorial layout
+    if (typeof excursionsUi !== 'undefined' && !excursionsUi.__v2) { excursionsUi.renderFeatured = renderFeatured; excursionsUi.__v2 = 1; }
     renderHome();
+  }
+
+  /* ---------------------------------------------------------------- listing pages: breadcrumb, filter sidebar (desktop), results bar with sort.
+   * Every control drives the existing filters (LF sections -> excursionsUi / hotels / ... state), so nothing here is decorative. */
+  var LIST_IDS = { excursions: 'excursionsList', hotels: 'hotelsList', transfers: 'transfersList', restaurants: 'restaurantsFullList', photographers: 'photographersList' };
+  function sideHtml(kind) {
+    var secs = LF[kind].sections(), out = '';
+    secs.forEach(function (sec) {
+      if (sec.key === 'sort') return;
+      var title = '<h3>' + esc(tr(sec.title, sec.title)) + '</h3>';
+      if (sec.kind === 'price') {
+        var p = sec.get(), a = p[0], b = p[1];
+        out += '<section class="wl-f" data-key="price">' + title + '<div class="wl-price"><label><span>' + esc(tr('minPriceLabel', 'Min')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="min" value="' + esc(lfFromEgp(a)) + '" placeholder="0"></label><i aria-hidden="true">–</i><label><span>' + esc(tr('maxPriceLabel', 'Max')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="max" value="' + esc(lfFromEgp(b)) + '" placeholder="∞"></label><em>' + esc(lfCur()) + '</em></div></section>';
+      } else {
+        var cur = sec.get();
+        out += '<section class="wl-f" data-key="' + esc(sec.key) + '">' + title + '<div class="wl-opts" role="radiogroup">' + sec.options.map(function (o, i) {
+          var on = o.v === cur;
+          return '<button type="button" role="radio" aria-checked="' + on + '" class="wl-opt' + (on ? ' on' : '') + '" data-wl="opt" data-sec="' + esc(sec.key) + '" data-i="' + i + '"><span class="wl-dot" aria-hidden="true"></span>' + esc(o.label) + '</button>';
+        }).join('') + '</div></section>';
+      }
+    });
+    return out;
+  }
+  function renderSide(kind) {
+    var c = LF[kind], host = $('#' + c.page); if (!host) return;
+    var page = host.closest('.page'), aside = page && $('.wl-side', page); if (!aside) return;
+    var total = c.ui().filteredSorted().length;
+    var focus = doc.activeElement && aside.contains(doc.activeElement) ? doc.activeElement : null;
+    if (!(focus && focus.matches && focus.matches('input'))) {
+      aside.innerHTML = '<div class="wl-side-h"><h2>' + esc(tr('filtersTitle', 'Filters')) + '</h2><button type="button" data-wl="clear">' + esc(tr('clearAll', 'Clear all')) + '</button></div>' + sideHtml(kind);
+    }
+    var cnt = $('.wl-count', page); if (cnt) cnt.textContent = tr('resultsCountLabel', '{n} results').replace('{n}', total);
+    var sel = $('.wl-sort select', page), sort = c.sections().filter(function (x) { return x.key === 'sort'; })[0];
+    if (sel && sort) { sel.innerHTML = sort.options.map(function (o, i) { return '<option value="' + i + '"' + (o.v === sort.get() ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join(''); }
+  }
+  function mountListing(kind) {
+    var c = LF[kind], host = $('#' + c.page), list = $('#' + LIST_IDS[kind]);
+    if (!host || !list) return;
+    var page = host.closest('.page'); if (!page || page.dataset.wl) return; page.dataset.wl = '1';
+        var wrap = host.parentElement, lay = doc.createElement('div'); lay.className = 'wl-layout';
+    var aside = doc.createElement('aside'); aside.className = 'wl-side'; aside.setAttribute('aria-label', tr('filtersTitle', 'Filters'));
+    var main = doc.createElement('div'); main.className = 'wl-main';
+    var bar = doc.createElement('div'); bar.className = 'wl-bar';
+    bar.innerHTML = '<p class="wl-count" aria-live="polite"></p><label class="wl-sort"><span>' + esc(tr('sortByLabel', 'Sort by')) + '</span><select aria-label="' + esc(tr('sortByLabel', 'Sort by')) + '"></select></label>';
+    wrap.parentNode.insertBefore(lay, wrap);
+    lay.appendChild(aside); lay.appendChild(main); main.appendChild(wrap); main.appendChild(bar); main.appendChild(list);
+    aside.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wl]'); if (!b) return;
+      if (b.dataset.wl === 'clear') { c.ui().clearFilters(); var inp = $('#' + c.input); if (inp) inp.value = ''; return; }
+      if (b.dataset.wl === 'opt') { var sec = c.sections().filter(function (x) { return x.key === b.dataset.sec; })[0]; if (sec) sec.set(sec.options[+b.dataset.i].v); }
+    });
+    aside.addEventListener('change', function (e) {
+      var el = e.target; if (!el.dataset || (el.dataset.wl !== 'min' && el.dataset.wl !== 'max')) return;
+      var sec = c.sections().filter(function (x) { return x.kind === 'price'; })[0]; if (!sec) return;
+      sec.set(lfToEgp($('[data-wl="min"]', aside).value), lfToEgp($('[data-wl="max"]', aside).value));
+      renderSide(kind);
+    });
+    $('.wl-sort select', bar).addEventListener('change', function (e) {
+      var sort = c.sections().filter(function (x) { return x.key === 'sort'; })[0]; if (sort) sort.set(sort.options[+e.target.value].v);
+    });
+    renderSide(kind);
+  }
+  function initListing() {
+    if (typeof LF === 'undefined' || typeof lf === 'undefined') return;
+    var kinds = Object.keys(LF).filter(function (k) { return LIST_IDS[k] && $('#' + LF[k].page); });
+    if (!kinds.length) return;
+    var go = function () { if (!window.__catalogReady) return false; kinds.forEach(function (k) { try { mountListing(k); renderSide(k); } catch (e) { console.warn('www-v2 listing', e); } }); return true; };
+    if (!lf.__v2) { var s0 = lf.sync.bind(lf); lf.sync = function (k) { s0(k); try { renderSide(k); } catch (e) { } }; lf.__v2 = 1; }
+    var n = 0, iv = setInterval(function () { if (go() || ++n > 80) clearInterval(iv); }, 150);
+    var prev = window.DS_renderSiteBits; window.DS_renderSiteBits = function () { if (prev) prev.apply(this, arguments); kinds.forEach(function (k) { try { renderSide(k); } catch (e) { } }); };
   }
 
   /* ---------------------------------------------------------------- 3. reveals */
   function initReveal() {
-    var els = $$('.wv-sec, .wv-footer'); if (!els.length) return;
+    var els = $$('.wm-sec, .wv-feature, .wv-places, .wv-stay, .wv-dine, .wv-trf, .wv-journal, .wv-voices, .wv-phg, .wv-em, .wv-footer'); if (!els.length) return;
     if (calm || !('IntersectionObserver' in window)) return;
     root.classList.add('wv-js');
     var io = new IntersectionObserver(function (en) {
@@ -192,6 +312,6 @@
     fix(); new MutationObserver(fix).observe(main, { childList: true });
   }
 
-  function ready() { initHeader(); initHome(); initReveal(); initFooterLast(); }
+  function ready() { initHeader(); initSlugLinks(); initHome(); initListing(); initReveal(); initFooterLast(); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', ready); else ready();
 })();

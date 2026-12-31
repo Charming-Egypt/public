@@ -5,19 +5,22 @@
       </button>
     </div>
     <div class="dn-pill flex items-center text-sm font-semibold">
-      <a href="/#explore" class="dn-link" data-i18n="wv2NavDest">Destinations</a>
       <div class="dn-more dn-things" data-www-only>
         <button type="button" class="dn-link dn-more-btn" aria-haspopup="true" aria-expanded="false"><span data-i18n="wv2NavThings">Things to Do</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
         <div class="dn-more-panel">
-          <button onclick="nav.go('excursions')" data-page="excursions" class="nav-item dn-link"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i><span data-i18n="wv2NavTours">Tours &amp; Activities</span></button>
-          <button onclick="nav.go('packages')" data-page="packages" class="nav-item dn-link"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span data-i18n="navPackages">Packages</span></button>
-          <button onclick="nav.go('transfers')" data-page="transfers" class="nav-item dn-link"><i class="fa-solid fa-shuttle-van" aria-hidden="true"></i><span data-i18n="navTransfers">Transfers</span></button>
-          <button onclick="nav.go('photographers')" data-page="photographers" class="nav-item dn-link"><i class="fa-solid fa-camera" aria-hidden="true"></i><span data-i18n="navPhotographers">Photographers</span></button>
+          <button onclick="nav.go('excursions')" data-page="excursions" class="nav-item dn-link"><span data-i18n="wv2NavTours">Tours &amp; Activities</span></button>
+          <button onclick="nav.go('packages')" data-page="packages" class="nav-item dn-link"><span data-i18n="navPackages">Packages</span></button>
+          <button onclick="nav.go('restaurants')" data-page="restaurants" class="nav-item dn-link"><span data-i18n="navRestaurants">Restaurants</span></button>
+          <button onclick="nav.go('nightlife')" data-page="nightlife" class="nav-item dn-link"><span data-i18n="navNightlife">Nightlife</span></button>
+          <button onclick="nav.go('transfers')" data-page="transfers" class="nav-item dn-link"><span data-i18n="navTransfers">Transfers</span></button>
+          <button onclick="nav.go('photographers')" data-page="photographers" class="nav-item dn-link"><span data-i18n="navPhotographers">Photographers</span></button>
         </div>
       </div>
+      <a href="/excursions/" data-slug="all" class="dn-link" data-i18n="wv2NavTours">Tours &amp; Activities</a>
+      <a href="/excursions/" data-slug="diving" class="dn-link" data-i18n="wmNavWater">Water Activities</a>
+      <a href="/excursions/" data-slug="desert" class="dn-link" data-i18n="wmNavDesert">Desert Adventures</a>
+      <a href="/excursions/" data-slug="boat" class="dn-link" data-i18n="wmNavBoat">Boat Trips</a>
       <button onclick="nav.go('hotels')" data-page="hotels" id="desktopHotelsLink" class="nav-item dn-link hidden ds-hotels-ui" data-i18n="navHotels">Hotels</button>
-      <button onclick="nav.go('restaurants')" data-page="restaurants" class="nav-item dn-link" data-i18n="navRestaurants">Restaurants</button>
-      <button onclick="nav.go('nightlife')" data-page="nightlife" class="nav-item dn-link" data-i18n="navNightlife">Nightlife</button>
       <button onclick="nav.go('journal')" data-page="journal" class="nav-item dn-link" data-i18n="wv2NavGuide">Travel Guide</button>
     </div>
     <div class="dn-right flex items-center gap-2">
@@ -29,6 +32,6 @@
       <button onclick="nav.go('profile')" data-page="profile" class="nav-item dn-round dn-avatar flex items-center justify-center">
         <span class="nav-avatar-circle" id="navProfileAvatarDesktop"></span>
       </button>
-      <button type="button" onclick="nav.go('excursions')" class="dn-cta"><span data-i18n="wwExplore">Explore Sharm</span></button>
+      
     </div>
   </nav>

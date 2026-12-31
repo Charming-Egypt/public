@@ -3,20 +3,15 @@
         <img src="/img/scenes/hero.webp" class="hero-bg-img" id="heroBgImage" onerror="this.style.display='none'" alt="" fetchpriority="high" />
         <div class="wh-shade"></div>
         <div class="wv-hero-in">
-          <div class="wv-hero-copy">
-            <p class="wv-eyebrow"><span class="wx-live" aria-hidden="true"></span><span data-i18n="wxLocation">Sharm El Sheikh</span><span aria-hidden="true">·</span><span>Egypt</span></p>
-            <h1 id="wvH1" class="wv-h1" data-i18n="wv2HeroTitle">Where the desert meets the Red Sea</h1>
-            <p class="wv-lead" data-i18n="wv2HeroSub">Coral reefs, mountain horizons and warm Egyptian hospitality. Explore Sharm El Sheikh with local experts and book your day in minutes.</p>
-            <div class="wv-cta">
-              <button type="button" class="wv-btn wv-btn-primary" onclick="document.getElementById('explore')?.scrollIntoView({behavior:'smooth',block:'start'})"><span data-i18n="wwExplore">Explore Sharm</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-              <button type="button" onclick="nav.go('excursions')" class="wv-btn wv-btn-glass"><span data-i18n="wv2CtaExp">Discover Experiences</span><i class="fa-solid fa-arrow-right rtl-flip" aria-hidden="true"></i></button>
-            </div>
-          </div>
           <div class="wx" id="wxCard" aria-live="polite">
               <span class="wx-place"><span class="wx-live" aria-hidden="true"></span><span data-i18n="wxLocation">Sharm El Sheikh</span></span>
               <div id="wxMain"><div class="sk wx-sk-pill"></div></div>
               <div class="wx-stats" id="wxStats"><div class="sk wx-sk-line"></div></div>
             </div>
+          <div class="wv-hero-copy">
+            <h1 id="wvH1" class="wv-h1" data-i18n="wmHeroTitle">Tours and activities in Sharm El Sheikh</h1>
+            <p class="wv-lead" data-i18n="wmHeroSub">Snorkeling, desert safaris, boat trips and more. Compare real local experiences, check the price, then book online.</p>
+          </div>
           <div class="ds-search" id="searchCard">
             <div class="ds-search-tabs" id="searchTabsContainer" role="tablist">
               <button type="button" role="tab" id="searchTabHotels" class="ds-search-tab ds-hotels-ui" onclick="search.switchTab('hotels')"><i class="fa-solid fa-hotel" aria-hidden="true"></i><span data-i18n="navHotels">Hotels</span></button>
@@ -69,46 +64,59 @@
       </section>
 
       <main class="wv-main" id="wvMain">
-        <section class="wv-sec wv-things" id="things" aria-labelledby="wvThingsH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="wv2ExpEyebrow">Things to do</p><h2 id="wvThingsH" class="wv-title" data-i18n="wv2ExpTitle">Find your kind of Sharm</h2></div><p class="wv-sub" data-i18n="wv2ExpSub">From reef to desert to dance floor: pick a world and dive in.</p></header>
-          <div class="wv-tiles" id="whTiles">
-            <a href="/excursions/" class="wv-tile" data-nl><span class="wv-tile-t" data-i18n="wv2NavTours">Tours &amp; Activities</span></a>
-            <a href="/restaurants/" class="wv-tile" id="categoryTileRestaurants" data-nl><span class="wv-tile-t" data-i18n="navRestaurants">Restaurants</span></a>
-            <a href="/nightlife/" class="wv-tile" data-nl><span class="wv-tile-t" data-i18n="navNightlife">Nightlife</span></a>
-            <a href="/transfers/" class="wv-tile" data-nl><span class="wv-tile-t" data-i18n="navTransfers">Transfers</span></a>
-            <a href="/hotels/" class="wv-tile ds-hotels-ui hidden" id="categoryTileHotels" data-nl><span class="wv-tile-t" data-i18n="navHotels">Hotels</span></a>
+        <section class="wm-sec wm-cats" id="start" aria-labelledby="wmCatsH">
+          <header class="wm-head"><h2 id="wmCatsH" data-i18n="wmCatsTitle">Browse by activity</h2></header>
+          <ul id="whTiles" class="wm-cat-row"></ul>
+          <a href="/restaurants/" id="categoryTileRestaurants" data-nl hidden></a><a href="/hotels/" id="categoryTileHotels" data-nl hidden></a>
+        </section>
+
+        <section class="wm-sec wv-feature" id="tours" aria-labelledby="wvToursH">
+          <header class="wm-head"><h2 id="wvToursH" data-i18n="wmPopTitle">Popular experiences</h2><button type="button" onclick="nav.go('excursions')" class="wm-more"><span data-i18n="wmSeeAll">See all</span></button></header>
+          <div id="featuredExcursions" class="wm-grid"></div>
+        </section>
+
+        <section class="wm-sec wm-trend" id="trending" aria-labelledby="wmTrendH" hidden>
+          <header class="wm-head"><h2 id="wmTrendH" data-i18n="wmTrendTitle">Trending now</h2></header>
+          <ol id="wvTrending" class="wm-rail"></ol>
+        </section>
+
+        <section class="wm-sec wv-places" id="explore" aria-labelledby="wvExploreH">
+          <header class="wm-head"><h2 id="wvExploreH" data-i18n="wmDestTitle">Explore Sharm by destination</h2></header>
+          <div id="wvPlaces" class="wm-dest"></div>
+          <div id="destinationsRow" hidden></div>
+        </section>
+
+        <section class="wm-sec wm-coll" id="collections" aria-labelledby="wmCollH" hidden>
+          <header class="wm-head"><h2 id="wmCollH" data-i18n="wmCollTitle">Collections</h2></header>
+          <div id="wvCollections"></div>
+        </section>
+
+        <section class="wm-sec wv-stay ds-hotels-ui" id="stay" aria-labelledby="wvStayH">
+          <header class="wm-head"><h2 id="wvStayH" data-i18n="featuredHotelsTitle">Featured Hotels</h2><button type="button" onclick="nav.go('hotels')" class="wm-more"><span data-i18n="viewAll">View All</span></button></header>
+          <div id="featuredHotels"></div>
+        </section>
+      </main>
+
+      <section class="wv-dine" id="dine" aria-labelledby="wvEatH">
+        <div class="wv-dine-in">
+          <div class="wv-eat">
+            <h2 id="wvEatH" class="wv-serif-h" data-i18n="wv2EatTitle">Eating out</h2>
+            <p class="wv-dine-sub" data-i18n="wv2EatSub">Seafood in Naama Bay, cafés in the Old Market, tables by the water.</p>
+            <ul id="wvEatList" class="wv-rows"></ul>
+            <button type="button" onclick="nav.go('restaurants')" class="wv-textlink wv-textlink-light"><span data-i18n="restaurantsTitle">Restaurants &amp; Cafes</span></button>
+            <div id="restaurantsRow" hidden></div>
           </div>
-        </section>
+          <div class="wv-night" id="wvNight">
+            <h2 class="wv-serif-h" data-i18n="wv2NightTitle">After dark</h2>
+            <p class="wv-dine-sub" data-i18n="wv2NightSub">Discos, beach parties and shows. Pick your tickets or your table.</p>
+            <ul id="wvNightList" class="wv-rows"></ul>
+            <button type="button" onclick="nav.go('nightlife')" class="wv-textlink wv-textlink-light"><span data-i18n="wv2NightCta">See nightlife</span></button>
+          </div>
+        </div>
+      </section>
 
-        <section class="wv-sec" id="tours" aria-labelledby="wvToursH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="wv2FeatEyebrow">Handpicked</p><h2 id="wvToursH" class="wv-title" data-i18n="wv2FeatTitle">Featured tours</h2></div><p class="wv-sub" data-i18n="wv2FeatSub">Our guests' favourite days out, with clear prices and local pickup.</p><button type="button" onclick="nav.go('excursions')" class="wv-link"><span data-i18n="wv2SeeTours">See all tours</span><i class="fa-solid fa-arrow-right rtl-flip" aria-hidden="true"></i></button></header>
-          <div id="featuredExcursions" class="results-scroll-snap wh-grid wv-grid"><div class="sk sk-hero-card"></div><div class="sk sk-hero-card"></div></div>
-        </section>
-
-        <section class="wv-sec wv-explore" id="explore" aria-labelledby="wvExploreH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="exploreEyebrow">Explore</p><h2 id="wvExploreH" class="wv-title" data-i18n="wv2ExploreTitle">Explore Sharm El Sheikh</h2></div><p class="wv-sub" data-i18n="wv2ExploreSub">Reefs, bays, souks and viewpoints: the places that make the city.</p></header>
-          <div id="destinationsRow" class="horizontal-scroll wv-mosaic"><div class="sk sk-dest"></div><div class="sk sk-dest"></div><div class="sk sk-dest"></div><div class="sk sk-dest"></div><div class="sk sk-dest"></div></div>
-        </section>
-
-        <section class="wv-sec ds-hotels-ui" id="stay" aria-labelledby="wvStayH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="stayEyebrow">Where to stay</p><h2 id="wvStayH" class="wv-title" data-i18n="featuredHotelsTitle">Featured Hotels</h2></div><button type="button" onclick="nav.go('hotels')" class="wv-link"><span data-i18n="viewAll">View All</span></button></header>
-          <div id="featuredHotels"><div class="sk-grid"><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div><div class="sk-lc"><div class="sk sk-media"></div><div class="sk-body"><div class="sk sk-line" style="width:78%;height:18px"></div><div class="sk sk-line" style="width:50%"></div><div class="sk-row"><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div><div class="sk sk-line" style="width:64px"></div></div><div class="sk sk-line" style="width:35%;height:22px;margin-top:6px"></div></div></div></div></div>
-        </section>
-
-        <section class="wv-sec wv-dine" id="dine" aria-labelledby="wvDineH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="diningEyebrow">Eat &amp; drink</p><h2 id="wvDineH" class="wv-title" data-i18n="wv2DineTitle">Eat, drink &amp; stay out late</h2></div><p class="wv-sub" data-i18n="wv2DineSub">Seafood by the water, souk cafés, beach clubs and nightlife.</p><button type="button" onclick="nav.go('restaurants')" class="wv-link"><span data-i18n="restaurantsTitle">Restaurants &amp; Cafes</span><i class="fa-solid fa-arrow-right rtl-flip" aria-hidden="true"></i></button></header>
-          <div id="restaurantsRow" class="horizontal-scroll wv-rail"><div class="sk sk-rest"></div><div class="sk sk-rest"></div><div class="sk sk-rest"></div></div>
-          <aside class="wv-night" id="wvNight" aria-labelledby="wvNightH">
-            <div class="wv-night-in">
-              <p class="wv-kicker" data-i18n="navNightlife">Nightlife</p>
-              <h3 id="wvNightH" data-i18n="wv2NightTitle">After dark in Sharm</h3>
-              <p data-i18n="wv2NightSub">Discos, beach parties and shows. Pick your tickets or your table.</p>
-              <button type="button" onclick="nav.go('nightlife')" class="wv-btn wv-btn-primary"><span data-i18n="wv2NightCta">See nightlife</span><i class="fa-solid fa-arrow-right rtl-flip" aria-hidden="true"></i></button>
-            </div>
-          </aside>
-        </section>
-
-        <section class="wv-sec wv-trf" aria-label="Transfers">
+      <main class="wv-main wv-main-2">
+        <section class="wv-trf" aria-label="Transfers">
                     <div id="transferPromoBanner" class="banner-creative tpb rounded-[26px] relative overflow-hidden cursor-pointer" onclick="nav.go('transfers')">
             <img class="tpb-img" src="/img/transfer-banner-960.webp" srcset="/img/transfer-banner-960.webp 960w, /img/transfer-banner-1935.webp 1935w" sizes="(min-width:1024px) 1200px, 92vw" width="1935" height="944" alt="" loading="lazy" decoding="async" draggable="false" />
             <div class="tpb-body">
@@ -117,39 +125,39 @@
               <button type="button" onclick="event.stopPropagation(); nav.go('transfers')" class="tpb-btn ripple" data-i18n="bookTransfer">Book a Transfer</button>
             </div>
           </div>
+        
         </section>
 
-        <section class="wv-sec" id="homePackages" style="display:none" aria-labelledby="wvPkgH">
-          <header class="wv-head"><div><p class="wv-kicker wv-kicker-plain" data-i18n="pkgEyebrow">Curated trips</p><h2 id="wvPkgH" class="wv-title" data-i18n="pkgHomeTitle">Honeymoon, Friends &amp; Family Packages</h2></div><button type="button" onclick="nav.go('packages')" class="wv-link"><span data-i18n="viewAll">View All</span></button></header>
+        <section class="wm-sec wv-pkg" id="homePackages" style="display:none" aria-labelledby="wvPkgH">
+          <header class="wm-head"><h2 id="wvPkgH" data-i18n="pkgHomeTitle">Honeymoon, Friends &amp; Family Packages</h2><button type="button" onclick="nav.go('packages')" class="wm-more"><span data-i18n="viewAll">View All</span></button></header>
           <div id="featuredPackages" class="results-scroll-snap"></div>
         </section>
 
-        <section class="wv-sec" id="photographersHome" aria-labelledby="wvPhgH">
-          <header class="wv-head"><div><p class="wv-kicker wv-kicker-plain" data-i18n="phgEyebrow">Capture the moment</p><h2 id="wvPhgH" class="wv-title" data-i18n="phgTitle">Photographers</h2></div><button type="button" onclick="nav.go('photographers')" class="wv-link"><span data-i18n="viewAll">View All</span></button></header>
+        <section class="wm-sec wv-journal" id="guide" aria-labelledby="wvGuideH">
+          <header class="wm-head"><h2 id="wvGuideH" data-i18n="wv2GuideTitle">Guides and local notes</h2><button type="button" onclick="nav.go('journal')" class="wm-more"><span data-i18n="viewAll">View All</span></button></header>
+          <div id="wvJournal" class="wv-journal-body"></div>
+          <div id="articlesRow" hidden></div><div id="articlesMore" class="hidden"></div>
+        </section>
+
+        <section class="wm-sec wv-voices" id="proof" aria-labelledby="wvProofH">
+          <header class="wm-head"><h2 id="wvProofH" data-i18n="wmReviewsTitle">What travellers say</h2><button type="button" onclick="nav.go('reviews')" class="wm-more"><span data-i18n="rvSeeAll">See all</span></button></header>
+          <div id="wvVoices" class="wv-voices-body"></div>
+          <div id="reviewsRow" hidden></div>
+        </section>
+
+        <section class="wm-sec wv-phg" id="photographersHome" aria-labelledby="wvPhgH">
+          <header class="wm-head"><h2 id="wvPhgH" data-i18n="phgTitle">Photographers</h2><button type="button" onclick="nav.go('photographers')" class="wm-more"><span data-i18n="viewAll">View All</span></button></header>
           <div id="photographersRow" class="phh-row"></div>
         </section>
 
-        <section class="wv-sec" id="guide" aria-labelledby="wvGuideH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="wv2GuideEyebrow">Travel inspiration</p><h2 id="wvGuideH" class="wv-title" data-i18n="wv2GuideTitle">Guides, tips &amp; local stories</h2></div><button type="button" onclick="nav.go('journal')" class="wv-link"><span data-i18n="viewAll">View All</span></button></header>
-          <div id="articlesRow" class="wv-articles"><div class="article-card"><div class="sk article-card-img"></div><div class="article-card-body sk-article-lines"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:70%"></div></div></div><div class="article-card"><div class="sk article-card-img"></div><div class="article-card-body sk-article-lines"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:70%"></div></div></div><div class="article-card"><div class="sk article-card-img"></div><div class="article-card-body sk-article-lines"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:70%"></div></div></div></div>
-          <div id="articlesMore" class="hidden mt-4 text-center"><button type="button" onclick="articlesUi.more()" class="wv-btn wv-btn-line" data-i18n="showMore">Show more</button></div>
-        </section>
-
-        <section class="wv-sec wv-proof" id="proof" aria-labelledby="wvProofH">
-          <header class="wv-head"><div><p class="wv-kicker" data-i18n="wv2ProofEyebrow">Trusted by travelers</p><h2 id="wvProofH" class="wv-title" data-i18n="wv2ProofTitle">Real guests, real stories</h2></div><button type="button" onclick="nav.go('reviews')" class="wv-link"><span data-i18n="rvSeeAll">See all</span></button></header>
-          <dl class="wv-stats" id="wvStats" hidden></dl>
-          <div class="horizontal-scroll wv-rail" id="reviewsRow"><div class="sk sk-review"></div><div class="sk sk-review"></div></div>
-        </section>
-
-        <section class="wv-sec wv-em" id="emergencySection" aria-labelledby="wvEmH">
-          <header class="wv-head"><div><p class="wv-kicker wv-kicker-plain" data-i18n="emEyebrow">Stay safe</p><h2 id="wvEmH" class="wv-title wv-title-sm" data-i18n="emTitle">Emergency &amp; Important Numbers</h2></div></header>
-          <div class="em-grid">
-            <a href="tel:123" class="em-card" style="--em:#dc2626"><span class="em-ico"><i class="fa-solid fa-truck-medical" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emAmbulance">Ambulance</span><span class="em-num" dir="ltr">123</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
-            <a href="tel:122" class="em-card" style="--em:#2563eb"><span class="em-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emPolice">Police</span><span class="em-num" dir="ltr">122</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
-            <a href="tel:180" class="em-card" style="--em:#ea580c"><span class="em-ico"><i class="fa-solid fa-fire-extinguisher" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emFire">Fire department</span><span class="em-num" dir="ltr">180</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
-            <a href="tel:126" class="em-card" style="--em:#0d9488"><span class="em-ico"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><span class="em-body"><span class="em-label" data-i18n="emTourist">Tourist police</span><span class="em-num" dir="ltr">126</span></span><span class="em-call" aria-hidden="true"><i class="fa-solid fa-phone"></i></span></a>
-          </div>
-          <p class="em-note" data-i18n="emNote">Free calls from any phone in Egypt. Tap a card to call.</p>
+        <section class="wv-em" id="emergencySection" aria-labelledby="wvEmH">
+          <h2 id="wvEmH" class="wv-label" data-i18n="emTitle">Emergency &amp; Important Numbers</h2>
+          <ul class="wv-em-list">
+            <li><a href="tel:123"><span data-i18n="emAmbulance">Ambulance</span><b dir="ltr">123</b></a></li>
+            <li><a href="tel:122"><span data-i18n="emPolice">Police</span><b dir="ltr">122</b></a></li>
+            <li><a href="tel:180"><span data-i18n="emFire">Fire department</span><b dir="ltr">180</b></a></li>
+            <li><a href="tel:126"><span data-i18n="emTourist">Tourist police</span><b dir="ltr">126</b></a></li>
+          </ul>
         </section>
       </main>
         <footer id="siteFooter" class="wv-footer" aria-label="Discover Sharm">
