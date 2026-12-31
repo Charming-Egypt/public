@@ -226,20 +226,21 @@
   /* ---------------------------------------------------------------- listing pages: breadcrumb, filter sidebar (desktop), results bar with sort.
    * Every control drives the existing filters (LF sections -> excursionsUi / hotels / ... state), so nothing here is decorative. */
   var LIST_IDS = { excursions: 'excursionsList', hotels: 'hotelsList', transfers: 'transfersList', restaurants: 'restaurantsFullList', photographers: 'photographersList' };
+  var CLOSED = {};
   function sideHtml(kind) {
     var secs = LF[kind].sections(), out = '';
     secs.forEach(function (sec) {
       if (sec.key === 'sort') return;
-      var title = '<h3>' + esc(tr(sec.title, sec.title)) + '</h3>';
+      var title = '<summary>' + esc(tr(sec.title, sec.title)) + '</summary>';
       if (sec.kind === 'price') {
         var p = sec.get(), a = p[0], b = p[1];
-        out += '<section class="wl-f" data-key="price">' + title + '<div class="wl-price"><label><span>' + esc(tr('minPriceLabel', 'Min')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="min" value="' + esc(lfFromEgp(a)) + '" placeholder="0"></label><i aria-hidden="true">–</i><label><span>' + esc(tr('maxPriceLabel', 'Max')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="max" value="' + esc(lfFromEgp(b)) + '" placeholder="∞"></label><em>' + esc(lfCur()) + '</em></div></section>';
+        out += '<details class="wl-f" data-key="price"' + (CLOSED[kind + 'price'] ? '' : ' open') + '>' + title + '<div class="wl-price"><label><span>' + esc(tr('minPriceLabel', 'Min')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="min" value="' + esc(lfFromEgp(a)) + '" placeholder="0"></label><i aria-hidden="true">–</i><label><span>' + esc(tr('maxPriceLabel', 'Max')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="max" value="' + esc(lfFromEgp(b)) + '" placeholder="∞"></label><em>' + esc(lfCur()) + '</em></div></details>';
       } else {
         var cur = sec.get();
-        out += '<section class="wl-f" data-key="' + esc(sec.key) + '">' + title + '<div class="wl-opts" role="radiogroup">' + sec.options.map(function (o, i) {
+        out += '<details class="wl-f" data-key="' + esc(sec.key) + '"' + (CLOSED[kind + sec.key] ? '' : ' open') + '>' + title + '<div class="wl-opts" role="radiogroup">' + sec.options.map(function (o, i) {
           var on = o.v === cur;
           return '<button type="button" role="radio" aria-checked="' + on + '" class="wl-opt' + (on ? ' on' : '') + '" data-wl="opt" data-sec="' + esc(sec.key) + '" data-i="' + i + '"><span class="wl-dot" aria-hidden="true"></span>' + esc(o.label) + '</button>';
-        }).join('') + '</div></section>';
+        }).join('') + '</div></details>';
       }
     });
     return out;
@@ -267,6 +268,7 @@
     bar.innerHTML = '<p class="wl-count" aria-live="polite"></p><label class="wl-sort"><span>' + esc(tr('sortByLabel', 'Sort by')) + '</span><select aria-label="' + esc(tr('sortByLabel', 'Sort by')) + '"></select></label>';
     wrap.parentNode.insertBefore(lay, wrap);
     lay.appendChild(aside); lay.appendChild(main); main.appendChild(wrap); main.appendChild(bar); main.appendChild(list);
+    aside.addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.key) CLOSED[kind + d.dataset.key] = !d.open; }, true);
     aside.addEventListener('click', function (e) {
       var b = e.target.closest('[data-wl]'); if (!b) return;
       if (b.dataset.wl === 'clear') { c.ui().clearFilters(); var inp = $('#' + c.input); if (inp) inp.value = ''; return; }
@@ -293,6 +295,35 @@
     var prev = window.DS_renderSiteBits; window.DS_renderSiteBits = function () { if (prev) prev.apply(this, arguments); kinds.forEach(function (k) { try { renderSide(k); } catch (e) { } }); };
   }
 
+  /* ---------------------------------------------------------------- detail pages: title in the header, photo strip with arrows */
+  function initDetail() {
+    var busy = false;
+    function scan() {
+      busy = false;
+      var nav = $('#desktopNav'), h = $('.rd-title');
+      if (nav) {
+        var t = $('.dn-title', nav);
+        if (h && !t) { t = doc.createElement('span'); t.className = 'dn-title'; var pill = $('.dn-pill', nav); nav.insertBefore(t, pill); }
+        if (t) { var txt = h ? h.textContent.trim() : ''; if (t.textContent !== txt) t.textContent = txt; }
+        nav.classList.toggle('has-title', !!h);
+      }
+      var g = $('.photo-grid:not([data-wg])');
+      if (g) {
+        g.dataset.wg = '1';
+        var w = doc.createElement('div'); w.className = 'wg'; g.parentNode.insertBefore(w, g); w.appendChild(g);
+        [['prev', -1], ['next', 1]].forEach(function (d) {
+          var b = doc.createElement('button'); b.type = 'button'; b.className = 'wg-btn wg-' + d[0]; b.setAttribute('aria-label', d[0] === 'prev' ? 'Previous photo' : 'Next photo');
+          b.innerHTML = '<i class="fa-solid fa-arrow-' + (d[0] === 'prev' ? 'left' : 'right') + ' rtl-flip" aria-hidden="true"></i>';
+          b.addEventListener('click', function () { var c = g.firstElementChild, step = (c ? c.offsetWidth : 300) + 16, rtl = doc.documentElement.dir === 'rtl'; g.scrollBy({ left: d[1] * step * (rtl ? -1 : 1), behavior: 'smooth' }); });
+          w.appendChild(b);
+        });
+        requestAnimationFrame(function () { var c = g.children[Math.min(1, g.children.length - 1)]; if (c && g.children.length > 2) g.scrollLeft = 0; });
+      }
+    }
+    new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(scan); } }).observe(doc.body, { childList: true, subtree: true });
+    scan();
+  }
+
   /* ---------------------------------------------------------------- 3. reveals */
   function initReveal() {
     var els = $$('.wm-sec, .wv-feature, .wv-places, .wv-stay, .wv-dine, .wv-trf, .wv-journal, .wv-voices, .wv-phg, .wv-em, .wv-footer'); if (!els.length) return;
@@ -312,6 +343,6 @@
     fix(); new MutationObserver(fix).observe(main, { childList: true });
   }
 
-  function ready() { initHeader(); initSlugLinks(); initHome(); initListing(); initReveal(); initFooterLast(); }
+  function ready() { initHeader(); initSlugLinks(); initHome(); initListing(); initDetail(); initReveal(); initFooterLast(); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', ready); else ready();
 })();

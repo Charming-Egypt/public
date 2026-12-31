@@ -9,8 +9,9 @@
               <div class="wx-stats" id="wxStats"><div class="sk wx-sk-line"></div></div>
             </div>
           <div class="wv-hero-copy">
-            <h1 id="wvH1" class="wv-h1" data-i18n="wmHeroTitle">Tours and activities in Sharm El Sheikh</h1>
-            <p class="wv-lead" data-i18n="wmHeroSub">Snorkeling, desert safaris, boat trips and more. Compare real local experiences, check the price, then book online.</p>
+            <h1 id="wvH1" class="wv-h1"><span class="wj-pw" data-i18n="wjHeroPre">Tours in</span> <span class="wj-po"><i class="fa-solid fa-location-dot wj-pin" aria-hidden="true"></i><span data-i18n="wjHeroPlace">Sharm El Sheikh</span></span></h1>
+            <p class="wv-lead sr-only" data-i18n="wmHeroSub">Snorkeling, desert safaris, boat trips and more. Compare real local experiences, check the price, then book online.</p>
+            <div class="wj-quick"><button type="button" onclick="nav.go('excursions')" data-i18n="wv2NavThings">Things to Do</button><button type="button" onclick="nav.go('journal')" data-i18n="wv2NavGuide">Travel Guide</button></div>
           </div>
           <div class="ds-search" id="searchCard">
             <div class="ds-search-tabs" id="searchTabsContainer" role="tablist">
@@ -64,6 +65,11 @@
       </section>
 
       <main class="wv-main" id="wvMain">
+        <ul class="wm-trust">
+          <li><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span data-i18n="freeCancellationBadge">Free Cancellation</span></li>
+          <li><i class="fa-solid fa-bolt" aria-hidden="true"></i><span data-i18n="instantConfirmationBadge">Instant Confirmation</span></li>
+          <li><i class="fa-solid fa-shield-heart" aria-hidden="true"></i><span data-i18n="secureBookingBadge">Secure Booking</span></li>
+        </ul>
         <section class="wm-sec wm-cats" id="start" aria-labelledby="wmCatsH">
           <header class="wm-head"><h2 id="wmCatsH" data-i18n="wmCatsTitle">Browse by activity</h2></header>
           <ul id="whTiles" class="wm-cat-row"></ul>
