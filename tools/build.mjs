@@ -256,7 +256,7 @@ function buildPublic(site) {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-</head>`;
+</head>`.replaceAll('family=Inter:wght@300;400;500;600;700;800;900', site === 'www' ? 'family=Figtree:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900' : 'family=Inter:wght@300;400;500;600;700;800;900');   // www only: Figtree, the free face closest to the reference's geometric sans
   };
 
   const scripts = () => `

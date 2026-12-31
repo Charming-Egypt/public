@@ -306,6 +306,13 @@
         if (h && !t) { t = doc.createElement('span'); t.className = 'dn-title'; var pill = $('.dn-pill', nav); nav.insertBefore(t, pill); }
         if (t) { var txt = h ? h.textContent.trim() : ''; if (t.textContent !== txt) t.textContent = txt; }
         nav.classList.toggle('has-title', !!h);
+        var tabs = $$('#rdTabs .rd-tab'), sn = $('.dn-secnav', nav);
+        if (tabs.length && !sn) {
+          sn = doc.createElement('div'); sn.className = 'dn-secnav'; sn.setAttribute('role', 'navigation');
+          tabs.forEach(function (tb) { var b = doc.createElement('button'); b.type = 'button'; b.dataset.t = tb.dataset.t; b.textContent = tb.textContent; b.addEventListener('click', function () { if (typeof rdGo === 'function') rdGo(tb.dataset.t); }); sn.appendChild(b); });
+          nav.insertBefore(sn, $('.dn-pill', nav));
+        }
+        if (!tabs.length && sn) { sn.remove(); nav.classList.remove('sec-on'); }
       }
       var g = $('.photo-grid:not([data-wg])');
       if (g) {
@@ -321,6 +328,15 @@
       }
     }
     new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(scan); } }).observe(doc.body, { childList: true, subtree: true });
+    var tick = false;
+    function spy() {
+      tick = false;
+      var nav = $('#desktopNav'), sn = nav && $('.dn-secnav', nav), hd = $('.rd-head');
+      if (!sn || !hd) return;
+      nav.classList.toggle('sec-on', hd.getBoundingClientRect().bottom < 90);
+      var on = $('#rdTabs .rd-tab.on'); $$('button', sn).forEach(function (b) { b.classList.toggle('on', !!on && b.dataset.t === on.dataset.t); });
+    }
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(spy); } }, { passive: true });
     scan();
   }
 
@@ -343,6 +359,11 @@
     fix(); new MutationObserver(fix).observe(main, { childList: true });
   }
 
-  function ready() { initHeader(); initSlugLinks(); initHome(); initListing(); initDetail(); initReveal(); initFooterLast(); }
+  function initHelp() {
+    if ($('.wj-help')) return;
+    var a = doc.createElement('a'); a.className = 'wj-help'; a.href = '/contact/'; a.setAttribute('data-i18n-aria', 'contactUs'); a.setAttribute('aria-label', 'Contact Us');
+    a.innerHTML = '<i class="fa-solid fa-headset" aria-hidden="true"></i>'; doc.body.appendChild(a);
+  }
+  function ready() { initHelp(); initHeader(); initSlugLinks(); initHome(); initListing(); initDetail(); initReveal(); initFooterLast(); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', ready); else ready();
 })();
