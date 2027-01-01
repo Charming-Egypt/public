@@ -1156,5 +1156,11 @@
   "wmNavDesert": "Desert Adventures",
   "wmNavBoat": "Boat Trips",
   "wjHeroPre": "Tours in",
-  "wjHeroPlace": "Sharm El Sheikh"
+  "wjHeroPlace": "Sharm El Sheikh",
+  "wv3Prev": "Previous",
+  "wv3Next": "Next",
+  "wv3Share": "Share",
+  "wv3Contact": "Contact me",
+  "wv3Save": "Save",
+  "wv3Copied": "Link copied"
 }

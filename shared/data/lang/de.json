@@ -1156,5 +1156,11 @@
   "wmNavDesert": "Wüstenabenteuer",
   "wmNavBoat": "Bootsausflüge",
   "wjHeroPre": "Touren in",
-  "wjHeroPlace": "Sharm El Sheikh"
+  "wjHeroPlace": "Sharm El Sheikh",
+  "wv3Prev": "Zurück",
+  "wv3Next": "Weiter",
+  "wv3Share": "Teilen",
+  "wv3Contact": "Kontaktiere mich",
+  "wv3Save": "Merken",
+  "wv3Copied": "Link kopiert"
 }

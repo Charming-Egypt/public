@@ -45,3 +45,8 @@ Sources, in order of authority:
 ## 4. Not reproduced (no reference or would be invented)
 
 3D vibe icons, hotel maps, rooms, documents, flight rows, a country carousel with real country photos, the live "Last Minute" and "Countries" pages. Join UP! logos and artwork are not used; the Discover Sharm logo stays.
+
+## 5. Second source: the owner's reference mock-up (deepseek_html_20270101)
+
+Ported onto the live www with real data: Manrope; page `#F4F7FB`; 21px cards with 1px `#E5EAF6`; underline nav; header search pills after scrolling the hero; looping hero slider with peeking neighbours and D-shaped arrows (slide 1 = configured hero photo, the others = real catalog photos); 90px search cells with the circular notch for the round button (CSS mask); 2-up horizontal tour cards; 4-up destination cards; listing with sticky search + filter column and pager pill (10 per page); detail page with collage gallery slider, title card with Share / Contact / Save, section cards with the orange bar, sticky booking card (info tiles from the real facts, heart · BOOK NOW · share row); white footer; round support button.
+Not ported because the data or logic does not exist: the TOUR/HOTEL toggle and flight fields in the booking card, rooms, maps, documents, benefits grid and CTA banner.
