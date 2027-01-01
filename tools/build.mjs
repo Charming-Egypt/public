@@ -168,7 +168,8 @@ function buildPublic(site) {
   }
   let extra = fs.readFileSync(path.join(ROOT, 'shared', siteCss), 'utf8');
   if (site === 'www') extra += '\n' + fs.readFileSync(path.join(ROOT, 'shared', 'site-www-redesign.css'), 'utf8');   // the 2026 public-site redesign: www only
-  if (site === 'www') { const w = fs.readFileSync(path.join(ROOT, 'shared', 'www-v2.js'), 'utf8'); out.write('www-v2.js', w); V['www-v2.js'] = sha(w); }
+  if (site === 'www') extra += '\n' + fs.readFileSync(path.join(ROOT, 'shared', 'www-detail.css'), 'utf8');   // hotel + trip detail pages (owner's reference mock-up)
+  if (site === 'www') { const w = fs.readFileSync(path.join(ROOT, 'shared', 'www-v2.js'), 'utf8'); out.write('www-v2.js', w); V['www-v2.js'] = sha(w); const d = fs.readFileSync(path.join(ROOT, 'shared', 'www-detail.js'), 'utf8'); out.write('www-detail.js', d); V['www-detail.js'] = sha(d); }
   out.write('site.css', extra); V['site.css'] = sha(extra);
   out.copy('shared/data', 'data');
   out.copy('shared/contracts', 'contracts');   // partner / seller agreement PDFs (tools/make-contracts.mjs)
@@ -270,7 +271,8 @@ function buildPublic(site) {
   <script src="/nightlife.js?v=${V['nightlife.js']}"></script>
   <script src="/photographers.js?v=${V['photographers.js']}"></script>
   <script src="/reviews-page.js?v=${V['reviews-page.js']}"></script>
-  <script src="/router.js?v=${V['router.js']}"></script>${site === 'www' ? `
+  ${site === 'www' ? `<script src="/www-detail.js?v=${V['www-detail.js']}"></script>
+  ` : ''}<script src="/router.js?v=${V['router.js']}"></script>${site === 'www' ? `
   <script src="/www-v2.js?v=${V['www-v2.js']}"></script>` : ''}${site === 'app' ? `
   <script src="/pwa.js?v=${V['pwa.js']}"></script>` : ''}
 </body>
