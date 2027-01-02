@@ -195,3 +195,9 @@ html[data-site="www"] .mk-page .mk-more__card span { padding: 10px 12px; font-we
 html[data-site="www"] .mk-page .article-body { color: var(--mk-ink); font-size: 15px; line-height: 1.8; }
 html[data-site="www"] .mk-page > .rd, html[data-site="www"] .mk-page > .rx { background: transparent !important; padding: 0 !important; min-height: 0; }
 html[data-site="www"] .mk-page .rx-sheet { background: transparent !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; max-width: none !important; width: auto !important; position: static !important; }
+.mk-portfolio { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.mk-portfolio button { position: relative; padding: 0; border: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; background: var(--mk-field); cursor: pointer; }
+.mk-portfolio button[hidden] { display: none; }
+.mk-portfolio img { width: 100%; height: 100%; object-fit: cover; }
+.mk-portfolio span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .55); color: #fff; font-size: 22px; font-weight: 800; }
+@media (max-width: 600px) { .mk-portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

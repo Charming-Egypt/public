@@ -223,79 +223,6 @@
     renderHome();
   }
 
-  /* ---------------------------------------------------------------- listing pages: breadcrumb, filter sidebar (desktop), results bar with sort.
-   * Every control drives the existing filters (LF sections -> excursionsUi / hotels / ... state), so nothing here is decorative. */
-  var LIST_IDS = { excursions: 'excursionsList', hotels: 'hotelsList', transfers: 'transfersList', restaurants: 'restaurantsFullList', photographers: 'photographersList' };
-  var CLOSED = {};
-  function sideHtml(kind) {
-    var secs = LF[kind].sections(), out = '';
-    secs.forEach(function (sec) {
-      if (sec.key === 'sort') return;
-      var title = '<summary>' + esc(tr(sec.title, sec.title)) + '</summary>';
-      if (sec.kind === 'price') {
-        var p = sec.get(), a = p[0], b = p[1];
-        out += '<details class="wl-f" data-key="price"' + (CLOSED[kind + 'price'] ? '' : ' open') + '>' + title + '<div class="wl-price"><label><span>' + esc(tr('minPriceLabel', 'Min')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="min" value="' + esc(lfFromEgp(a)) + '" placeholder="0"></label><i aria-hidden="true">–</i><label><span>' + esc(tr('maxPriceLabel', 'Max')) + '</span><input type="number" inputmode="numeric" min="0" data-wl="max" value="' + esc(lfFromEgp(b)) + '" placeholder="∞"></label><em>' + esc(lfCur()) + '</em></div></details>';
-      } else {
-        var cur = sec.get();
-        out += '<details class="wl-f" data-key="' + esc(sec.key) + '"' + (CLOSED[kind + sec.key] ? '' : ' open') + '>' + title + '<div class="wl-opts" role="radiogroup">' + sec.options.map(function (o, i) {
-          var on = o.v === cur;
-          return '<button type="button" role="radio" aria-checked="' + on + '" class="wl-opt' + (on ? ' on' : '') + '" data-wl="opt" data-sec="' + esc(sec.key) + '" data-i="' + i + '"><span class="wl-dot" aria-hidden="true"></span>' + esc(o.label) + '</button>';
-        }).join('') + '</div></details>';
-      }
-    });
-    return out;
-  }
-  function renderSide(kind) {
-    var c = LF[kind], host = $('#' + c.page); if (!host) return;
-    var page = host.closest('.page'), aside = page && $('.wl-side', page); if (!aside) return;
-    var total = c.ui().filteredSorted().length;
-    var focus = doc.activeElement && aside.contains(doc.activeElement) ? doc.activeElement : null;
-    if (!(focus && focus.matches && focus.matches('input'))) {
-      aside.innerHTML = '<div class="wl-side-h"><h2>' + esc(tr('filtersTitle', 'Filters')) + '</h2><button type="button" data-wl="clear">' + esc(tr('clearAll', 'Clear all')) + '</button></div>' + sideHtml(kind);
-    }
-    var cnt = $('.wl-count', page); if (cnt) cnt.textContent = tr('resultsCountLabel', '{n} results').replace('{n}', total);
-    var sel = $('.wl-sort select', page), sort = c.sections().filter(function (x) { return x.key === 'sort'; })[0];
-    if (sel && sort) { sel.innerHTML = sort.options.map(function (o, i) { return '<option value="' + i + '"' + (o.v === sort.get() ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join(''); }
-  }
-  function mountListing(kind) {
-    var c = LF[kind], host = $('#' + c.page), list = $('#' + LIST_IDS[kind]);
-    if (!host || !list) return;
-    var page = host.closest('.page'); if (!page || page.dataset.wl) return; page.dataset.wl = '1';
-        var wrap = host.parentElement, lay = doc.createElement('div'); lay.className = 'wl-layout';
-    var aside = doc.createElement('aside'); aside.className = 'wl-side'; aside.setAttribute('aria-label', tr('filtersTitle', 'Filters'));
-    var main = doc.createElement('div'); main.className = 'wl-main';
-    var bar = doc.createElement('div'); bar.className = 'wl-bar';
-    bar.innerHTML = '<p class="wl-count" aria-live="polite"></p><label class="wl-sort"><span>' + esc(tr('sortByLabel', 'Sort by')) + '</span><select aria-label="' + esc(tr('sortByLabel', 'Sort by')) + '"></select></label>';
-    wrap.parentNode.insertBefore(lay, wrap);
-    var col = doc.createElement('div'); col.className = 'wl-side-col'; col.appendChild(wrap); col.appendChild(aside);
-    lay.appendChild(col); lay.appendChild(main); main.appendChild(bar); main.appendChild(list);
-    aside.addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.key) CLOSED[kind + d.dataset.key] = !d.open; }, true);
-    aside.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-wl]'); if (!b) return;
-      if (b.dataset.wl === 'clear') { c.ui().clearFilters(); var inp = $('#' + c.input); if (inp) inp.value = ''; return; }
-      if (b.dataset.wl === 'opt') { var sec = c.sections().filter(function (x) { return x.key === b.dataset.sec; })[0]; if (sec) sec.set(sec.options[+b.dataset.i].v); }
-    });
-    aside.addEventListener('change', function (e) {
-      var el = e.target; if (!el.dataset || (el.dataset.wl !== 'min' && el.dataset.wl !== 'max')) return;
-      var sec = c.sections().filter(function (x) { return x.kind === 'price'; })[0]; if (!sec) return;
-      sec.set(lfToEgp($('[data-wl="min"]', aside).value), lfToEgp($('[data-wl="max"]', aside).value));
-      renderSide(kind);
-    });
-    $('.wl-sort select', bar).addEventListener('change', function (e) {
-      var sort = c.sections().filter(function (x) { return x.key === 'sort'; })[0]; if (sort) sort.set(sort.options[+e.target.value].v);
-    });
-    renderSide(kind); paginate(kind);
-  }
-  function initListing() {
-    if (typeof LF === 'undefined' || typeof lf === 'undefined') return;
-    var kinds = Object.keys(LF).filter(function (k) { return LIST_IDS[k] && $('#' + LF[k].page); });
-    if (!kinds.length) return;
-    var go = function () { if (!window.__catalogReady) return false; kinds.forEach(function (k) { try { mountListing(k); renderSide(k); } catch (e) { console.warn('www-v2 listing', e); } }); return true; };
-    if (!lf.__v2) { var s0 = lf.sync.bind(lf); lf.sync = function (k) { s0(k); try { renderSide(k); if (LIST_IDS[k]) paginate(k); } catch (e) { } }; lf.__v2 = 1; }
-    var n = 0, iv = setInterval(function () { if (go() || ++n > 80) clearInterval(iv); }, 150);
-    var prev = window.DS_renderSiteBits; window.DS_renderSiteBits = function () { if (prev) prev.apply(this, arguments); kinds.forEach(function (k) { try { renderSide(k); paginate(k); } catch (e) { } }); };
-  }
-
   /* ---------------------------------------------------------------- detail pages: title in the header, photo strip with arrows */
   function initDetail() {
     var busy = false;
@@ -548,37 +475,11 @@
   }
 
   /* listing: pager pill under the results (10 per page), re-applied after every filter / sort change */
-  var PAGE = 10, PG = {};
-  function paginate(kind) {
-    var list = $('#' + LIST_IDS[kind]); if (!list) return;
-    var items = $$(':scope > .lc, :scope > article', list), n = items.length, st = PG[kind] = PG[kind] || { p: 1, n: -1 }, pages = Math.max(1, Math.ceil(n / PAGE));
-    if (st.n !== n) { st.p = 1; st.n = n; } if (st.p > pages) st.p = pages;
-    items.forEach(function (el, i) { el.hidden = i < (st.p - 1) * PAGE || i >= st.p * PAGE; });
-    var bar = list.nextElementSibling && list.nextElementSibling.classList.contains('pgwrap') ? list.nextElementSibling : null;
-    if (pages < 2) { if (bar) bar.remove(); return; }
-    if (!bar) {
-      bar = doc.createElement('div'); bar.className = 'pgwrap'; list.parentNode.insertBefore(bar, list.nextSibling);
-      bar.addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-p]'); if (!b || b.disabled) return;
-        st.p = +b.dataset.p; paginate(kind); var top = list.getBoundingClientRect().top + window.scrollY - 110; window.scrollTo({ top: top, behavior: calm ? 'auto' : 'smooth' });
-      });
-    }
-    var rtl = root.dir === 'rtl', first = rtl ? SVG.next : SVG.prev, nxt = rtl ? SVG.prev : SVG.next, b = '', p;
-    b += '<button type="button" class="pg-nav" data-p="1" aria-label="1"' + (st.p === 1 ? ' disabled' : '') + '>' + first + first + '</button><button type="button" class="pg-nav" data-p="' + (st.p - 1) + '"' + (st.p === 1 ? ' disabled' : '') + '>' + first + '</button>';
-    var shown = {}; [1, 2, st.p - 1, st.p, st.p + 1, pages - 1, pages].forEach(function (x) { if (x >= 1 && x <= pages) shown[x] = 1; });
-    var prev = 0; Object.keys(shown).map(Number).sort(function (x, y) { return x - y; }).forEach(function (x) {
-      if (prev && x - prev > 1) b += '<button type="button" class="pg-more" tabindex="-1">…</button>'; prev = x;
-      b += '<button type="button" data-p="' + x + '"' + (x === st.p ? ' class="on" aria-current="page"' : '') + '>' + x + '</button>';
-    });
-    b += '<button type="button" class="pg-nav" data-p="' + (st.p + 1) + '"' + (st.p === pages ? ' disabled' : '') + '>' + nxt + '</button><button type="button" class="pg-nav" data-p="' + pages + '"' + (st.p === pages ? ' disabled' : '') + '>' + nxt + nxt + '</button>';
-    bar.innerHTML = '<div class="pgbar">' + b + '</div>';
-  }
-
   function initHelp() {
     if ($('.wj-help')) return;
     var a = doc.createElement('a'); a.className = 'wj-help'; a.href = '/contact/'; a.setAttribute('data-i18n-aria', 'contactUs'); a.setAttribute('aria-label', 'Contact Us');
     a.innerHTML = '<i class="fa-solid fa-headset" aria-hidden="true"></i>'; doc.body.appendChild(a);
   }
-  function ready() { initHelp(); initHeader(); initPills(); initHero(); initSlugLinks(); initHome(); initListing(); initDetail(); initReveal(); initFooterLast(); }
+  function ready() { initHelp(); initHeader(); initPills(); initHero(); initSlugLinks(); initHome(); initDetail(); initReveal(); initFooterLast(); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', ready); else ready();
 })();

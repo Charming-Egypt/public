@@ -393,6 +393,43 @@
     return { title: name, star: '', imgs: imgs, cls: 'rd', nav: nav, html: layout(imgs, v, name, ['Discover Sharm', L('night')], secs, card, true), keep: { events: [events] } };
   }
 
+  function phMoney(n) { return String(utils.formatPriceAlways(Number(n))).replace(/^ج\.م\s*/, 'EGP '); }   // photographer prices are shown as EGP, as on their cards
+  function photographerView(v, page) {
+    var name = loc(v.name), place = loc(v.location), tagline = loc(v.tagline), text = loc(v.fullDescription) || loc(v.description);
+    var phone = String(v.phone || '').trim(), tel = phone.replace(/[^\d+]/g, ''), wa = String(v.whatsapp || v.phone || '').replace(/\D/g, '');
+    var port = (v.images || []).filter(Boolean), imgs = [v.banner].concat(port, [v.image]).filter(function (u, i, a) { return u && a.indexOf(u) === i; });
+    if (!imgs.length) imgs = [PLACEHOLDER_IMG];
+    var pk = (v.packages || []).filter(function (p) { return p && Number(p.price) > 0; }), yrs = Number(v.experienceYears) || 0, can = canBook(v);
+    var from = pk.length ? Math.min.apply(null, pk.map(function (p) { return Number(p.price); })) : 0;
+    var lblExp = t('phgYearsExp', 'Years Experience'), lblPk = t('phgPackages', 'Photography Packages'), lblPort = t('phgPortfolio', 'Portfolio Gallery'), lblBook = t('phgBookNow', 'Book Now'), role = t('phgProRole', 'Professional Photographer');
+    var secs = [], nav = [];
+    function add(id, label, body) { secs.push(section(id, label, body)); nav.push([id, label]); }
+    add('mk-about', L('about'), (tagline ? '<p class="mk-about-text"><b>' + E(tagline) + '</b></p>' : '') + '<p class="mk-about-text">' + E(text) + '</p>' +
+      facts([[lblExp, yrs ? yrs + '+' : ''], [L('rating'), hasRating(v) ? ratingNum(v) : ''], [L('address'), place], [L('phone'), phone]]));
+    if (port.length) add('mk-portfolio', lblPort, '<div class="mk-portfolio">' + port.map(function (u, i) {
+      return '<button type="button" data-a="ph-photo" data-v="' + E(v.id) + '" data-i="' + i + '"' + (i >= 8 ? ' hidden' : '') + '><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + E(getImageUrl(u)) + '">' + (i === 7 && port.length > 8 ? '<span>+' + (port.length - 8) + '</span>' : '') + '</button>';
+    }).join('') + '</div>');
+    add('mk-packages', lblPk, pk.length ? pk.map(function (p) {
+      var feats = [Number(p.hours) ? (Number(p.hours) === 1 ? t('phgHour1', '{n} Hour Shooting') : t('phgHourN', '{n} Hours Shooting')).replace('{n}', p.hours) : '', Number(p.photos) ? t('phgPhotosN', '{n} Edited Photos').replace('{n}', p.photos) : '']
+        .concat(String(loc(p.perks) || '').split(/\r?\n|;|،/).map(function (x) { return x.trim(); })).filter(Boolean);
+      return '<div class="mk-room"><div class="mk-room__media"><img class="is-active" alt="' + E(loc(p.name)) + '" loading="lazy" referrerpolicy="no-referrer" src="' + E(getImageUrl(p.image || imgs[0])) + '"></div><div>' +
+        '<h3 class="mk-room__title">' + E(loc(p.name)) + '</h3><div class="mk-badges"><span class="mk-badge">' + E(phMoney(p.price)) + '</span></div>' +
+        '<div class="mk-opts">' + feats.map(function (f) { return '<div class="mk-opt"><span>' + I.check + '</span>' + E(f) + '</div>'; }).join('') + '</div>' +
+        '<div class="mk-room__btns">' + (can ? '<button type="button" class="mk-btn-info mk-choose" data-a="ph-book" data-v="' + E(v.id) + '" data-id="' + E(p.id) + '">' + E(lblBook) + '</button>' : '<a class="mk-btn-info" href="/contact/">' + E(L('contact')) + '</a>') + '</div></div></div>';
+    }).join('') : '<p class="mk-about-text">' + E(t('phgNoPackages', 'Packages will be available soon.')) + '</p>');
+    add('mk-why', t('phgWhy', 'Why Choose {name}?').replace('{name}', name.split(/\s+/)[0]), '<div class="mk-vibes">' +
+      [['📷', t('phgW1', 'Professional Quality')], ['⏱️', t('phgW2', 'On-Time Service')], ['💰', t('phgW3', 'Affordable Prices')], ['💙', t('phgW4', '100% Customer Satisfaction')]].map(function (w) { return '<div class="mk-vibe"><div class="mk-vibe__ico">' + w[0] + '</div><div class="mk-vibe__label">' + E(w[1]) + '</div></div>'; }).join('') + '</div>');
+    var revs = page.querySelector('#phRevList');
+    add('mk-reviews', L('reviews'), '<div data-slot="revs"></div><a class="mk-btn-info" href="/reviews/">' + E(t('phgViewAll', 'View All')) + '</a>');
+    var side = tel ? '<a class="mk-ico" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
+    var chat = wa ? '<a class="mk-continue" target="_blank" rel="noopener" href="https://wa.me/' + E(wa) + '">' + E(t('phgChat', 'Chat')) + '</a>' : contactBtn();
+    var card = can
+      ? sideCard(name, field(lblExp, yrs ? yrs + '+' : '—', I.clock) + field(L('rating'), hasRating(v) ? ratingNum(v) : '—', I.star) + field(lblPk, pk.length || '—', I.tag, 'ph-pkgs') + field(L('address'), place || '—', I.pin),
+        from ? '<small>' + E(t('fromLabel', 'From')) + ' </small>' + E(phMoney(from)) : '', mainBtn('ph-pkgs', lblBook), side)
+      : infoCard(v, name, [[lblExp, yrs ? yrs + '+' : '', I.clock], [L('rating'), hasRating(v) ? ratingNum(v) : '', I.star], [lblPk, pk.length || '', I.tag, 'ph-pkgs'], [L('address'), place, I.pin]], [], { text: tagline || text, main: chat, side: side });
+    return { title: name, star: hasRating(v) ? ratingNum(v) : '', imgs: imgs, cls: 'rd ph-mk', nav: nav, html: layout(imgs, v, name, ['Discover Sharm', role], secs, card), keep: { revs: [revs] } };
+  }
+
   /* ---------- gallery slider (mock-up: the next slide waits beyond the booking card and passes behind it) ---------- */
   function initGallery(page) {
     var stage = page.querySelector('.mk-stage'), track = page.querySelector('.mk-track');
@@ -515,6 +552,13 @@
       sec.querySelectorAll('.mk-panel').forEach(function (p, j) { p.hidden = j !== +el.dataset.tab; });
       return;
     }
+    if (el.dataset.a === 'ph-pkgs') { var pkgs = page.querySelector('#mk-packages'); if (pkgs) window.scrollTo({ top: pkgs.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' }); return; }
+    if (el.dataset.a === 'ph-book') { startPhotographerBooking(el.dataset.v, el.dataset.id); return; }
+    if (el.dataset.a === 'ph-photo') {
+      var ph = (CATALOG.photographers || []).filter(function (o) { return o.id === el.dataset.v; })[0];
+      if (ph) { window.__reviewPhotoSets = window.__reviewPhotoSets || {}; window.__reviewPhotoSets['ph_' + ph.id] = (ph.images || []).filter(Boolean); openLightboxSet('ph_' + ph.id, +el.dataset.i); }
+      return;
+    }
     if (el.dataset.dot !== undefined) {
       var m = el.closest('.mk-room__media'), n = +el.dataset.dot;
       m.querySelectorAll('img').forEach(function (i, j) { i.classList.toggle('is-active', j === n); });
@@ -576,6 +620,7 @@
   }
   wrap('showRestaurantPage', 'restaurants', 'restaurantDetailPage', restaurantView);
   wrap('showNightlifePage', 'nightlife', 'nightlifeDetailPage', nightlifeView);
+  wrap('showPhotographerPage', 'photographers', 'photographerDetailPage', photographerView);
 
   // the date picker and guests dialog report back through these two; refresh the card when they do
   ['updateDateDisplays', 'updateGuestDisplay'].forEach(function (name) {
