@@ -103,7 +103,7 @@ html[dir="rtl"] .ds-swipe-ind i { transform: scaleX(-1); }
 .ds-swipe-ind.go { transform: translateX(calc(var(--vt-x) * 120px)) scale(.8); opacity: 0; transition: transform .2s ease, opacity .2s ease; }
 
 /* ---------------- sliding tab indicator ---------------- */
-.ds-tab-ind { position: absolute; top: 0; inset-inline-start: 0; z-index: 0; pointer-events: none; opacity: 0; will-change: transform, width; }
+.ds-tab-ind { position: absolute; top: 0; left: 0;   /* physical: motion.js moves it by offsetLeft, also in RTL */ z-index: 0; pointer-events: none; opacity: 0; will-change: transform, width; }
 .ds-tab-ind.ready { transition: transform .38s var(--ease-out), width .38s var(--ease-out), height .3s var(--ease-out), opacity .2s ease; }
 .has-ind > [role="tab"] { position: relative; z-index: 1; }
 .has-ind > [role="tab"].active, .has-ind > [role="tab"][aria-selected="true"] { background: transparent !important; box-shadow: none !important; }

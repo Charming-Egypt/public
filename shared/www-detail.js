@@ -1,4 +1,4 @@
-/* Discover Sharm — www only: hotel and trip (excursion / package) detail pages, built on the owner's reference mock-up:
+/* Discover Sharm — www only: every detail page except the photographer's, built on the owner's reference mock-up:
    gallery slider that passes behind a sticky booking card, title card, section cards, header title that turns into section tabs.
    Loaded after booking.js / frontend.js and BEFORE router.js, so the router wraps these renderers. Booking, reviews,
    favourites, date picker and guests dialog are the existing ones. */
@@ -51,7 +51,30 @@
     vBeach: ['Beach vacation', 'إجازة بحر', 'Пляжный отдых', 'Strandurlaub', 'Vacanza al mare', 'Plaj tatili'],
     vFamily: ['Family vacation', 'إجازة عائلية', 'Семейный отдых', 'Familienurlaub', 'Vacanza in famiglia', 'Aile tatili'],
     vSpa: ['Relax & spa', 'استجمام وسبا', 'Релакс и спа', 'Entspannung & Spa', 'Relax e spa', 'Dinlenme ve spa'],
-    vFun: ['Entertainment', 'ترفيه وسهر', 'Развлечения', 'Unterhaltung', 'Divertimento', 'Eğlence']
+    vFun: ['Entertainment', 'ترفيه وسهر', 'Развлечения', 'Unterhaltung', 'Divertimento', 'Eğlence'],
+    transfer: ['Transfer', 'انتقالات', 'Трансфер', 'Transfer', 'Transfer', 'Transfer'],
+    restaurant: ['Restaurant', 'مطعم', 'Ресторан', 'Restaurant', 'Ristorante', 'Restoran'],
+    cafe: ['Café', 'كافيه', 'Кафе', 'Café', 'Caffè', 'Kafe'],
+    night: ['Nightlife', 'سهرات', 'Ночная жизнь', 'Nachtleben', 'Vita notturna', 'Gece hayatı'],
+    place: ['Destination', 'وجهة', 'Место', 'Reiseziel', 'Destinazione', 'Yer'],
+    article: ['Guide', 'دليل', 'Гид', 'Ratgeber', 'Guida', 'Rehber'],
+    features: ['Features', 'المميزات', 'Особенности', 'Merkmale', 'Caratteristiche', 'Özellikler'],
+    vehicle: ['Vehicle', 'العربية', 'Транспорт', 'Fahrzeug', 'Veicolo', 'Araç'],
+    capacity: ['Seats', 'عدد المقاعد', 'Мест', 'Plätze', 'Posti', 'Koltuk'],
+    oneWay: ['One way', 'اتجاه واحد', 'В одну сторону', 'Einfache Fahrt', 'Sola andata', 'Tek yön'],
+    menu: ['Menu', 'المنيو', 'Меню', 'Speisekarte', 'Menù', 'Menü'],
+    events: ['Events', 'الحفلات', 'События', 'Events', 'Eventi', 'Etkinlikler'],
+    cuisine: ['Cuisine', 'المطبخ', 'Кухня', 'Küche', 'Cucina', 'Mutfak'],
+    hours: ['Opening hours', 'المواعيد', 'Часы работы', 'Öffnungszeiten', 'Orari', 'Çalışma saatleri'],
+    phone: ['Phone', 'التليفون', 'Телефон', 'Telefon', 'Telefono', 'Telefon'],
+    level: ['Price level', 'مستوى السعر', 'Уровень цен', 'Preisniveau', 'Fascia di prezzo', 'Fiyat düzeyi'],
+    call: ['Call', 'اتصال', 'Позвонить', 'Anrufen', 'Chiama', 'Ara'],
+    dir: ['Directions', 'الاتجاهات', 'Маршрут', 'Route', 'Indicazioni', 'Yol tarifi'],
+    author: ['Author', 'الكاتب', 'Автор', 'Autor', 'Autore', 'Yazar'],
+    readTime: ['Reading time', 'مدة القراءة', 'Время чтения', 'Lesezeit', 'Lettura', 'Okuma süresi'],
+    moreArticles: ['More guides', 'مقالات تانية', 'Ещё статьи', 'Mehr Artikel', 'Altri articoli', 'Diğer yazılar'],
+    morePlaces: ['More places', 'أماكن تانية', 'Другие места', 'Weitere Orte', 'Altri luoghi', 'Diğer yerler'],
+    allArticles: ['All guides', 'كل المقالات', 'Все статьи', 'Alle Artikel', 'Tutti gli articoli', 'Tüm yazılar']
   };
   var LANGS = ['en', 'ar', 'ru', 'de', 'it', 'tr'];
   function L(k) { var i = LANGS.indexOf(I18N.get()); return TXT[k][i < 0 ? 0 : i]; }
@@ -95,14 +118,14 @@
       '<button type="button" class="mk-arrow mk-arrow--prev" aria-label="Previous">' + I.prev + '</button>' +
       '<button type="button" class="mk-arrow mk-arrow--next" aria-label="Next">' + I.next + '</button></div>';
   }
-  function titleCard(x, name, crumbs) {
+  function titleCard(x, name, crumbs, noFav) {
     var fav = (state.favorites || []).indexOf(x.id) >= 0;
     return '<section class="mk-card mk-title-card"><div class="mk-bc">' + crumbs.map(function (c) { return E(c); }).join(' <span>•</span> ') + ' <span>•</span> <span class="mk-current">' + E(name) + '</span></div>' +
       '<h1 class="mk-h1">' + E(name) + (hasRating(x) ? I.star + '<b>' + ratingNum(x) + '</b>' : '') + '</h1>' +
       '<div class="mk-actions">' +
       '<button type="button" class="mk-act" data-a="share">' + I.share + E(L('share')) + '</button>' +
       '<a class="mk-act" href="/contact/">' + I.phone + E(L('contact')) + '</a>' +
-      '<button type="button" class="mk-act ds-fav' + (fav ? ' is-on' : '') + '" data-fav="' + E(x.id) + '" data-a="fav" aria-pressed="' + fav + '">' + I.add + E(L('save')) + '</button>' +
+      (noFav ? '' : '<button type="button" class="mk-act ds-fav' + (fav ? ' is-on' : '') + '" data-fav="' + E(x.id) + '" data-a="fav" aria-pressed="' + fav + '">' + I.add + E(L('save')) + '</button>') +
       '</div></section>';
   }
   function section(id, title, body) { return '<section class="mk-card mk-sec" id="' + id + '"><h2 class="mk-sec-title">' + E(title) + '</h2>' + body + '</section>'; }
@@ -252,6 +275,108 @@
       html: '<div class="mk-layout"><div class="mk-content">' + gallery(imgs) + titleCard(x, x.title, ['Discover Sharm', t(x.__pkg ? 'navPackages' : 'wv2NavTours')]) + secs.join('') + '</div>' + card + '</div>' };
   }
 
+  /* ---------- the other detail pages (transfer, destination, article, restaurant, nightlife) ---------- */
+  function imagesOf(x) { var a = (x.images && x.images.length ? x.images : [x.image]).filter(Boolean); return a.length ? a : [PLACEHOLDER_IMG]; }
+  function loc(v) { return (v && typeof v === 'object') ? (v[I18N.get()] || v.en || v.ar || '') : (v || ''); }
+  function mapsUrl(x) { var c = x.coordinates; return x.google_maps_url || (c && c.lat && c.lng ? 'https://www.google.com/maps?q=' + c.lat + ',' + c.lng : ''); }
+  // info card in the booking-card style: tab title, fields, price, the main button and up to one icon on each side
+  function sideCard(tab, fields, price, main, side) {
+    return '<aside class="mk-aside"><div class="mk-booking"><div class="mk-bk-tabs"><span class="mk-bk-tab is-active">' + E(tab) + '</span></div><div class="mk-fields">' + fields + '</div>' +
+      '<div class="mk-price">' + (price || '') + '</div><div class="mk-bk-actions">' + (side ||
+      '<button type="button" class="mk-ico" data-a="copy" aria-label="' + E(L('copy')) + '" title="' + E(L('copy')) + '">' + I.copy + '</button>') +
+      main + '<button type="button" class="mk-ico" data-a="share" aria-label="' + E(L('share')) + '" title="' + E(L('share')) + '">' + I.share + '</button></div></div></aside>';
+  }
+  function mainBtn(action, label) { return '<button type="button" class="mk-continue" data-a="' + action + '">' + E(label) + '</button>'; }
+  function layout(imgs, x, name, crumbs, secs, aside, noFav) {
+    return '<div class="mk-layout"><div class="mk-content">' + gallery(imgs) + titleCard(x, name, crumbs, noFav) + secs.join('') + '</div>' + aside + '</div>';
+  }
+
+  function transferHtml(v) {
+    var name = v.vehicleType + ' ' + t('transferWord'), secs = [], nav = [];
+    function add(id, label, body) { secs.push(section(id, label, body)); nav.push([id, label]); }
+    add('mk-about', L('about'), '<p class="mk-about-text">' + E(v.fullDescription || v.description || '') + '</p>' +
+      facts([[L('vehicle'), v.vehicleType], [L('capacity'), v.capacity], [L('rating'), hasRating(v) ? ratingNum(v) : '']]) +
+      (window.DS_GUIDE ? '' : '<div class="mk-trust"><span>' + I.check + E(t('freeCancellationBadge')) + '</span><span>' + I.check + E(t('instantConfirmationBadge')) + '</span><span>' + I.check + E(t('secureBookingBadge')) + '</span></div>'));
+    if ((v.features || []).length) add('mk-features', L('features'), checks(v.features));
+    secs.push(reviewsBlock('transfer', v.id)); nav.push(['mk-reviews', L('reviews')]);
+    var card = sideCard(L('transfer'), field(L('vehicle'), v.vehicleType, I.tag) + field(L('capacity'), v.capacity, I.smile),
+      window.DS_GUIDE ? '' : utils.formatPrice(v.price) + '<small> / ' + E(L('oneWay')) + '</small>',
+      window.DS_GUIDE ? '<a class="mk-continue" href="/contact/">' + E(L('contact')) + '</a>' : mainBtn('book', t('bookNowBtn')));
+    return { nav: nav, title: name, star: hasRating(v) ? ratingNum(v) : '', html: layout(imagesOf(v), v, name, ['Discover Sharm', L('transfer')], secs, card) };
+  }
+
+  function destinationHtml(d) {
+    var secs = [], nav = [], url = mapsUrl(d), phone = String(d.phone || '').trim(), others = CATALOG.destinations.filter(function (o) { return o.id !== d.id; });
+    function add(id, label, body) { secs.push(section(id, label, body)); nav.push([id, label]); }
+    add('mk-about', L('about'), (d.tagline ? '<p class="mk-about-text"><b>' + E(d.tagline) + '</b></p>' : '') + '<p class="mk-about-text">' + E(d.fullDescription || d.description || '') + '</p>' + facts([[L('address'), d.location], [L('phone'), phone]]));
+    if (d.location || d.coordinates) add('mk-map-sec', L('map'), mapBlock(d, d.name + ', ' + (d.location || 'Sharm El Sheikh'), '<p><b>' + E(d.location || d.name) + '</b></p>'));
+    if (others.length) add('mk-others', L('morePlaces'), '<div class="mk-more">' + others.map(function (o) { return moreCard('dest', o.id, o.image || (o.images || [])[0], o.name); }).join('') + '</div>');
+    var card = sideCard(L('place'), field(L('address'), d.location || '—', I.pin, 'map') + field(L('phone'), phone || '—', I.clock),
+      '', url ? '<a class="mk-continue" target="_blank" rel="noopener" href="' + E(url) + '">' + E(L('dir')) + '</a>' : '<a class="mk-continue" href="/contact/">' + E(L('contact')) + '</a>');
+    return { nav: nav, title: d.name, star: '', html: layout(imagesOf(d), d, d.name, ['Discover Sharm', L('place')], secs, card, true) };
+  }
+
+  function moreCard(kind, id, img, label) {
+    return '<button type="button" class="mk-more__card" data-a="open-' + kind + '" data-id="' + E(id) + '"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + E(getImageUrl(img || PLACEHOLDER_IMG)) + '"><span>' + E(label) + '</span></button>';
+  }
+
+  function articleHtml(a) {
+    var secs = [], nav = [], more = CATALOG.articles.filter(function (o) { return o.id !== a.id; }).slice(0, 3);
+    function add(id, label, body) { secs.push(section(id, label, body)); nav.push([id, label]); }
+    add('mk-about', L('article'), '<div class="article-body">' + sanitizeHtml(articleBodyHtml(a.content)) + '</div>');
+    if (more.length) add('mk-others', L('moreArticles'), '<div class="mk-more">' + more.map(function (o) { return moreCard('art', o.id, o.image, o.title); }).join('') + '</div>');
+    var card = sideCard(L('article'), field(L('author'), a.author || 'Discover Sharm', I.smile) + field(L('readTime'), a.readTimeMinutes ? a.readTimeMinutes + ' min' : '—', I.clock),
+      '', '<a class="mk-continue" href="/journal/">' + E(L('allArticles')) + '</a>');
+    return { nav: nav, title: a.title, star: '', html: layout(imagesOf(a), a, a.title, ['Discover Sharm', L('article')], secs, card, true) };
+  }
+
+  /* Restaurants and nightlife keep their own renderers (menu, search, dish favourites, events, ticket booking, QR tracking);
+     their finished blocks are then moved into the shared layout. */
+  function adopt(page, view) {
+    var keep = view.keep, holder = doc.createElement('div'); holder.innerHTML = view.html;
+    Object.keys(keep).forEach(function (slot) {
+      var at = holder.querySelector('[data-slot="' + slot + '"]');
+      keep[slot].forEach(function (n) { if (n && at) at.appendChild(n); });
+    });
+    page.innerHTML = '';
+    var root = doc.createElement('div'); root.className = view.cls;
+    while (holder.firstChild) root.appendChild(holder.firstChild);
+    page.appendChild(root);
+    page.classList.add('mk-page');
+    page.addEventListener('click', onClick);
+    window.__lightboxImages = view.imgs;
+    initGallery(page); headerFor(view); page.__relayout();
+  }
+
+  function restaurantView(r, page) {
+    var cafe = r.category === 'cafe' || r.venueType === 'cafe', phone = String(r.phone || '').trim(), tel = phone.replace(/[^\d+]/g, ''), url = mapsUrl(r);
+    var lvl = Number(r.priceLevel) ? '$'.repeat(Math.min(4, Number(r.priceLevel))) : '', kind = L(cafe ? 'cafe' : 'restaurant'), imgs = imagesOf(r);
+    var q = function (sel) { return Array.prototype.slice.call(page.querySelectorAll(sel)); };
+    var secs = [section('mk-about', L('about'), '<div class="rx-sheet" data-slot="about"></div>' + facts([[L('cuisine'), r.cuisine], [L('hours'), r.openHours], [L('address'), r.address_full || r.location], [L('phone'), phone], [L('level'), lvl]])),
+      '<section class="mk-card mk-sec" id="mk-menu"><div class="rx-sheet" data-slot="tabs"></div></section>'];
+    var side = tel ? '<a class="mk-ico" data-track="call" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
+    var main = url ? '<a class="mk-continue" data-track="directions" target="_blank" rel="noopener" href="' + E(url) + '">' + E(L('dir')) + '</a>' : mainBtn('rx-menu', L('menu'));
+    var card = sideCard(kind, field(L('hours'), r.openHours || '—', I.clock) + field(L('cuisine'), r.cuisine || '—', I.tag) +
+      field(L('level'), lvl || '—', I.tag) + field(L('menu'), (r.menu || []).reduce(function (n, m) { return n + ((m && m.items) || []).length; }, 0) || '—', I.next, 'rx-menu'), '', main, side);
+    return { title: r.name, star: hasRating(r) ? ratingNum(r) : '', imgs: imgs, cls: 'restaurant-lux rd rx',
+      nav: [['mk-about', L('about')], ['rx:menu', L('menu')], ['rx:reviews', L('reviews')], ['rx:address', L('address')]],
+      html: layout(imgs, r, r.name, ['Discover Sharm', kind], secs, card),
+      keep: { about: q('#rxAbout, #rxAboutMore'), tabs: q('#rxTabs, .rx-panel') } };
+  }
+
+  function nightlifeView(v, page) {
+    var name = loc(v.name), place = loc(v.location), phone = String(v.phone || '').trim(), tel = phone.replace(/[^\d+]/g, ''), url = mapsUrl(v), imgs = imagesOf(v);
+    var text = loc(v.fullDescription) || loc(v.description), events = page.querySelector('#nlEvents');
+    var secs = [section('mk-about', L('about'), '<p class="mk-about-text">' + E(text) + '</p>' + facts([[L('address'), place], [L('phone'), phone]])),
+      section('mk-events', L('events'), '<div data-slot="events"></div>')];
+    var nav = [['mk-about', L('about')], ['mk-events', L('events')]];
+    if (place || v.coordinates) { secs.push(section('mk-map-sec', L('map'), mapBlock(v, name + ', ' + place, '<p><b>' + E(place) + '</b></p>'))); nav.push(['mk-map-sec', L('map')]); }
+    var side = tel ? '<a class="mk-ico" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
+    var card = sideCard(L('night'), field(L('address'), place || '—', I.pin) + field(L('phone'), phone || '—', I.clock) +
+      field(L('events'), (v.events || []).length || '—', I.cal, 'nl-events') + (url ? field(L('map'), L('openMaps'), I.ext, 'map') : ''), '', mainBtn('nl-events', L('events')), side);
+    return { title: name, star: '', imgs: imgs, cls: 'rd', nav: nav, html: layout(imgs, v, name, ['Discover Sharm', L('night')], secs, card, true), keep: { events: [events] } };
+  }
+
   /* ---------- gallery slider (mock-up: the next slide waits beyond the booking card and passes behind it) ---------- */
   function initGallery(page) {
     var stage = page.querySelector('.mk-stage'), track = page.querySelector('.mk-track');
@@ -297,7 +422,8 @@
       '<div class="mk-hdr-nav" hidden>' + view.nav.map(function (n) { return '<button type="button" data-sec="' + n[0] + '">' + E(n[1]) + '</button>'; }).join('') + '</div>';
     box.onclick = function (e) {
       var b = e.target.closest('[data-sec]'); if (!b) return;
-      var el = doc.getElementById(b.dataset.sec); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
+      var id = b.dataset.sec; if (id.indexOf('rx:') === 0) { rxTab(id.slice(3)); id = 'mk-menu'; }
+      var el = doc.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
     };
     onScroll();
   }
@@ -323,19 +449,21 @@
   function signature() { return [I18N.get(), state.currency, !!window.DS_GUIDE, SHOW_HOTELS, JSON.stringify(current && current.item)].join('|'); }
   function draw() {
     var page = doc.getElementById(current.pageId); if (!page) return;
-    var view = current.kind === 'hotel' ? hotelHtml(current.item, current.room) : tripHtml(current.item);
+    var view = build();
     page.innerHTML = view.html;
     window.__lightboxImages = (current.item.images && current.item.images.length ? current.item.images : [current.item.image]).filter(Boolean);
     current.sig = signature();
     initGallery(page);
     headerFor(view);
     page.__relayout();
-    loadReviews(current.kind, current.item.id, current.kind + 'ReviewsList', current.kind + 'RatingSummary', current.kind + 'RatingBars');
+    if (page.querySelector('#' + current.kind + 'ReviewsList')) loadReviews(current.kind, current.item.id, current.kind + 'ReviewsList', current.kind + 'RatingSummary', current.kind + 'RatingBars');
   }
+  var BUILD = { hotel: function (x) { return hotelHtml(x, current.room); }, excursion: tripHtml, transfer: transferHtml, destination: destinationHtml, article: articleHtml };
+  function build() { return BUILD[current.kind](current.item); }
   // re-draw only the booking card after a date / guest / room change (the gallery and reviews stay as they are)
   function drawCard() {
     var page = current && doc.getElementById(current.pageId), old = page && page.querySelector('.mk-aside'); if (!old) return;
-    var tmp = doc.createElement('div'); tmp.innerHTML = (current.kind === 'hotel' ? hotelHtml(current.item, current.room) : tripHtml(current.item)).html;
+    var tmp = doc.createElement('div'); tmp.innerHTML = build().html;
     old.replaceWith(tmp.querySelector('.mk-aside'));
   }
   function mount(kind, pageId, item, section, name, opts) {
@@ -361,7 +489,9 @@
   }
   function copyLink() { try { navigator.clipboard.writeText(location.href).then(function () { toast(t('rdCopied', 'Link copied'), 'success'); }, function () { toast(location.href); }); } catch (e) { toast(location.href); } }
   function onClick(e) {
-    var page = e.currentTarget, el = e.target.closest('[data-tab],[data-dot],[data-a]'); if (!el) return;
+    var page = e.currentTarget, track = e.target.closest('[data-track]');
+    if (track) { dsTrack(page.dataset.rid, track.dataset.track); return; }
+    var el = e.target.closest('[data-tab],[data-dot],[data-a]'); if (!el) return;
     if (el.dataset.tab !== undefined) {
       var sec = el.closest('.mk-sec');
       sec.querySelectorAll('.mk-tab').forEach(function (b) { b.classList.toggle('is-active', b === el); });
@@ -374,8 +504,13 @@
       m.querySelectorAll('.mk-room__dot').forEach(function (d, j) { d.classList.toggle('is-active', j === n); });
       return;
     }
-    var a = el.dataset.a, id = current.item.id;
-    if (a === 'share') dhShare();
+    var a = el.dataset.a, id = current && current.item.id;
+    var jump = function (sel) { var n = page.querySelector(sel); if (n) window.scrollTo({ top: n.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' }); };
+    if (a === 'rx-menu') { rxTab('menu'); jump('#mk-menu'); }
+    else if (a === 'nl-events') jump('#mk-events');
+    else if (a === 'open-dest') showDestinationPage(el.dataset.id);
+    else if (a === 'open-art') showArticlePage(el.dataset.id);
+    else if (a === 'share') dhShare();
     else if (a === 'copy') copyLink();
     else if (a === 'review') reviews.openModal(current.kind, id);
     else if (a === 'checkin') datepicker.open('searchCheckIn');
@@ -387,7 +522,7 @@
     else if (a === 'pax-' || a === 'pax+') { state.tripPax = Math.max(1, Math.min(15, (state.tripPax || 2) + (a === 'pax+' ? 1 : -1))); drawCard(); }
     else if (a === 'more') { var d = el.closest('.mk-room').querySelector('.mk-room__desc'); if (d) d.hidden = !d.hidden; }
     else if (a === 'choose') selectRoom(+el.closest('.mk-room').dataset.room);
-    else if (a === 'book') { if (current.kind === 'hotel') startBooking(id, current.room); else startExcursionBooking(id); }
+    else if (a === 'book') { if (current.kind === 'hotel') startBooking(id, current.room); else if (current.kind === 'transfer') startTransferBooking(id); else startExcursionBooking(id); }
   }
 
   window.showHotelPage = function (hotelId, opts) {
@@ -403,6 +538,28 @@
     mount('excursion', 'excursionDetailPage', x, 'excursions', x.title, opts || {});
   };
 
+  function simple(fn, kind, listName, section_, title) {
+    window[fn] = function (id, opts) {
+      var x = (CATALOG[listName] || []).find(function (o) { return o.id === id; }); if (!x) return;
+      if (kind === 'transfer') state.currentTransfer = x;
+      mount(kind, kind + 'DetailPage', x, section_, title(x), opts || {});
+    };
+  }
+  simple('showTransferPage', 'transfer', 'transfers', 'transfers', function (v) { return v.vehicleType + ' ' + t('transferWord'); });
+  simple('showDestinationPage', 'destination', 'destinations', 'destinations', function (d) { return d.name; });
+  simple('showArticlePage', 'article', 'articles', 'articles', function (a) { return a.title; });
+  function wrap(fn, listName, pageId, view) {
+    var original = window[fn]; if (typeof original !== 'function') return;
+    window[fn] = function (id, opts) {
+      var out = original.call(this, id, opts || {});
+      var x = (CATALOG[listName] || []).find(function (o) { return o.id === id; }), page = doc.getElementById(pageId);
+      if (x && page) { current = null; adopt(page, view(x, page)); }
+      return out;
+    };
+  }
+  wrap('showRestaurantPage', 'restaurants', 'restaurantDetailPage', restaurantView);
+  wrap('showNightlifePage', 'nightlife', 'nightlifeDetailPage', nightlifeView);
+
   // the date picker and guests dialog report back through these two; refresh the card when they do
   ['updateDateDisplays', 'updateGuestDisplay'].forEach(function (name) {
     var f = search[name];
@@ -411,7 +568,7 @@
   // language / currency / live catalog refresh
   function watch() {
     if (!current || !doc.getElementById(current.pageId)) return;
-    var list = current.kind === 'hotel' ? CATALOG.hotels : CATALOG.excursions.concat(CATALOG.packages || []);
+    var list = current.kind === 'excursion' ? CATALOG.excursions.concat(CATALOG.packages || []) : CATALOG[current.kind + 's'];
     var item = list.find(function (x) { return x.id === current.item.id; }); if (item) current.item = item;
     if (signature() !== current.sig) { var y = window.scrollY; draw(); window.scrollTo(0, y); }
     onScroll();

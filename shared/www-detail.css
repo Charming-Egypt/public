@@ -177,3 +177,15 @@ html[data-site="www"] #mainApp .page.mk-page:not(#homePage) { padding-top: 80px;
 /* support button as in the mock-up */
 html.mk-on[data-site="www"] .wj-help { background: #1B1C53 !important; color: #FF5600 !important; border: 0 !important; width: 54px !important; height: 54px !important; right: 24px; left: auto; inset-inline: auto 24px; bottom: 24px; box-shadow: 0 10px 24px rgba(22,22,79,.35) !important; }
 html.mk-on[dir="rtl"][data-site="www"] .wj-help { inset-inline: auto 24px; }
+
+/* ---- other detail pages ---- */
+html[data-site="www"] .mk-page a.mk-continue { text-decoration: none; }
+html[data-site="www"] .mk-page a.mk-ico { text-decoration: none; }
+html[data-site="www"] .mk-page .mk-bk-actions .mk-ico svg { width: 20px; height: 20px; }
+html[data-site="www"] .mk-page .mk-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+html[data-site="www"] .mk-page .mk-more__card { padding: 0; border: 1px solid var(--mk-line); border-radius: 16px; overflow: hidden; background: var(--mk-field); color: var(--mk-ink); text-align: start; display: flex; flex-direction: column; }
+html[data-site="www"] .mk-page .mk-more__card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+html[data-site="www"] .mk-page .mk-more__card span { padding: 10px 12px; font-weight: 800; }
+html[data-site="www"] .mk-page .article-body { color: var(--mk-ink); font-size: 15px; line-height: 1.8; }
+html[data-site="www"] .mk-page > .rd, html[data-site="www"] .mk-page > .rx { background: transparent !important; padding: 0 !important; min-height: 0; }
+html[data-site="www"] .mk-page .rx-sheet { background: transparent !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; max-width: none !important; width: auto !important; position: static !important; }
