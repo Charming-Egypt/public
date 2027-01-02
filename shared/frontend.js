@@ -46,6 +46,8 @@ function dsOffCss() {
   const off = { excursions: !SHOW_EXCURSIONS, transfers: !SHOW_TRANSFERS, packages: !SHOW_PACKAGES, nightlife: !SHOW_NIGHTLIFE, photographers: !SHOW_PHOTOGRAPHERS, restaurants: !SHOW_RESTAURANTS };
   const r = [];
   for (const [k, o] of Object.entries(off)) if (o) r.push(`[onclick*="nav.go('${k}')"]:not([data-slot-home]),[data-page="${k}"]:not([data-slot-home]),a[href="/${k}/"]:not([data-slot-home]){display:none!important}`);
+  // www home "browse by activity": drop the whole tile, not just its link, so no empty slot is left
+  for (const [k, o] of Object.entries(off)) if (o) r.push(`.wm-cat-row li:has(> a[href="/${k}/"]){display:none!important}`);
   if (off.excursions) r.push('#searchTabExcursions,#excursionSearchForm{display:none!important}');
   if (off.transfers) r.push('#searchTabTransfers,#transferSearchForm{display:none!important}');
   if (off.excursions && off.transfers) r.push('#searchCard{display:none!important}');

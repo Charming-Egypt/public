@@ -6,3 +6,5 @@
 - القسم المقفول مبقاش بيسيب مكان فاضي في "تصفح حسب النشاط".
 
 ملفات معدلة: shared/www-detail.js ، shared/www-detail.css ، shared/www-v2.js ، shared/site-www-redesign.css ، src/www/home.html ، shared/data/lang/*.json
+- الرئيسية: المطاعم والحياة الليلية جنب بعض على الشاشات الكبيرة، وفوق بعض على الموبايل.
+- إصلاح: القسم المقفول كان بيسيب مكان فاضي في وضع الموقع الكامل.

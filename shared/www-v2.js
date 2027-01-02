@@ -183,6 +183,7 @@
     if (nb) nb.hidden = !nl.length;
     if (eat) eat.hidden = !r.length;
     if (dine) dine.hidden = !r.length && !nl.length;
+    var inn = $('.wv-dine-in'); if (inn) inn.classList.toggle('solo', !nl.length || !r.length);
   }
 
   function renderJournal() {
