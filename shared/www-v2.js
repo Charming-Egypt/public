@@ -167,18 +167,22 @@
     }).join('');
   }
 
+  function placeCard(kind, x, meta) {
+    var name = loc(x.name || x.title);
+    return '<li><a class="wv-pc" href="' + href(kind, x.id) + '"><span class="wv-pc-ph">' + picture(pick(x) || (typeof PLACEHOLDER_IMG !== 'undefined' ? PLACEHOLDER_IMG : '')) + '</span><span class="wv-pc-b"><b>' + esc(name) + '</b>' +
+      meta.filter(Boolean).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</span></a></li>';
+  }
+  function loc(v) { return v && typeof v === 'object' ? (v[I18N.get()] || v.en || v.ar || '') : (v || ''); }
   function renderEat() {
     var ul = $('#wvEatList'); if (!ul || !catalogOK()) return;
-    var r = (CATALOG.restaurants || []).slice(0, 6);
-    ul.innerHTML = r.map(function (x) {
-      return '<li><a href="' + href('restaurants', x.id) + '"><span class="wv-r-n">' + esc(x.name) + '</span><span class="wv-r-c">' + esc(x.cuisine || '') + '</span><span class="wv-r-l">' + esc(firstPart(x.location)) + '</span></a></li>';
-    }).join('');
-    var nl = (CATALOG.nightlife || []).slice(0, 5), ul2 = $('#wvNightList'), nb = $('#wvNight');
-    if (ul2) ul2.innerHTML = nl.map(function (x) {
-      return '<li><a href="' + href('nightlife', x.id) + '"><span class="wv-r-n">' + esc(x.name || x.title) + '</span><span class="wv-r-l">' + esc(firstPart(x.location)) + '</span></a></li>';
-    }).join('');
+    var on = function (k) { return k === 'r' ? typeof SHOW_RESTAURANTS === 'undefined' || SHOW_RESTAURANTS : typeof SHOW_NIGHTLIFE === 'undefined' || SHOW_NIGHTLIFE; };
+    var r = on('r') ? (CATALOG.restaurants || []).slice(0, 4) : [];
+    ul.innerHTML = r.map(function (x) { return placeCard('restaurants', x, [loc(x.cuisine), firstPart(loc(x.location))]); }).join('');
+    var nl = on('n') ? (CATALOG.nightlife || []).slice(0, 4) : [], ul2 = $('#wvNightList'), nb = $('#wvNight'), eat = $('.wv-eat'), dine = $('#dine');
+    if (ul2) ul2.innerHTML = nl.map(function (x) { return placeCard('nightlife', x, [firstPart(loc(x.location))]); }).join('');
     if (nb) nb.hidden = !nl.length;
-    var inn = $('.wv-dine-in'); if (inn) inn.classList.toggle('solo', !nl.length);
+    if (eat) eat.hidden = !r.length;
+    if (dine) dine.hidden = !r.length && !nl.length;
   }
 
   function renderJournal() {

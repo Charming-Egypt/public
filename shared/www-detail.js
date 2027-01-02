@@ -124,7 +124,6 @@
       '<h1 class="mk-h1">' + E(name) + (hasRating(x) ? I.star + '<b>' + ratingNum(x) + '</b>' : '') + '</h1>' +
       '<div class="mk-actions">' +
       '<button type="button" class="mk-act" data-a="share">' + I.share + E(L('share')) + '</button>' +
-      '<a class="mk-act" href="/contact/">' + I.phone + E(L('contact')) + '</a>' +
       (noFav ? '' : '<button type="button" class="mk-act ds-fav' + (fav ? ' is-on' : '') + '" data-fav="' + E(x.id) + '" data-a="fav" aria-pressed="' + fav + '">' + I.add + E(L('save')) + '</button>') +
       '</div></section>';
   }
@@ -152,7 +151,7 @@
   }
   function field(label, value, icon, action) {
     var tag = action ? 'button type="button" data-a="' + action + '"' : 'div';
-    return '<div class="mk-field"><div class="mk-field__label">' + E(label) + '</div><' + tag + ' class="mk-field__box"><span class="mk-field__val" title="' + E(value) + '">' + E(value) + '</span>' + icon + '</' + (action ? 'button' : 'div') + '></div>';
+    return '<div class="mk-field' + (String(value).length > 14 ? ' is-wide' : '') + '"><div class="mk-field__label">' + E(label) + '</div><' + tag + ' class="mk-field__box"><span class="mk-field__val" title="' + E(value) + '">' + E(value) + '</span>' + icon + '</' + (action ? 'button' : 'div') + '></div>';
   }
   // booking is on for an item in full mode, or in hybrid mode when its owner has activated it
   function canBook(x) { return !guideOn() || dsBookable(x && x.id); }
@@ -160,21 +159,36 @@
   function icoBtn(action, icon) { return '<button type="button" class="mk-ico" data-a="' + action + '" aria-label="' + E(L(action)) + '" title="' + E(L(action)) + '">' + icon + '</button>'; }
   function cardActions(main, side) { return '<div class="mk-bk-actions">' + (side || icoBtn('copy', I.copy)) + main + icoBtn('share', I.share) + '</div>'; }
   function mainBtn(action, label) { return '<button type="button" class="mk-continue" data-a="' + action + '">' + E(label) + '</button>'; }
-  function contactBtn() { return '<a class="mk-continue" href="/contact/">' + E(L('contact')) + '</a>'; }
   function bookingCard(name, fields, price) {
     return '<aside class="mk-aside"><div class="mk-booking">' + cardHead(name) + '<div class="mk-fields">' + fields + '</div><div class="mk-price">' + price + '</div>' +
       cardActions(mainBtn('book', L('cont'))) + '</div></aside>';
   }
+  // first whole sentence that is short enough for the card; the full text is in the About section
+  function shortText(list) {
+    for (var i = 0; i < list.length; i++) {
+      var s = String(list[i] || '').replace(/\s+/g, ' ').trim();
+      if (!s) continue;
+      if (s.length <= 120) return s;
+      var first = s.match(/^.*?[.!؟?](?=\s|$)/);
+      if (first && first[0].length <= 120) return first[0];
+    }
+    return '';
+  }
+  // the item's own way to reach it (never a "contact us")
+  function callBtn(phone) { var tel = String(phone || '').replace(/[^\d+]/g, ''); return tel ? '<a class="mk-continue" href="tel:' + E(tel) + '">' + E(L('call')) + '</a>' : ''; }
   // same card when the item cannot be booked: facts about the item itself, no dates, guests or price
   function infoCard(x, name, facts4, tags, o) {
     o = o || {};
-    var text = String(o.text || loc(x.tagline) || loc(x.description) || loc(x.fullDescription)).trim();
+    var text = shortText([o.text, loc(x.tagline), loc(x.description), loc(x.fullDescription)]);
     var rows = facts4.filter(function (f) { return f[1] !== '' && f[1] != null; }).slice(0, 4);
+    // a half-width box left alone takes the whole row
+    var half = rows.filter(function (f) { return String(f[1]).length <= 14; });
+    var lone = half.length % 2 ? half[half.length - 1] : null;
     return '<aside class="mk-aside"><div class="mk-booking mk-booking--info">' + cardHead(name) +
-      (text ? '<p class="mk-bk-text' + (rows.length > 2 ? '' : ' is-long') + '">' + E(text) + '</p>' : '') +
-      '<div class="mk-fields">' + rows.map(function (f) { return field(f[0], f[1], f[2], f[3]); }).join('') + '</div>' +
-      '<div class="mk-bk-tags">' + (tags || []).filter(Boolean).slice(0, 6).map(function (g) { return '<span class="mk-badge">' + E(g) + '</span>'; }).join('') + '</div>' +
-      cardActions(o.main || contactBtn(), o.side) + '</div></aside>';
+      (text ? '<p class="mk-bk-text">' + E(text) + '</p>' : '') +
+      '<div class="mk-fields">' + rows.map(function (f) { var h = field(f[0], f[1], f[2], f[3]); return f === lone ? h.replace('class="mk-field"', 'class="mk-field is-wide"') : h; }).join('') + '</div>' +
+      '<div class="mk-bk-tags">' + (tags || []).filter(Boolean).slice(0, 4).map(function (g) { return '<span class="mk-badge">' + E(g) + '</span>'; }).join('') + '</div>' +
+      cardActions(o.main || '', o.side) + '</div></aside>';
   }
 
   /* ---------- hotel ---------- */
@@ -236,7 +250,8 @@
 
     var card;
     if (guide) {
-      card = infoCard(h, h.name, [[L('category'), cat, I.tag], [L('rating'), hasRating(h) ? ratingNum(h) : '', I.star], [L('roomsN'), rooms.length || '', I.door], [L('address'), h.location, I.pin, h.location || h.coordinates ? 'map' : '']], h.amenities);
+      card = infoCard(h, h.name, [[L('category'), cat, I.tag], [L('rating'), hasRating(h) ? ratingNum(h) : '', I.star], [L('address'), h.location, I.pin, h.location || h.coordinates ? 'map' : '']], h.amenities,
+        { main: h.location || h.coordinates ? mainBtn('map', L('map')) : callBtn(h.phone) });
     } else {
       var s = search.stay(), est = estimatedHotelPricePerNight(h);
       var price = room ? room.price : est.perNight;
@@ -277,7 +292,7 @@
 
     var card;
     if (guide) {
-      card = infoCard(x, x.title, [[L('duration'), x.duration, I.clock], [L('schedule'), t('dailyLabel'), I.cal], [L('category'), cat, I.tag], [L('meeting'), meet, I.pin, 'map']], inc);
+      card = infoCard(x, x.title, [[L('duration'), x.duration, I.clock], [L('category'), cat, I.tag], [L('meeting'), meet, I.pin, 'map']], inc, { main: mainBtn('map', L('map')) });
     } else {
       var pack = pkgByPackage(x), n = pack ? pkgPeople(x) : Math.min(15, state.tripPax || 2), date = search.selectedCheckIn || utils.addDays(utils.todayIso(), 1);
       card = bookingCard(x.title,
@@ -372,8 +387,7 @@
       '<section class="mk-card mk-sec" id="mk-menu"><div class="rx-sheet" data-slot="tabs"></div></section>'];
     var side = tel ? '<a class="mk-ico" data-track="call" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
     var main = url ? '<a class="mk-continue" data-track="directions" target="_blank" rel="noopener" href="' + E(url) + '">' + E(L('dir')) + '</a>' : mainBtn('rx-menu', L('menu'));
-    var dishes = (r.menu || []).reduce(function (n, m) { return n + ((m && m.items) || []).length; }, 0);
-    var card = infoCard(r, r.name, [[L('hours'), r.openHours, I.clock], [L('cuisine'), r.cuisine, I.tag], [L('level'), lvl, I.tag], [L('menu'), dishes || '', I.next, 'rx-menu']], r.features || r.amenities, { main: main, side: side });
+    var card = infoCard(r, r.name, [[L('hours'), r.openHours, I.clock], [L('cuisine'), r.cuisine, I.tag], [L('level'), lvl, I.tag]], r.features || r.amenities, { main: main, side: side });
     return { title: r.name, star: hasRating(r) ? ratingNum(r) : '', imgs: imgs, cls: 'restaurant-lux rd rx',
       nav: [['mk-about', L('about')], ['rx:menu', L('menu')], ['rx:reviews', L('reviews')], ['rx:address', L('address')]],
       html: layout(imgs, r, r.name, ['Discover Sharm', kind], secs, card),
@@ -388,7 +402,7 @@
     var nav = [['mk-about', L('about')], ['mk-events', L('events')]];
     if (place || v.coordinates) { secs.push(section('mk-map-sec', L('map'), mapBlock(v, name + ', ' + place, '<p><b>' + E(place) + '</b></p>'))); nav.push(['mk-map-sec', L('map')]); }
     var side = tel ? '<a class="mk-ico" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
-    var card = infoCard(v, name, [[L('address'), place, I.pin], [L('phone'), phone, I.phone], [L('events'), (v.events || []).length || '', I.cal, 'nl-events'], [L('map'), url ? L('openMaps') : '', I.ext, 'map']], [],
+    var card = infoCard(v, name, [[L('address'), place, I.pin], [L('phone'), phone, I.phone]], [],
       { text: text, main: mainBtn('nl-events', L('events')), side: side });
     return { title: name, star: '', imgs: imgs, cls: 'rd', nav: nav, html: layout(imgs, v, name, ['Discover Sharm', L('night')], secs, card, true), keep: { events: [events] } };
   }
@@ -415,18 +429,18 @@
       return '<div class="mk-room"><div class="mk-room__media"><img class="is-active" alt="' + E(loc(p.name)) + '" loading="lazy" referrerpolicy="no-referrer" src="' + E(getImageUrl(p.image || imgs[0])) + '"></div><div>' +
         '<h3 class="mk-room__title">' + E(loc(p.name)) + '</h3><div class="mk-badges"><span class="mk-badge">' + E(phMoney(p.price)) + '</span></div>' +
         '<div class="mk-opts">' + feats.map(function (f) { return '<div class="mk-opt"><span>' + I.check + '</span>' + E(f) + '</div>'; }).join('') + '</div>' +
-        '<div class="mk-room__btns">' + (can ? '<button type="button" class="mk-btn-info mk-choose" data-a="ph-book" data-v="' + E(v.id) + '" data-id="' + E(p.id) + '">' + E(lblBook) + '</button>' : '<a class="mk-btn-info" href="/contact/">' + E(L('contact')) + '</a>') + '</div></div></div>';
+        '<div class="mk-room__btns">' + (can ? '<button type="button" class="mk-btn-info mk-choose" data-a="ph-book" data-v="' + E(v.id) + '" data-id="' + E(p.id) + '">' + E(lblBook) + '</button>' : (wa ? '<a class="mk-btn-info" target="_blank" rel="noopener" href="https://wa.me/' + E(wa) + '">' + E(t('phgChat', 'Chat')) + '</a>' : '')) + '</div></div></div>';
     }).join('') : '<p class="mk-about-text">' + E(t('phgNoPackages', 'Packages will be available soon.')) + '</p>');
     add('mk-why', t('phgWhy', 'Why Choose {name}?').replace('{name}', name.split(/\s+/)[0]), '<div class="mk-vibes">' +
       [['📷', t('phgW1', 'Professional Quality')], ['⏱️', t('phgW2', 'On-Time Service')], ['💰', t('phgW3', 'Affordable Prices')], ['💙', t('phgW4', '100% Customer Satisfaction')]].map(function (w) { return '<div class="mk-vibe"><div class="mk-vibe__ico">' + w[0] + '</div><div class="mk-vibe__label">' + E(w[1]) + '</div></div>'; }).join('') + '</div>');
     var revs = page.querySelector('#phRevList');
     add('mk-reviews', L('reviews'), '<div data-slot="revs"></div><a class="mk-btn-info" href="/reviews/">' + E(t('phgViewAll', 'View All')) + '</a>');
     var side = tel ? '<a class="mk-ico" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
-    var chat = wa ? '<a class="mk-continue" target="_blank" rel="noopener" href="https://wa.me/' + E(wa) + '">' + E(t('phgChat', 'Chat')) + '</a>' : contactBtn();
+    var chat = wa ? '<a class="mk-continue" target="_blank" rel="noopener" href="https://wa.me/' + E(wa) + '">' + E(t('phgChat', 'Chat')) + '</a>' : '';
     var card = can
       ? sideCard(name, field(lblExp, yrs ? yrs + '+' : '—', I.clock) + field(L('rating'), hasRating(v) ? ratingNum(v) : '—', I.star) + field(lblPk, pk.length || '—', I.tag, 'ph-pkgs') + field(L('address'), place || '—', I.pin),
         from ? '<small>' + E(t('fromLabel', 'From')) + ' </small>' + E(phMoney(from)) : '', mainBtn('ph-pkgs', lblBook), side)
-      : infoCard(v, name, [[lblExp, yrs ? yrs + '+' : '', I.clock], [L('rating'), hasRating(v) ? ratingNum(v) : '', I.star], [lblPk, pk.length || '', I.tag, 'ph-pkgs'], [L('address'), place, I.pin]], [], { text: tagline || text, main: chat, side: side });
+      : infoCard(v, name, [[lblExp, yrs ? yrs + '+' : '', I.clock], [L('rating'), hasRating(v) ? ratingNum(v) : '', I.star], [L('address'), place, I.pin]], [], { text: tagline || text, main: chat, side: side });
     return { title: name, star: hasRating(v) ? ratingNum(v) : '', imgs: imgs, cls: 'rd ph-mk', nav: nav, html: layout(imgs, v, name, ['Discover Sharm', role], secs, card), keep: { revs: [revs] } };
   }
 
