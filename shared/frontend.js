@@ -2199,6 +2199,7 @@ async function initHeroSlides() {
     const key = imgs.join('|'); if (!imgs.length || key === shown) return; shown = key;
     let box = hero.querySelector('.wh-slides'); if (box) box.remove();
     box = document.createElement('div'); box.className = 'wh-slides';
+    window.DS_HERO_IMAGES = imgs; if (window.DS_onHeroImages) window.DS_onHeroImages();   // www light theme shows them inside its own slider
     box.innerHTML = imgs.map((u, i) => `<div class="wh-slide${i ? '' : ' on'}" style="background-image:url('${String(u).replace(/'/g, '%27')}')"></div>`).join('');
     hero.insertBefore(box, hero.firstChild); hero.classList.add('has-slides');
     clearInterval(hero._slideTimer);
@@ -2214,7 +2215,7 @@ async function initHeroSlides() {
     const imgs = (hj.images || []).filter(Boolean).slice(0, 5);
     try { localStorage.setItem('ds_hero', JSON.stringify(imgs)); } catch (e) { }
     clearTimeout(guard);
-    if (!imgs.length) { shown = ''; const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); dflt(); } else { hero.classList.remove('hero-default'); run(imgs); }
+    if (!imgs.length) { shown = ''; window.DS_HERO_IMAGES = []; if (window.DS_onHeroImages) window.DS_onHeroImages(); const b = hero.querySelector('.wh-slides'); if (b) b.remove(); hero.classList.remove('has-slides'); clearInterval(hero._slideTimer); dflt(); } else { hero.classList.remove('hero-default'); run(imgs); }
   } catch (e) { if (!shown) dflt(); }
 }
 

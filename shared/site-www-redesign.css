@@ -952,8 +952,10 @@ html[data-site="www"]:not([data-theme="dark"]) .g-arrow:hover { filter: brightne
 html[data-site="www"]:not([data-theme="dark"]) .g-arrow:active { transform: translateY(-50%) scale(.96); }
 html[data-site="www"]:not([data-theme="dark"]) .g-arrow--prev { inset-inline-start: 0; border-radius: 0 32px 32px 0; }
 html[data-site="www"]:not([data-theme="dark"]) .g-arrow--next { inset-inline-end: 0; border-radius: 32px 0 0 32px; }
-html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) .g-arrow--prev { border-radius: 32px 0 0 32px; }
-html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) .g-arrow--next { border-radius: 0 32px 32px 0; }
+/* the slider keeps one direction in every language: its position is computed left-to-right, so an RTL track showed the wrong slide and inward-pointing arrows */
+html[data-site="www"]:not([data-theme="dark"]) :is(.wj-slider, .wj-dots) { direction: ltr; }
+html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) .g-arrow--prev { left: 0; right: auto; border-radius: 0 32px 32px 0; }
+html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) .g-arrow--next { right: 0; left: auto; border-radius: 32px 0 0 32px; }
 html[data-site="www"]:not([data-theme="dark"]) .g-arrow svg { width: 22px; height: 22px; }
 html[data-site="www"]:not([data-theme="dark"]) #whHero.is-moving .g-arrow { border-radius: 50%; transform: translateY(-50%) scale(.96); }
 html[data-site="www"]:not([data-theme="dark"]) .wj-dots { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); display: none; gap: 7px; padding: 6px 11px; border-radius: 100px; background: rgba(22, 22, 79, .35); backdrop-filter: blur(6px); z-index: 15; }
@@ -969,13 +971,20 @@ html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-form .ds-cells { disp
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > * { flex: 1 1 0; min-width: 0; }
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > .ds-cell-wrap { display: flex; }
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells .ds-cell { height: 90px; min-height: 90px; box-shadow: inset 0 .5px 1px #fff, inset 0 -.5px 1px rgba(0, 0, 0, .15), 0 4px 10px rgba(22, 22, 79, .06) !important; padding-inline: 3.15rem .6rem; gap: 5px; }
-html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells .ds-label { font-size: 14px; color: rgb(120, 141, 169); font-weight: 400; }
+html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells .ds-label { align-self: flex-start; font-size: 14px; color: rgb(120, 141, 169); font-weight: 400; }
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells .ds-value, html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells .ds-select-text { font-size: 16px; font-weight: 600; color: rgb(22, 22, 79); }
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > :last-child { --r: 12px; --s: 40px; --a: 50deg; --p: 50%; border-radius: 12px !important; padding-inline-end: 2.4rem;
   --mask-m: , #000 calc(100% - 1px), #00000000; --mask-r: var(--r) at calc(100% - var(--r)); --mask-d: (var(--s) + var(--r)) * cos(var(--a));
   -webkit-mask: radial-gradient(var(--mask-r) calc(var(--p) + var(--mask-d)) var(--mask-m)), radial-gradient(var(--mask-r) calc(var(--p) - var(--mask-d)) var(--mask-m)), radial-gradient(var(--s) at calc(100% + sin(var(--a)) * var(--s)) var(--p), #00000000 100%, #000 calc(100% + 1px)) calc(var(--r) * (sin(var(--a)) - 1)) 0 no-repeat, linear-gradient(#000 calc(var(--p) - var(--mask-d)), #00000000 0 calc(var(--p) + var(--mask-d)), #000 0);
   mask: radial-gradient(var(--mask-r) calc(var(--p) + var(--mask-d)) var(--mask-m)), radial-gradient(var(--mask-r) calc(var(--p) - var(--mask-d)) var(--mask-m)), radial-gradient(var(--s) at calc(100% + sin(var(--a)) * var(--s)) var(--p), #00000000 100%, #000 calc(100% + 1px)) calc(var(--r) * (sin(var(--a)) - 1)) 0 no-repeat, linear-gradient(#000 calc(var(--p) - var(--mask-d)), #00000000 0 calc(var(--p) + var(--mask-d)), #000 0); }
-html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > :last-child { -webkit-mask: none; mask: none; }
+/* RTL: mirror the big corner (first cell sits on the right) and the button notch (last cell sits on the left) */
+html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > :first-child { border-radius: 12px 45px 45px 12px; }
+html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > :last-child { --mask-r: var(--r) at var(--r);
+  -webkit-mask: radial-gradient(var(--mask-r) calc(var(--p) + var(--mask-d)) var(--mask-m)), radial-gradient(var(--mask-r) calc(var(--p) - var(--mask-d)) var(--mask-m)), radial-gradient(var(--s) at calc(0% - sin(var(--a)) * var(--s)) var(--p), #00000000 100%, #000 calc(100% + 1px)) calc(var(--r) * (1 - sin(var(--a)))) 0 no-repeat, linear-gradient(#000 calc(var(--p) - var(--mask-d)), #00000000 0 calc(var(--p) + var(--mask-d)), #000 0);
+  mask: radial-gradient(var(--mask-r) calc(var(--p) + var(--mask-d)) var(--mask-m)), radial-gradient(var(--mask-r) calc(var(--p) - var(--mask-d)) var(--mask-m)), radial-gradient(var(--s) at calc(0% - sin(var(--a)) * var(--s)) var(--p), #00000000 100%, #000 calc(100% + 1px)) calc(var(--r) * (1 - sin(var(--a)))) 0 no-repeat, linear-gradient(#000 calc(var(--p) - var(--mask-d)), #00000000 0 calc(var(--p) + var(--mask-d)), #000 0); }
+@media (max-width: 1023px) { html[dir="rtl"][data-site="www"]:not([data-theme="dark"]) #whHero .ds-cells > :first-child { border-radius: 12px; } }
+/* the light theme shows the admin hero pictures as slides of .wj-slider, not as a separate fading layer */
+html[data-site="www"]:not([data-theme="dark"]) #whHero > .wh-slides { display: none; }
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-search-card .ds-form .ds-submit { position: absolute !important; top: 50%; inset-inline-end: 0; transform: translateY(-50%); width: 64px !important; height: 64px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; background: var(--jp-btn) !important; box-shadow: var(--jp-btnsh), 0 8px 18px rgba(255, 86, 0, .32) !important; z-index: 5; display: flex; align-items: center; justify-content: center; }
 html[data-site="www"]:not([data-theme="dark"]) #whHero .ds-search-card .ds-form .ds-submit:hover { transform: translateY(-50%) scale(1.04); }
 html[data-site="www"]:not([data-theme="dark"]) #whHero #searchCard .ds-submit i { display: none !important; }

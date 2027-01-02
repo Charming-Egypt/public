@@ -387,9 +387,12 @@
     } catch (e) { }
     return out.slice(0, 3);
   }
+  function adminHero() { return (window.DS_HERO_IMAGES || []).filter(Boolean).slice(0, 5); }
+  window.DS_onHeroImages = function () { try { initHero(); } catch (e) { console.warn('www-v2 hero', e); } };
   function initHero() {
-    var hero = $('#whHero'), bg = $('#heroBgImage'); if (!hero || !bg) return;
+    var hero = $('#whHero'); if (!hero) return;
     var S = hero.__wj = hero.__wj || { sig: null, index: 1, busy: false, timer: 0, N: 0 };
+    var bg = S.bg = S.bg || $('#heroBgImage'); if (!bg) return;   // kept by reference: the static slide leaves the DOM when admin pictures replace it
     if (!S.slider) {
       S.slider = doc.createElement('div'); S.slider.className = 'wj-slider';
       S.track = doc.createElement('div'); S.track.className = 'wj-track'; S.slider.appendChild(S.track);
@@ -403,12 +406,13 @@
       S.track.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform' && S.busy) end(); });
       window.addEventListener('resize', function () { if (!S.busy) place(false); });
       doc.addEventListener('keydown', function (e) { if (!hero.offsetParent || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
-      new MutationObserver(function () { $$('.wj-clone-first img', S.track).forEach(function (i) { i.src = bg.src; }); }).observe(bg, { attributes: true, attributeFilter: ['src'] });
+      new MutationObserver(function () { if (!S.admin) $$('.wj-clone-first img', S.track).forEach(function (i) { i.src = bg.src; }); }).observe(bg, { attributes: true, attributeFilter: ['src'] });
     }
-    var srcs = heroSources().filter(function (u) { return u !== bg.getAttribute('src'); });
-    var sig = srcs.join('|'); if (sig === S.sig) return; S.sig = sig;
-    var slides = [S.first].concat(srcs.map(function (u) {
-      var d = doc.createElement('div'); d.className = 'wj-slide'; d.innerHTML = '<div class="wj-frame"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + esc(u) + '"></div>';
+    var admin = adminHero(), srcs = heroSources().filter(function (u) { return u !== bg.getAttribute('src') && admin.indexOf(u) < 0; });
+    srcs = admin.concat(srcs);   // admin hero pictures come first and replace the static photo; catalog photos follow
+    var sig = admin.length + ':' + srcs.join('|'); if (sig === S.sig) return; S.sig = sig; S.admin = admin.length > 0;
+    var slides = (S.admin ? [] : [S.first]).concat(srcs.map(function (u) {
+      var d = doc.createElement('div'); d.className = 'wj-slide'; d.innerHTML = '<div class="wj-frame"><img alt="" referrerpolicy="no-referrer" src="' + esc(u) + '"></div>';
       $('img', d).addEventListener('error', function () { S.sig = ''; d.remove(); srcs.splice(srcs.indexOf(u), 1); rebuild(slides.filter(function (x) { return x !== d; })); });
       return d;
     }));
