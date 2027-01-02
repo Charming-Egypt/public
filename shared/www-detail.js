@@ -154,15 +154,27 @@
     var tag = action ? 'button type="button" data-a="' + action + '"' : 'div';
     return '<div class="mk-field"><div class="mk-field__label">' + E(label) + '</div><' + tag + ' class="mk-field__box"><span class="mk-field__val" title="' + E(value) + '">' + E(value) + '</span>' + icon + '</' + (action ? 'button' : 'div') + '></div>';
   }
-  function bookingCard(isHotel, fields, price) {
-    var other = isHotel ? ['/excursions/', L('trip'), true] : ['/hotels/', L('hotel'), SHOW_HOTELS];
-    var me = '<span class="mk-bk-tab is-active">' + E(isHotel ? L('hotel') : L('trip')) + '</span>';
-    var link = other[2] ? '<a class="mk-bk-tab" href="' + other[0] + '">' + E(other[1]) + '</a>' : '';
-    return '<aside class="mk-aside"><div class="mk-booking"><div class="mk-bk-tabs">' + (isHotel ? link + me : me + link) + '</div>' +
-      '<div class="mk-fields">' + fields + '</div><div class="mk-price">' + price + '</div>' +
-      '<div class="mk-bk-actions"><button type="button" class="mk-ico" data-a="copy" aria-label="' + E(L('copy')) + '" title="' + E(L('copy')) + '">' + I.copy + '</button>' +
-      '<button type="button" class="mk-continue" data-a="book">' + E(L('cont')) + '</button>' +
-      '<button type="button" class="mk-ico" data-a="share" aria-label="' + E(L('share')) + '" title="' + E(L('share')) + '">' + I.share + '</button></div></div></aside>';
+  // booking is on for an item in full mode, or in hybrid mode when its owner has activated it
+  function canBook(x) { return !guideOn() || dsBookable(x && x.id); }
+  function cardHead(name) { return '<div class="mk-bk-title" title="' + E(name) + '">' + E(name) + '</div>'; }
+  function icoBtn(action, icon) { return '<button type="button" class="mk-ico" data-a="' + action + '" aria-label="' + E(L(action)) + '" title="' + E(L(action)) + '">' + icon + '</button>'; }
+  function cardActions(main, side) { return '<div class="mk-bk-actions">' + (side || icoBtn('copy', I.copy)) + main + icoBtn('share', I.share) + '</div>'; }
+  function mainBtn(action, label) { return '<button type="button" class="mk-continue" data-a="' + action + '">' + E(label) + '</button>'; }
+  function contactBtn() { return '<a class="mk-continue" href="/contact/">' + E(L('contact')) + '</a>'; }
+  function bookingCard(name, fields, price) {
+    return '<aside class="mk-aside"><div class="mk-booking">' + cardHead(name) + '<div class="mk-fields">' + fields + '</div><div class="mk-price">' + price + '</div>' +
+      cardActions(mainBtn('book', L('cont'))) + '</div></aside>';
+  }
+  // same card when the item cannot be booked: facts about the item itself, no dates, guests or price
+  function infoCard(x, name, facts4, tags, o) {
+    o = o || {};
+    var text = String(o.text || loc(x.tagline) || loc(x.description) || loc(x.fullDescription)).trim();
+    var rows = facts4.filter(function (f) { return f[1] !== '' && f[1] != null; }).slice(0, 4);
+    return '<aside class="mk-aside"><div class="mk-booking mk-booking--info">' + cardHead(name) +
+      (text ? '<p class="mk-bk-text' + (rows.length > 2 ? '' : ' is-long') + '">' + E(text) + '</p>' : '') +
+      '<div class="mk-fields">' + rows.map(function (f) { return field(f[0], f[1], f[2], f[3]); }).join('') + '</div>' +
+      '<div class="mk-bk-tags">' + (tags || []).filter(Boolean).slice(0, 6).map(function (g) { return '<span class="mk-badge">' + E(g) + '</span>'; }).join('') + '</div>' +
+      cardActions(o.main || contactBtn(), o.side) + '</div></aside>';
   }
 
   /* ---------- hotel ---------- */
@@ -182,7 +194,7 @@
     return out;
   }
   function hotelHtml(h, roomIdx) {
-    var guide = window.DS_GUIDE, rooms = h.rooms || [], room = rooms[roomIdx];
+    var guide = !canBook(h), rooms = h.rooms || [], room = rooms[roomIdx];
     var imgs = (h.images && h.images.length ? h.images : [h.image]).filter(Boolean);
     var cat = h.category ? hotels.categoryLabel(h.category) : '';
     var G = amenityGroups(h.amenities || []);
@@ -222,11 +234,13 @@
     var docs = docsBlock(h); if (docs) { secs.push(docs); nav.push(['mk-docs', L('docs')]); }
     secs.push(reviewsBlock('hotel', h.id)); nav.push(['mk-reviews', L('reviews')]);
 
-    var card = '';
-    if (!guide) {
+    var card;
+    if (guide) {
+      card = infoCard(h, h.name, [[L('category'), cat, I.tag], [L('rating'), hasRating(h) ? ratingNum(h) : '', I.star], [L('roomsN'), rooms.length || '', I.door], [L('address'), h.location, I.pin, h.location || h.coordinates ? 'map' : '']], h.amenities);
+    } else {
       var s = search.stay(), est = estimatedHotelPricePerNight(h);
       var price = room ? room.price : est.perNight;
-      card = bookingCard(true,
+      card = bookingCard(h.name,
         field(L('checkin'), utils.formatDate(s.ci), I.cal, 'checkin') + field(L('checkout'), utils.formatDate(s.co), I.cal, 'checkout') +
         field(L('guests'), guestsText(), I.smile, 'guests') + field(L('roomsN'), state.guests.rooms || 1, I.door, 'guests') +
         field(L('nights'), s.nights, I.moon, 'checkout') + field(L('roomType'), room ? room.type : '—', I.bed, 'rooms'),
@@ -238,7 +252,7 @@
 
   /* ---------- trip / package ---------- */
   function tripHtml(x) {
-    var guide = window.DS_GUIDE;
+    var guide = !canBook(x);
     var imgs = (x.images && x.images.length ? x.images : [x.image]).filter(Boolean);
     var meet = x.meetingPoint || t('defaultMeetingPoint');
     var cat = x.packageType ? pkgLabel(x.packageType) : (x.category ? excursionsUi.categoryLabel(x.category) : '');
@@ -248,7 +262,7 @@
 
     add('mk-about', L('about'), '<p class="mk-about-text">' + E(x.fullDescription || x.description || '') + '</p>' +
       facts([[L('duration'), x.duration], [L('schedule'), t('dailyLabel')], [L('category'), cat], [L('rating'), hasRating(x) ? ratingNum(x) : '']]) +
-      '<div class="mk-trust"><span>' + I.check + E(t('freeCancellationBadge')) + '</span><span>' + I.check + E(t('instantConfirmationBadge')) + '</span><span>' + I.check + E(t('secureBookingBadge')) + '</span></div>');
+      (guide ? '' : '<div class="mk-trust"><span>' + I.check + E(t('freeCancellationBadge')) + '</span><span>' + I.check + E(t('instantConfirmationBadge')) + '</span><span>' + I.check + E(t('secureBookingBadge')) + '</span></div>'));
     add('mk-map-sec', L('map'), mapBlock(x, meet, '<p><b>' + E(L('meeting')) + '</b></p><p>' + E(meet) + '</p>'));
     if (steps.length) add('mk-program', L('program'), '<ol class="mk-steps">' + steps.map(function (s, i) {
       return '<li class="mk-step"><span class="mk-step__n">' + (i + 1) + '</span><div>' + (s.time ? '<span class="mk-badge">' + E(s.time) + '</span>' : '') + '<h3 class="mk-room__title">' + E(s.title || '') + '</h3>' + (s.description ? '<p>' + E(s.description) + '</p>' : '') + '</div></li>';
@@ -261,10 +275,12 @@
     var docs = docsBlock(x); if (docs) { secs.push(docs); nav.push(['mk-docs', L('docs')]); }
     secs.push(reviewsBlock('excursion', x.id)); nav.push(['mk-reviews', L('reviews')]);
 
-    var card = '';
-    if (!guide) {
+    var card;
+    if (guide) {
+      card = infoCard(x, x.title, [[L('duration'), x.duration, I.clock], [L('schedule'), t('dailyLabel'), I.cal], [L('category'), cat, I.tag], [L('meeting'), meet, I.pin, 'map']], inc);
+    } else {
       var pack = pkgByPackage(x), n = pack ? pkgPeople(x) : Math.min(15, state.tripPax || 2), date = search.selectedCheckIn || utils.addDays(utils.todayIso(), 1);
-      card = bookingCard(false,
+      card = bookingCard(x.title,
         field(L('date'), utils.formatDate(date), I.cal, 'date') +
         (pack ? field(L('guests'), n, I.smile) : '<div class="mk-field"><div class="mk-field__label">' + E(L('guests')) + '</div><div class="mk-field__box"><button type="button" class="mk-step-btn" data-a="pax-" aria-label="-">−</button><span class="mk-field__val">' + n + '</span><button type="button" class="mk-step-btn" data-a="pax+" aria-label="+">+</button></div></div>') +
         field(L('duration'), x.duration || '—', I.clock) + field(L('schedule'), t('dailyLabel'), I.cal) +
@@ -279,29 +295,27 @@
   function imagesOf(x) { var a = (x.images && x.images.length ? x.images : [x.image]).filter(Boolean); return a.length ? a : [PLACEHOLDER_IMG]; }
   function loc(v) { return (v && typeof v === 'object') ? (v[I18N.get()] || v.en || v.ar || '') : (v || ''); }
   function mapsUrl(x) { var c = x.coordinates; return x.google_maps_url || (c && c.lat && c.lng ? 'https://www.google.com/maps?q=' + c.lat + ',' + c.lng : ''); }
-  // info card in the booking-card style: tab title, fields, price, the main button and up to one icon on each side
-  function sideCard(tab, fields, price, main, side) {
-    return '<aside class="mk-aside"><div class="mk-booking"><div class="mk-bk-tabs"><span class="mk-bk-tab is-active">' + E(tab) + '</span></div><div class="mk-fields">' + fields + '</div>' +
-      '<div class="mk-price">' + (price || '') + '</div><div class="mk-bk-actions">' + (side ||
-      '<button type="button" class="mk-ico" data-a="copy" aria-label="' + E(L('copy')) + '" title="' + E(L('copy')) + '">' + I.copy + '</button>') +
-      main + '<button type="button" class="mk-ico" data-a="share" aria-label="' + E(L('share')) + '" title="' + E(L('share')) + '">' + I.share + '</button></div></div></aside>';
+  // info card in the booking-card style: item name, fields, price, the main button and up to one icon on each side
+  function sideCard(name, fields, price, main, side) {
+    return '<aside class="mk-aside"><div class="mk-booking">' + cardHead(name) + '<div class="mk-fields">' + fields + '</div>' +
+      '<div class="mk-price">' + (price || '') + '</div>' + cardActions(main, side) + '</div></aside>';
   }
-  function mainBtn(action, label) { return '<button type="button" class="mk-continue" data-a="' + action + '">' + E(label) + '</button>'; }
   function layout(imgs, x, name, crumbs, secs, aside, noFav) {
     return '<div class="mk-layout"><div class="mk-content">' + gallery(imgs) + titleCard(x, name, crumbs, noFav) + secs.join('') + '</div>' + aside + '</div>';
   }
 
   function transferHtml(v) {
-    var name = v.vehicleType + ' ' + t('transferWord'), secs = [], nav = [];
+    var name = v.vehicleType + ' ' + t('transferWord'), guide = !canBook(v), secs = [], nav = [];
     function add(id, label, body) { secs.push(section(id, label, body)); nav.push([id, label]); }
     add('mk-about', L('about'), '<p class="mk-about-text">' + E(v.fullDescription || v.description || '') + '</p>' +
       facts([[L('vehicle'), v.vehicleType], [L('capacity'), v.capacity], [L('rating'), hasRating(v) ? ratingNum(v) : '']]) +
-      (window.DS_GUIDE ? '' : '<div class="mk-trust"><span>' + I.check + E(t('freeCancellationBadge')) + '</span><span>' + I.check + E(t('instantConfirmationBadge')) + '</span><span>' + I.check + E(t('secureBookingBadge')) + '</span></div>'));
+      (guide ? '' : '<div class="mk-trust"><span>' + I.check + E(t('freeCancellationBadge')) + '</span><span>' + I.check + E(t('instantConfirmationBadge')) + '</span><span>' + I.check + E(t('secureBookingBadge')) + '</span></div>'));
     if ((v.features || []).length) add('mk-features', L('features'), checks(v.features));
     secs.push(reviewsBlock('transfer', v.id)); nav.push(['mk-reviews', L('reviews')]);
-    var card = sideCard(L('transfer'), field(L('vehicle'), v.vehicleType, I.tag) + field(L('capacity'), v.capacity, I.smile),
-      window.DS_GUIDE ? '' : utils.formatPrice(v.price) + '<small> / ' + E(L('oneWay')) + '</small>',
-      window.DS_GUIDE ? '<a class="mk-continue" href="/contact/">' + E(L('contact')) + '</a>' : mainBtn('book', t('bookNowBtn')));
+    var card = guide
+      ? infoCard(v, name, [[L('vehicle'), v.vehicleType, I.tag], [L('capacity'), v.capacity, I.smile], [L('rating'), hasRating(v) ? ratingNum(v) : '', I.star]], v.features)
+      : sideCard(name, field(L('vehicle'), v.vehicleType, I.tag) + field(L('capacity'), v.capacity, I.smile),
+        utils.formatPrice(v.price) + '<small> / ' + E(L('oneWay')) + '</small>', mainBtn('book', t('bookNowBtn')));
     return { nav: nav, title: name, star: hasRating(v) ? ratingNum(v) : '', html: layout(imagesOf(v), v, name, ['Discover Sharm', L('transfer')], secs, card) };
   }
 
@@ -311,8 +325,8 @@
     add('mk-about', L('about'), (d.tagline ? '<p class="mk-about-text"><b>' + E(d.tagline) + '</b></p>' : '') + '<p class="mk-about-text">' + E(d.fullDescription || d.description || '') + '</p>' + facts([[L('address'), d.location], [L('phone'), phone]]));
     if (d.location || d.coordinates) add('mk-map-sec', L('map'), mapBlock(d, d.name + ', ' + (d.location || 'Sharm El Sheikh'), '<p><b>' + E(d.location || d.name) + '</b></p>'));
     if (others.length) add('mk-others', L('morePlaces'), '<div class="mk-more">' + others.map(function (o) { return moreCard('dest', o.id, o.image || (o.images || [])[0], o.name); }).join('') + '</div>');
-    var card = sideCard(L('place'), field(L('address'), d.location || '—', I.pin, 'map') + field(L('phone'), phone || '—', I.clock),
-      '', url ? '<a class="mk-continue" target="_blank" rel="noopener" href="' + E(url) + '">' + E(L('dir')) + '</a>' : '<a class="mk-continue" href="/contact/">' + E(L('contact')) + '</a>');
+    var card = infoCard(d, d.name, [[L('address'), d.location, I.pin, 'map'], [L('phone'), phone, I.phone]], [], {
+      main: url ? '<a class="mk-continue" target="_blank" rel="noopener" href="' + E(url) + '">' + E(L('dir')) + '</a>' : '' });
     return { nav: nav, title: d.name, star: '', html: layout(imagesOf(d), d, d.name, ['Discover Sharm', L('place')], secs, card, true) };
   }
 
@@ -325,8 +339,10 @@
     function add(id, label, body) { secs.push(section(id, label, body)); nav.push([id, label]); }
     add('mk-about', L('article'), '<div class="article-body">' + sanitizeHtml(articleBodyHtml(a.content)) + '</div>');
     if (more.length) add('mk-others', L('moreArticles'), '<div class="mk-more">' + more.map(function (o) { return moreCard('art', o.id, o.image, o.title); }).join('') + '</div>');
-    var card = sideCard(L('article'), field(L('author'), a.author || 'Discover Sharm', I.smile) + field(L('readTime'), a.readTimeMinutes ? a.readTimeMinutes + ' min' : '—', I.clock),
-      '', '<a class="mk-continue" href="/journal/">' + E(L('allArticles')) + '</a>');
+    var intro = doc.createElement('div'); intro.innerHTML = sanitizeHtml(articleBodyHtml(a.content));
+    var first = Array.prototype.map.call(intro.querySelectorAll('p'), function (p) { return p.textContent.trim(); }).filter(Boolean)[0] || intro.textContent;
+    var card = infoCard(a, a.title, [[L('author'), a.author || 'Discover Sharm', I.smile], [L('readTime'), a.readTimeMinutes ? a.readTimeMinutes + ' min' : '', I.clock]], a.tags,
+      { text: a.excerpt || a.description || first, main: '<a class="mk-continue" href="/journal/">' + E(L('allArticles')) + '</a>' });
     return { nav: nav, title: a.title, star: '', html: layout(imagesOf(a), a, a.title, ['Discover Sharm', L('article')], secs, card, true) };
   }
 
@@ -356,8 +372,8 @@
       '<section class="mk-card mk-sec" id="mk-menu"><div class="rx-sheet" data-slot="tabs"></div></section>'];
     var side = tel ? '<a class="mk-ico" data-track="call" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
     var main = url ? '<a class="mk-continue" data-track="directions" target="_blank" rel="noopener" href="' + E(url) + '">' + E(L('dir')) + '</a>' : mainBtn('rx-menu', L('menu'));
-    var card = sideCard(kind, field(L('hours'), r.openHours || '—', I.clock) + field(L('cuisine'), r.cuisine || '—', I.tag) +
-      field(L('level'), lvl || '—', I.tag) + field(L('menu'), (r.menu || []).reduce(function (n, m) { return n + ((m && m.items) || []).length; }, 0) || '—', I.next, 'rx-menu'), '', main, side);
+    var dishes = (r.menu || []).reduce(function (n, m) { return n + ((m && m.items) || []).length; }, 0);
+    var card = infoCard(r, r.name, [[L('hours'), r.openHours, I.clock], [L('cuisine'), r.cuisine, I.tag], [L('level'), lvl, I.tag], [L('menu'), dishes || '', I.next, 'rx-menu']], r.features || r.amenities, { main: main, side: side });
     return { title: r.name, star: hasRating(r) ? ratingNum(r) : '', imgs: imgs, cls: 'restaurant-lux rd rx',
       nav: [['mk-about', L('about')], ['rx:menu', L('menu')], ['rx:reviews', L('reviews')], ['rx:address', L('address')]],
       html: layout(imgs, r, r.name, ['Discover Sharm', kind], secs, card),
@@ -372,8 +388,8 @@
     var nav = [['mk-about', L('about')], ['mk-events', L('events')]];
     if (place || v.coordinates) { secs.push(section('mk-map-sec', L('map'), mapBlock(v, name + ', ' + place, '<p><b>' + E(place) + '</b></p>'))); nav.push(['mk-map-sec', L('map')]); }
     var side = tel ? '<a class="mk-ico" href="tel:' + E(tel) + '" aria-label="' + E(L('call')) + '">' + I.phone + '</a>' : '';
-    var card = sideCard(L('night'), field(L('address'), place || '—', I.pin) + field(L('phone'), phone || '—', I.clock) +
-      field(L('events'), (v.events || []).length || '—', I.cal, 'nl-events') + (url ? field(L('map'), L('openMaps'), I.ext, 'map') : ''), '', mainBtn('nl-events', L('events')), side);
+    var card = infoCard(v, name, [[L('address'), place, I.pin], [L('phone'), phone, I.phone], [L('events'), (v.events || []).length || '', I.cal, 'nl-events'], [L('map'), url ? L('openMaps') : '', I.ext, 'map']], [],
+      { text: text, main: mainBtn('nl-events', L('events')), side: side });
     return { title: name, star: '', imgs: imgs, cls: 'rd', nav: nav, html: layout(imgs, v, name, ['Discover Sharm', L('night')], secs, card, true), keep: { events: [events] } };
   }
 
@@ -446,7 +462,7 @@
   }
 
   /* ---------- mount + events ---------- */
-  function signature() { return [I18N.get(), state.currency, !!window.DS_GUIDE, SHOW_HOTELS, JSON.stringify(current && current.item)].join('|'); }
+  function signature() { return [I18N.get(), state.currency, !!window.DS_GUIDE, canBook(current && current.item), SHOW_HOTELS, JSON.stringify(current && current.item)].join('|'); }
   function draw() {
     var page = doc.getElementById(current.pageId); if (!page) return;
     var view = build();
@@ -470,6 +486,7 @@
     var old = doc.getElementById(pageId); if (old) old.remove();
     var page = doc.createElement('div'); page.id = pageId; page.className = 'page mk-page';
     current = { kind: kind, pageId: pageId, item: item, room: 0 };
+    if (window.DS_GUIDE && canBook(item)) dsFullMode();   // hybrid mode: this item's booking is switched on
     page.addEventListener('click', onClick);
     doc.getElementById('mainApp').appendChild(page);
     doc.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
