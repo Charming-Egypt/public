@@ -12,8 +12,7 @@ html[data-site="www"] .wl-done, html[data-site="www"] .wl-chips { display: none;
 html[data-site="www"] .wl-main .lc-grid { padding-bottom: 0; }
 html[data-site="www"] .wl-main .lc-article .lc-fav { display: none; }
 html[data-site="www"][data-theme] .wl-side-col .lf-search input { width: 100%; min-width: 0; }
-html[data-site="www"][data-theme] #favoritesPage .wl-layout, html[data-site="www"][data-theme] .wl-layout:not(.wl-reviews) { width: 100%; }
-html[data-site="www"][data-theme] .wl-layout.wl-reviews { padding-inline: 0; max-width: none; }
+html[data-site="www"][data-theme] #favoritesPage .wl-layout, html[data-site="www"][data-theme] .wl-layout { width: 100%; }
 html[data-site="www"][data-theme="dark"] :is(.wl-side, .wl-side-col .lf-bar, .wl-sort select, .pgbar) { background: #151936 !important; border-color: #262b4d !important; color: #eef0ff; }
 html[data-site="www"][data-theme="dark"] .wl-f { border-color: #262b4d !important; }
 html[data-site="www"][data-theme="dark"] :is(.wl-f > summary, .wl-opt, .wl-count) { color: #eef0ff !important; }
@@ -27,13 +26,21 @@ html[data-site="www"][data-theme="dark"] .pgbar button { color: #9aa8c4; }
   html[data-site="www"] .wl-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
   html[data-site="www"] .wl-chips:empty { display: none; }
   html[data-site="www"] .wl-tool .lf-btn, html[data-site="www"] .wl-side-col .lf-btn { display: inline-flex !important; }
-  html[data-site="www"][data-theme] .wl-layout.wl-reviews { padding-inline: 0; }
 }
 html[data-site="www"][data-theme] .wl-main > .lc-grid[id]:not(#_):not(#__) { grid-template-columns: minmax(0, 1fr) !important; padding: 0 !important; gap: 1.1rem !important; }
 @media (min-width: 1500px) { html[data-site="www"][data-theme] .wl-main > .lc-grid[id]:not(#_):not(#__) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
-html[data-site="www"] #reviewsPage .rvp-wrap { display: block; max-width: 1200px; margin-inline: auto; padding-inline: 30px !important; }
-html[data-site="www"] #reviewsPage .rvp-wrap > section, html[data-site="www"] #reviewsPage .rvp-tabs { margin-bottom: 18px; }
-@media (max-width: 1023px) { html[data-site="www"] #reviewsPage .rvp-wrap { padding-inline: 16px !important; } }
+/* reviews: desktop = summary card + filters in one sticky side column, reviews beside it; phone = the page's own order and chips */
+html[data-site="www"] #reviewsPage .rvp-col { display: contents; }
+html[data-site="www"] #reviewsPage .rvp-col > .wl-side { display: none; }
+@media (min-width: 1024px) {
+  html[data-site="www"] #reviewsPage .rvp-wrap { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; max-width: 1200px; margin-inline: auto; padding-inline: 30px !important; }
+  html[data-site="www"] #reviewsPage .rvp-wrap > .rvp-col { display: flex; flex-direction: column; gap: 16px; grid-column: 1; grid-row: 1 / span 3; position: sticky; top: 98px; max-height: calc(100svh - 112px); overflow-y: auto; scrollbar-width: thin; }
+  html[data-site="www"] #reviewsPage .rvp-col > .rvp-hero { position: relative; top: auto; margin: 0; padding: 18px; flex: none; }
+  html[data-site="www"][data-theme] #reviewsPage .rvp-col > .wl-side { display: block; position: static; max-height: none; overflow: visible; flex: none; }
+  html[data-site="www"] #reviewsPage .rvp-wrap > :not(.rvp-col) { grid-column: 2; min-width: 0; }
+  html[data-site="www"] #reviewsPage .rvp-tabs { position: static; margin-bottom: 18px; }
+  html[data-site="www"] #reviewsPage #rvpFilters { display: none; }
+}
 html[data-site="www"] #favoritesPage > .min-h-screen { padding-top: 84px; }
 html[data-site="www"] #favoritesPage > .min-h-screen > .header-light { max-width: 1200px; margin-inline: auto; padding-inline: 30px; }
 
@@ -41,3 +48,8 @@ html[data-site="www"] .wl-main .lc-article .lc-price { display: none !important;
 html[data-site="www"] .wl-main .lc-article .lc-foot { justify-content: flex-end; }
 html[data-site="www"] .wl-main .lc-ex { margin: .6rem 0 0; font-size: .875rem; line-height: 1.7; color: var(--wv-mute); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 html[data-site="www"] body.lf-lock .wj-help { display: none; }
+/* review card head: name, country and badge wrap instead of being cut */
+html[data-site="www"] #reviewsPage .rvp-card-head { flex-wrap: wrap; }
+html[data-site="www"] #reviewsPage .rvp-who { flex: 1 1 9rem; }
+html[data-site="www"] #reviewsPage .rvp-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+html[data-site="www"] #reviewsPage .rvp-who b, html[data-site="www"] #reviewsPage .rvp-nat > span:last-child { white-space: normal; overflow: visible; max-width: none; }

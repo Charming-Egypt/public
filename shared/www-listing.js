@@ -513,12 +513,12 @@
   function mountReviews() {
     var chips = doc.getElementById('rvpFilters'), panel = doc.getElementById('rvpListPanel');
     if (!chips || !panel || chips.dataset.wl) return; chips.dataset.wl = '1';
-    var lay = doc.createElement('div'); lay.className = 'wl-layout wl-reviews';
-    lay.innerHTML = '<div class="wl-side-col"><aside class="wl-side"></aside></div><div class="wl-main"></div>';
-    panel.insertBefore(lay, panel.firstChild);
-    var aside = $('.wl-side', lay), main = $('.wl-main', lay);
-    [chips, doc.getElementById('rvpList'), doc.getElementById('rvpMore')].forEach(function (n) { if (n) main.appendChild(n); });
-    chips.hidden = true; chips.classList.add('wl-gone');
+    // side column: the summary card stays where it was (beside the reviews, sticky), with the filters under it
+    var wrap = panel.parentNode, hero = doc.getElementById('rvpHero');
+    var col = doc.createElement('div'); col.className = 'rvp-col';
+    var aside = doc.createElement('aside'); aside.className = 'wl-side';
+    if (hero) col.appendChild(hero);
+    col.appendChild(aside); wrap.insertBefore(col, wrap.firstChild);
     var paint = function () {
       var btns = $$('button.rvp-chip', chips); if (!btns.length) return;
       var row = function (b, i, role) { return '<button type="button" role="' + role + '" aria-checked="' + b.classList.contains('on') + '" class="wl-opt' + (b.classList.contains('on') ? ' on' : '') + '" data-i="' + i + '"><span class="' + (role === 'radio' ? 'wl-dot' : 'wl-box') + '" aria-hidden="true"></span><span class="wl-lb">' + E(b.textContent.trim()) + '</span></button>'; };
